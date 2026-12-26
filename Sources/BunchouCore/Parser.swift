@@ -12,21 +12,13 @@ public enum Parser {
         func trim(_ s: String) -> String { s.trimmingCharacters(in: .whitespaces) }
 
         while i < lines.count {
-            let line = lines[i]
-            let t = trim(line)
-            if t.isEmpty { i += 1; continue }
-            if t.hasPrefix("用紙 ") { setup.paper = String(t.dropFirst(3)); i += 1; continue }
-            if t.hasPrefix("段 ") { setup.columns = Int(t.dropFirst(2).trimmingCharacters(in: .whitespaces)) ?? 1; i += 1; continue }
-            if t.hasPrefix("上余白 ") { setup.marginTopMM = mm(t); i += 1; continue }
-            if t.hasPrefix("下余白 ") { setup.marginBottomMM = mm(t); i += 1; continue }
-            if t.hasPrefix("左余白 ") { setup.marginLeftMM = mm(t); i += 1; continue }
-            if t.hasPrefix("右余白 ") { setup.marginRightMM = mm(t); i += 1; continue }
-            if t.hasPrefix("段間 ") { setup.columnGapMM = mm(t); i += 1; continue }
-            if t.hasPrefix("表題 ") { title.title = String(t.dropFirst(3)); i += 1; continue }
-            if t.hasPrefix("著者 ") { title.authors.append(String(t.dropFirst(3))); i += 1; continue }
-            if t.hasPrefix("所属 ") { title.affiliations.append(String(t.dropFirst(3))); i += 1; continue }
-            if t.hasPrefix("英文表題 ") { title.englishTitle = String(t.dropFirst(5)); i += 1; continue }
-            if t.hasPrefix("英文著者 ") { title.englishAuthors.append(String(t.dropFirst(5))); i += 1; continue }
+            let t = trim(lines[i])
+            if t.isEmpty { i += 1; if title.title != nil || setup.columns != 1 { break } else { continue } }
+            if let (k, v) = keyValue(t) {
+                applyPreamble(k, v, setup: &setup, title: &title)
+                i += 1
+                continue
+            }
             break
         }
 
@@ -54,36 +46,53 @@ public enum Parser {
                 i += 1
                 continue
             }
-            if t == "改段" {
+            if t.hasPrefix("$$") {
                 try flushPara()
-                blocks.append(.columnBreak)
+                var src = String(t.dropFirst(2))
                 i += 1
+                if src.contains("$$") {
+                    let parts = src.components(separatedBy: "$$")
+                    src = parts[0]
+                    let rest = parts.count > 1 ? parts[1] : ""
+                    blocks.append(.displayMath(DisplayMath(source: src.trimmingCharacters(in: .whitespacesAndNewlines), label: label(in: rest))))
+                    continue
+                }
+                var buf = src
+                while i < lines.count {
+                    let lt = lines[i]
+                    if let r = lt.range(of: "$$") {
+                        buf += "\n" + String(lt[..<r.lowerBound])
+                        let rest = String(lt[r.upperBound...])
+                        i += 1
+                        blocks.append(.displayMath(DisplayMath(source: buf.trimmingCharacters(in: .whitespacesAndNewlines), label: label(in: rest))))
+                        break
+                    }
+                    buf += "\n" + lt
+                    i += 1
+                }
                 continue
             }
-            if t.hasPrefix("図 ") {
+            if t.hasPrefix(":::") {
                 try flushPara()
-                let rest = String(t.dropFirst(2)).trimmingCharacters(in: .whitespaces)
-                let parts = rest.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true)
-                let path = parts.isEmpty ? "" : String(parts[0])
-                let caption = parts.count > 1 ? String(parts[1]) : ""
-                blocks.append(.figure(path: path, caption: try parseInlines(caption)))
+                let kind = String(t.dropFirst(3)).trimmingCharacters(in: .whitespaces)
                 i += 1
+                var body: [String] = []
+                while i < lines.count, trim(lines[i]) != ":::" {
+                    body.append(lines[i])
+                    i += 1
+                }
+                if i < lines.count { i += 1 }
+                blocks.append(try parseFence(kind: kind, body: body))
                 continue
             }
-            if t.hasPrefix("数式 ") {
-                try flushPara()
-                blocks.append(.displayMath(String(t.dropFirst(3))))
-                i += 1
-                continue
-            }
-            if t == "参考文献" {
+            if t == "## 参考文献" || t == "# 参考文献" {
                 try flushPara()
                 i += 1
                 var refs: [[Inline]] = []
                 while i < lines.count {
                     let rt = trim(lines[i])
                     if rt.isEmpty { i += 1; if !refs.isEmpty { break } else { continue } }
-                    if rt.hasPrefix("# ") || rt.hasPrefix("図 ") || rt.hasPrefix("数式 ") || rt == "参考文献" { break }
+                    if rt.hasPrefix("#") || rt.hasPrefix(":::") || rt.hasPrefix("$$") { break }
                     let body = rt.replacingOccurrences(of: #"^\d+[\.．]\s*"#, with: "", options: .regularExpression)
                     refs.append(try parseInlines(body))
                     i += 1
@@ -91,9 +100,15 @@ public enum Parser {
                 blocks.append(.references(refs))
                 continue
             }
+            if t.hasPrefix("## ") {
+                try flushPara()
+                blocks.append(.heading(level: 2, text: String(t.dropFirst(3))))
+                i += 1
+                continue
+            }
             if t.hasPrefix("# ") {
                 try flushPara()
-                blocks.append(.heading(String(t.dropFirst(2))))
+                blocks.append(.heading(level: 1, text: String(t.dropFirst(2))))
                 i += 1
                 continue
             }
@@ -104,7 +119,7 @@ public enum Parser {
                     rows.append(try parseTableRow(trim(lines[i])))
                     i += 1
                 }
-                blocks.append(.table(rows: rows))
+                blocks.append(.table(TableBlock(rows: rows, caption: Caption(japanese: [], english: []), label: nil)))
                 continue
             }
             para.append(raw)
@@ -114,11 +129,89 @@ public enum Parser {
         return Manuscript(setup: setup, title: title, blocks: blocks, footnotes: footnotes)
     }
 
-    static func mm(_ line: String) -> Double {
-        let parts = line.split(separator: " ")
-        guard let last = parts.last else { return 0 }
-        let n = last.replacingOccurrences(of: "mm", with: "")
-        return Double(n) ?? 0
+    static func keyValue(_ line: String) -> (String, String)? {
+        guard let idx = line.firstIndex(of: ":") else { return nil }
+        let key = String(line[..<idx]).trimmingCharacters(in: .whitespaces)
+        if key.isEmpty || key.contains(" ") { return nil }
+        let value = String(line[line.index(after: idx)...]).trimmingCharacters(in: .whitespaces)
+        return (key, value)
+    }
+
+    static func applyPreamble(_ key: String, _ value: String, setup: inout PageSetup, title: inout TitleBlock) {
+        switch key {
+        case "paper": setup.paper = value
+        case "columns": setup.columns = Int(value) ?? 1
+        case "margin-top": setup.marginTopMM = mmValue(value)
+        case "margin-bottom": setup.marginBottomMM = mmValue(value)
+        case "margin-left": setup.marginLeftMM = mmValue(value)
+        case "margin-right": setup.marginRightMM = mmValue(value)
+        case "column-gap": setup.columnGapMM = mmValue(value)
+        case "title": title.title = value
+        case "author": title.authors.append(value)
+        case "affiliation": title.affiliations.append(value)
+        case "title-en": title.englishTitle = value
+        case "author-en": title.englishAuthors.append(value)
+        case "abstract": title.abstract = value
+        case "abstract-en": title.abstractEn = value
+        case "keywords": title.keywords = value
+        case "keywords-en": title.keywordsEn = value
+        default: break
+        }
+    }
+
+    static func mmValue(_ s: String) -> Double {
+        Double(s.replacingOccurrences(of: "mm", with: "").trimmingCharacters(in: .whitespaces)) ?? 0
+    }
+
+    static func label(in rest: String) -> String? {
+        let t = rest.trimmingCharacters(in: .whitespaces)
+        guard t.hasPrefix("{#"), let end = t.firstIndex(of: "}") else { return nil }
+        return String(t[t.index(t.startIndex, offsetBy: 2)..<end])
+    }
+
+    static func parseFence(kind: String, body: [String]) throws -> Block {
+        var fields: [String: String] = [:]
+        var rest: [String] = []
+        var inTable = false
+        var tableRows: [[[Inline]]] = []
+        for line in body {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            if t.hasPrefix("|") {
+                inTable = true
+                tableRows.append(try parseTableRow(t))
+                continue
+            }
+            if !inTable, let (k, v) = keyValue(t) {
+                fields[k] = v
+                continue
+            }
+            rest.append(line)
+        }
+        let cap = Caption(
+            japanese: try parseInlines(fields["caption"] ?? ""),
+            english: try parseInlines(fields["caption-en"] ?? "")
+        )
+        switch kind {
+        case "figure":
+            return .figure(FigureBlock(path: fields["path"] ?? "", caption: cap, label: fields["id"] ?? fields["label"], span: fields["span"] == "true" || fields["columns"] == "2"))
+        case "table":
+            return .table(TableBlock(rows: tableRows, caption: cap, label: fields["id"] ?? fields["label"]))
+        case "theorem":
+            return .theorem(kind: .theorem, body: try parseInlines(rest.joined(separator: " ")), label: fields["id"])
+        case "lemma":
+            return .theorem(kind: .lemma, body: try parseInlines(rest.joined(separator: " ")), label: fields["id"])
+        case "definition":
+            return .theorem(kind: .definition, body: try parseInlines(rest.joined(separator: " ")), label: fields["id"])
+        case "proof":
+            return .theorem(kind: .proof, body: try parseInlines(rest.joined(separator: " ")), label: nil)
+        case "listing":
+            let highlight = (fields["highlight"] ?? "true") != "false"
+            return .listing(ListingBlock(lang: fields["lang"] ?? "", caption: cap, highlight: highlight, lines: rest))
+        case "algorithm":
+            return .algorithm(AlgorithmBlock(caption: cap, input: fields["input"] ?? "", output: fields["output"] ?? "", lines: rest))
+        default:
+            return .paragraph(try parseInlines(rest.joined()))
+        }
     }
 
     public static func parseInlines(_ text: String) throws -> [Inline] {
@@ -152,8 +245,17 @@ public enum Parser {
                 out.append(.math(math))
                 continue
             }
+            if chars[i] == "[", i + 1 < chars.count, chars[i + 1] == "@" {
+                flush()
+                i += 2
+                var id = ""
+                while i < chars.count, chars[i] != "]" { id.append(chars[i]); i += 1 }
+                if i >= chars.count { throw ParseError.message("参照の閉じがない") }
+                i += 1
+                out.append(.xref(id))
+                continue
+            }
             if chars[i] == "[" && i + 1 < chars.count && chars[i + 1] != "^" {
-                // 参考文献の合印 [1]
                 var j = i + 1
                 var id = ""
                 while j < chars.count, chars[j] != "]" { id.append(chars[j]); j += 1 }
@@ -189,7 +291,6 @@ public enum Parser {
                 continue
             }
             if chars[i] == "《" {
-                // 漢字の直後のルビ。範囲は直前の漢字列。
                 var base = ""
                 while let last = buf.last, isKanji(last) {
                     base.insert(last, at: base.startIndex)
@@ -215,7 +316,6 @@ public enum Parser {
     static func rubyKind(base: String, ruby: String) -> RubyKind {
         if ruby.contains("|") { return .jukugo }
         if base.count == 1 { return .mono }
-        // 一字ずつ読みが続くモノルビは呼び出し側で分割済み。残りはグループ。
         return .group
     }
 
@@ -235,7 +335,7 @@ public enum Parser {
         while i < chars.count {
             let c = chars[i]
             if escaped { cur.append(c); escaped = false; i += 1; continue }
-            if c == "\\" { escaped = true; i += 1; continue }
+            if c == "\\", i + 1 < chars.count, chars[i + 1] == "|" { escaped = true; i += 1; continue }
             if c == "|" {
                 cells.append(cur.trimmingCharacters(in: .whitespaces))
                 cur = ""

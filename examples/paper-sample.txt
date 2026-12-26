@@ -1,0 +1,100 @@
+paper: A4
+columns: 2
+margin-top: 30mm
+margin-bottom: 25mm
+margin-left: 20mm
+margin-right: 20mm
+column-gap: 7mm
+title: 減衰振動の測定
+author: 氏名†
+affiliation: 所属†
+title-en: Measurement of Damped Oscillation
+author-en: † Name, Affiliation
+abstract: ばね振り子の変位を測り、減衰定数を求める。
+abstract-en: We measure the displacement of a spring pendulum and estimate the damping constant.
+keywords: 振動, 減衰
+keywords-en: oscillation, damping
+
+# 方法
+
+変位は $x(t)=A\mathrm{e}^{-\gamma t}\cos\omega t$ と置く。[1] 背の高い行中式は $\frac{1}{t}\ln\frac{A}{x(t)}$ である。単位は $1.0\,\mathrm{kg}$、演算子は $\sin x$ と書く。[@eq:gamma] と [@fig:decay] と [@tbl:cond] と [@thm:max] を参照する。
+
+$$
+\gamma=\frac{1}{t}\ln\frac{A}{x(t)}
+$$ {#eq:gamma}
+
+$$
+\begin{align}
+a &= b+c \\
+d &= e
+\end{align}
+$$
+
+$$
+\sqrt{\frac{a}{b}},\quad \sum_{i=1}^{n} i,\quad \int_{0}^{1} x^{2}\,dx,\quad \sqrt{x^{2}+y^{2}}
+$$
+
+$$
+\begin{pmatrix} a & b \\ c & d \end{pmatrix},\quad
+\begin{cases} x & x>0 \\ -x & x\leq 0 \end{cases}
+$$
+
+::: figure
+path: examples/figures/decay.pdf
+id: fig:decay
+caption: 変位の時間変化
+caption-en: Displacement versus time
+:::
+
+::: table
+id: tbl:cond
+caption: 測定条件
+caption-en: Measurement conditions
+| 量 | 値 |
+| 質量 | $1.0\,\mathrm{kg}$ |
+:::
+
+::: theorem
+id: thm:max
+連続な関数は閉区間で最大値をとる。
+:::
+
+::: lemma
+閉区間上の連続関数は有界である。
+:::
+
+::: definition
+減衰定数 $\gamma$ は振幅の対数微分である。
+:::
+
+::: proof
+閉区間上の連続関数の性質による。
+:::
+
+::: listing
+lang: swift
+caption: 行分割の入口
+caption-en: Entry point of line breaking
+func solve(_ items: [BoxItem]) -> [LineBreak] { [] }
+:::
+
+::: algorithm
+caption: 段落を行に分割する
+caption-en: Break a paragraph into lines
+input: a list of boxes and glue
+output: breakpoints
+for each breakpoint:
+  if feasible:
+    keep
+:::
+
+$$
+\begin{diagram}
+A \arrow[r, "f"] \arrow[d, "\alpha"'] & B \arrow[d, "\beta"] \\
+C \arrow[r, "g"'] & D
+\end{diagram}
+$$
+
+## 参考文献
+
+1. Knuth, D. E. and Plass, M. F. Breaking paragraphs into lines. 1981.

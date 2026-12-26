@@ -18,6 +18,12 @@ Sources that were read.
 - TPPDF `PDFCalculations.swift` and `PDFAttributedTextObject.swift`
 - PDFAuthor `MultiColumnStringRegion.swift`
 - Aozora Bunko notes and ruby notation
+- IPSJ journal manuscript guide, 2025-03-17, and the 2025-02-06 `ipsj.cls` kit, used for abstract, keyword, caption, and equation-number requirements
+- Mathematical Society of Japan, notes on preparing manuscripts for *Sugaku*
+- Physical Society of Japan journal submission rules, April 2024, for italic quantities and upright operators and units
+- LuaHBTeX 1.24.0 with LuaTeX-ja, unicode-math, amsmath, and tikz-cd
+- OpenType MATH table of Latin Modern Math
+- TeXbook Appendix G, used as the math-layout model rather than as a command list
 
 Sources that could not be read, or could not be used in this environment.
 

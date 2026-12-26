@@ -51,7 +51,7 @@ while i < args.count {
 }
 
 guard let input else { usage() }
-guard let fontPath else {
+guard let set = FontLocator.defaultSet(japanese: fontPath) else {
     err("フォントが見つからない。fonts/NotoSerifJP-Regular.otf を置くか --font を指定する。\n")
     exit(1)
 }
@@ -59,12 +59,12 @@ guard let fontPath else {
 do {
     let source = try String(contentsOfFile: input, encoding: .utf8)
     let manuscript = try Parser.parse(source)
-    guard let measurer = FontMeasurer(path: fontPath) else {
-        err("フォントを開けない: \(fontPath)\n")
+    guard let measurer = FontSetMeasurer(set: set) else {
+        err("フォントを開けない\n")
         exit(1)
     }
-    let layout = Typesetter.layout(manuscript, measurer: measurer, options: options)
-    try PDFWriter.write(layout, fontPath: fontPath, to: URL(fileURLWithPath: output))
+    let layout = Typesetter.layout(manuscript, fonts: measurer, options: options)
+    try PDFWriter.write(layout, fonts: set, to: URL(fileURLWithPath: output))
     print(output)
 } catch {
     err("\(error)\n")

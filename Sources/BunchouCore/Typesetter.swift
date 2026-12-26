@@ -5,6 +5,8 @@ public struct PlacedGlyph: Sendable {
     public var size: Double
     public var ruby: Bool
     public var invisible: Bool = false
+    public var role: FontRole = .jpSerif
+    public var color: (Double, Double, Double)? = nil
 }
 
 public struct PlacedImage: Sendable {
@@ -13,12 +15,16 @@ public struct PlacedImage: Sendable {
     public var y: Double
     public var width: Double
     public var height: Double
+    public var pdf: Bool = false
 }
 
 public struct PlacedRule: Sendable {
     public var x1: Double
     public var y: Double
     public var x2: Double
+    public var y2: Double? = nil
+    public var thickness: Double = 0.6
+    public var dashed: Bool = false
 }
 
 public struct PlacedPage: Sendable {
@@ -56,7 +62,23 @@ public enum Typesetter {
     public static let mm = 72.0 / 25.4
 
     public static func layout(_ ms: Manuscript, measurer: TextMeasuring, options: LayoutOptions = LayoutOptions()) -> LayoutResult {
-        var setup = ms.setup
+        if let fonts = measurer as? FontSetMeasurer {
+            return layout(ms, fonts: fonts, options: options)
+        }
+        if let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) {
+            return layout(ms, fonts: fonts, options: options)
+        }
+        return layout(ms, fonts: nil, fallback: measurer, options: options)
+    }
+
+    public static func layout(_ ms: Manuscript, fonts: FontSetMeasurer, options: LayoutOptions = LayoutOptions()) -> LayoutResult {
+        layout(ms, fonts: fonts, fallback: fonts, options: options)
+    }
+
+    static func layout(_ ms: Manuscript, fonts: FontSetMeasurer?, fallback measurer: TextMeasuring, options: LayoutOptions) -> LayoutResult {
+        let numbered = resolveRefs(ms)
+        var setup = numbered.setup
+        let ms = numbered
         if let v = options.paper { setup.paper = v }
         if let v = options.columns { setup.columns = v }
         if let v = options.marginTopMM { setup.marginTopMM = v }
@@ -90,26 +112,30 @@ public enum Typesetter {
         }
 
         var y = top
-        // 表題部。見本どおり表題は中央、氏名と所属は横並び、所属記号は上付き。
-        if let t = ms.title.title {
-            let size = options.titleSize
-            let w = width(of: t, size: size, measurer: measurer)
-            let x = left + max(0, (right - left - w) / 2)
-            y -= size
-            place(t, x: x, y: y, size: size, measurer: measurer, into: &glyphs)
-            y -= 10
-        }
-        if !ms.title.authors.isEmpty {
-            y -= options.authorSize + 4
-            placeAuthorRow(ms.title.authors, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-        }
-        if !ms.title.affiliations.isEmpty {
-            y -= options.authorSize + 4
-            placeAuthorRow(ms.title.affiliations, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-        }
-        if ms.title.title != nil || !ms.title.authors.isEmpty {
-            // 見本の本文開始 ≈71.22mm に合わせ、表題部のあとを空ける
-            y -= 55
+        let constants = MathTableLoader.load(fontPath: fonts?.measurer(.math).path ?? FontLocator.defaultSet()?.path(.math) ?? "")
+        if ms.title.isJournal {
+            y = placeJournalFront(ms.title, y: y, left: left, right: right, options: options, measurer: measurer, fonts: fonts, into: &glyphs)
+        } else {
+            // 全国大会の表題。項目が揃っていれば出す。
+            if let t = ms.title.title {
+                let size = options.titleSize
+                let w = width(of: t, size: size, measurer: measurer)
+                let x = left + max(0, (right - left - w) / 2)
+                y -= size
+                place(t, x: x, y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
+                y -= 10
+            }
+            if !ms.title.authors.isEmpty {
+                y -= options.authorSize + 4
+                placeAuthorRow(ms.title.authors, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
+            }
+            if !ms.title.affiliations.isEmpty {
+                y -= options.authorSize + 4
+                placeAuthorRow(ms.title.affiliations, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
+            }
+            if ms.title.title != nil || !ms.title.authors.isEmpty {
+                y -= 55
+            }
         }
 
         let bodyTop = y
@@ -117,7 +143,7 @@ public enum Typesetter {
         var colY = bodyTop
         let noteReserve: Double = {
             var h = 0.0
-            if ms.title.englishTitle != nil || !ms.title.englishAuthors.isEmpty {
+            if !ms.title.isJournal, ms.title.englishTitle != nil || !ms.title.englishAuthors.isEmpty {
                 h += 10 + Double(1 + ms.title.englishAuthors.count) * 12
             }
             h += Double(ms.footnotes.count) * 12
@@ -143,77 +169,110 @@ public enum Typesetter {
             if colY - h < colBottom() { newColumn() }
         }
 
+        var figNo = 0
+        var tblNo = 0
+        var eqNo = 0
+        var algNo = 0
+        var thmNo = 0
+
+        func placeCaption(_ caption: Caption, prefix: String, y: inout Double) {
+            let size = fontSize * 0.9
+            if !caption.japanese.isEmpty || !prefix.isEmpty {
+                if y - lineH < colBottom() { newColumn(); y = colY }
+                y -= lineH
+                place(prefix, x: colLeft(col), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
+                let items = buildItems(caption.japanese, size: size, measurer: measurer, fonts: fonts, constants: constants, indent: false)
+                let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
+                placeLine(items, br, x: colLeft(col) + width(of: prefix, size: size, measurer: measurer), y: y, width: colW, size: size, measurer: measurer, into: &glyphs, rules: &rules)
+            }
+            if !caption.english.isEmpty {
+                if y - lineH < colBottom() { newColumn(); y = colY }
+                y -= lineH * 0.9
+                let enPrefix = prefix.replacingOccurrences(of: "図", with: "Fig. ").replacingOccurrences(of: "表", with: "Table ")
+                place(enPrefix, x: colLeft(col), y: y, size: size * 0.95, measurer: measurer, role: .latinItalic, into: &glyphs)
+                let items = buildItems(caption.english, size: size * 0.95, measurer: measurer, fonts: fonts, constants: constants, indent: false)
+                let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
+                placeLine(items, br, x: colLeft(col) + width(of: enPrefix, size: size * 0.95, measurer: measurer), y: y, width: colW, size: size * 0.95, measurer: measurer, into: &glyphs, rules: &rules)
+            }
+        }
+
         for block in ms.blocks {
             switch block {
-            case .heading(let text):
+            case .heading(let level, let text):
                 let need = lineH * 2
                 if colY - need < colBottom() + lineH { newColumn() }
                 ensure(lineH * 2)
                 colY -= lineH
-                place(text, x: colLeft(col), y: colY, size: fontSize, measurer: measurer, into: &glyphs)
+                let size = level == 1 ? fontSize * 1.15 : fontSize
+                place(text, x: colLeft(col), y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
                 colY -= lineH * 0.4
             case .paragraph(let inlines):
-                let items = buildItems(inlines, size: fontSize, measurer: measurer, indent: true)
+                let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true)
                 let solved = Breaker.solve(items, lineWidth: colW)
                 let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
                 for br in breaks {
-                    ensure(lineH)
-                    colY -= lineH
-                    placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs)
+                    var need = lineH
+                    let end = min(br.end, items.count - 1)
+                    if br.start <= end {
+                        for i in br.start...end {
+                            need = max(need, items[i].height + items[i].depth + 4)
+                        }
+                    }
+                    ensure(need)
+                    colY -= need
+                    placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules)
                 }
                 colY -= 2
             case .columnBreak:
                 newColumn()
-            case .figure(let path, let caption):
-                let px = ImageMetrics.pixels(of: path)
-                let aspect = px.map { Double($0.height) / Double($0.width) } ?? 0.5
-                var figW = colW
-                var figH = colW * aspect
-                let capH = caption.isEmpty ? 0.0 : lineH
+            case .figure(let fig):
+                figNo += 1
+                let px = ImageMetrics.pixels(of: fig.path)
+                let aspect = px.map { Double($0.height) / Double(max($0.width, 1)) } ?? 0.5
+                let spanW = fig.span ? (right - left) : colW
+                var figW = spanW
+                var figH = spanW * aspect
+                let capH = lineH * 2
                 if colY - (figH + capH + 8) < colBottom() { newColumn() }
                 ensure(min(figH + capH + 8, colY - colBottom()))
                 let room = max(colY - colBottom() - capH - 8, lineH)
                 if figH > room {
                     figH = room
-                    figW = aspect > 0 ? figH / aspect : colW
+                    figW = aspect > 0 ? figH / aspect : spanW
                 }
                 colY -= figH
-                let figX = colLeft(col) + max(0, (colW - figW) / 2)
-                images.append(PlacedImage(path: path, x: figX, y: colY, width: figW, height: figH))
-                if !caption.isEmpty {
-                    colY -= lineH
-                    let items = buildItems(caption, size: fontSize * 0.9, measurer: measurer, indent: false)
-                    let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
-                    placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize * 0.9, measurer: measurer, into: &glyphs)
-                }
+                let figX = (fig.span ? left : colLeft(col)) + max(0, (spanW - figW) / 2)
+                images.append(PlacedImage(path: fig.path, x: figX, y: colY, width: figW, height: figH, pdf: ImageMetrics.isPDF(fig.path)))
+                var capY = colY
+                placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
+                colY = capY
                 colY -= 8
-            case .displayMath(let src):
-                ensure(lineH * 1.4)
-                colY -= lineH * 1.4
-                let runs = MathRender.runs(src)
-                var w = 0.0
-                for run in runs {
-                    w += width(of: run.text, size: fontSize * run.size, measurer: measurer)
+            case .displayMath(let dm):
+                eqNo += 1
+                let box: MathBox
+                if let fonts {
+                    box = MathLayout.box(dm.source, style: .display, size: fontSize, fonts: fonts, constants: constants)
+                } else {
+                    box = MathBox(width: 0, height: fontSize, depth: 0, italic: 0, draws: [])
                 }
-                var x = colLeft(col) + max(0, (colW - w) / 2)
-                for run in runs {
-                    let rs = fontSize * run.size
-                    var cx = x
-                    for s in run.text.unicodeScalars {
-                        glyphs.append(PlacedGlyph(text: String(s), x: cx, y: colY + run.rise * fontSize, size: rs, ruby: false))
-                        cx += measurer.advance(of: s, size: rs)
-                    }
-                    x = cx
+                let need = max(lineH * 1.6, box.height + box.depth + 10)
+                ensure(need)
+                colY -= box.height + 6
+                let x = colLeft(col) + max(0, (colW - box.width) / 2)
+                paintMath(box, x: x, y: colY, into: &glyphs, rules: &rules)
+                if dm.label != nil || true {
+                    let num = "(\(eqNo))"
+                    place(num, x: colLeft(col) + colW - width(of: num, size: fontSize, measurer: measurer), y: colY, size: fontSize, measurer: measurer, role: .latinRoman, into: &glyphs)
                 }
-                colY -= 4
+                colY -= box.depth + 8
             case .references(let refs):
                 ensure(lineH * 2)
                 colY -= lineH
-                place("参考文献", x: colLeft(col), y: colY, size: fontSize, measurer: measurer, into: &glyphs)
+                place("参考文献", x: colLeft(col), y: colY, size: fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
                 colY -= 4
                 for (idx, ref) in refs.enumerated() {
                     let label = "\(idx + 1). "
-                    let items = buildItems(ref, size: fontSize * 0.9, measurer: measurer, indent: false)
+                    let items = buildItems(ref, size: fontSize * 0.9, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                     let solved = Breaker.solve(items, lineWidth: colW - fontSize * 2)
                     let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
                     for (bi, br) in breaks.enumerated() {
@@ -222,11 +281,16 @@ public enum Typesetter {
                         if bi == 0 {
                             place(label, x: colLeft(col), y: colY, size: fontSize * 0.9, measurer: measurer, into: &glyphs)
                         }
-                        placeLine(items, br, x: colLeft(col) + fontSize * 2, y: colY, width: colW - fontSize * 2, size: fontSize * 0.9, measurer: measurer, into: &glyphs)
+                        placeLine(items, br, x: colLeft(col) + fontSize * 2, y: colY, width: colW - fontSize * 2, size: fontSize * 0.9, measurer: measurer, into: &glyphs, rules: &rules)
                     }
                 }
                 colY -= 6
-            case .table(let rows):
+            case .table(let table):
+                tblNo += 1
+                var capY = colY
+                placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY)
+                colY = capY
+                let rows = table.rows
                 let rowH = lineH
                 let tableH = Double(rows.count) * rowH + 4
                 if colY - tableH < colBottom() { newColumn() }
@@ -236,11 +300,96 @@ public enum Typesetter {
                 for row in rows {
                     colY -= rowH
                     for (ci, cell) in row.enumerated() {
-                        let items = buildItems(cell, size: fontSize * 0.95, measurer: measurer, indent: false)
+                        let items = buildItems(cell, size: fontSize * 0.95, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                         let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
-                        placeLine(items, br, x: colLeft(col) + Double(ci) * cellW, y: colY, width: cellW, size: fontSize * 0.95, measurer: measurer, into: &glyphs)
+                        placeLine(items, br, x: colLeft(col) + Double(ci) * cellW, y: colY, width: cellW, size: fontSize * 0.95, measurer: measurer, into: &glyphs, rules: &rules)
                     }
                     rules.append(PlacedRule(x1: colLeft(col), y: colY - 2, x2: colLeft(col) + colW))
+                }
+                colY -= 6
+            case .theorem(let kind, let body, _):
+                if kind != .proof { thmNo += 1 }
+                let head: String = {
+                    switch kind {
+                    case .theorem: return "定理\(thmNo)　"
+                    case .lemma: return "補題\(thmNo)　"
+                    case .definition: return "定義\(thmNo)　"
+                    case .proof: return "証明　"
+                    }
+                }()
+                ensure(lineH * 2)
+                colY -= 4
+                var inlines: [Inline] = [.text(head)]
+                inlines.append(contentsOf: body)
+                if kind == .proof { inlines.append(.text(" □")) }
+                let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: false)
+                let solved = Breaker.solve(items, lineWidth: colW)
+                let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
+                for br in breaks {
+                    ensure(lineH)
+                    colY -= lineH
+                    placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules)
+                }
+                colY -= 6
+            case .listing(let listing):
+                if !listing.caption.japanese.isEmpty {
+                    var capY = colY
+                    placeCaption(listing.caption, prefix: "", y: &capY)
+                    colY = capY
+                }
+                let mono = fontSize * 0.85
+                let lh = mono * 1.35
+                for line in listing.lines {
+                    ensure(lh)
+                    colY -= lh
+                    let spans = listing.highlight ? Highlight.spans(line, lang: listing.lang) : [Highlight.Span(text: line, color: nil)]
+                    var x = colLeft(col)
+                    for span in spans {
+                        for s in span.text.unicodeScalars {
+                            let adv = fonts?.advance(of: s, size: mono, role: .mono) ?? measurer.advance(of: s, size: mono)
+                            glyphs.append(PlacedGlyph(text: String(s), x: x, y: colY, size: mono, ruby: false, role: .mono, color: span.color))
+                            x += adv
+                        }
+                    }
+                }
+                if !listing.caption.english.isEmpty {
+                    var capY = colY
+                    placeCaption(Caption(japanese: [], english: listing.caption.english), prefix: "", y: &capY)
+                    colY = capY
+                }
+                colY -= 6
+            case .algorithm(let alg):
+                algNo += 1
+                var capY = colY
+                placeCaption(alg.caption, prefix: "Alg. \(algNo)　", y: &capY)
+                colY = capY
+                let size = fontSize * 0.9
+                if !alg.input.isEmpty {
+                    ensure(lineH)
+                    colY -= lineH
+                    place("Input: \(alg.input)", x: colLeft(col), y: colY, size: size, measurer: measurer, role: .latinRoman, into: &glyphs)
+                }
+                if !alg.output.isEmpty {
+                    ensure(lineH)
+                    colY -= lineH
+                    place("Output: \(alg.output)", x: colLeft(col), y: colY, size: size, measurer: measurer, role: .latinRoman, into: &glyphs)
+                }
+                for (n, line) in alg.lines.enumerated() {
+                    ensure(lineH)
+                    colY -= lineH
+                    let trimmed = line.trimmingCharacters(in: .whitespaces)
+                    var indent = 0.0
+                    if trimmed.hasPrefix("if") || trimmed.hasPrefix("for") || trimmed.hasPrefix("while") { indent = 0 }
+                    if line.hasPrefix("  ") { indent = size * 1.5 }
+                    place("\(n + 1): ", x: colLeft(col), y: colY, size: size, measurer: measurer, role: .latinRoman, into: &glyphs)
+                    var x = colLeft(col) + size * 2 + indent
+                    let tokens = trimmed.split(separator: " ", omittingEmptySubsequences: false)
+                    for (ti, tok) in tokens.enumerated() {
+                        let word = String(tok)
+                        let key = ["for", "if", "while", "each", "return"].contains(word.replacingOccurrences(of: ":", with: ""))
+                        place(word, x: x, y: colY, size: size, measurer: measurer, role: key ? .latinBold : .latinRoman, into: &glyphs)
+                        x += width(of: word, size: size, measurer: measurer) + (ti + 1 < tokens.count ? size * 0.3 : 0)
+                    }
                 }
                 colY -= 6
             }
@@ -248,7 +397,7 @@ public enum Typesetter {
 
         // 脚注と英文脚注はページ下部。学会見本では英文は左段下。
         let noteY = bottom + 4
-        if let et = ms.title.englishTitle {
+        if !ms.title.isJournal, let et = ms.title.englishTitle {
             let ruleY = noteY + Double(ms.title.englishAuthors.count + 1) * 12 + 6
             rules.append(PlacedRule(x1: left, y: ruleY, x2: left + colW * 0.85))
             var ny = ruleY - 12
@@ -307,11 +456,18 @@ public enum Typesetter {
         text.unicodeScalars.reduce(0) { $0 + measurer.advance(of: $1, size: size) }
     }
 
-    static func place(_ text: String, x: Double, y: Double, size: Double, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph]) {
+    static func place(_ text: String, x: Double, y: Double, size: Double, measurer: TextMeasuring, role: FontRole = .jpSerif, into glyphs: inout [PlacedGlyph]) {
         var cx = x
         for s in text.unicodeScalars {
-            glyphs.append(PlacedGlyph(text: String(s), x: cx, y: y, size: size, ruby: false))
-            cx += measurer.advance(of: s, size: size)
+            let r: FontRole = Classes.isWaji(Classes.classify(s)) ? (role == .jpSans ? .jpSans : .jpSerif) : (role == .jpSerif || role == .jpSans ? .latinRoman : role)
+            let adv: Double
+            if let fonts = measurer as? FontSetMeasurer {
+                adv = fonts.advance(of: s, size: size, role: r)
+            } else {
+                adv = measurer.advance(of: s, size: size)
+            }
+            glyphs.append(PlacedGlyph(text: String(s), x: cx, y: y, size: size, ruby: false, role: r))
+            cx += adv
         }
     }
 
@@ -322,13 +478,18 @@ public enum Typesetter {
             case .ruby(let b, let r, _): return b + "《" + r.replacingOccurrences(of: "|", with: "") + "》"
             case .kenten(let t): return t
             case .noteMark(let id): return id
-            case .math(let s): return MathRender.linear(s)
+            case .math(let s): return s
             case .citation(let id): return "[" + id + "]"
+            case .xref(let id): return id
             }
         }.joined()
     }
 
     public static func buildItems(_ inlines: [Inline], size: Double, measurer: TextMeasuring, indent: Bool) -> [BoxItem] {
+        buildItems(inlines, size: size, measurer: measurer, fonts: measurer as? FontSetMeasurer, constants: MathTableLoader.fallback(), indent: indent)
+    }
+
+    static func buildItems(_ inlines: [Inline], size: Double, measurer: TextMeasuring, fonts: FontSetMeasurer?, constants: MathConstants, indent: Bool) -> [BoxItem] {
         var items: [BoxItem] = []
         if indent {
             items.append(BoxItem(kind: .box, width: size, glyph: GlyphRun(text: "", size: size, offsetEm: 0, ruby: nil, rubySize: 0, rubySpan: 0, kenten: false, note: false, rise: 0)))
@@ -450,15 +611,28 @@ public enum Typesetter {
                     addScalar(s, ruby: nil, kenten: false, note: true, rubySize: size * 0.6)
                 }
             case .math(let src):
-                for run in MathRender.runs(src) {
-                    for s in run.text.unicodeScalars {
-                        addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0, glyphSize: run.size * size, rise: run.rise * size)
+                items.append(BoxItem(kind: .penalty, penalty: 10000))
+                if let fonts {
+                    let box = MathLayout.box(src, style: .text, size: size, fonts: fonts, constants: constants)
+                    var glyph = GlyphRun(text: " ", size: size, offsetEm: 0, ruby: nil, rubySize: 0, rubySpan: 0, kenten: false, note: false, rise: 0)
+                    glyph.math = box
+                    glyph.role = .math
+                    items.append(BoxItem(kind: .box, width: box.width, glyph: glyph, height: box.height, depth: box.depth))
+                } else {
+                    for s in src.unicodeScalars {
+                        addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
                     }
                 }
+                prevClass = .western
             case .citation(let id):
                 items.append(BoxItem(kind: .penalty, penalty: 10000))
                 for s in ("[" + id + "]").unicodeScalars {
                     addScalar(s, ruby: nil, kenten: false, note: true, rubySize: size * 0.6)
+                }
+            case .xref(let id):
+                items.append(BoxItem(kind: .penalty, penalty: 10000))
+                for s in id.unicodeScalars {
+                    addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
                 }
             }
         }
@@ -467,7 +641,7 @@ public enum Typesetter {
         return items
     }
 
-    static func placeLine(_ items: [BoxItem], _ br: LineBreak, x: Double, y: Double, width: Double, size: Double, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph]) {
+    static func placeLine(_ items: [BoxItem], _ br: LineBreak, x: Double, y: Double, width: Double, size: Double, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule]) {
         guard br.end >= br.start, br.start < items.count else { return }
         var natural = 0.0
         var stretch = 0.0
@@ -488,12 +662,16 @@ public enum Typesetter {
                 var g = it.width
                 if ratio >= 0 { g += ratio * it.stretch } else { g += ratio * it.shrink }
                 cx += g
+            } else if it.kind == .box, let g = it.glyph, g.math != nil {
+                paintMath(g.math!, x: cx, y: y, into: &glyphs, rules: &rules)
+                cx += it.width
             } else if it.kind == .box, let g = it.glyph, !g.text.isEmpty {
                 let gx = cx + g.offsetEm * size
+                let role: FontRole = Classes.isWaji(Classes.classify(g.text.unicodeScalars.first ?? " ")) ? .jpSerif : .latinRoman
                 if g.note {
-                    glyphs.append(PlacedGlyph(text: g.text, x: gx, y: y + size * 0.35, size: size * 0.6, ruby: false))
+                    glyphs.append(PlacedGlyph(text: g.text, x: gx, y: y + size * 0.35, size: size * 0.6, ruby: false, role: role))
                 } else {
-                    glyphs.append(PlacedGlyph(text: g.text, x: gx, y: y + g.rise, size: g.size, ruby: false))
+                    glyphs.append(PlacedGlyph(text: g.text, x: gx, y: y + g.rise, size: g.size, ruby: false, role: g.role == .jpSerif ? role : g.role))
                 }
                 if let ruby = g.ruby, !ruby.isEmpty {
                     let rsize = g.rubySize
@@ -534,54 +712,180 @@ public enum Typesetter {
             }
         }
     }
-}
 
-enum MathRender {
-    struct Run {
-        var text: String
-        var size: Double
-        var rise: Double
-    }
-
-    static func linear(_ src: String) -> String {
-        runs(src).map(\.text).joined()
-    }
-
-    static func runs(_ src: String) -> [Run] {
-        var s = src
-        let map: [(String, String)] = [
-            ("\\alpha", "α"), ("\\beta", "β"), ("\\gamma", "γ"),
-            ("\\times", "×"), ("\\cdot", "⋅"), ("\\leq", "≤"), ("\\geq", "≥"),
-            ("\\sum", "Σ"), ("\\int", "∫"),
-        ]
-        for (a, b) in map { s = s.replacingOccurrences(of: a, with: b) }
-        var out: [Run] = []
-        var buf = ""
-        let chars = Array(s)
-        var i = 0
-        func flush() {
-            if !buf.isEmpty { out.append(Run(text: buf, size: 1, rise: 0)); buf = "" }
-        }
-        while i < chars.count {
-            if chars[i] == "^" || chars[i] == "_" {
-                flush()
-                let superFlag = chars[i] == "^"
-                i += 1
-                var piece = ""
-                if i < chars.count, chars[i] == "{" {
-                    i += 1
-                    while i < chars.count, chars[i] != "}" { piece.append(chars[i]); i += 1 }
-                    if i < chars.count { i += 1 }
-                } else if i < chars.count {
-                    piece.append(chars[i]); i += 1
-                }
-                out.append(Run(text: piece, size: 0.7, rise: superFlag ? 0.45 : -0.2))
-                continue
+    static func paintMath(_ box: MathBox, x: Double, y: Double, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule]) {
+        for d in box.draws {
+            switch d.kind {
+            case .glyph(let text, let role, let size):
+                glyphs.append(PlacedGlyph(text: text, x: x + d.x, y: y + d.y, size: size, ruby: false, role: role))
+            case .rule(let width, let thickness):
+                rules.append(PlacedRule(x1: x + d.x, y: y + d.y, x2: x + d.x + width, y2: y + d.y, thickness: thickness))
+            case .line(let x2, let y2, let thickness, let dashed):
+                rules.append(PlacedRule(x1: x + d.x, y: y + d.y, x2: x + x2, y2: y + y2, thickness: thickness, dashed: dashed))
             }
-            buf.append(chars[i])
-            i += 1
+        }
+    }
+
+    static func placeJournalFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, measurer: TextMeasuring, fonts: FontSetMeasurer?, into glyphs: inout [PlacedGlyph]) -> Double {
+        var y = startY
+        if let t = title.title {
+            y -= options.titleSize
+            let w = width(of: t, size: options.titleSize, measurer: measurer)
+            place(t, x: left + max(0, (right - left - w) / 2), y: y, size: options.titleSize, measurer: measurer, role: .jpSans, into: &glyphs)
+            y -= 12
+        }
+        if !title.authors.isEmpty {
+            y -= options.authorSize
+            placeAuthorRow(title.authors, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
+            y -= 8
+        }
+        if !title.affiliations.isEmpty {
+            y -= options.authorSize
+            placeAuthorRow(title.affiliations, y: y, size: options.authorSize * 0.95, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
+            y -= 10
+        }
+        if let abs = title.abstract {
+            y = placeWrapped("概要：" + abs, x: left + 16, width: right - left - 32, y: y, size: options.fontSize * 0.95, lineH: options.fontSize * 1.45, measurer: measurer, into: &glyphs)
+            y -= 6
+        }
+        if let kw = title.keywords {
+            y -= options.fontSize
+            place("キーワード：" + kw, x: left + 20, y: y, size: options.fontSize * 0.95, measurer: measurer, into: &glyphs)
+            y -= 16
+        }
+        if let t = title.englishTitle {
+            y -= options.authorSize + 2
+            let w = width(of: t, size: options.authorSize + 2, measurer: measurer)
+            place(t, x: left + max(0, (right - left - w) / 2), y: y, size: options.authorSize + 2, measurer: measurer, role: .latinBold, into: &glyphs)
+            y -= 10
+        }
+        if !title.englishAuthors.isEmpty {
+            y -= options.noteSize + 2
+            placeAuthorRow(title.englishAuthors, y: y, size: options.noteSize + 1, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
+            y -= 10
+        }
+        if let abs = title.abstractEn {
+            y = placeWrapped("Abstract: " + abs, x: left + 16, width: right - left - 32, y: y, size: options.noteSize + 1, lineH: (options.noteSize + 1) * 1.35, measurer: measurer, into: &glyphs)
+            y -= 6
+        }
+        if let kw = title.keywordsEn {
+            y -= options.noteSize + 1
+            place("Keywords: " + kw, x: left + 20, y: y, size: options.noteSize + 1, measurer: measurer, role: .latinRoman, into: &glyphs)
+            y -= 16
+        }
+        _ = fonts
+        return y - 8
+    }
+
+    static func placeWrapped(_ text: String, x: Double, width: Double, y startY: Double, size: Double, lineH: Double, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph]) -> Double {
+        var y = startY
+        var line = ""
+        var lineW = 0.0
+        func flush() {
+            if line.isEmpty { return }
+            y -= lineH
+            place(line, x: x, y: y, size: size, measurer: measurer, into: &glyphs)
+            line = ""
+            lineW = 0
+        }
+        for ch in text {
+            let w = widthOfChar(ch, size: size, measurer: measurer)
+            if lineW + w > width, !line.isEmpty { flush() }
+            line.append(ch)
+            lineW += w
         }
         flush()
+        return y
+    }
+
+    static func widthOfChar(_ ch: Character, size: Double, measurer: TextMeasuring) -> Double {
+        ch.unicodeScalars.reduce(0) { $0 + measurer.advance(of: $1, size: size) }
+    }
+
+    static func resolveRefs(_ ms: Manuscript) -> Manuscript {
+        var map: [String: String] = [:]
+        var eq = 0, fig = 0, tbl = 0, alg = 0, thm = 0
+        var blocks = ms.blocks
+        for block in blocks {
+            switch block {
+            case .displayMath(let dm):
+                eq += 1
+                if let label = dm.label { map[label] = "式(\(eq))" }
+            case .figure(let f):
+                fig += 1
+                if let label = f.label { map[label] = "図\(fig)" }
+            case .table(let t):
+                tbl += 1
+                if let label = t.label { map[label] = "表\(tbl)" }
+            case .algorithm:
+                alg += 1
+            case .theorem(let kind, _, let label):
+                if kind != .proof {
+                    thm += 1
+                    if let label { map[label] = kind == .lemma ? "補題\(thm)" : (kind == .definition ? "定義\(thm)" : "定理\(thm)") }
+                }
+            default: break
+            }
+        }
+        _ = alg
+        func rewrite(_ inlines: [Inline]) -> [Inline] {
+            inlines.map { inline in
+                if case .xref(let id) = inline {
+                    return .text(map[id] ?? id)
+                }
+                return inline
+            }
+        }
+        blocks = blocks.map { block in
+            switch block {
+            case .paragraph(let i): return .paragraph(rewrite(i))
+            case .theorem(let k, let b, let l): return .theorem(kind: k, body: rewrite(b), label: l)
+            default: return block
+            }
+        }
+        return Manuscript(setup: ms.setup, title: ms.title, blocks: blocks, footnotes: ms.footnotes)
+    }
+}
+
+enum Highlight {
+    struct Span { var text: String; var color: (Double, Double, Double)? }
+    static let keywords: Set<String> = ["func", "let", "var", "if", "else", "for", "while", "return", "in", "switch", "case", "import", "struct", "enum", "class", "true", "false", "nil"]
+
+    static func spans(_ line: String, lang: String) -> [Span] {
+        _ = lang
+        var out: [Span] = []
+        var cur = ""
+        var i = line.startIndex
+        func flush(_ color: (Double, Double, Double)?) {
+            if !cur.isEmpty { out.append(Span(text: cur, color: color)); cur = "" }
+        }
+        while i < line.endIndex {
+            let c = line[i]
+            if c == "\"" {
+                flush(nil)
+                var s = "\""
+                i = line.index(after: i)
+                while i < line.endIndex {
+                    s.append(line[i])
+                    if line[i] == "\"" { i = line.index(after: i); break }
+                    i = line.index(after: i)
+                }
+                out.append(Span(text: s, color: (0.1, 0.45, 0.2)))
+                continue
+            }
+            if c.isLetter || c == "_" {
+                flush(nil)
+                var w = ""
+                while i < line.endIndex, line[i].isLetter || line[i].isNumber || line[i] == "_" {
+                    w.append(line[i]); i = line.index(after: i)
+                }
+                out.append(Span(text: w, color: keywords.contains(w) ? (0.15, 0.2, 0.65) : nil))
+                continue
+            }
+            cur.append(c)
+            i = line.index(after: i)
+        }
+        flush(nil)
         return out
     }
 }

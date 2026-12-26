@@ -6,6 +6,35 @@ public enum ImageMetrics {
         guard let url = resolve(path), let data = try? Data(contentsOf: url) else { return nil }
         if let png = pngSize(data) { return png }
         if let jpeg = jpegSize(data) { return jpeg }
+        if data.starts(with: [0x25, 0x50, 0x44, 0x46]) { return pdfSize(path) }
+        return nil
+    }
+
+    public static func isPDF(_ path: String) -> Bool {
+        path.lowercased().hasSuffix(".pdf")
+    }
+
+    static func pdfSize(_ path: String) -> (width: Int, height: Int)? {
+        guard let url = resolve(path) else { return nil }
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/pdfinfo")
+        proc.arguments = [url.path]
+        let out = Pipe()
+        proc.standardOutput = out
+        proc.standardError = Pipe()
+        do {
+            try proc.run()
+            proc.waitUntilExit()
+        } catch { return nil }
+        let text = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        for line in text.split(separator: "\n") where line.contains("Page size:") {
+            let parts = line.split(separator: " ")
+            // Page size: 231.87 x 123.33 pts
+            if let xi = parts.firstIndex(of: "x"), xi > 0, xi + 1 < parts.count,
+               let w = Double(parts[xi - 1]), let h = Double(parts[xi + 1]) {
+                return (Int(w.rounded()), Int(h.rounded()))
+            }
+        }
         return nil
     }
 

@@ -1,27 +1,37 @@
-用紙 A4
-段 2
-上余白 30mm
-下余白 25mm
-左余白 20mm
-右余白 20mm
-段間 7mm
-
-表題 図と数式と参考文献
-著者 氏名†
-所属 所属†
-英文表題 Figures, formulas, and references
-英文著者 † Name, Affiliation
+paper: A4
+columns: 2
+margin-top: 30mm
+margin-bottom: 25mm
+margin-left: 20mm
+margin-right: 20mm
+column-gap: 7mm
+title: 図と数式と参考文献
+author: 氏名†
+affiliation: 所属†
+title-en: Figures, formulas, and references
+author-en: † Name, Affiliation
+abstract: 紙面の例を図と式で示す。
+abstract-en: A figure and a formula illustrate the page.
+keywords: 組版, 数式
+keywords-en: typesetting, mathematics
 
 # 本文
 
-紙面《しめん》の例を図に示す。[1]
+紙面《しめん》の例を図に示す。[1] 変位は $x(t)=A\mathrm{e}^{-\gamma t}\cos\omega t$ と置く。[@eq:gamma]
 
-図 examples/figure.png 図1 紙面の例
+$$
+\gamma=\frac{1}{t}\ln\frac{A}{x(t)}
+$$ {#eq:gamma}
 
-数式 E = mc^2
+::: figure
+path: examples/figure.png
+caption: 紙面の例
+caption-en: An example page
+:::
 
 行中の式は $a^2+b^2=c^2$ と書く。
 
-参考文献
+## 参考文献
+
 1. Knuth, D. E. and Plass, M. F. Breaking paragraphs into lines. 1981.
 2. W3C. Requirements for Japanese Text Layout.

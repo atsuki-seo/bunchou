@@ -16,6 +16,14 @@ public struct TitleBlock: Sendable {
     public var affiliations: [String] = []
     public var englishTitle: String?
     public var englishAuthors: [String] = []
+    public var abstract: String?
+    public var abstractEn: String?
+    public var keywords: String?
+    public var keywordsEn: String?
+
+    public var isJournal: Bool {
+        abstract != nil || abstractEn != nil || keywords != nil || keywordsEn != nil
+    }
 }
 
 public enum Inline: Sendable {
@@ -25,6 +33,7 @@ public enum Inline: Sendable {
     case noteMark(String)
     case math(String)
     case citation(String)
+    case xref(String)
 }
 
 public enum RubyKind: Sendable {
@@ -36,14 +45,58 @@ public struct Footnote: Sendable {
     public var inlines: [Inline]
 }
 
+public struct Caption: Sendable {
+    public var japanese: [Inline]
+    public var english: [Inline]
+}
+
+public enum TheoremKind: String, Sendable {
+    case theorem, lemma, definition, proof
+}
+
+public struct ListingBlock: Sendable {
+    public var lang: String
+    public var caption: Caption
+    public var highlight: Bool
+    public var lines: [String]
+}
+
+public struct AlgorithmBlock: Sendable {
+    public var caption: Caption
+    public var input: String
+    public var output: String
+    public var lines: [String]
+}
+
+public struct FigureBlock: Sendable {
+    public var path: String
+    public var caption: Caption
+    public var label: String?
+    public var span: Bool
+}
+
+public struct TableBlock: Sendable {
+    public var rows: [[[Inline]]]
+    public var caption: Caption
+    public var label: String?
+}
+
+public struct DisplayMath: Sendable {
+    public var source: String
+    public var label: String?
+}
+
 public enum Block: Sendable {
-    case heading(String)
+    case heading(level: Int, text: String)
     case paragraph([Inline])
-    case table(rows: [[[Inline]]])
+    case table(TableBlock)
     case columnBreak
-    case figure(path: String, caption: [Inline])
-    case displayMath(String)
+    case figure(FigureBlock)
+    case displayMath(DisplayMath)
     case references([[Inline]])
+    case theorem(kind: TheoremKind, body: [Inline], label: String?)
+    case listing(ListingBlock)
+    case algorithm(AlgorithmBlock)
 }
 
 public struct Manuscript: Sendable {
@@ -58,4 +111,14 @@ public enum ParseError: Error, CustomStringConvertible {
     public var description: String {
         switch self { case .message(let s): return s }
     }
+}
+
+public enum FontRole: String, Sendable, CaseIterable {
+    case jpSerif
+    case jpSans
+    case latinRoman
+    case latinItalic
+    case latinBold
+    case math
+    case mono
 }

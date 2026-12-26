@@ -3,6 +3,7 @@
 output/
 *.pdf
 !docs/**
+!examples/**/*.pdf
 .DS_Store
 fonts/*.otf
 !fonts/LICENSE-OFL.txt

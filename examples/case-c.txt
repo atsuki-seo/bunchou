@@ -1,19 +1,18 @@
-用紙 A4
-段 2
-上余白 30mm
-下余白 25mm
-左余白 20mm
-右余白 20mm
-段間 7mm
-
-表題 IPSJ 全国大会論文フォーマット（タイトル）
-著者 氏名†
-著者 氏名‡
-所属 所属†
-所属 所属‡
-英文表題 IPSJ National Convention Paper Format (Title)
-英文著者 † Name, Affiliation
-英文著者 ‡ Name, Affiliation
+paper: A4
+columns: 2
+margin-top: 30mm
+margin-bottom: 25mm
+margin-left: 20mm
+margin-right: 20mm
+column-gap: 7mm
+title: IPSJ 全国大会論文フォーマット（タイトル）
+author: 氏名†
+author: 氏名‡
+affiliation: 所属†
+affiliation: 所属‡
+title-en: IPSJ National Convention Paper Format (Title)
+author-en: † Name, Affiliation
+author-en: ‡ Name, Affiliation
 
 # 組版
 

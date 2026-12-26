@@ -64,13 +64,3 @@ public final class FontMeasurer: TextMeasuring, @unchecked Sendable {
     }
 }
 
-public enum FontLocator {
-    public static func serifJP() -> String? {
-        let candidates = [
-            "fonts/NotoSerifJP-Regular.otf",
-            FileManager.default.currentDirectoryPath + "/fonts/NotoSerifJP-Regular.otf",
-            "/home/atsuki/Projects/bunchou/fonts/NotoSerifJP-Regular.otf",
-        ]
-        return candidates.first { FileManager.default.fileExists(atPath: $0) }
-    }
-}

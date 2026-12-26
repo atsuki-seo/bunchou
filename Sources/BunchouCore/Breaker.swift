@@ -7,8 +7,10 @@ public struct BoxItem: Sendable {
     public var penalty: Double = 0
     public var flagged = false
     public var glyph: GlyphRun?
+    public var height: Double = 0
+    public var depth: Double = 0
 
-    public init(kind: Kind, width: Double = 0, stretch: Double = 0, shrink: Double = 0, penalty: Double = 0, flagged: Bool = false, glyph: GlyphRun? = nil) {
+    public init(kind: Kind, width: Double = 0, stretch: Double = 0, shrink: Double = 0, penalty: Double = 0, flagged: Bool = false, glyph: GlyphRun? = nil, height: Double = 0, depth: Double = 0) {
         self.kind = kind
         self.width = width
         self.stretch = stretch
@@ -16,6 +18,8 @@ public struct BoxItem: Sendable {
         self.penalty = penalty
         self.flagged = flagged
         self.glyph = glyph
+        self.height = height
+        self.depth = depth
     }
 }
 
@@ -29,6 +33,9 @@ public struct GlyphRun: Sendable {
     public var kenten: Bool
     public var note: Bool
     public var rise: Double
+    public var role: FontRole = .jpSerif
+    public var color: (Double, Double, Double)? = nil
+    public var math: MathBox? = nil
 }
 
 public struct LineBreak: Sendable {

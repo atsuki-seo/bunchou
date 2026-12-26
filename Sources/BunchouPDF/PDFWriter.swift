@@ -3,19 +3,24 @@ import Foundation
 
 public enum PDFWriter {
     public static func write(_ layout: LayoutResult, fontPath: String, to url: URL) throws {
-        let used = collectScalars(layout)
+        guard let set = FontLocator.defaultSet(japanese: fontPath) else {
+            throw ParseError.message("フォントセットを作れない")
+        }
+        try write(layout, fonts: set, to: url)
+    }
+
+    public static func write(_ layout: LayoutResult, fonts: FontSet, to url: URL) throws {
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("bunchou-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: work) }
-        let subsetURL = work.appendingPathComponent("subset.otf")
-        let mapURL = work.appendingPathComponent("map.json")
-        try subsetFont(fontPath: fontPath, scalars: used, outFont: subsetURL, outMap: mapURL)
-        let fontData = try Data(contentsOf: subsetURL)
-        let map = try loadMap(mapURL)
 
         var objects: [Data] = []
         func add(_ s: String) -> Int {
             objects.append(Data(s.utf8))
+            return objects.count
+        }
+        func addRaw(_ d: Data) -> Int {
+            objects.append(d)
             return objects.count
         }
         func addStream(dict: String, data: Data) -> Int {
@@ -30,77 +35,153 @@ public enum PDFWriter {
         _ = add("<< /Type /Catalog /Pages 2 0 R >>")
         _ = add("<< /Type /Pages /Kids [] /Count 0 >>")
 
-        var cidForScalar: [UInt32: Int] = [:]
-        var widthForCID: [Int: Int] = [0: 1000]
-        for s in used {
-            if let e = map[s.value] {
-                cidForScalar[s.value] = e.cid
-                widthForCID[e.cid] = e.w
+        var used: [FontRole: [UInt32: Unicode.Scalar]] = [:]
+        for p in layout.pages {
+            for g in p.glyphs {
+                for s in g.text.unicodeScalars {
+                    used[g.role, default: [:]][s.value] = s
+                }
             }
         }
 
-        let toUnicode = makeToUnicode(cidForScalar)
-        let toUniId = addStream(dict: "", data: Data(toUnicode.utf8))
-        let fontFileId = addStream(dict: "/Subtype /OpenType", data: fontData)
-
-        let wEntries = widthForCID.keys.sorted().map { "\($0) [\(widthForCID[$0]!)]" }.joined(separator: " ")
-        let descriptorId = add("""
-        << /Type /FontDescriptor /FontName /BCDEFG+NotoSerifJP-Regular /Flags 4 \
-        /FontBBox [-100 -200 1100 900] /ItalicAngle 0 /Ascent 880 /Descent -120 \
-        /CapHeight 700 /StemV 80 /FontFile3 \(fontFileId) 0 R >>
-        """)
-        let cidId = add("""
-        << /Type /Font /Subtype /CIDFontType0 /BaseFont /BCDEFG+NotoSerifJP-Regular \
-        /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> \
-        /FontDescriptor \(descriptorId) 0 R /DW 1000 /W [\(wEntries)] >>
-        """)
-        let fontId = add("""
-        << /Type /Font /Subtype /Type0 /BaseFont /BCDEFG+NotoSerifJP-Regular \
-        /Encoding /Identity-H /DescendantFonts [\(cidId) 0 R] /ToUnicode \(toUniId) 0 R >>
-        """)
+        struct EmbeddedFont {
+            var fontId: Int
+            var cidForScalar: [UInt32: Int]
+        }
+        var embedded: [FontRole: EmbeddedFont] = [:]
+        var fontIndex = 1
+        for role in FontRole.allCases {
+            guard let path = fonts.path(role) else { continue }
+            let scalars = (used[role] ?? [:]).keys.sorted().compactMap { used[role]?[$0] }
+            if scalars.isEmpty && role != .jpSerif { continue }
+            let subsetURL = work.appendingPathComponent("subset-\(role.rawValue).otf")
+            let mapURL = work.appendingPathComponent("map-\(role.rawValue).json")
+            try subsetFont(fontPath: path, scalars: scalars.isEmpty ? [Unicode.Scalar(0x20)!] : scalars, outFont: subsetURL, outMap: mapURL)
+            let fontData = try Data(contentsOf: subsetURL)
+            let loaded = try loadMap(mapURL)
+            var cidForScalar: [UInt32: Int] = [:]
+            var widthForCID: [Int: Int] = [0: 1000]
+            for s in scalars {
+                if let e = loaded.map[s.value] {
+                    cidForScalar[s.value] = e.cid
+                    widthForCID[e.cid] = e.w
+                }
+            }
+            let toUnicode = makeToUnicode(cidForScalar)
+            let toUniId = addStream(dict: "", data: Data(toUnicode.utf8))
+            let tag = String(format: "F%05d", fontIndex)
+            fontIndex += 1
+            let fontFileId: Int
+            let subtype: String
+            if loaded.kind == "ttf" {
+                fontFileId = addStream(dict: "/Length1 \(fontData.count)", data: fontData)
+                subtype = "CIDFontType2"
+            } else {
+                fontFileId = addStream(dict: "/Subtype /OpenType", data: fontData)
+                subtype = "CIDFontType0"
+            }
+            let wEntries = widthForCID.keys.sorted().map { "\($0) [\(widthForCID[$0]!)]" }.joined(separator: " ")
+            let descriptorId = add("""
+            << /Type /FontDescriptor /FontName /\(tag)+\(role.rawValue) /Flags 4 \
+            /FontBBox [-200 -300 1200 1000] /ItalicAngle 0 /Ascent 880 /Descent -200 \
+            /CapHeight 700 /StemV 80 /\(loaded.kind == "ttf" ? "FontFile2" : "FontFile3") \(fontFileId) 0 R >>
+            """)
+            let cidExtra = loaded.kind == "ttf" ? "/CIDToGIDMap /Identity" : ""
+            let cidId = add("""
+            << /Type /Font /Subtype /\(subtype) /BaseFont /\(tag)+\(role.rawValue) \
+            /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> \
+            /FontDescriptor \(descriptorId) 0 R /DW 1000 /W [\(wEntries)] \(cidExtra) >>
+            """)
+            let fontId = add("""
+            << /Type /Font /Subtype /Type0 /BaseFont /\(tag)+\(role.rawValue) \
+            /Encoding /Identity-H /DescendantFonts [\(cidId) 0 R] /ToUnicode \(toUniId) 0 R >>
+            """)
+            embedded[role] = EmbeddedFont(fontId: fontId, cidForScalar: cidForScalar)
+        }
 
         var pageIds: [Int] = []
         var imageXObject: [String: (id: Int, w: Int, h: Int)] = [:]
+        var formXObject: [String: Int] = [:]
         for page in layout.pages {
             var xobjects: [String] = []
             var content = ""
             for (ii, im) in page.images.enumerated() {
-                if imageXObject[im.path] == nil, let prepared = try prepareImage(im.path, work: work) {
-                    let filter = prepared.jpeg ? " /Filter /DCTDecode" : ""
-                    let imgId = addStream(
-                        dict: "/Type /XObject /Subtype /Image /Width \(prepared.w) /Height \(prepared.h) /ColorSpace /DeviceRGB /BitsPerComponent 8\(filter)",
-                        data: prepared.data
-                    )
-                    imageXObject[im.path] = (imgId, prepared.w, prepared.h)
-                }
-                if let xo = imageXObject[im.path] {
-                    let name = "Im\(ii + 1)"
-                    xobjects.append("/\(name) \(xo.id) 0 R")
-                    content += String(format: "q %.2f 0 0 %.2f %.2f %.2f cm /%@ Do Q\n", im.width, im.height, im.x, im.y, name)
+                if im.pdf {
+                    if formXObject[im.path] == nil {
+                        if let formId = try embedForm(path: im.path, work: work, objects: &objects) {
+                            formXObject[im.path] = formId
+                        }
+                    }
+                    if let id = formXObject[im.path] {
+                        let name = "Fm\(ii + 1)"
+                        xobjects.append("/\(name) \(id) 0 R")
+                        if let px = ImageMetrics.pixels(of: im.path) {
+                            let sx = im.width / Double(max(px.width, 1))
+                            let sy = im.height / Double(max(px.height, 1))
+                            content += String(format: "q %.4f 0 0 %.4f %.2f %.2f cm /%@ Do Q\n", sx, sy, im.x, im.y, name)
+                        } else {
+                            content += String(format: "q 1 0 0 1 %.2f %.2f cm /%@ Do Q\n", im.x, im.y, name)
+                        }
+                    }
                 } else {
-                    content += String(format: "0.6 w %.2f %.2f %.2f %.2f re S\n", im.x, im.y, im.width, im.height)
+                    if imageXObject[im.path] == nil, let prepared = try prepareImage(im.path, work: work) {
+                        let filter = prepared.jpeg ? " /Filter /DCTDecode" : ""
+                        let imgId = addStream(
+                            dict: "/Type /XObject /Subtype /Image /Width \(prepared.w) /Height \(prepared.h) /ColorSpace /DeviceRGB /BitsPerComponent 8\(filter)",
+                            data: prepared.data
+                        )
+                        imageXObject[im.path] = (imgId, prepared.w, prepared.h)
+                    }
+                    if let xo = imageXObject[im.path] {
+                        let name = "Im\(ii + 1)"
+                        xobjects.append("/\(name) \(xo.id) 0 R")
+                        content += String(format: "q %.2f 0 0 %.2f %.2f %.2f cm /%@ Do Q\n", im.width, im.height, im.x, im.y, name)
+                    } else {
+                        content += String(format: "0.6 w %.2f %.2f %.2f %.2f re S\n", im.x, im.y, im.width, im.height)
+                    }
                 }
             }
             content += "BT\n"
+            var currentFont = ""
+            var currentSize = -1.0
             for g in page.glyphs {
                 guard let scalar = g.text.unicodeScalars.first else { continue }
-                let cid = cidForScalar[scalar.value] ?? 0
+                let role = embedded[g.role] != nil ? g.role : .jpSerif
+                guard let font = embedded[role] ?? embedded[.jpSerif] else { continue }
+                let cid = font.cidForScalar[scalar.value] ?? 0
                 if g.invisible {
                     content += "3 Tr\n"
                 } else {
                     content += "0 Tr\n"
                 }
-                content += String(format: "/F1 %.2f Tf\n1 0 0 1 %.2f %.2f Tm\n<%04X> Tj\n", max(g.size, 1), g.x, g.y, cid)
+                if let c = g.color {
+                    content += String(format: "%.3f %.3f %.3f rg\n", c.0, c.1, c.2)
+                } else {
+                    content += "0 0 0 rg\n"
+                }
+                let fontName = "F\(role.rawValue)"
+                if fontName != currentFont || abs(g.size - currentSize) > 0.01 {
+                    content += String(format: "/%@ %.2f Tf\n", fontName, max(g.size, 1))
+                    currentFont = fontName
+                    currentSize = g.size
+                }
+                content += String(format: "1 0 0 1 %.2f %.2f Tm\n<%04X> Tj\n", g.x, g.y, cid)
             }
-            content += "ET\n0 Tr\n"
+            content += "ET\n0 Tr\n0 0 0 RG\n"
             for r in page.rules {
-                content += String(format: "0.6 w\n%.2f %.2f m %.2f %.2f l S\n", r.x1, r.y, r.x2, r.y)
+                if r.dashed { content += "[1.5 1.2] 0 d\n" } else { content += "[] 0 d\n" }
+                let y2 = r.y2 ?? r.y
+                content += String(format: "%.2f w\n%.2f %.2f m %.2f %.2f l S\n", r.thickness, r.x1, r.y, r.x2, y2)
             }
             let contentId = addStream(dict: "", data: Data(content.utf8))
+            var fontDict = ""
+            for (role, font) in embedded {
+                fontDict += "/F\(role.rawValue) \(font.fontId) 0 R "
+            }
             let xoDict = xobjects.isEmpty ? "" : "/XObject << \(xobjects.joined(separator: " ")) >>"
             let pageId = add("""
             << /Type /Page /Parent 2 0 R /MediaBox [0 0 \(fmt(layout.pageWidth)) \(fmt(layout.pageHeight))] \
-            /Resources << /Font << /F1 \(fontId) 0 R >> \(xoDict) >> /Contents \(contentId) 0 R >>
+            /Resources << /Font << \(fontDict) >> \(xoDict) >> /Contents \(contentId) 0 R >>
             """)
             pageIds.append(pageId)
         }
@@ -130,19 +211,9 @@ public enum PDFWriter {
 
     static func fmt(_ v: Double) -> String { String(format: "%.2f", v) }
 
-    static func collectScalars(_ layout: LayoutResult) -> [Unicode.Scalar] {
-        var set: [UInt32: Unicode.Scalar] = [:]
-        for p in layout.pages {
-            for g in p.glyphs {
-                for s in g.text.unicodeScalars { set[s.value] = s }
-            }
-        }
-        return set.keys.sorted().compactMap { set[$0] }
-    }
-
     static func subsetFont(fontPath: String, scalars: [Unicode.Scalar], outFont: URL, outMap: URL) throws {
         let unicodes = scalars.map { String(format: "U+%04X", $0.value) }.joined(separator: ",")
-        let script = helperPath()
+        let script = helperPath("tools/subset_map.py")
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
         proc.arguments = [script, fontPath, unicodes.isEmpty ? "U+0020" : unicodes, outFont.path, outMap.path]
@@ -157,27 +228,32 @@ public enum PDFWriter {
         }
     }
 
-    static func helperPath() -> String {
+    static func helperPath(_ rel: String) -> String {
+        let name = (rel as NSString).lastPathComponent
         let candidates = [
-            "tools/subset_map.py",
-            FileManager.default.currentDirectoryPath + "/tools/subset_map.py",
-            "/home/atsuki/Projects/bunchou/tools/subset_map.py",
+            rel,
+            FileManager.default.currentDirectoryPath + "/" + rel,
+            "/home/atsuki/Projects/bunchou/" + rel,
+            "/home/atsuki/Projects/bunchou/tools/" + name,
         ]
         return candidates.first { FileManager.default.fileExists(atPath: $0) } ?? candidates[0]
     }
 
     struct MapEntry { var cid: Int; var w: Int }
+    struct LoadedMap { var kind: String; var map: [UInt32: MapEntry] }
 
-    static func loadMap(_ url: URL) throws -> [UInt32: MapEntry] {
+    static func loadMap(_ url: URL) throws -> LoadedMap {
         let data = try Data(contentsOf: url)
-        let raw = try JSONSerialization.jsonObject(with: data) as? [String: [String: Int]] ?? [:]
+        let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+        let kind = obj["kind"] as? String ?? "cff"
+        let raw = obj["map"] as? [String: [String: Int]] ?? [:]
         var out: [UInt32: MapEntry] = [:]
         for (k, v) in raw {
             if let uni = UInt32(k), let cid = v["cid"], let w = v["w"] {
                 out[uni] = MapEntry(cid: cid, w: w)
             }
         }
-        return out
+        return LoadedMap(kind: kind, map: out)
     }
 
     static func makeToUnicode(_ map: [UInt32: Int]) -> String {
@@ -220,11 +296,7 @@ public enum PDFWriter {
         }
         let jpg = work.appendingPathComponent(UUID().uuidString + ".jpg")
         let meta = work.appendingPathComponent(UUID().uuidString + ".json")
-        let script = [
-            "tools/image_jpeg.py",
-            FileManager.default.currentDirectoryPath + "/tools/image_jpeg.py",
-            "/home/atsuki/Projects/bunchou/tools/image_jpeg.py",
-        ].first { FileManager.default.fileExists(atPath: $0) } ?? "tools/image_jpeg.py"
+        let script = helperPath("tools/image_jpeg.py")
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
         proc.arguments = [script, resolved, jpg.path, meta.path]
@@ -243,6 +315,89 @@ public enum PDFWriter {
         }
         guard let data = try? Data(contentsOf: jpg) else { return nil }
         return PreparedImage(data: data, w: w, h: h, jpeg: true)
+    }
+
+    static func embedForm(path: String, work: URL, objects: inout [Data]) throws -> Int? {
+        func add(_ s: String) -> Int {
+            objects.append(Data(s.utf8))
+            return objects.count
+        }
+        func addStream(_ dict: String, _ data: Data) -> Int {
+            var d = Data()
+            d.append(Data("<< \(dict) /Length \(data.count) >>\nstream\n".utf8))
+            d.append(data)
+            d.append(Data("\nendstream".utf8))
+            objects.append(d)
+            return objects.count
+        }
+        let resolved: String
+        if FileManager.default.fileExists(atPath: path) {
+            resolved = path
+        } else {
+            let alt = FileManager.default.currentDirectoryPath + "/" + path
+            guard FileManager.default.fileExists(atPath: alt) else { return nil }
+            resolved = alt
+        }
+        let metaURL = work.appendingPathComponent(UUID().uuidString + "-form.json")
+        let formWork = work.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: formWork, withIntermediateDirectories: true)
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+        proc.arguments = [helperPath("tools/pdf_form.py"), resolved, metaURL.path, formWork.path]
+        try proc.run()
+        proc.waitUntilExit()
+        guard let raw = try? Data(contentsOf: metaURL),
+              let obj = try? JSONSerialization.jsonObject(with: raw) as? [String: Any],
+              (obj["ok"] as? Bool) == true,
+              let bbox = obj["bbox"] as? [Double], bbox.count == 4,
+              let contentPath = obj["content"] as? String,
+              let content = try? Data(contentsOf: URL(fileURLWithPath: contentPath))
+        else { return nil }
+
+        let dumped = obj["objects"] as? [[String: Any]] ?? []
+        var pending: [(old: Int, dict: String, stream: Data?)] = []
+        for item in dumped {
+            guard let oid = item["id"] as? Int, let dict = item["dict"] as? String else { continue }
+            var stream: Data? = nil
+            if let sp = item["stream"] as? String {
+                stream = try? Data(contentsOf: URL(fileURLWithPath: sp))
+            }
+            pending.append((oid, dict, stream))
+        }
+        var reserved: [Int: Int] = [:]
+        for p in pending {
+            reserved[p.old] = add("<< >>")
+        }
+        func remap(_ dict: String) -> String {
+            var s = dict
+            for old in reserved.keys.sorted(by: >) {
+                let pattern = "(?<![0-9])\(old) 0 R"
+                s = s.replacingOccurrences(of: pattern, with: "\(reserved[old]!) 0 R", options: .regularExpression)
+            }
+            return s
+        }
+        for p in pending {
+            let dict = remap(p.dict)
+            let newId = reserved[p.old]!
+            if let stream = p.stream {
+                var inner = dict.trimmingCharacters(in: .whitespacesAndNewlines)
+                if inner.hasPrefix("<<") { inner = String(inner.dropFirst(2)) }
+                if inner.hasSuffix(">>") { inner = String(inner.dropLast(2)) }
+                var d = Data()
+                d.append(Data("<< \(inner) /Length \(stream.count) >>\nstream\n".utf8))
+                d.append(stream)
+                d.append(Data("\nendstream".utf8))
+                objects[newId - 1] = d
+            } else {
+                objects[newId - 1] = Data(dict.utf8)
+            }
+        }
+        var resources = (obj["resourcesInline"] as? String) ?? "<< >>"
+        resources = remap(resources)
+        return addStream(
+            "/Type /XObject /Subtype /Form /BBox [\(bbox.map { String(format: "%.2f", $0) }.joined(separator: " "))] /Resources \(resources)",
+            content
+        )
     }
 
     static func utf16Hex(_ scalar: UInt32) -> String {
