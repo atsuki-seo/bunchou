@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+output/
+*.pdf
+!docs/**
+.DS_Store
+fonts/*.otf
+!fonts/LICENSE-OFL.txt

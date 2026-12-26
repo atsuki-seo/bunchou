@@ -1,0 +1,76 @@
+import BunchouCore
+import BunchouPDF
+import Foundation
+
+func err(_ s: String) {
+    FileHandle.standardError.write(Data(s.utf8))
+}
+
+func usage() -> Never {
+    err("""
+    使い方: bunchou 原稿.txt [-o 出力.pdf] [--paper A4] [--columns 2]
+           [--margin-top 30mm] [--margin-bottom 25mm]
+           [--margin-left 20mm] [--margin-right 20mm] [--column-gap 7mm]
+           [--font フォント.otf]
+
+    """)
+    exit(2)
+}
+
+var args = Array(CommandLine.arguments.dropFirst())
+if args.isEmpty { usage() }
+var input: String?
+var output = "output.pdf"
+var options = LayoutOptions()
+var fontPath = FontLocator.serifJP()
+
+var i = 0
+while i < args.count {
+    let a = args[i]
+    func next() -> String {
+        i += 1
+        guard i < args.count else { usage() }
+        return args[i]
+    }
+    switch a {
+    case "-o", "--output": output = next()
+    case "--paper": options.paper = next()
+    case "--columns": options.columns = Int(next())
+    case "--margin-top": options.marginTopMM = parseMM(next())
+    case "--margin-bottom": options.marginBottomMM = parseMM(next())
+    case "--margin-left": options.marginLeftMM = parseMM(next())
+    case "--margin-right": options.marginRightMM = parseMM(next())
+    case "--column-gap": options.columnGapMM = parseMM(next())
+    case "--font": fontPath = next()
+    case "-h", "--help": usage()
+    default:
+        if a.hasPrefix("-") { usage() }
+        input = a
+    }
+    i += 1
+}
+
+guard let input else { usage() }
+guard let fontPath else {
+    err("フォントが見つからない。fonts/NotoSerifJP-Regular.otf を置くか --font を指定する。\n")
+    exit(1)
+}
+
+do {
+    let source = try String(contentsOfFile: input, encoding: .utf8)
+    let manuscript = try Parser.parse(source)
+    guard let measurer = FontMeasurer(path: fontPath) else {
+        err("フォントを開けない: \(fontPath)\n")
+        exit(1)
+    }
+    let layout = Typesetter.layout(manuscript, measurer: measurer, options: options)
+    try PDFWriter.write(layout, fontPath: fontPath, to: URL(fileURLWithPath: output))
+    print(output)
+} catch {
+    err("\(error)\n")
+    exit(1)
+}
+
+func parseMM(_ s: String) -> Double {
+    Double(s.replacingOccurrences(of: "mm", with: "")) ?? 0
+}
