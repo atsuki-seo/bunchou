@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Check a Bunchou paper PDF against the paper-typesetting acceptance list."""
 import subprocess
 import sys
 from pathlib import Path

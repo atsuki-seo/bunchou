@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Observe a Bunchou paper PDF for missing glyphs, shifted boxes, and split floats.
-
-The check fails when a string is merely present. It reads coordinates, CID 0,
-and whether a caption stays with its table or figure.
-"""
 from __future__ import annotations
 
 import argparse
@@ -180,7 +175,6 @@ def observe_paper(pdf: Path, rows: list[dict]) -> None:
           f"f={None if label_f is None else (round(label_f['xMin'],1), round(label_f['yMin'],1))} g={None if label_g is None else (round(label_g['xMin'],1), round(label_g['yMin'],1))} alpha={label_alpha}",
           rows)
 
-    # Display fraction: numerator above denominator, stacked span larger than one text line.
     ones = [w for w in words if w["text"] == "1" and 90 < w["xMin"] < 180 and 380 < w["yMin"] < 430]
     dens = [w for w in words if w["text"] == "𝑡" and 90 < w["xMin"] < 180 and 390 < w["yMin"] < 440]
     if ones and dens:

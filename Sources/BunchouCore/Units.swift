@@ -1,8 +1,7 @@
-/// 判断単位。試作の比較対象。
 public enum DecisionUnit: String, Sendable {
     case character
     case scalar
-    case shapedCluster
+    case combiningCluster
 }
 
 public enum UnitProbe {
@@ -13,8 +12,7 @@ public enum UnitProbe {
             return text.map { String($0) }
         case .scalar:
             return text.unicodeScalars.map { String($0) }
-        case .shapedCluster:
-            // シェイピング後のクラスタは、ここではスカラー列に ZWJ・結合文字・異体字セレクタを直前へ付ける。
+        case .combiningCluster:
             var out: [String] = []
             var current = ""
             for s in text.unicodeScalars {
@@ -34,7 +32,6 @@ public enum UnitProbe {
                 }
             }
             if !current.isEmpty { out.append(current) }
-            // ZWJ の直後は同じクラスタへ入れる
             var merged: [String] = []
             var i = 0
             while i < out.count {

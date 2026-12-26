@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""PNG/JPEG を読み、PDF 用の JPEG か生 RGB を書く。"""
 import json
 import struct
 import subprocess
@@ -40,7 +39,6 @@ if data[:3] == b"\xff\xd8\xff":
     sys.exit(0)
 
 if data[:8] != b"\x89PNG\r\n\x1a\n":
-    # Ghostscript に任せる
     subprocess.check_call([
         "gs", "-dSAFER", "-dBATCH", "-dNOPAUSE",
         "-sDEVICE=jpeg", "-dJPEGQ=85",
@@ -49,7 +47,6 @@ if data[:8] != b"\x89PNG\r\n\x1a\n":
     write_meta(True, width=0, height=0, format="jpeg")
     sys.exit(0)
 
-# PNG decode (8bit RGB/RGBA, non-interlaced)
 pos = 8
 w = h = bit = color = 0
 idat = b""

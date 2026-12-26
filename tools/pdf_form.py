@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Extract a PDF page as a Form XObject plus dependent objects."""
 import json
 import re
 import subprocess
@@ -40,10 +39,6 @@ def split_stream(obj: bytes):
         body = body[:-2]
     elif body.endswith(b"\n") or body.endswith(b"\r"):
         body = body[:-1]
-    length_m = re.search(rb"/Length\s+(\d+)\s+0\s+R", dict_part)
-    if length_m:
-        # keep body as written; uncompressed rewrite uses direct streams mostly
-        pass
     if b"/FlateDecode" in dict_part:
         body = zlib.decompress(body)
         dict_part = re.sub(rb"/Filter\s*/FlateDecode", b"", dict_part)
@@ -114,7 +109,6 @@ def main() -> None:
     else:
         rm = re.search(rb"/Resources\s*<<", page)
         if rm:
-            # inline resources: collect refs inside the resource dict
             start = page.find(b"<<", rm.start())
             depth = 0
             i = start
@@ -146,7 +140,6 @@ def main() -> None:
     for cid in contents:
         d, s = split_stream(objects[cid])
         content_bytes += (s or b"") + b"\n"
-        # content streams may reference nothing else
     content_path = work_path / "content.bin"
     content_path.write_bytes(content_bytes)
 

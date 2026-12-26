@@ -247,15 +247,17 @@ enum MathLayout {
             width = max(width, sb.width)
             depth = -y + sb.depth
         }
-        // recenter nucleus if limits wider
-        if width > nucleus.width {
-            let dx = (width - nucleus.width) / 2
-            draws = draws.enumerated().map { i, d in
-                if i < nucleus.draws.count { return MathDraw(kind: d.kind, x: d.x + dx, y: d.y) }
-                return d
-            }
-        }
+        draws = recenterNucleus(draws, nucleusDrawCount: nucleus.draws.count, nucleusWidth: nucleus.width, boxWidth: width)
         return MathBox(width: width, height: height, depth: depth, italic: 0, draws: draws)
+    }
+
+    static func recenterNucleus(_ draws: [MathDraw], nucleusDrawCount: Int, nucleusWidth: Double, boxWidth: Double) -> [MathDraw] {
+        guard boxWidth > nucleusWidth else { return draws }
+        let dx = (boxWidth - nucleusWidth) / 2
+        return draws.enumerated().map { i, d in
+            if i < nucleusDrawCount { return MathDraw(kind: d.kind, x: d.x + dx, y: d.y) }
+            return d
+        }
     }
 
     static func layoutFrac(num: [Noad], den: [Noad], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -393,29 +395,13 @@ enum MathLayout {
                     case "u": y2 = y + rowH
                     default: break
                     }
-                    // shorten so the arrow does not run through the object
-                    let dx = x2 - x1
-                    let dy = y2 - y1
-                    let len = max(hypot(dx, dy), 0.1)
-                    let pad = size * 0.9
-                    let sx = x1 + dx / len * pad
-                    let sy = y1 + dy / len * pad
-                    let ex = x2 - dx / len * pad
-                    let ey = y2 - dy / len * pad
-                    draws.append(MathDraw(kind: .line(x2: ex, y2: ey, thickness: 0.6, dashed: arrow.dashed), x: sx, y: sy))
-                    // arrow head
-                    let ah = size * 0.28
-                    let ux = dx / len
-                    let uy = dy / len
-                    draws.append(MathDraw(kind: .line(x2: ex - ux * ah - uy * ah * 0.5, y2: ey - uy * ah + ux * ah * 0.5, thickness: 0.6, dashed: false), x: ex, y: ey))
-                    draws.append(MathDraw(kind: .line(x2: ex - ux * ah + uy * ah * 0.5, y2: ey - uy * ah - ux * ah * 0.5, thickness: 0.6, dashed: false), x: ex, y: ey))
-                    if arrow.hook == "twoheads" {
-                        draws.append(MathDraw(kind: .line(x2: ex - ux * ah * 1.6 - uy * ah * 0.5, y2: ey - uy * ah * 1.6 + ux * ah * 0.5, thickness: 0.6, dashed: false), x: ex - ux * ah * 0.6, y: ey - uy * ah * 0.6))
-                    }
+                    let shaft = shortenedArrow(x1: x1, y1: y1, x2: x2, y2: y2, pad: size * 0.9)
+                    draws.append(MathDraw(kind: .line(x2: shaft.ex, y2: shaft.ey, thickness: 0.6, dashed: arrow.dashed), x: shaft.sx, y: shaft.sy))
+                    draws.append(contentsOf: arrowHead(shaft: shaft, size: size, twoHeads: arrow.hook == "twoheads"))
                     if !arrow.label.isEmpty {
                         let lb = layout(arrow.label, style: .script, size: size, fonts: fonts, constants: constants)
-                        let mx = (sx + ex) / 2 - lb.width / 2 + (arrow.swap ? -size * 0.4 : size * 0.15)
-                        let my = (sy + ey) / 2 + (arrow.swap ? -size * 0.7 : size * 0.25)
+                        let mx = (shaft.sx + shaft.ex) / 2 - lb.width / 2 + (arrow.swap ? -size * 0.4 : size * 0.15)
+                        let my = (shaft.sy + shaft.ey) / 2 + (arrow.swap ? -size * 0.7 : size * 0.25)
                         draws.append(contentsOf: lb.draws.map { MathDraw(kind: $0.kind, x: $0.x + mx, y: $0.y + my) })
                     }
                 }
@@ -425,6 +411,43 @@ enum MathLayout {
         let width = colW.reduce(0, +)
         let height = Double(max(rows - 1, 0)) * rowH + size
         return MathBox(width: width, height: height, depth: size * 0.4, italic: 0, draws: draws)
+    }
+
+    struct ArrowShaft {
+        var sx: Double
+        var sy: Double
+        var ex: Double
+        var ey: Double
+        var ux: Double
+        var uy: Double
+    }
+
+    static func shortenedArrow(x1: Double, y1: Double, x2: Double, y2: Double, pad: Double) -> ArrowShaft {
+        let dx = x2 - x1
+        let dy = y2 - y1
+        let len = max(hypot(dx, dy), 0.1)
+        let ux = dx / len
+        let uy = dy / len
+        return ArrowShaft(
+            sx: x1 + ux * pad,
+            sy: y1 + uy * pad,
+            ex: x2 - ux * pad,
+            ey: y2 - uy * pad,
+            ux: ux,
+            uy: uy
+        )
+    }
+
+    static func arrowHead(shaft: ArrowShaft, size: Double, twoHeads: Bool) -> [MathDraw] {
+        let ah = size * 0.28
+        var draws = [
+            MathDraw(kind: .line(x2: shaft.ex - shaft.ux * ah - shaft.uy * ah * 0.5, y2: shaft.ey - shaft.uy * ah + shaft.ux * ah * 0.5, thickness: 0.6, dashed: false), x: shaft.ex, y: shaft.ey),
+            MathDraw(kind: .line(x2: shaft.ex - shaft.ux * ah + shaft.uy * ah * 0.5, y2: shaft.ey - shaft.uy * ah - shaft.ux * ah * 0.5, thickness: 0.6, dashed: false), x: shaft.ex, y: shaft.ey),
+        ]
+        if twoHeads {
+            draws.append(MathDraw(kind: .line(x2: shaft.ex - shaft.ux * ah * 1.6 - shaft.uy * ah * 0.5, y2: shaft.ey - shaft.uy * ah * 1.6 + shaft.ux * ah * 0.5, thickness: 0.6, dashed: false), x: shaft.ex - shaft.ux * ah * 0.6, y: shaft.ey - shaft.uy * ah * 0.6))
+        }
+        return draws
     }
 
     static func hpack(_ boxes: [MathBox], classes: [MathClass], size: Double) -> MathBox {

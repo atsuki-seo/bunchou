@@ -1,23 +1,23 @@
 /// JLREQ 付録 B の文字クラス。空きの正本は付録のクラス対。
-public enum CharClass: Int, Sendable {
-    case open = 1          // cl-01 始め括弧類
-    case close = 2         // cl-02 終わり括弧類
-    case hyphen = 3        // cl-03 ハイフン類
-    case divide = 4        // cl-04 区切り約物
-    case middle = 5        // cl-05 中点類
-    case period = 6        // cl-06 句点類
-    case comma = 7         // cl-07 読点類
-    case inseparable = 8   // cl-08 分離禁止文字
-    case iteration = 9     // cl-09 繰返し記号
-    case prolonged = 10    // cl-10 長音記号
-    case smallKana = 11    // cl-11 小書きの仮名
-    case prefixed = 12     // cl-12 前置省略記号
-    case postfixed = 13    // cl-13 後置省略記号
-    case hiragana = 15     // cl-15
-    case katakana = 16     // cl-16
-    case ideograph = 19    // cl-19
-    case western = 27      // cl-27
-    case space = 0
+public enum CharClass: Sendable {
+    case open
+    case close
+    case hyphen
+    case divide
+    case middle
+    case period
+    case comma
+    case inseparable
+    case iteration
+    case prolonged
+    case smallKana
+    case prefixed
+    case postfixed
+    case hiragana
+    case katakana
+    case ideograph
+    case western
+    case space
 }
 
 public enum Classes {
@@ -104,6 +104,8 @@ public enum Spacing {
 
     /// JLREQ 付録のクラス対。値は em。JisCore の9クラスとの差は docs に記録する。
     public static func glue(_ a: CharClass, _ b: CharClass) -> GlueSpec? {
+        let halfEm = 0.5
+        let quarterEm = 0.25
         func br(_ w: Double) -> GlueSpec { GlueSpec(width: w, stretch: 0, shrink: w, kind: .bracket) }
         func md(_ w: Double) -> GlueSpec { GlueSpec(width: w, stretch: 0, shrink: w, kind: .middle) }
         func fx(_ w: Double) -> GlueSpec { GlueSpec(width: w, stretch: 0, shrink: 0, kind: .fixed) }
@@ -114,33 +116,31 @@ public enum Spacing {
             return waou
         }
 
-        // 始め括弧の前は二分、後ろはベタ
-        if b == .open && a != .open { return br(0.5) }
-        if a == .open { return b == .middle ? md(0.25) : nil }
+        if b == .open && a != .open { return br(halfEm) }
+        if a == .open { return b == .middle ? md(quarterEm) : nil }
 
-        // 終わり括弧・読点の後ろは二分、前はベタ
         if a == .close || a == .comma {
             if b == .close || b == .comma || b == .period { return nil }
-            if b == .middle { return md(0.25) }
-            if b == .open { return br(0.5) }
-            return br(0.5)
+            if b == .middle { return md(quarterEm) }
+            if b == .open { return br(halfEm) }
+            return br(halfEm)
         }
 
         if a == .middle {
-            if b == .middle { return md(0.5) }
-            return md(0.25)
+            if b == .middle { return md(halfEm) }
+            return md(quarterEm)
         }
-        if b == .middle { return md(0.25) }
+        if b == .middle { return md(quarterEm) }
 
         if a == .period {
             if b == .close || b == .period || b == .comma { return nil }
-            if b == .middle { return GlueSpec(width: 0.75, stretch: 0, shrink: 0.25, kind: .middle) }
-            return fx(0.5)
+            if b == .middle { return GlueSpec(width: halfEm + quarterEm, stretch: 0, shrink: quarterEm, kind: .middle) }
+            return fx(halfEm)
         }
 
         if a == .divide {
-            if b == .middle { return GlueSpec(width: 0.75, stretch: 0, shrink: 0.25, kind: .middle) }
-            if Classes.isWaji(b) || b == .western { return fx(0.5) }
+            if b == .middle { return GlueSpec(width: halfEm + quarterEm, stretch: 0, shrink: quarterEm, kind: .middle) }
+            if Classes.isWaji(b) || b == .western { return fx(halfEm) }
         }
 
         if Classes.isWaji(a) && Classes.isWaji(b) { return kanji }
@@ -149,15 +149,23 @@ public enum Spacing {
 
     public static func breakPenalty(prev: CharClass, next: CharClass, nextScalar: Unicode.Scalar) -> Double {
         var p = 0.0
-        // 行頭禁則
+        if forbidsLineStart(next) || nextScalar == "ー" || nextScalar == "々" {
+            p = max(p, next == .smallKana ? 150 : Breaker.infinity)
+        }
+        if forbidsLineEnd(prev) { p = max(p, Breaker.infinity) }
+        return p
+    }
+
+    static func forbidsLineStart(_ next: CharClass) -> Bool {
         switch next {
         case .close, .period, .comma, .middle, .divide, .hyphen, .iteration, .prolonged, .smallKana:
-            p = max(p, next == .smallKana ? 150 : 10000)
-        default: break
+            return true
+        default:
+            return false
         }
-        if nextScalar == "ー" || nextScalar == "々" { p = max(p, 10000) }
-        // 行末禁則
-        if prev == .open { p = max(p, 10000) }
-        return p
+    }
+
+    static func forbidsLineEnd(_ prev: CharClass) -> Bool {
+        prev == .open
     }
 }

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Dump OpenType MATH constants, italic correction, and variants as JSON."""
 import json
 import sys
 from fontTools.ttLib import TTFont

@@ -122,7 +122,10 @@ final class RecordedPara: TextMeasuring, @unchecked Sendable {
     func position(_ utf16: Int) -> Double {
         if utf16 >= start + text.utf16.count { return total }
         if let p = positions[String(utf16)] { return p }
-        // 合字などで位置が欠けているときは直前の位置
+        return nearestRecordedPosition(before: utf16)
+    }
+
+    func nearestRecordedPosition(before utf16: Int) -> Double {
         var k = utf16 - 1
         while k >= start {
             if let p = positions[String(k)] { return p }

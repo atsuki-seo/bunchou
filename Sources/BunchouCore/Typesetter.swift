@@ -116,26 +116,7 @@ public enum Typesetter {
         if ms.title.isJournal {
             y = placeJournalFront(ms.title, y: y, left: left, right: right, options: options, measurer: measurer, fonts: fonts, into: &glyphs)
         } else {
-            // 全国大会の表題。項目が揃っていれば出す。
-            if let t = ms.title.title {
-                let size = options.titleSize
-                let w = width(of: t, size: size, measurer: measurer)
-                let x = left + max(0, (right - left - w) / 2)
-                y -= size
-                place(t, x: x, y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
-                y -= 10
-            }
-            if !ms.title.authors.isEmpty {
-                y -= options.authorSize + 4
-                placeAuthorRow(ms.title.authors, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-            }
-            if !ms.title.affiliations.isEmpty {
-                y -= options.authorSize + 4
-                placeAuthorRow(ms.title.affiliations, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-            }
-            if ms.title.title != nil || !ms.title.authors.isEmpty {
-                y -= 55
-            }
+            y = placeTaikaiFront(ms.title, y: y, left: left, right: right, options: options, measurer: measurer, into: &glyphs)
         }
 
         let bodyTop = y
@@ -392,7 +373,6 @@ public enum Typesetter {
             }
         }
 
-        // 脚注と英文脚注はページ下部。学会見本では英文は左段下。
         let noteY = bottom + 4
         if !ms.title.isJournal, let et = ms.title.englishTitle {
             let ruleY = noteY + Double(ms.title.englishAuthors.count + 1) * 12 + 6
@@ -436,7 +416,7 @@ public enum Typesetter {
         }
         let total = widths.reduce(0, +)
         var x = left + max(0, (right - left - total) / 2)
-        for (i, item) in items.enumerated() {
+        for item in items {
             let (n, m) = splitMark(item)
             place(n, x: x, y: y, size: size, measurer: measurer, into: &glyphs)
             x += width(of: n, size: size, measurer: measurer)
@@ -445,7 +425,6 @@ public enum Typesetter {
                 x += markSize
             }
             x += size
-            _ = i
         }
     }
 
@@ -509,12 +488,11 @@ public enum Typesetter {
             items.append(BoxItem(kind: .box, width: w, glyph: GlyphRun(text: String(s), size: drawSize, offsetEm: Classes.glyphOffsetEm(cls), ruby: ruby, rubySize: rubySize, rubySpan: rubySpan, kenten: kenten, note: note, rise: rise)))
             if let p = prevClass {
                 var pen = Spacing.breakPenalty(prev: p, next: cls, nextScalar: s)
-                // 欧文の単語の途中では行を分けない。空きとハイフンのあとだけ分ける。
-                if p == .western && cls == .western && s != "-" && s != "‐" {
-                    pen = max(pen, 10000)
+                if westernWordContinues(prev: p, next: cls, scalar: s) {
+                    pen = max(pen, Breaker.infinity)
                 }
                 if cls == .western && (s == "." || s == "," || s == ";" || s == ":") {
-                    pen = max(pen, 10000)
+                    pen = max(pen, Breaker.infinity)
                 }
                 if pen > 0 {
                     items.append(BoxItem(kind: .penalty, penalty: pen))
@@ -525,7 +503,6 @@ public enum Typesetter {
             prevClass = cls
         }
 
-        // ルビが親文字より長いときは、JIS X 4051 の 1:2:1 で親文字の前後と字間を空ける。
         func widenIfRubyLonger(_ ruby: String, rubySize: Double, baseCount: Int) {
             let rubyW = ruby.unicodeScalars.reduce(0.0) { $0 + measurer.advance(of: $1, size: rubySize) }
             var boxIdx: [Int] = []
@@ -539,16 +516,17 @@ public enum Typesetter {
             let baseW = boxIdx.reduce(0.0) { $0 + items[$1].width }
             let extra = rubyW - baseW
             guard extra > 0.01 else { return }
-            let unit = extra / Double(2 * baseCount)
-            items[boxIdx[0]].width += unit
+            let sideShare = extra / Double(2 * baseCount)
+            let innerShare = 2 * sideShare
+            items[boxIdx[0]].width += sideShare
             if var g = items[boxIdx[0]].glyph {
-                g.offsetEm += unit / size
+                g.offsetEm += sideShare / size
                 items[boxIdx[0]].glyph = g
             }
-            items[boxIdx[baseCount - 1]].width += unit
+            items[boxIdx[baseCount - 1]].width += sideShare
             if baseCount > 1 {
                 for k in stride(from: baseCount - 2, through: 0, by: -1) {
-                    items.insert(BoxItem(kind: .glue, width: 2 * unit, stretch: 0, shrink: 0), at: boxIdx[k] + 1)
+                    items.insert(BoxItem(kind: .glue, width: innerShare, stretch: 0, shrink: 0), at: boxIdx[k] + 1)
                 }
             }
         }
@@ -556,11 +534,8 @@ public enum Typesetter {
         for inline in inlines {
             switch inline {
             case .text(let t):
-                let scalars = Array(t.unicodeScalars)
-                for (i, s) in scalars.enumerated() {
+                for s in t.unicodeScalars {
                     addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
-                    // 合印の前では行を分けない: 次が note のときは処理しない
-                    _ = i
                 }
             case .ruby(let base, let ruby, let kind):
                 let rubySize = size / 2
@@ -571,12 +546,11 @@ public enum Typesetter {
                         widenIfRubyLonger(ruby, rubySize: rubySize, baseCount: 1)
                     }
                 case .group:
-                    // 一体。途中の改行ペナルティを置かない。ルビは先頭の親文字に一度だけ載せる。
                     let scalars = Array(base.unicodeScalars)
                     for (i, s) in scalars.enumerated() {
                         addScalar(s, ruby: i == 0 ? ruby : nil, kenten: false, note: false, rubySize: rubySize, rubySpan: i == 0 ? scalars.count : 0)
                         if i + 1 < scalars.count {
-                            items.append(BoxItem(kind: .penalty, penalty: 10000))
+                            items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
                         }
                     }
                     widenIfRubyLonger(ruby, rubySize: rubySize, baseCount: scalars.count)
@@ -585,13 +559,12 @@ public enum Typesetter {
                     let bases = Array(base)
                     let longRuby = parts.contains { $0.unicodeScalars.count >= 3 }
                     if longRuby {
-                        // JLREQ: どれかのルビが3字以上なら、熟語全体にグループルビとして載せる
                         let joined = parts.joined()
                         let scalars = Array(base.unicodeScalars)
                         for (i, s) in scalars.enumerated() {
                             addScalar(s, ruby: i == 0 ? joined : nil, kenten: false, note: false, rubySize: rubySize, rubySpan: i == 0 ? scalars.count : 0)
                             if i + 1 < scalars.count {
-                                items.append(BoxItem(kind: .penalty, penalty: 10000))
+                                items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
                             }
                         }
                         widenIfRubyLonger(joined, rubySize: rubySize, baseCount: scalars.count)
@@ -608,13 +581,12 @@ public enum Typesetter {
                     addScalar(s, ruby: nil, kenten: true, note: false, rubySize: size / 2)
                 }
             case .noteMark(let id):
-                // 合印の前では行を分けない
-                items.append(BoxItem(kind: .penalty, penalty: 10000))
+                items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
                 for s in id.unicodeScalars {
                     addScalar(s, ruby: nil, kenten: false, note: true, rubySize: size * 0.6)
                 }
             case .math(let src):
-                items.append(BoxItem(kind: .penalty, penalty: 10000))
+                items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
                 if let fonts {
                     let box = MathLayout.box(src, style: .text, size: size, fonts: fonts, constants: constants)
                     var glyph = GlyphRun(text: " ", size: size, offsetEm: 0, ruby: nil, rubySize: 0, rubySpan: 0, kenten: false, note: false, rise: 0)
@@ -628,12 +600,12 @@ public enum Typesetter {
                 }
                 prevClass = .western
             case .citation(let id):
-                items.append(BoxItem(kind: .penalty, penalty: 10000))
+                items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
                 for s in ("[" + id + "]").unicodeScalars {
                     addScalar(s, ruby: nil, kenten: false, note: true, rubySize: size * 0.6)
                 }
             case .xref(let id):
-                items.append(BoxItem(kind: .penalty, penalty: 10000))
+                items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
                 for s in id.unicodeScalars {
                     addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
                 }
@@ -642,6 +614,23 @@ public enum Typesetter {
         items.append(BoxItem(kind: .glue, width: 0, stretch: 10000, shrink: 0))
         items.append(BoxItem(kind: .penalty, penalty: -Breaker.infinity))
         return items
+    }
+
+    static func westernWordContinues(prev: CharClass, next: CharClass, scalar: Unicode.Scalar) -> Bool {
+        prev == .western && next == .western && scalar != "-" && scalar != "‐"
+    }
+
+    static func appendCopyableRuby(_ ruby: String, x: Double, y: Double, size: Double, into glyphs: inout [PlacedGlyph]) {
+        var ix = x
+        let step = 0.2
+        let copySize = size * 0.01
+        glyphs.append(PlacedGlyph(text: "《", x: ix, y: y, size: copySize, ruby: true, invisible: true))
+        ix += step
+        for rs in ruby.unicodeScalars where String(rs) != "|" {
+            glyphs.append(PlacedGlyph(text: String(rs), x: ix, y: y, size: copySize, ruby: true, invisible: true))
+            ix += step
+        }
+        glyphs.append(PlacedGlyph(text: "》", x: ix, y: y, size: copySize, ruby: true, invisible: true))
     }
 
     static func placeLine(_ items: [BoxItem], _ br: LineBreak, x: Double, y: Double, width: Double, size: Double, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule]) {
@@ -697,16 +686,7 @@ public enum Typesetter {
                         glyphs.append(PlacedGlyph(text: String(rs), x: rx, y: y + size * 0.92, size: rsize, ruby: true))
                         rx += measurer.advance(of: rs, size: rsize)
                     }
-                    // コピー文字列にルビを含める。見た目は上のルビ、抽出用に親文字の直後へ置く。
-                    var ix = cx + it.width
-                    let step = 0.2
-                    glyphs.append(PlacedGlyph(text: "《", x: ix, y: y, size: size * 0.01, ruby: true, invisible: true))
-                    ix += step
-                    for rs in ruby.unicodeScalars where String(rs) != "|" {
-                        glyphs.append(PlacedGlyph(text: String(rs), x: ix, y: y, size: size * 0.01, ruby: true, invisible: true))
-                        ix += step
-                    }
-                    glyphs.append(PlacedGlyph(text: "》", x: ix, y: y, size: size * 0.01, ruby: true, invisible: true))
+                    appendCopyableRuby(ruby, x: cx + it.width, y: y, size: size, into: &glyphs)
                 }
                 if g.kenten {
                     glyphs.append(PlacedGlyph(text: "•", x: cx + it.width / 2 - size * 0.15, y: y + size * 0.95, size: size / 2, ruby: true))
@@ -727,6 +707,30 @@ public enum Typesetter {
                 rules.append(PlacedRule(x1: x + d.x, y: y + d.y, x2: x + x2, y2: y + y2, thickness: thickness, dashed: dashed))
             }
         }
+    }
+
+    static func placeTaikaiFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph]) -> Double {
+        var y = startY
+        if let t = title.title {
+            let size = options.titleSize
+            let w = width(of: t, size: size, measurer: measurer)
+            let x = left + max(0, (right - left - w) / 2)
+            y -= size
+            place(t, x: x, y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
+            y -= 10
+        }
+        if !title.authors.isEmpty {
+            y -= options.authorSize + 4
+            placeAuthorRow(title.authors, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
+        }
+        if !title.affiliations.isEmpty {
+            y -= options.authorSize + 4
+            placeAuthorRow(title.affiliations, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
+        }
+        if title.title != nil || !title.authors.isEmpty {
+            y -= 55
+        }
+        return y
     }
 
     static func placeJournalFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, measurer: TextMeasuring, fonts: FontSetMeasurer?, into glyphs: inout [PlacedGlyph]) -> Double {
