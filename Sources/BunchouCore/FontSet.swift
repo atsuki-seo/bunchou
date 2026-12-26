@@ -79,7 +79,7 @@ public final class FontSetMeasurer: TextMeasuring, @unchecked Sendable {
     }
 
     public func advance(of scalar: Unicode.Scalar, size: Double) -> Double {
-        role(for: scalar) == .jpSerif || Classes.isWaji(Classes.classify(scalar))
+        Classes.usesJapaneseFont(scalar)
             ? fallback.advance(of: scalar, size: size)
             : measurer(.latinRoman).advance(of: scalar, size: size)
     }
@@ -93,6 +93,6 @@ public final class FontSetMeasurer: TextMeasuring, @unchecked Sendable {
     }
 
     public func role(for scalar: Unicode.Scalar) -> FontRole {
-        Classes.isWaji(Classes.classify(scalar)) ? .jpSerif : .latinRoman
+        Classes.usesJapaneseFont(scalar) ? .jpSerif : .latinRoman
     }
 }

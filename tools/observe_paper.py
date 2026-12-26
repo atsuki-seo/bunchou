@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""Observe a Bunchou paper PDF for missing glyphs, shifted boxes, and split floats.
+
+The check fails when a string is merely present. It reads coordinates, CID 0,
+and whether a caption stays with its table or figure.
+"""
+from __future__ import annotations
+
+import argparse
+import html.parser
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class BBoxParser(html.parser.HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.words: list[dict] = []
+        self.cur: dict | None = None
+        self.page = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        a = dict(attrs)
+        if tag == "page":
+            self.page += 1
+        if tag == "word":
+            self.cur = {
+                "page": self.page,
+                "xMin": float(a["xmin"] or 0),
+                "yMin": float(a["ymin"] or 0),
+                "xMax": float(a["xmax"] or 0),
+                "yMax": float(a["ymax"] or 0),
+                "text": "",
+            }
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "word" and self.cur is not None:
+            self.words.append(self.cur)
+            self.cur = None
+
+    def handle_data(self, data: str) -> None:
+        if self.cur is not None:
+            self.cur["text"] += data
+
+
+def run(cmd: list[str]) -> str:
+    return subprocess.check_output(cmd, text=True, stderr=subprocess.STDOUT)
+
+
+def words_of(pdf: Path) -> list[dict]:
+    parser = BBoxParser()
+    parser.feed(run(["pdftotext", "-bbox", str(pdf), "-"]))
+    return parser.words
+
+
+def find_word(words: list[dict], pred) -> dict | None:
+    for w in words:
+        if pred(w["text"]):
+            return w
+    return None
+
+
+def content_cid0(pdf: Path) -> list[tuple[str, str, str, str]]:
+    raw = pdf.read_bytes().decode("latin1")
+    font = size = x = y = None
+    missing: list[tuple[str, str, str, str]] = []
+    for m in re.finditer(
+        r"/(F\w+) ([\d.]+) Tf|1 0 0 1 ([\d.\-]+) ([\d.\-]+) Tm|<([0-9A-Fa-f]+)> Tj",
+        raw,
+    ):
+        if m.group(1):
+            font, size = m.group(1), m.group(2)
+        elif m.group(3):
+            x, y = m.group(3), m.group(4)
+        elif m.group(5) == "0000" and font and size and x and y:
+            missing.append((font, size, x, y))
+    return missing
+
+
+def render(pdf: Path, out_dir: Path, stem: str) -> list[Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pattern = str(out_dir / f"{stem}-%d.png")
+    subprocess.check_call(
+        ["gs", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=png16m", "-r150", f"-sOutputFile={pattern}", str(pdf)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return sorted(out_dir.glob(f"{stem}-*.png"))
+
+
+def check(name: str, ok: bool, detail: str, rows: list[dict]) -> None:
+    rows.append({"name": name, "ok": ok, "detail": detail})
+    print(("PASS" if ok else "FAIL"), name, detail)
+
+
+def observe_paper(pdf: Path, rows: list[dict]) -> None:
+    words = words_of(pdf)
+    text = run(["pdftotext", "-layout", str(pdf), "-"])
+    missing = content_cid0(pdf)
+    check("cid0", len(missing) == 0, f"count={len(missing)}", rows)
+
+    greek = any(ch in text for ch in "γαβωΓΔ") or any(ch in text for ch in "𝛾𝜔𝛼𝛽")
+    check("greek", greek, "gamma/omega/alpha/beta extractable", rows)
+    check("leq", "≤" in text or "≦" in text, "leq extractable", rows)
+    check("sum-int", ("∑" in text or "Σ" in text) and ("∫" in text), "sum and integral extractable", rows)
+
+    abstract = find_word(words, lambda t: t.startswith("概要"))
+    keywords = find_word(words, lambda t: t.startswith("キーワード"))
+    abstract_en = find_word(words, lambda t: t.startswith("Abstract"))
+    keywords_en = find_word(words, lambda t: t.startswith("Keywords"))
+    if abstract and keywords:
+        dx = abs(keywords["xMin"] - abstract["xMin"])
+        check("keyword-left", dx <= 0.6, f"dx={dx:.2f} abs={abstract['xMin']:.2f} kw={keywords['xMin']:.2f}", rows)
+        check("keyword-size", abs((keywords["yMax"] - keywords["yMin"]) - (abstract["yMax"] - abstract["yMin"])) <= 0.4,
+              f"abs_h={abstract['yMax']-abstract['yMin']:.2f} kw_h={keywords['yMax']-keywords['yMin']:.2f}", rows)
+    else:
+        check("keyword-left", False, "abstract or keywords missing", rows)
+    if abstract_en and keywords_en:
+        dx = abs(keywords_en["xMin"] - abstract_en["xMin"])
+        check("keyword-en-left", dx <= 0.6, f"dx={dx:.2f}", rows)
+
+    heading = find_word(words, lambda t: t == "方法")
+    body = find_word(words, lambda t: t.startswith("変位は"))
+    if heading and body:
+        gap = body["yMin"] - heading["yMax"]
+        check("heading-gap", 2.0 <= gap <= 16.0, f"gap={gap:.2f} heading_h={heading['yMax']-heading['yMin']:.2f}", rows)
+        check("heading-taller", (heading["yMax"] - heading["yMin"]) >= (body["yMax"] - body["yMin"]) - 0.2,
+              f"heading_h={heading['yMax']-heading['yMin']:.2f} body_h={body['yMax']-body['yMin']:.2f}", rows)
+
+    table_cap = find_word(words, lambda t: t.startswith("表1") or t == "表1")
+    table_cell = find_word(words, lambda t: t == "質量")
+    if table_cap and table_cell:
+        same_col = abs(table_cap["xMin"] - table_cell["xMin"]) < 40
+        cap_above = table_cap["yMax"] <= table_cell["yMin"] + 1
+        check("table-keep", same_col and cap_above,
+              f"same_col={same_col} cap_above={cap_above} cap=({table_cap['xMin']:.1f},{table_cap['yMin']:.1f}) cell=({table_cell['xMin']:.1f},{table_cell['yMin']:.1f})",
+              rows)
+    else:
+        check("table-keep", False, "table caption or cell missing", rows)
+
+    fig_cap = find_word(words, lambda t: t.startswith("図1") or t == "図1")
+    axis_label = find_word(words, lambda t: t in {"x(t)", "0.5"})
+    axis_t = find_word(words, lambda t: t == "t")
+    if fig_cap and axis_label and axis_t:
+        fig_bottom = max(axis_label["yMax"], axis_t["yMax"])
+        check("figure-caption-below", fig_cap["yMin"] >= fig_bottom - 2,
+              f"cap_y={fig_cap['yMin']:.1f} axis_bottom={fig_bottom:.1f}", rows)
+    else:
+        check("figure-caption-below", False, "figure caption or axis missing", rows)
+
+    listing_en = [w for w in words if w["text"] == "Entry"]
+    check("listing-caption-once", len(listing_en) == 1, f"Entry count={len(listing_en)}", rows)
+
+    algo_for = find_word(words, lambda t: t == "for")
+    algo_each = find_word(words, lambda t: t == "each")
+    merged = find_word(words, lambda t: "foreach" in t.replace(" ", ""))
+    algo_if = find_word(words, lambda t: t == "if")
+    algo_feasible = find_word(words, lambda t: t.startswith("feasible"))
+    if algo_for and algo_each:
+        gap = algo_each["xMin"] - algo_for["xMax"]
+        check("algorithm-gap", gap >= 1.5, f"for-each gap={gap:.2f}", rows)
+    elif algo_if and algo_feasible:
+        gap = algo_feasible["xMin"] - algo_if["xMax"]
+        check("algorithm-gap", False, f"for/each merged={bool(merged)} if-feasible gap={gap:.2f}", rows)
+    else:
+        check("algorithm-gap", False, f"for/each missing merged={bool(merged)}", rows)
+
+    diagram_objs = [w for w in words if w["text"] in {"𝐴", "𝐵", "𝐶", "𝐷", "A", "B", "C", "D"} and w["xMin"] > 300]
+    check("diagram-objects", len({w["text"] for w in diagram_objs}) >= 4, f"objects={sorted({w['text'] for w in diagram_objs})}", rows)
+    label_f = find_word(words, lambda t: t in {"𝑓", "f"})
+    label_g = find_word(words, lambda t: t in {"𝑔", "g"})
+    label_alpha = any(w["text"] in {"𝛼", "α"} or "𝛼" in w["text"] or "α" in w["text"] for w in words)
+    check("diagram-labels", label_f is not None and label_g is not None and label_alpha,
+          f"f={None if label_f is None else (round(label_f['xMin'],1), round(label_f['yMin'],1))} g={None if label_g is None else (round(label_g['xMin'],1), round(label_g['yMin'],1))} alpha={label_alpha}",
+          rows)
+
+    # Display fraction: numerator above denominator, stacked span larger than one text line.
+    ones = [w for w in words if w["text"] == "1" and 90 < w["xMin"] < 180 and 380 < w["yMin"] < 430]
+    dens = [w for w in words if w["text"] == "𝑡" and 90 < w["xMin"] < 180 and 390 < w["yMin"] < 440]
+    if ones and dens:
+        num = min(ones, key=lambda w: w["yMin"])
+        den = max(dens, key=lambda w: w["yMin"])
+        span = den["yMax"] - num["yMin"]
+        check("display-fraction", den["yMin"] > num["yMax"] - 1 and span >= 16,
+              f"span={span:.2f} num_y={num['yMin']:.1f} den_y={den['yMin']:.1f}", rows)
+    else:
+        check("display-fraction", False, "display fraction digits missing", rows)
+
+    radicals = [w for w in words if w["text"] == "√"]
+    frac_a = find_word(words, lambda t: t == "𝑎")
+    frac_b = find_word(words, lambda t: t == "𝑏")
+    if radicals and frac_a and frac_b:
+        tall = max(radicals, key=lambda w: w["yMax"] - w["yMin"])
+        rad_h = tall["yMax"] - tall["yMin"]
+        body_span = frac_b["yMax"] - frac_a["yMin"]
+        check("radical-height", rad_h + 0.5 >= body_span and rad_h <= body_span + 8,
+              f"radical_h={rad_h:.2f} radicand_span={body_span:.2f}", rows)
+    else:
+        check("radical-height", False, "radical or radicand missing", rows)
+
+    parens = [w for w in words if w["text"] == "("]
+    paren = max(parens, key=lambda w: w["yMax"] - w["yMin"]) if parens else None
+    if paren:
+        cells = [w for w in words if w["text"] in {"𝑎", "𝑏", "𝑐"} and paren["xMin"] < w["xMin"] < paren["xMax"] + 80 and abs(((w["yMin"] + w["yMax"]) / 2) - ((paren["yMin"] + paren["yMax"]) / 2)) < 30]
+        if cells:
+            body_span = max(w["yMax"] for w in cells) - min(w["yMin"] for w in cells)
+            paren_h = paren["yMax"] - paren["yMin"]
+            check("fence-height", paren_h + 0.5 >= body_span and paren_h <= body_span + 8,
+                  f"paren_h={paren_h:.2f} matrix_span={body_span:.2f}", rows)
+        else:
+            check("fence-height", False, "matrix cells missing", rows)
+    else:
+        check("fence-height", False, "paren missing", rows)
+
+    inline = find_word(words, lambda t: "𝑥(𝑡)" in t or t == "𝑥(𝑡)")
+    if inline:
+        h = inline["yMax"] - inline["yMin"]
+        check("inline-math-height", 8 <= h <= 16, f"h={h:.2f}", rows)
+
+
+def observe_case_c(pdf: Path, rows: list[dict]) -> None:
+    words = words_of(pdf)
+    text = run(["pdftotext", str(pdf), "-"])
+    check("case-c-title", "全国大会" in text, "national convention title", rows)
+    ruby = find_word(words, lambda t: t == "しめん")
+    base = find_word(words, lambda t: t.startswith("文字を紙"))
+    if ruby and base:
+        check("case-c-ruby", ruby["yMax"] <= base["yMin"] + 1.5 and ruby["yMin"] < base["yMin"],
+              f"ruby_y={ruby['yMin']:.1f}-{ruby['yMax']:.1f} base_y={base['yMin']:.1f}-{base['yMax']:.1f}", rows)
+    else:
+        check("case-c-ruby", False, "ruby or base box missing", rows)
+    table_cap = find_word(words, lambda t: t.startswith("表1") or t == "表1")
+    table_cell = find_word(words, lambda t: t == "親文字")
+    if table_cap and table_cell:
+        check("case-c-table-caption-above", table_cap["yMax"] <= table_cell["yMin"] + 1 and abs(table_cap["xMin"] - table_cell["xMin"]) < 20,
+              f"cap_y={table_cap['yMin']:.1f} cell_y={table_cell['yMin']:.1f}", rows)
+    else:
+        check("case-c-table-caption-above", False, "case-c table caption or cell missing", rows)
+    check("case-c-kenten", "大事" in text, "emphasis base present", rows)
+    missing = content_cid0(pdf)
+    check("case-c-cid0", len(missing) == 0, f"count={len(missing)}", rows)
+
+
+def observe_ipsj(pdf: Path, rows: list[dict]) -> None:
+    text = run(["pdftotext", "-layout", str(pdf), "-"])
+    words = words_of(pdf)
+    title = find_word(words, lambda t: "全国大会" in t)
+    check("ipsj-title", title is not None, f"title={None if title is None else title['text']}", rows)
+    check("ipsj-authors", "氏" in text and "名" in text, "authors present", rows)
+    missing = content_cid0(pdf)
+    check("ipsj-cid0", len(missing) == 0, f"count={len(missing)}", rows)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--paper", default=str(ROOT / "output/paper-sample.pdf"))
+    ap.add_argument("--case-c", default=str(ROOT / "output/case-c.pdf"))
+    ap.add_argument("--ipsj", default=str(ROOT / "output/ipsj-sample.pdf"))
+    ap.add_argument("--render-dir", default=str(ROOT / "output/observe"))
+    ap.add_argument("--json", default="")
+    args = ap.parse_args()
+
+    rows: list[dict] = []
+    paper = Path(args.paper)
+    case_c = Path(args.case_c)
+    ipsj = Path(args.ipsj)
+    render_dir = Path(args.render_dir)
+    if paper.exists():
+        render(paper, render_dir, "paper-sample")
+        observe_paper(paper, rows)
+    else:
+        check("paper-exists", False, str(paper), rows)
+    if case_c.exists():
+        render(case_c, render_dir, "case-c")
+        observe_case_c(case_c, rows)
+    if ipsj.exists():
+        render(ipsj, render_dir, "ipsj-sample")
+        observe_ipsj(ipsj, rows)
+
+    failed = [r for r in rows if not r["ok"]]
+    print(f"failed {len(failed)} / {len(rows)}")
+    if args.json:
+        Path(args.json).write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

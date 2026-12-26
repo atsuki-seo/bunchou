@@ -18,5 +18,6 @@ The current scope is horizontal setting: ruby, emphasis dots, headings, footnote
 ```bash
 .build/release/bunchou examples/case-c.txt -o output/case-c.pdf
 python3 tools/verify_paper.py output/paper-sample.pdf
+python3 tools/observe_paper.py
 ```
 

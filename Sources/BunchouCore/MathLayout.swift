@@ -167,23 +167,23 @@ enum MathLayout {
         ["lim", "max", "min"].contains(text)
     }
 
+    static func mathRole(upright: Bool, scalar: Unicode.Scalar) -> FontRole {
+        if Classes.usesJapaneseFont(scalar) { return .jpSerif }
+        if !upright { return .math }
+        if scalar.value < 0x80 { return .latinRoman }
+        return .math
+    }
+
     static func glyphBox(_ atom: Atom, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
-        let role: FontRole = atom.upright ? (atom.text.unicodeScalars.allSatisfy({ $0.value < 0x2E80 }) ? .latinRoman : .jpSerif) : .math
         var width = 0.0
         var draws: [MathDraw] = []
         var x = 0.0
         for s in atom.text.unicodeScalars {
-            let useRole: FontRole = {
-                if atom.upright {
-                    return Classes.isWaji(Classes.classify(s)) ? .jpSerif : .latinRoman
-                }
-                return .math
-            }()
+            let useRole = mathRole(upright: atom.upright, scalar: s)
             let adv = fonts.advance(of: s, size: size, role: useRole)
             draws.append(MathDraw(kind: .glyph(text: String(s), role: useRole, size: size), x: x, y: 0))
             x += adv
             width += adv
-            _ = role
         }
         let italic = atom.upright ? 0 : constants.italicCorrection(atom.text, size: size)
         let height = size * 0.7
@@ -286,10 +286,8 @@ enum MathLayout {
         let rule = constants.c("RadicalRuleThickness", size: size)
         let extra = constants.c("RadicalExtraAscender", size: size)
         let surdSize = body.height + body.depth + gap + rule
-        let surd = Atom(cls: .ord, text: "√", upright: true, sub: nil, sup: nil, limits: false)
-        var sb = glyphBox(surd, size: max(size, surdSize), fonts: fonts, constants: constants)
-        // Prefer math font for surd
-        sb = glyphBox(Atom(cls: .ord, text: "√", upright: false, sub: nil, sup: nil, limits: false), size: max(size * 1.1, surdSize), fonts: fonts, constants: constants)
+        let surdFont = max(size, surdSize)
+        let sb = glyphBox(Atom(cls: .ord, text: "√", upright: false, sub: nil, sup: nil, limits: false), size: surdFont, fonts: fonts, constants: constants)
         let bodyX = sb.width
         var draws = sb.draws
         let bodyY = 0.0
@@ -302,7 +300,7 @@ enum MathLayout {
     }
 
     static func layoutFenced(left: String, body: MathBox, right: String, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
-        let delimSize = max(size, (body.height + body.depth) * 1.05)
+        let delimSize = max(size, body.height + body.depth)
         var draws: [MathDraw] = []
         var x = 0.0
         if !left.isEmpty {
@@ -367,7 +365,7 @@ enum MathLayout {
 
     static func layoutDiagram(_ spec: DiagramSpec, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
         let cols = spec.rows.map(\.count).max() ?? 1
-        var cells: [[MathBox]] = spec.rows.map { row in
+        let cells: [[MathBox]] = spec.rows.map { row in
             row.map { layout($0.body, style: .display, size: size, fonts: fonts, constants: constants) }
         }
         var colW = Array(repeating: size * 2.2, count: cols)

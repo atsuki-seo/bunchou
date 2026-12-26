@@ -64,6 +64,12 @@ public enum Classes {
         }
     }
 
+    public static func usesJapaneseFont(_ s: Unicode.Scalar) -> Bool {
+        if s == "\u{3000}" || s == "\u{25A1}" { return true }
+        if (0x1D400...0x1D7FF).contains(s.value) { return false }
+        return isWaji(classify(s))
+    }
+
     /// 約物の箱幅（em）。JLREQ: 句読点・括弧・中点は半角。
     public static func boxEm(_ c: CharClass) -> Double? {
         switch c {

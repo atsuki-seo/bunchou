@@ -1,71 +1,66 @@
 # Paper typesetting observations
 
-Primary sources were read before secondary notes. Each item names the layer it belongs to.
+Primary sources were read before secondary notes. Each item names the layer it belongs to. Re-run the coordinate checks with `python3 tools/observe_paper.py`.
 
-## Current Bunchou, before this change
+## Baseline of `output/paper-sample.pdf`
 
-Layer: Bunchou.
+Layer names follow the defect, not the place where it became visible.
 
-- `examples/with-extras.txt` used one font, `NotoSerifJP-Regular`. `pdffonts` showed a single CID font.
-- Inline `$a^2+b^2=c^2$` became `a2+b2=c2` with raised digits. `\frac` was not parsed.
-- Display `数式 E = mc^2` was a linear string with a raised 2.
-- Figures were PNG rasters.
-- The parser read Japanese keys such as `用紙` and `表題`.
+- Font. Content streams contained 27 CID 0 glyphs. Math italic Greek such as U+1D6FE was painted with Noto Serif JP. `\leq`, `\sum`, and `\int` were painted with Latin Modern Roman. Latin Modern Roman has no cmap entry for those scalars. Latin Modern Math does.
+- Font. U+3000 in captions and theorem heads was treated as a non-Japanese space and painted with Latin Modern Roman or Italic. Those fonts have no ideographic space.
+- Font. The proof square U+25A1 was painted with Latin Modern Roman. Noto Serif JP has the square.
+- Math. `parseList` did not stop at `\end`. A `pmatrix` cell swallowed the following `cases` environment. The matrix parentheses then grew to 41.50 pt around a 22.89 pt letter span.
+- Page assembly. The table caption was placed, then the table moved to the next column. Caption `表1` was at x=56.7, y=731.6. Cell `質量` was at x=307.6, y=321.0.
+- Page assembly. The listing English caption was placed twice. `pdftotext -bbox` counted `Entry` twice.
+- Page assembly. Algorithm words used bold advances for painting and roman advances for the next x. `for each` extracted as `foreachbreakpoint:`.
+- Front matter. IPSJ `jsample.pdf` puts `概要` and `キーワード` on the same left edge, x=97.19. Bunchou put the abstract at x=72.69 and the keywords at x=76.69.
 
-## IPSJ journal guide and `ipsj.cls`
+## IPSJ journal sample
 
-Layer: society format, not the math engine.
+Layer: society format.
 
-- The journal manuscript needs Japanese and English titles, authors, affiliations, abstracts, and keywords.
-- Figures and tables need a number and a caption in Japanese and English. The guide asks for 図1 and an English caption.
-- Sample `jsample.pdf` from the 2025-02-06 kit is A4, two columns, with 概要 and Abstract on the first page.
-- `ipsj.cls` prints `図` / `Fig.` and `表` / `Table`. Captions sit under figures and over tables.
-- Final print dimensions and running heads are out of scope.
+- `jsample.pdf` from the 2025-02-06 kit is A4. Page 1 has 概要 and Abstract.
+- Keywords share the abstract left edge. They are not indented past the abstract.
+- Figure captions sit under figures. Table captions sit over tables.
+- Final print dimensions, running heads, and page numbers stay out of scope.
 
-## Journal *Sugaku* notes
+## LuaLaTeX math reference
 
-Layer: mathematics house style.
+Layer: TeX math.
 
-- Theorems, lemmas, and definitions take numbers. A proof ends with a square.
-- Operators such as `sin`, `log`, and `lim` are upright.
-- Displayed formulas are separated from the text. Inline formulas stay in the line.
+The file `/tmp/bunchou-obs/lualatex/math-obs.tex` was set with LuaHBTeX, LuaTeX-ja, unicode-math, amsmath, and tikz-cd. Greek letters, `\leq`, sums, integrals, radicals, parentheses, and diagram labels were present.
 
-## JPS journal submission rules, April 2024
-
-Layer: physics house style.
-
-- Body text is upright. Mathematical variables are italic.
-- Operators, units, and the differential `d` are upright.
-- The same italic and upright rule is used for IT, mathematics, and physics in Bunchou.
-
-## LuaHBTeX, LuaTeX-ja, unicode-math
-
-Layer: TeX math and Japanese, kept separate.
-
-Environment: LuaHBTeX 1.24.0, TeX Live 2026.
-
-A LuaLaTeX file with `luatexja`, `unicode-math`, `amsmath`, and `tikz-cd` produced italic math letters, upright `sin` and `kg`, display fractions, equation numbers, and a commutative diagram.
-
-Measured boxes at 10 pt with Latin Modern Math:
+Measured earlier at 10 pt with Latin Modern Math:
 
 - text `\frac{1}{t}`: height 8.588 pt, depth 3.52 pt, width 6.383 pt
 - display `\frac{1}{t}`: height 13.430 pt, depth 6.97 pt, width 7.4 pt
-- inline `x^{2}`: height 8.278 pt
 - inline `\sqrt{x^{2}+y^{2}}`: height 9.594 pt, depth 2.806 pt
-- display sum: height 14.657 pt, depth 10.888 pt
-- `\fontdimen22` of the symbol font: 2.5 pt, matching AxisHeight 250 at 1000 units per em
 
-## OpenType MATH, Latin Modern Math
+## Latin Modern cmaps
 
-Layer: math font.
+Layer: font.
 
-- AxisHeight 250, FractionRuleThickness 40, DisplayOperatorMinHeight 1300
-- ScriptPercentScaleDown 70, ScriptScriptPercentScaleDown 50
-- Italic correction is present for 586 glyphs. Math italic `f` has correction 90.
+- Latin Modern Roman has ASCII, `×`, and capital Greek such as U+0393. It lacks U+1D6FE, U+2264, U+2211, U+222B, U+2009, U+2003, U+3000, and U+25A1.
+- Latin Modern Math has the math italic Greek, operators, relations, thin space, and em space.
+- Noto Serif JP has U+3000 and U+25A1. It lacks math alphanumeric Greek.
 
-## JLREQ and the existing Japanese acceptance list
+## Japanese regression pages
 
 Layer: Japanese line breaking.
 
-- Ruby, emphasis dots, kinsoku, and national-convention titles stay in the Japanese layer.
-- Listing lines do not take Japanese kinsoku or inter-character adjustment.
+- `examples/case-c.txt` still sets ruby `しめん` above the base line. Measured ruby y=220.4–226.1, base y=225.4–236.8.
+- `examples/ipsj-sample.txt` still sets the national-convention title.
+- After the font assignment fix, both pages have CID 0 count 0.
+
+## Remeasurement after the repair
+
+`python3 tools/observe_paper.py` reported 27 passes and 0 failures.
+
+- CID 0 count: 0
+- Keyword left edge minus abstract left edge: 0.00 pt
+- Table caption and `質量` share x=307.6. Caption y=305.0, cell y=352.4
+- Figure caption y=669.7, axis `t` bottom y=658.3
+- Algorithm `for` to `each` gap: 3.31 pt
+- Display radical height 26.09 pt, radicand span 25.65 pt
+- Matrix parenthesis height 23.24 pt, letter span 22.89 pt
+- Display fraction span 25.65 pt

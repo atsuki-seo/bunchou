@@ -80,6 +80,7 @@ enum MathParse {
                 if i >= chars.count { break }
                 if let stop, chars[i] == stop { break }
                 if chars[i] == "}" { break }
+                if startsEnd() { break }
                 if chars[i] == "&" || (i + 1 < chars.count && chars[i] == "\\" && chars[i + 1] == "\\") { break }
                 var node = try parseAtomOrCommand()
                 skipSpace()
@@ -198,7 +199,12 @@ enum MathParse {
                     return .atom(Atom(cls: .op, text: op, upright: true, sub: nil, sup: nil, limits: ["lim", "max", "min", "sup"].contains(name)))
                 }
                 if let sym = symbols[name] {
-                    return .atom(Atom(cls: symbolClass(name), text: sym, upright: true, sub: nil, sup: nil, limits: ["sum", "int", "prod", "oint"].contains(name)))
+                    let italicGreek = [
+                        "alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta",
+                        "iota", "kappa", "lambda", "mu", "nu", "xi", "pi", "rho", "sigma",
+                        "tau", "upsilon", "phi", "chi", "psi", "omega", "partial",
+                    ].contains(name)
+                    return .atom(Atom(cls: symbolClass(name), text: sym, upright: !italicGreek, sub: nil, sup: nil, limits: ["sum", "int", "prod", "oint"].contains(name)))
                 }
                 return .atom(Atom(cls: .ord, text: name, upright: true, sub: nil, sup: nil, limits: false))
             }

@@ -287,13 +287,14 @@ public enum Typesetter {
                 colY -= 6
             case .table(let table):
                 tblNo += 1
-                var capY = colY
-                placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY)
-                colY = capY
                 let rows = table.rows
                 let rowH = lineH
                 let tableH = Double(rows.count) * rowH + 4
-                if colY - tableH < colBottom() { newColumn() }
+                let capH = lineH * 2
+                if colY - (tableH + capH) < colBottom() { newColumn() }
+                var capY = colY
+                placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY)
+                colY = capY
                 ensure(tableH)
                 let colCount = rows.map(\.count).max() ?? 1
                 let cellW = colW / Double(max(colCount, 1))
@@ -332,7 +333,7 @@ public enum Typesetter {
                 }
                 colY -= 6
             case .listing(let listing):
-                if !listing.caption.japanese.isEmpty {
+                if !listing.caption.japanese.isEmpty || !listing.caption.english.isEmpty {
                     var capY = colY
                     placeCaption(listing.caption, prefix: "", y: &capY)
                     colY = capY
@@ -351,11 +352,6 @@ public enum Typesetter {
                             x += adv
                         }
                     }
-                }
-                if !listing.caption.english.isEmpty {
-                    var capY = colY
-                    placeCaption(Caption(japanese: [], english: listing.caption.english), prefix: "", y: &capY)
-                    colY = capY
                 }
                 colY -= 6
             case .algorithm(let alg):
@@ -387,8 +383,9 @@ public enum Typesetter {
                     for (ti, tok) in tokens.enumerated() {
                         let word = String(tok)
                         let key = ["for", "if", "while", "each", "return"].contains(word.replacingOccurrences(of: ":", with: ""))
-                        place(word, x: x, y: colY, size: size, measurer: measurer, role: key ? .latinBold : .latinRoman, into: &glyphs)
-                        x += width(of: word, size: size, measurer: measurer) + (ti + 1 < tokens.count ? size * 0.3 : 0)
+                        let wordRole: FontRole = key ? .latinBold : .latinRoman
+                        place(word, x: x, y: colY, size: size, measurer: measurer, role: wordRole, into: &glyphs)
+                        x += width(of: word, size: size, measurer: measurer, role: wordRole) + (ti + 1 < tokens.count ? size * 0.35 : 0)
                     }
                 }
                 colY -= 6
@@ -452,14 +449,20 @@ public enum Typesetter {
         }
     }
 
-    static func width(of text: String, size: Double, measurer: TextMeasuring) -> Double {
-        text.unicodeScalars.reduce(0) { $0 + measurer.advance(of: $1, size: size) }
+    static func width(of text: String, size: Double, measurer: TextMeasuring, role: FontRole = .jpSerif) -> Double {
+        text.unicodeScalars.reduce(0) { sum, s in
+            let r: FontRole = Classes.usesJapaneseFont(s) ? (role == .jpSans ? .jpSans : .jpSerif) : (role == .jpSerif || role == .jpSans ? .latinRoman : role)
+            if let fonts = measurer as? FontSetMeasurer {
+                return sum + fonts.advance(of: s, size: size, role: r)
+            }
+            return sum + measurer.advance(of: s, size: size)
+        }
     }
 
     static func place(_ text: String, x: Double, y: Double, size: Double, measurer: TextMeasuring, role: FontRole = .jpSerif, into glyphs: inout [PlacedGlyph]) {
         var cx = x
         for s in text.unicodeScalars {
-            let r: FontRole = Classes.isWaji(Classes.classify(s)) ? (role == .jpSans ? .jpSans : .jpSerif) : (role == .jpSerif || role == .jpSans ? .latinRoman : role)
+            let r: FontRole = Classes.usesJapaneseFont(s) ? (role == .jpSans ? .jpSans : .jpSerif) : (role == .jpSerif || role == .jpSans ? .latinRoman : role)
             let adv: Double
             if let fonts = measurer as? FontSetMeasurer {
                 adv = fonts.advance(of: s, size: size, role: r)
@@ -667,7 +670,7 @@ public enum Typesetter {
                 cx += it.width
             } else if it.kind == .box, let g = it.glyph, !g.text.isEmpty {
                 let gx = cx + g.offsetEm * size
-                let role: FontRole = Classes.isWaji(Classes.classify(g.text.unicodeScalars.first ?? " ")) ? .jpSerif : .latinRoman
+                let role: FontRole = Classes.usesJapaneseFont(g.text.unicodeScalars.first ?? " ") ? .jpSerif : .latinRoman
                 if g.note {
                     glyphs.append(PlacedGlyph(text: g.text, x: gx, y: y + size * 0.35, size: size * 0.6, ruby: false, role: role))
                 } else {
@@ -750,7 +753,7 @@ public enum Typesetter {
         }
         if let kw = title.keywords {
             y -= options.fontSize
-            place("キーワード：" + kw, x: left + 20, y: y, size: options.fontSize * 0.95, measurer: measurer, into: &glyphs)
+            place("キーワード：" + kw, x: left + 16, y: y, size: options.fontSize * 0.95, measurer: measurer, into: &glyphs)
             y -= 16
         }
         if let t = title.englishTitle {
@@ -770,7 +773,7 @@ public enum Typesetter {
         }
         if let kw = title.keywordsEn {
             y -= options.noteSize + 1
-            place("Keywords: " + kw, x: left + 20, y: y, size: options.noteSize + 1, measurer: measurer, role: .latinRoman, into: &glyphs)
+            place("Keywords: " + kw, x: left + 16, y: y, size: options.noteSize + 1, measurer: measurer, role: .latinRoman, into: &glyphs)
             y -= 16
         }
         _ = fonts
