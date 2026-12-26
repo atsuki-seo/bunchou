@@ -1,66 +1,67 @@
-# 実装前の選択と観測
+# Choices and observations before implementation
 
-推奨は採用して実装した。違う結果は隠さない。
+The recommended options were adopted. Divergent results are recorded.
 
-## 1. 判断単位
+## 1. Decision unit
 
-- Swift の `Character` は `"\r\n"` を1文字にする。段落分割には使えない
-- Unicode スカラーは `"\r\n"` を2つに分け、結合文字・異体字セレクタ・ZWJ も分ける
-- 所属記号 `†` はどの単位でも1つ
-- ルビの親文字は、記法の解析後にスカラー列として持つ
-- 推奨: 段落分割と禁則はスカラー。結合列は箱を分けるが改行ペナルティで割らない
+- Swift `Character` treats `"\r\n"` as one character, so it cannot split paragraphs
+- Unicode scalars split `"\r\n"` into two, and also split combining marks, variation selectors, and ZWJ
+- The affiliation mark `†` is one unit in every scheme
+- Ruby base text is stored as a scalar sequence after parsing
+- Adopted: paragraph splitting and kinsoku use scalars. Combining sequences get separate boxes, but a break penalty keeps them together
 
-## 2. 文字クラスと空き
+## 2. Character classes and spacing
 
-- 正本は JLREQ 付録のクラス対
-- `jfm-ujis.lua` と現行 `JisCore` は9クラスに畳んでいる
-- 差の例: JLREQ は句点と読点を分け、小書き仮名・長音・繰返しを別クラスにする。JisCore は読点を終わり括弧側に入れ、小書き仮名を和字扱いにする
-- 推奨: JLREQ のクラスを持ち、約物の箱は半角、残りの空きは糊で持つ
+- The source of truth is the class-pair table in the JLREQ appendix
+- `jfm-ujis.lua` and the current `JisCore` collapse the classes to nine
+- Example differences: JLREQ separates periods and commas, and gives small kana, prolonged sound marks, and iteration marks their own classes. JisCore puts commas with closing brackets and treats small kana as ordinary Japanese letters
+- Adopted: keep the JLREQ classes, give punctuation a half-width box, and hold the remaining space as glue
 
-## 3. 改行探索
+## 3. Line-break search
 
-- 論文の方法、TeX の active node と適合度、JisCore の探索は同じ demerit 式を共有できる
-- 論文スキャンには図1の 601 項目の幅が揃っていない。図3の総 demerit 7063 は再現できなかった
-- 論文が明示した値（字下げ18、I=6、n=10、語間 6+3−2、o=9）の短い列は通した
-- ルビ親文字、合印の前、圏点付き行は、分割禁止のペナルティとして同じ探索に載せる
-- 推奨: TeX 流の active node と適合度
+- The paper’s method, TeX active nodes and fitness, and the JisCore search can share the same demerit formula
+- The paper scan does not include widths for all 601 items of Figure 1. The total demerit 7063 of Figure 3 could not be reproduced
+- A short sequence using the values stated in the paper (indent 18, I=6, n=10, interword 6+3−2, o=9) was run
+- Ruby bases, the position before a note mark, and lines with emphasis dots enter the same search as unbreakable penalties
+- Adopted: TeX-style active nodes and fitness
 
-## 4. 計測
+## 4. Measurement
 
-- Core Text はこの環境で使えない
-- Noto Serif JP の既定送りは、かな・漢字・約物が 10.5pt で 10.5pt（全角）
-- 欧文 `A` は 7.539pt
-- ルビ用 5.25pt でも、かなは 5.25pt
-- `chws` なしの既定送りを使い、JLREQ の空きはエンジンが持つ。OpenType の指定どおり、JLREQ を持つ処理系では `chws` を使わない
+- Core Text cannot be used in this environment
+- Default advances in Noto Serif JP are 10.5 pt at 10.5 pt for kana, kanji, and punctuation (full width)
+- Latin `A` is 7.539 pt
+- At the ruby size 5.25 pt, kana are still 5.25 pt
+- Default advances without `chws` are used, and JLREQ spacing is applied by the engine. As OpenType specifies, a processor that implements JLREQ does not use `chws`
 
-## 5. 欧文の分割
+## 5. Latin breaking
 
-- Core Foundation はこの環境で使えない
-- 推奨: TeX のパターンによる Liang 法。初版の案Cには長い欧文段落が少ない
+- Core Foundation cannot be used in this environment
+- Recommended: Liang’s method with TeX patterns. Draft C has few long Latin paragraphs
+- Current implementation: do not break inside a Latin word except at spaces and hyphens
 
-## 6. 行の調整
+## 6. Line adjustment
 
-- JLREQ §3.8 の第4段階は和字間を最大四分まで空ける
-- ルビの字間は調整に使わない。使った場合の最大空きは測る対象だが、初版では採用しない
-- 推奨: §3.8 の順。ルビ字間は使わない
+- Stage 4 of JLREQ §3.8 opens space between Japanese letters up to a quarter em
+- Ruby inter-character spacing is not used for adjustment. The maximum gap if it were used is a measurement target, but it is not adopted
+- Adopted: the order in §3.8. Ruby spacing is not used
 
-## 7. 段とページ
+## 7. Columns and pages
 
-- 見出しが段末だけに残らないよう、直後の行が置けなければ次段へ送る
-- 脚注と英文脚注はページ下部の行を取る
-- 表は分割せず、残りの段に入らなければ次段へ送る
-- 表題部は1ページ目の段の開始を下げる。出力 PDF の本文開始は 71.37mm（見本 71.21mm）
+- A heading is not left alone at the end of a column; if the following line does not fit, the heading moves to the next column
+- Footnotes and the English footnote take lines at the bottom of the page
+- A table is not split; if it does not fit in the remaining column, it moves to the next column
+- The title block lowers the start of the columns on the first page. Body text in the output PDF starts at 71.37 mm (sample 71.21 mm)
 
 ## 8. PDF
 
-- TPPDF と PDFAuthor は Core Text / AppKit に依存し、この Linux では判断と描画が分かれていない
-- 推奨: 自分で PDF 1.4 を書く。判断は座標列だけを渡す
-- Noto Serif JP 全体は 6.2MB。サブセット後の案Cは 51,570 bytes
-- MS Pゴシックはこの環境にない
+- TPPDF and PDFAuthor depend on Core Text / AppKit, and on this Linux system layout and drawing are not separated
+- Adopted: write PDF directly. Layout passes only placed coordinates. The files are PDF 1.7
+- Full Noto Serif JP is 6.2 MB. The Draft C subset was 51,570 bytes at the time of that measurement
+- MS P Gothic is not available in this environment
 
-## 9. 学会見本
+## 9. IPSJ sample
 
-- 同じ表題部を組んだ PDF で、左本文 20.00mm、右段 108.50mm、英文脚注 23.90mm、本文開始 71.37mm
-- 見本との差: 表題上端 30.68mm 対 31.62mm、本文開始 71.37mm 対 71.21mm
-- フォントは見本の MS Pゴシックではなく Noto Serif JP。位置の差とフォントの差は分けて記録する
-- 英文脚注の字下げは見本と同じ 23.90mm
+- A PDF set with the same title block: left body 20.00 mm, right column 108.50 mm, English footnote 23.90 mm, body start 71.37 mm
+- Differences from the sample: title top 30.68 mm versus 31.62 mm, body start 71.37 mm versus 71.21 mm
+- The font is Noto Serif JP, not the sample’s MS P Gothic. Position differences and font differences are recorded separately
+- The English footnote indent matches the sample at 23.90 mm

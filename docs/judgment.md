@@ -1,58 +1,58 @@
-# 判断の記録
+# Decision log
 
-## 1. 検証リポジトリの216条件
+## 1. The 216 conditions in the verification repository
 
-今の内容に合わせる。現行の Bunchou の規則のまま、記録済み計測値で組み直して再計測した。
+Match the current content. The current Bunchou rules were kept, the manuscripts were set again from the recorded measurements, and the results were remeasured.
 
-- 件数 216
-- 一致 0
-- 不一致 216
-- 一覧は `output/replay216.txt`
+- Count 216
+- Match 0
+- Mismatch 216
+- The list is `output/replay216.txt`
 
-先頭の例:
+First examples:
 
-- `JIS-punct-NotoSerifJP-Regular-chws-13L` の記録先頭行は以前 `0:11`、こちらは `0:12`
-- 再計測の `JIS-code-HiraMinProN-W3-13J` は、記録 `0:24`、こちら `0:22`
+- The recorded first line of `JIS-punct-NotoSerifJP-Regular-chws-13L` was previously `0:11`; here it is `0:12`
+- The remeasured `JIS-code-HiraMinProN-W3-13J` is `0:22`, against the recorded `0:24`
 
-216条件をすべて一致させる変更はしていない。
+No change was made to force all 216 conditions to match.
 
-## 2. 図、数式、参考文献
+## 2. Figures, mathematics, and references
 
-入れる。記法は次のとおり。
+Include them. The notation is:
 
 - `図 パス キャプション`
 - `数式 …`
-- 行中の `$…$`
-- `参考文献` のあと、`1. …` の行
-- 本文の `[1]`
+- Inline `$…$`
+- Lines `1. …` after `参考文献`
+- `[1]` in the body
 
-## 3. 学会原稿の日本語フォント
+## 3. Japanese font for the society manuscript
 
-今の環境に合わせる。MS Pゴシックはこの環境にない。Noto Serif JP を使う。
+Match this environment. MS P Gothic is not available here. Use Noto Serif JP.
 
-再計測:
+Remeasurement:
 
 - `NotoSerifJP-Regular.otf` SHA-256 `2c9a12dbd4f2408c4610c7ee84a108b62d7236c3775baed618c64d9cb44b2f04`
-- 全体 6,210,492 bytes
-- 案Cに出た文字のサブセット 33,996 bytes
-- 案Cの PDF 54,907 bytes
-- 学会見本の組み直し 20,633 bytes
-- 図・数式・参考文献の例 122,521 bytes
-- いずれも 2MB 以内
+- Full font 6,210,492 bytes
+- Subset of characters used in Draft C 33,996 bytes
+- Draft C PDF 54,907 bytes
+- Reset society sample 20,633 bytes
+- Figure, mathematics, and reference example 122,521 bytes
+- All are within 2 MB
 
-学会見本PDFの座標:
+Coordinates of the society sample PDF:
 
-- 左本文 20.00mm
-- 右段 108.50mm
-- 本文開始 71.37mm
-- 英文脚注 23.90mm
-- 表題上端 30.68mm
+- Left body 20.00 mm
+- Right column 108.50 mm
+- Body start 71.37 mm
+- English footnote 23.90 mm
+- Title top 30.68 mm
 
-## 4. PDF からコピーした文字列のルビ
+## 4. Ruby in text copied from the PDF
 
-含める。見た目のルビに加え、親文字の直後へ `《…》` を抽出用に置く。
+Include it. In addition to visible ruby, place `《…》` immediately after the base text for extraction.
 
-`pdftotext` の案C:
+Draft C from `pdftotext`:
 
 ```
 しめん
