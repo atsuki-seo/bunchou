@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+find_repo_root() {
+  local d
+  d="$(cd "$(dirname "$0")" && pwd)"
+  while [[ "$d" != "/" ]]; do
+    if [[ -f "$d/Package.swift" && -d "$d/Sources/BunchouCore" ]]; then
+      printf '%s\n' "$d"
+      return 0
+    fi
+    d="$(dirname "$d")"
+  done
+  echo "bunchou-verify-ctl: could not find repo root (Package.swift)" >&2
+  return 1
+}
+
+ROOT="$(find_repo_root)"
+BIN="${BUNCHOU_VERIFY_BIN:-$ROOT/.build/release/bunchou}"
+
+usage() {
+  cat <<'EOF'
+Usage: bunchou-verify-ctl <command> [args]
+
+Commands:
+  doctor                  Read-only health check for verification prerequisites
+  build                   swift build -c release
+  typeset <manuscript> <pdf>   Run bunchou on one manuscript
+  verify-paper <pdf>      tools/verify_paper.py
+  observe [--json path] <paper-pdf> <case-c-pdf> [render-dir]
+  proof-dir <run-id>      Print output/verify-proof/<run-id> (evidence survives cleanup)
+
+Environment:
+  BUNCHOU_VERIFY_BIN      Override path to bunchou executable
+  RUN_ID                    Disposable run identifier (default: random)
+EOF
+}
+
+need_cmd() {
+  command -v "$1" >/dev/null 2>&1 || {
+    echo "missing command: $1" >&2
+    exit 1
+  }
+}
+
+cmd_doctor() {
+  need_cmd swift
+  need_cmd python3
+  need_cmd pdftotext
+  need_cmd pdffonts
+  need_cmd pdfinfo
+  need_cmd gs
+  local ok=1
+  for f in "$ROOT/fonts/NotoSerifJP-Regular.otf" "$ROOT/fonts/NotoSansJP-Regular.otf"; do
+  if [[ ! -f "$f" ]]; then
+    echo "FAIL missing font $f" >&2
+    ok=0
+  fi
+  done
+  if [[ -x "$BIN" ]]; then
+    echo "OK bunchou $BIN"
+  else
+    echo "WARN bunchou binary missing at $BIN (run: bunchou-verify-ctl build)" >&2
+    ok=0
+  fi
+  if swift --version | head -1 | grep -q .; then
+    echo "OK $(swift --version | head -1)"
+  fi
+  echo "OK repo $ROOT"
+  [[ "$ok" -eq 1 ]]
+}
+
+cmd_build() {
+  (cd "$ROOT" && swift build -c release)
+  BIN="$ROOT/.build/release/bunchou"
+  echo "built $BIN"
+}
+
+cmd_typeset() {
+  [[ $# -eq 2 ]] || { echo "typeset needs <manuscript> <pdf>" >&2; exit 1; }
+  [[ -x "$BIN" ]] || cmd_build
+  mkdir -p "$(dirname "$2")"
+  "$BIN" "$1" -o "$2"
+  echo "wrote $2"
+}
+
+cmd_verify_paper() {
+  [[ $# -eq 1 ]] || { echo "verify-paper needs <pdf>" >&2; exit 1; }
+  python3 "$ROOT/tools/verify_paper.py" "$1"
+}
+
+cmd_observe() {
+  local json=""
+  if [[ "${1:-}" == "--json" ]]; then
+    json="$2"
+    shift 2
+  fi
+  [[ $# -ge 2 ]] || { echo "observe needs <paper-pdf> <case-c-pdf>" >&2; exit 1; }
+  local paper="$1" case_c="$2" render="${3:-$ROOT/output/verify-proof/observe-scratch}"
+  local args=(--paper "$paper" --case-c "$case_c" --ipsj /nonexistent/bunchou-verify-ipsj.pdf --render-dir "$render")
+  if [[ -n "$json" ]]; then
+    args+=(--json "$json")
+  fi
+  python3 "$ROOT/tools/observe_paper.py" "${args[@]}"
+}
+
+cmd_proof_dir() {
+  [[ $# -eq 1 ]] || { echo "proof-dir needs <run-id>" >&2; exit 1; }
+  printf '%s\n' "$ROOT/output/verify-proof/$1"
+}
+
+main() {
+  [[ $# -ge 1 ]] || { usage; exit 1; }
+  case "$1" in
+    doctor) shift; cmd_doctor "$@" ;;
+    build) shift; cmd_build "$@" ;;
+    typeset) shift; cmd_typeset "$@" ;;
+    verify-paper) shift; cmd_verify_paper "$@" ;;
+    observe) shift; cmd_observe "$@" ;;
+    proof-dir) shift; cmd_proof_dir "$@" ;;
+    -h|--help|help) usage ;;
+    *) echo "unknown command: $1" >&2; usage; exit 1 ;;
+  esac
+}
+
+main "$@"
