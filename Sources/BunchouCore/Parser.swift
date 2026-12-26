@@ -15,11 +15,15 @@ public enum Parser {
             let t = trim(lines[i])
             if t.isEmpty { i += 1; if title.title != nil || setup.columns != 1 { break } else { continue } }
             if let (k, v) = keyValue(t) {
-                applyPreamble(k, v, setup: &setup, title: &title)
+                try applyPreamble(k, v, setup: &setup, title: &title)
                 i += 1
                 continue
             }
             break
+        }
+
+        if setup.style.isEmpty {
+            throw ParseError.message("style がない")
         }
 
         var para: [String] = []
@@ -85,6 +89,26 @@ public enum Parser {
                 blocks.append(try parseFence(kind: kind, body: body))
                 continue
             }
+            if t == "## 謝辞" || t == "# 謝辞" {
+                try flushPara()
+                i += 1
+                var paras: [[Inline]] = []
+                while i < lines.count {
+                    let rt = trim(lines[i])
+                    if rt.isEmpty { i += 1; if !paras.isEmpty { break } else { continue } }
+                    if rt.hasPrefix("#") || rt.hasPrefix(":::") || rt.hasPrefix("$$") { break }
+                    paras.append(try parseInlines(rt))
+                    i += 1
+                }
+                blocks.append(.acknowledgment(paras))
+                continue
+            }
+            if t == "## 付録" || t == "# 付録" {
+                try flushPara()
+                blocks.append(.appendix)
+                i += 1
+                continue
+            }
             if t == "## 参考文献" || t == "# 参考文献" {
                 try flushPara()
                 i += 1
@@ -137,7 +161,7 @@ public enum Parser {
         return (key, value)
     }
 
-    static func applyPreamble(_ key: String, _ value: String, setup: inout PageSetup, title: inout TitleBlock) {
+    static func applyPreamble(_ key: String, _ value: String, setup: inout PageSetup, title: inout TitleBlock) throws {
         switch key {
         case "paper": setup.paper = value
         case "columns": setup.columns = Int(value) ?? 1
@@ -155,12 +179,27 @@ public enum Parser {
         case "abstract-en": title.abstractEn = value
         case "keywords": title.keywords = value
         case "keywords-en": title.keywordsEn = value
+        case "style": setup.style = value
+        case "font-size": setup.fontSize = try ptValue(value, key: key)
+        case "line-height": setup.lineHeight = try ptValue(value, key: key)
         default: break
         }
     }
 
     static func mmValue(_ s: String) -> Double {
         Double(s.replacingOccurrences(of: "mm", with: "").trimmingCharacters(in: .whitespaces)) ?? 0
+    }
+
+    static func ptValue(_ s: String, key: String) throws -> Double {
+        let trimmed = s.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasSuffix("pt") else {
+            throw ParseError.message("\(key) は正の数と pt が必要")
+        }
+        let number = String(trimmed.dropLast(2)).trimmingCharacters(in: .whitespaces)
+        guard let value = Double(number), value.isFinite, value > 0 else {
+            throw ParseError.message("\(key) は正の数と pt が必要")
+        }
+        return value
     }
 
     static func label(in rest: String) -> String? {

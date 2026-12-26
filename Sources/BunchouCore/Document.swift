@@ -6,6 +6,9 @@ public struct PageSetup: Sendable {
     public var marginLeftMM: Double = 20
     public var marginRightMM: Double = 20
     public var columnGapMM: Double = 7
+    public var style: String = ""
+    public var fontSize: Double? = nil
+    public var lineHeight: Double? = nil
 
     public init() {}
 }
@@ -97,6 +100,8 @@ public enum Block: Sendable {
     case theorem(kind: TheoremKind, body: [Inline], label: String?)
     case listing(ListingBlock)
     case algorithm(AlgorithmBlock)
+    case acknowledgment([[Inline]])
+    case appendix
 }
 
 public struct Manuscript: Sendable {

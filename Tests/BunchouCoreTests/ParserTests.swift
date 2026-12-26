@@ -59,3 +59,111 @@ import Testing
     let noads = try MathParse.parse(#"\begin{diagram} A \arrow[r, "f"] & B \\ C & D \end{diagram}"#)
     #expect(!noads.isEmpty)
 }
+
+@Test func parseFontSizeAndLineHeight() throws {
+    let src = """
+    style: journal
+    font-size: 10.5pt
+    line-height: 18pt
+    title: 例
+    本文
+    """
+    let ms = try Parser.parse(src)
+    #expect(ms.setup.style == "journal")
+    #expect(ms.setup.fontSize == 10.5)
+    #expect(ms.setup.lineHeight == 18)
+}
+
+@Test func parseRequiresStyle() {
+    let src = """
+    title: 例
+    abstract: 概要
+    本文
+    """
+    #expect(throws: ParseError.self) {
+        try Parser.parse(src)
+    }
+}
+
+@Test func parseRejectsInvalidFontSizeAndLineHeight() {
+    let bad = [
+        "font-size: 10.5",
+        "font-size: 10.5mm",
+        "font-size: huge",
+        "font-size: 0pt",
+        "font-size: -3pt",
+        "line-height: 18",
+        "line-height: 18mm",
+        "line-height: wide",
+        "line-height: 0pt",
+        "line-height: -2pt",
+    ]
+    for key in bad {
+        let src = """
+        style: journal
+        \(key)
+        title: 例
+        本文
+        """
+        #expect(throws: ParseError.self) {
+            try Parser.parse(src)
+        }
+    }
+}
+
+@Test func layoutRejectsInkTallerThanLeading() throws {
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("Japanese font missing")
+        return
+    }
+    let collide = try Parser.parse("""
+    style: journal
+    font-size: 13.8pt
+    title: 例
+    あいうえお
+    """)
+    #expect(throws: ParseError.self) {
+        _ = try Typesetter.layout(collide, fonts: fonts)
+    }
+    let tight = try Parser.parse("""
+    style: journal
+    font-size: 13.5pt
+    title: 例
+    あいうえお
+    """)
+    _ = try Typesetter.layout(tight, fonts: fonts)
+    let shortLead = try Parser.parse("""
+    style: journal
+    line-height: 10pt
+    title: 例
+    あいうえお
+    """)
+    #expect(throws: ParseError.self) {
+        _ = try Typesetter.layout(shortLead, fonts: fonts)
+    }
+    let okLead = try Parser.parse("""
+    style: journal
+    line-height: 10.4pt
+    title: 例
+    あいうえお
+    """)
+    _ = try Typesetter.layout(okLead, fonts: fonts)
+}
+
+@Test func parseAcknowledgmentAndAppendix() throws {
+    let src = """
+    style: journal
+    title: 例
+    abstract: 概要
+    # 方法
+    本文
+    ## 謝辞
+    協力に感謝する。
+    ## 付録
+    # 補足
+    付録本文
+    """
+    let ms = try Parser.parse(src)
+    #expect(ms.blocks.contains { if case .acknowledgment = $0 { return true }; return false })
+    #expect(ms.blocks.contains { if case .appendix = $0 { return true }; return false })
+}

@@ -63,7 +63,7 @@ do {
         err("フォントを開けない\n")
         exit(1)
     }
-    let layout = Typesetter.layout(manuscript, fonts: measurer, options: options)
+    let layout = try Typesetter.layout(manuscript, fonts: measurer, options: options)
     try PDFWriter.write(layout, fonts: set, to: URL(fileURLWithPath: output))
     print(output)
 } catch {

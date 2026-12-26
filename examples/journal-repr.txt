@@ -1,0 +1,59 @@
+paper: A4
+style: journal
+columns: 2
+margin-top: 30mm
+margin-bottom: 25mm
+margin-left: 20mm
+margin-right: 20mm
+column-gap: 7mm
+title: 減衰振動の測定
+author: 情報 太郎
+affiliation: 情報処理学会
+title-en: Measurement of Damped Oscillation
+author-en: Taro Joho
+abstract: ばね振り子の変位を測り，減衰定数を求める．句読点は．，を用いる．
+abstract-en: We measure the displacement of a spring pendulum and estimate the damping constant.
+keywords: 振動，減衰
+keywords-en: oscillation, damping
+
+# 方法
+
+変位は $x(t)=A\mathrm{e}^{-\gamma t}\cos\omega t$ と置く。[1] 単位は $1.0\,\mathrm{kg}$，演算子は $\sin x$ と書く。[@eq:gamma] と [@fig:decay] と [@tbl:cond] を参照する。
+
+$$
+\gamma=\frac{1}{t}\ln\frac{A}{x(t)}
+$$ {#eq:gamma}
+
+$$
+\begin{cases} x & x>0 \\ -x & x\leq 0 \end{cases}
+$$
+
+::: figure
+path: examples/figures/decay.pdf
+id: fig:decay
+span: true
+caption: 変位の時間変化
+caption-en: Displacement versus time
+:::
+
+::: table
+id: tbl:cond
+caption: 測定条件
+caption-en: Measurement conditions
+| 量 | 値 |
+| 質量 | $1.0\,\mathrm{kg}$ |
+:::
+
+## 謝辞
+
+測定の準備を手伝った同僚に感謝する．
+
+## 参考文献
+
+1. Knuth, D. E. and Plass, M. F. Breaking paragraphs into lines. 1981.
+
+## 付録
+
+# 測定の補足
+
+減衰定数の導出は本文の式(1)に従う．

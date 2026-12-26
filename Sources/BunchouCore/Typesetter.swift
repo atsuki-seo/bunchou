@@ -58,25 +58,67 @@ public struct LayoutOptions: Sendable {
     public init() {}
 }
 
+struct HouseLayout {
+    var fontSize: Double
+    var lineHeight: Double
+    var captionSize: Double
+    var abstractSize: Double
+    var abstractLeading: Double
+    var referenceSize: Double
+
+    static func named(_ style: String) -> HouseLayout {
+        switch style {
+        case "journal":
+            return HouseLayout(
+                fontSize: 9.574355267745954,
+                lineHeight: 14.881889763779528,
+                captionSize: 8.101377534246575,
+                abstractSize: 8.837866400996264,
+                abstractLeading: 12.755905511811024,
+                referenceSize: 8.837866400996264
+            )
+        case "jps":
+            return HouseLayout(
+                fontSize: 9.0,
+                lineHeight: 14.8,
+                captionSize: 8.1,
+                abstractSize: 8.55,
+                abstractLeading: 12.4,
+                referenceSize: 8.1
+            )
+        default:
+            return HouseLayout(
+                fontSize: 10.5,
+                lineHeight: 16.5,
+                captionSize: 9.45,
+                abstractSize: 9.975,
+                abstractLeading: 15.225,
+                referenceSize: 9.45
+            )
+        }
+    }
+}
+
 public enum Typesetter {
     public static let mm = 72.0 / 25.4
 
-    public static func layout(_ ms: Manuscript, measurer: TextMeasuring, options: LayoutOptions = LayoutOptions()) -> LayoutResult {
+    public static func layout(_ ms: Manuscript, measurer: TextMeasuring, options: LayoutOptions = LayoutOptions()) throws -> LayoutResult {
         if let fonts = measurer as? FontSetMeasurer {
-            return layout(ms, fonts: fonts, options: options)
+            return try layout(ms, fonts: fonts, options: options)
         }
         if let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) {
-            return layout(ms, fonts: fonts, options: options)
+            return try layout(ms, fonts: fonts, options: options)
         }
-        return layout(ms, fonts: nil, fallback: measurer, options: options)
+        return try layout(ms, fonts: nil, fallback: measurer, options: options)
     }
 
-    public static func layout(_ ms: Manuscript, fonts: FontSetMeasurer, options: LayoutOptions = LayoutOptions()) -> LayoutResult {
-        layout(ms, fonts: fonts, fallback: fonts, options: options)
+    public static func layout(_ ms: Manuscript, fonts: FontSetMeasurer, options: LayoutOptions = LayoutOptions()) throws -> LayoutResult {
+        try layout(ms, fonts: fonts, fallback: fonts, options: options)
     }
 
-    static func layout(_ ms: Manuscript, fonts: FontSetMeasurer?, fallback measurer: TextMeasuring, options: LayoutOptions) -> LayoutResult {
+    static func layout(_ ms: Manuscript, fonts: FontSetMeasurer?, fallback measurer: TextMeasuring, options: LayoutOptions) throws -> LayoutResult {
         let numbered = resolveRefs(ms)
+        let styleName = numbered.setup.style
         var setup = numbered.setup
         let ms = numbered
         if let v = options.paper { setup.paper = v }
@@ -96,8 +138,14 @@ public enum Typesetter {
         let cols = max(1, setup.columns)
         let gap = setup.columnGapMM * mm
         let colW = (right - left - gap * Double(cols - 1)) / Double(cols)
-        let fontSize = options.fontSize
-        let lineH = options.lineHeight
+        let house = HouseLayout.named(styleName)
+        let fontSize = setup.fontSize ?? house.fontSize
+        let lineH = setup.lineHeight ?? house.lineHeight
+        let ink = fontSize * 1.08
+        if ink >= lineH {
+            throw ParseError.message("字面が行送り以上")
+        }
+        let headingSize = house.fontSize * 1.15
 
         var pages: [PlacedPage] = []
         var glyphs: [PlacedGlyph] = []
@@ -109,12 +157,13 @@ public enum Typesetter {
             glyphs = []
             rules = []
             images = []
+            spanFloor = nil
         }
 
         var y = top
         let constants = MathTableLoader.load(fontPath: fonts?.measurer(.math).path ?? FontLocator.defaultSet()?.path(.math) ?? "")
         if ms.title.isJournal {
-            y = placeJournalFront(ms.title, y: y, left: left, right: right, options: options, measurer: measurer, fonts: fonts, into: &glyphs)
+            y = placeJournalFront(ms.title, y: y, left: left, right: right, options: options, house: house, measurer: measurer, fonts: fonts, into: &glyphs)
         } else {
             y = placeTaikaiFront(ms.title, y: y, left: left, right: right, options: options, measurer: measurer, into: &glyphs)
         }
@@ -122,6 +171,7 @@ public enum Typesetter {
         let bodyTop = y
         var col = 0
         var colY = bodyTop
+        var spanFloor: Double? = nil
         let noteReserve: Double = {
             var h = 0.0
             if !ms.title.isJournal, ms.title.englishTitle != nil || !ms.title.englishAuthors.isEmpty {
@@ -134,6 +184,11 @@ public enum Typesetter {
         func colLeft(_ c: Int) -> Double { left + Double(c) * (colW + gap) }
         func colBottom() -> Double { bottom + noteReserve + 8 }
 
+        func columnTop() -> Double {
+            if let floor = spanFloor { return floor }
+            return pages.isEmpty && ms.title.title != nil ? bodyTop : top
+        }
+
         func newColumn() {
             col += 1
             if col >= cols {
@@ -141,8 +196,7 @@ public enum Typesetter {
                 col = 0
                 colY = top
             } else {
-                colY = pages.isEmpty && ms.title.title != nil ? bodyTop : top
-                if pages.isEmpty { colY = bodyTop }
+                colY = columnTop()
             }
         }
 
@@ -150,14 +204,40 @@ public enum Typesetter {
             if colY - h < colBottom() { newColumn() }
         }
 
+        func gridOrigin() -> Double { columnTop() }
+
+        func snapGrid() {
+            guard cols > 1 else { return }
+            let origin = gridOrigin()
+            let used = origin - colY
+            if used <= 0.01 { return }
+            let steps = ((used - 0.01) / lineH).rounded(.up)
+            colY = origin - steps * lineH
+        }
+
+        func takeGrid(_ need: Double) {
+            snapGrid()
+            let slots = max(1, Int(((need - 0.01) / lineH).rounded(.up)))
+            ensure(Double(slots) * lineH)
+            snapGrid()
+            colY -= Double(slots) * lineH
+        }
+
         var figNo = 0
         var tblNo = 0
         var eqNo = 0
         var algNo = 0
         var thmNo = 0
+        var secNo = 0
+        var subNo = 0
+        var appNo = 0
+        var inAppendix = false
+        var sugakuThm = 0
+        var sugakuLem = 0
+        var sugakuDef = 0
 
         func placeCaption(_ caption: Caption, prefix: String, y: inout Double) {
-            let size = fontSize * 0.9
+            let size = house.captionSize
             if !caption.japanese.isEmpty || !prefix.isEmpty {
                 if y - lineH < colBottom() { newColumn(); y = colY }
                 y -= lineH
@@ -168,7 +248,7 @@ public enum Typesetter {
             }
             if !caption.english.isEmpty {
                 if y - lineH < colBottom() { newColumn(); y = colY }
-                y -= lineH * 0.9
+                y -= cols > 1 ? lineH : lineH * 0.9
                 let enPrefix = prefix.replacingOccurrences(of: "図", with: "Fig. ").replacingOccurrences(of: "表", with: "Table ")
                 place(enPrefix, x: colLeft(col), y: y, size: size * 0.95, measurer: measurer, role: .latinItalic, into: &glyphs)
                 let items = buildItems(caption.english, size: size * 0.95, measurer: measurer, fonts: fonts, constants: constants, indent: false)
@@ -178,15 +258,18 @@ public enum Typesetter {
         }
 
         for block in ms.blocks {
+            snapGrid()
             switch block {
             case .heading(let level, let text):
                 let need = lineH * 2
                 if colY - need < colBottom() + lineH { newColumn() }
-                ensure(lineH * 2)
-                colY -= lineH
-                let size = level == 1 ? fontSize * 1.15 : fontSize
-                place(text, x: colLeft(col), y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
-                colY -= lineH * 0.4
+                takeGrid(lineH * 2)
+                let size = level == 1 ? headingSize : house.fontSize
+                let label = numberedHeading(text, level: level, style: styleName, inAppendix: inAppendix, secNo: &secNo, subNo: &subNo, appNo: &appNo)
+                if styleName == "sugaku", level == 1, !inAppendix {
+                    sugakuThm = 0; sugakuLem = 0; sugakuDef = 0
+                }
+                place(label, x: colLeft(col), y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
             case .paragraph(let inlines):
                 let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true)
                 let solved = Breaker.solve(items, lineWidth: colW)
@@ -199,11 +282,15 @@ public enum Typesetter {
                             need = max(need, items[i].height + items[i].depth + 4)
                         }
                     }
-                    ensure(need)
-                    colY -= need
+                    if cols > 1 {
+                        takeGrid(need)
+                    } else {
+                        ensure(need)
+                        colY -= need
+                    }
                     placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules)
                 }
-                colY -= 2
+                if cols <= 1 { colY -= 2 }
             case .columnBreak:
                 newColumn()
             case .figure(let fig):
@@ -214,6 +301,30 @@ public enum Typesetter {
                 var figW = spanW
                 var figH = spanW * aspect
                 let capH = lineH * 2
+                if fig.span, cols > 1 {
+                    let pageTop = pages.isEmpty && ms.title.title != nil ? bodyTop : top
+                    if col != 0 || colY < pageTop - 1 {
+                        flushPage()
+                        col = 0
+                        colY = top
+                    } else {
+                        colY = pageTop
+                    }
+                    let room = max(colY - colBottom() - capH - 8, lineH)
+                    if figH > room {
+                        figH = room
+                        figW = aspect > 0 ? figH / aspect : spanW
+                    }
+                    colY -= figH
+                    let figX = left + max(0, (spanW - figW) / 2)
+                    images.append(PlacedImage(path: fig.path, x: figX, y: colY, width: figW, height: figH, pdf: ImageMetrics.isPDF(fig.path)))
+                    var capY = colY
+                    placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
+                    colY = capY - 8
+                    spanFloor = colY
+                    col = 0
+                    continue
+                }
                 if colY - (figH + capH + 8) < colBottom() { newColumn() }
                 ensure(min(figH + capH + 8, colY - colBottom()))
                 let room = max(colY - colBottom() - capH - 8, lineH)
@@ -222,12 +333,13 @@ public enum Typesetter {
                     figW = aspect > 0 ? figH / aspect : spanW
                 }
                 colY -= figH
-                let figX = (fig.span ? left : colLeft(col)) + max(0, (spanW - figW) / 2)
+                let figX = colLeft(col) + max(0, (spanW - figW) / 2)
                 images.append(PlacedImage(path: fig.path, x: figX, y: colY, width: figW, height: figH, pdf: ImageMetrics.isPDF(fig.path)))
                 var capY = colY
                 placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
                 colY = capY
                 colY -= 8
+                snapGrid()
             case .displayMath(let dm):
                 eqNo += 1
                 let box: MathBox
@@ -239,30 +351,31 @@ public enum Typesetter {
                 let need = max(lineH * 1.6, box.height + box.depth + 10)
                 ensure(need)
                 colY -= box.height + 6
-                let x = colLeft(col) + max(0, (colW - box.width) / 2)
+                let indent = ms.title.isJournal ? fontSize : max(0, (colW - box.width) / 2)
+                let x = colLeft(col) + indent
                 paintMath(box, x: x, y: colY, into: &glyphs, rules: &rules)
                 if dm.label != nil || true {
                     let num = "(\(eqNo))"
                     place(num, x: colLeft(col) + colW - width(of: num, size: fontSize, measurer: measurer), y: colY, size: fontSize, measurer: measurer, role: .latinRoman, into: &glyphs)
                 }
                 colY -= box.depth + 8
+                snapGrid()
             case .references(let refs):
                 ensure(lineH * 2)
                 colY -= lineH
-                place("参考文献", x: colLeft(col), y: colY, size: fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
+                place("参考文献", x: colLeft(col), y: colY, size: house.fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
                 colY -= 4
                 for (idx, ref) in refs.enumerated() {
-                    let label = "\(idx + 1). "
-                    let items = buildItems(ref, size: fontSize * 0.9, measurer: measurer, fonts: fonts, constants: constants, indent: false)
+                    let label = ms.title.isJournal ? "[\(idx + 1)] " : "\(idx + 1). "
+                    let items = buildItems(ref, size: house.referenceSize, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                     let solved = Breaker.solve(items, lineWidth: colW - fontSize * 2)
                     let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
                     for (bi, br) in breaks.enumerated() {
-                        ensure(lineH)
-                        colY -= lineH
+                        if cols > 1 { takeGrid(lineH) } else { ensure(lineH); colY -= lineH }
                         if bi == 0 {
-                            place(label, x: colLeft(col), y: colY, size: fontSize * 0.9, measurer: measurer, into: &glyphs)
+                            place(label, x: colLeft(col), y: colY, size: house.referenceSize, measurer: measurer, into: &glyphs)
                         }
-                        placeLine(items, br, x: colLeft(col) + fontSize * 2, y: colY, width: colW - fontSize * 2, size: fontSize * 0.9, measurer: measurer, into: &glyphs, rules: &rules)
+                        placeLine(items, br, x: colLeft(col) + fontSize * 2, y: colY, width: colW - fontSize * 2, size: house.referenceSize, measurer: measurer, into: &glyphs, rules: &rules)
                     }
                 }
                 colY -= 6
@@ -280,7 +393,7 @@ public enum Typesetter {
                 let colCount = rows.map(\.count).max() ?? 1
                 let cellW = colW / Double(max(colCount, 1))
                 for row in rows {
-                    colY -= rowH
+                    if cols > 1 { takeGrid(rowH) } else { colY -= rowH }
                     for (ci, cell) in row.enumerated() {
                         let items = buildItems(cell, size: fontSize * 0.95, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                         let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
@@ -289,9 +402,26 @@ public enum Typesetter {
                     rules.append(PlacedRule(x1: colLeft(col), y: colY - 2, x2: colLeft(col) + colW))
                 }
                 colY -= 6
+                snapGrid()
             case .theorem(let kind, let body, _):
                 if kind != .proof { thmNo += 1 }
                 let head: String = {
+                    if styleName == "sugaku", kind != .proof {
+                        let n: Int
+                        switch kind {
+                        case .theorem: sugakuThm += 1; n = sugakuThm
+                        case .lemma: sugakuLem += 1; n = sugakuLem
+                        case .definition: sugakuDef += 1; n = sugakuDef
+                        case .proof: n = 0
+                        }
+                        let sec = max(secNo, 1)
+                        switch kind {
+                        case .theorem: return "定理\(sec).\(n)　"
+                        case .lemma: return "補題\(sec).\(n)　"
+                        case .definition: return "定義\(sec).\(n)　"
+                        case .proof: return "証明　"
+                        }
+                    }
                     switch kind {
                     case .theorem: return "定理\(thmNo)　"
                     case .lemma: return "補題\(thmNo)　"
@@ -308,11 +438,28 @@ public enum Typesetter {
                 let solved = Breaker.solve(items, lineWidth: colW)
                 let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
                 for br in breaks {
-                    ensure(lineH)
-                    colY -= lineH
+                    if cols > 1 { takeGrid(lineH) } else { ensure(lineH); colY -= lineH }
                     placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules)
                 }
                 colY -= 6
+            case .acknowledgment(let paras):
+                takeGrid(lineH * 2)
+                place("謝辞", x: colLeft(col), y: colY, size: house.fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
+                for para in paras {
+                    let items = buildItems(para, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true)
+                    let solved = Breaker.solve(items, lineWidth: colW)
+                    let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
+                    for br in breaks {
+                        takeGrid(lineH)
+                        placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules)
+                    }
+                }
+                colY -= 6
+            case .appendix:
+                inAppendix = true
+                appNo = 0
+                takeGrid(lineH * 2)
+                place("付録", x: colLeft(col), y: colY, size: headingSize, measurer: measurer, role: .jpSans, into: &glyphs)
             case .listing(let listing):
                 if !listing.caption.japanese.isEmpty || !listing.caption.english.isEmpty {
                     var capY = colY
@@ -480,6 +627,18 @@ public enum Typesetter {
         func addScalar(_ s: Unicode.Scalar, ruby: String?, kenten: Bool, note: Bool, rubySize: Double, rubySpan: Int = 1, glyphSize: Double? = nil, rise: Double = 0) {
             let cls = Classes.classify(s)
             let drawSize = glyphSize ?? size
+            var startPen = 0.0
+            if prevClass != nil {
+                if Spacing.forbidsLineStart(cls) || s == "ー" || s == "々" {
+                    startPen = cls == .smallKana ? 150 : Breaker.infinity
+                }
+                if cls == .western && (s == "." || s == "," || s == ";" || s == ":") {
+                    startPen = max(startPen, Breaker.infinity)
+                }
+                if startPen > 0 {
+                    items.append(BoxItem(kind: .penalty, penalty: startPen))
+                }
+            }
             if let p = prevClass, let g = Spacing.glue(p, cls) {
                 items.append(BoxItem(kind: .glue, width: g.width * size, stretch: g.stretch * size, shrink: g.shrink * size))
             }
@@ -487,16 +646,16 @@ public enum Typesetter {
             let w = em * drawSize
             items.append(BoxItem(kind: .box, width: w, glyph: GlyphRun(text: String(s), size: drawSize, offsetEm: Classes.glyphOffsetEm(cls), ruby: ruby, rubySize: rubySize, rubySpan: rubySpan, kenten: kenten, note: note, rise: rise)))
             if let p = prevClass {
-                var pen = Spacing.breakPenalty(prev: p, next: cls, nextScalar: s)
-                if westernWordContinues(prev: p, next: cls, scalar: s) {
-                    pen = max(pen, Breaker.infinity)
+                var pen = 0.0
+                if Spacing.forbidsLineEnd(p) {
+                    pen = Breaker.infinity
                 }
-                if cls == .western && (s == "." || s == "," || s == ";" || s == ":") {
+                if westernWordContinues(prev: p, next: cls, scalar: s) {
                     pen = max(pen, Breaker.infinity)
                 }
                 if pen > 0 {
                     items.append(BoxItem(kind: .penalty, penalty: pen))
-                } else if cls == .space || s == "-" || s == "‐" || Classes.isWaji(cls) {
+                } else if startPen == 0 && (cls == .space || s == "-" || s == "‐" || Classes.isWaji(cls)) {
                     items.append(BoxItem(kind: .penalty, penalty: 0))
                 }
             }
@@ -733,7 +892,7 @@ public enum Typesetter {
         return y
     }
 
-    static func placeJournalFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, measurer: TextMeasuring, fonts: FontSetMeasurer?, into glyphs: inout [PlacedGlyph]) -> Double {
+    static func placeJournalFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, house: HouseLayout, measurer: TextMeasuring, fonts: FontSetMeasurer?, into glyphs: inout [PlacedGlyph]) -> Double {
         var y = startY
         if let t = title.title {
             y -= options.titleSize
@@ -752,12 +911,12 @@ public enum Typesetter {
             y -= 10
         }
         if let abs = title.abstract {
-            y = placeWrapped("概要：" + abs, x: left + 16, width: right - left - 32, y: y, size: options.fontSize * 0.95, lineH: options.fontSize * 1.45, measurer: measurer, into: &glyphs)
+            y = placeWrapped("概要：" + abs, x: left + 16, width: right - left - 32, y: y, size: house.abstractSize, lineH: house.abstractLeading, measurer: measurer, into: &glyphs)
             y -= 6
         }
         if let kw = title.keywords {
-            y -= options.fontSize
-            place("キーワード：" + kw, x: left + 16, y: y, size: options.fontSize * 0.95, measurer: measurer, into: &glyphs)
+            y -= house.abstractLeading
+            place("キーワード：" + kw, x: left + 16, y: y, size: house.abstractSize, measurer: measurer, into: &glyphs)
             y -= 16
         }
         if let t = title.englishTitle {
@@ -809,12 +968,45 @@ public enum Typesetter {
         ch.unicodeScalars.reduce(0) { $0 + measurer.advance(of: $1, size: size) }
     }
 
+    static func numberedHeading(_ text: String, level: Int, style: String, inAppendix: Bool, secNo: inout Int, subNo: inout Int, appNo: inout Int) -> String {
+        if text.hasPrefix("謝辞") || text.hasPrefix("付録") || text.hasPrefix("参考文献") { return text }
+        if text.first?.isNumber == true || text.hasPrefix("A") { return text }
+        if style != "journal" && style != "sugaku" { return text }
+        if inAppendix {
+            if level == 1 {
+                appNo += 1
+                subNo = 0
+                let letter = String(UnicodeScalar(64 + min(appNo, 26))!)
+                return style == "journal" ? "\(letter). \(text)" : "\(letter) \(text)"
+            }
+            subNo += 1
+            let letter = String(UnicodeScalar(64 + min(max(appNo, 1), 26))!)
+            return "\(letter).\(subNo) \(text)"
+        }
+        if level == 1 {
+            secNo += 1
+            subNo = 0
+            return style == "journal" ? "\(secNo). \(text)" : "\(secNo) \(text)"
+        }
+        if secNo == 0 { secNo = 1 }
+        subNo += 1
+        return "\(secNo).\(subNo) \(text)"
+    }
+
     static func resolveRefs(_ ms: Manuscript) -> Manuscript {
         var map: [String: String] = [:]
         var eq = 0, fig = 0, tbl = 0, alg = 0, thm = 0
+        var sec = 0
+        var sugakuThm = 0, sugakuLem = 0, sugakuDef = 0
+        let sugaku = ms.setup.style == "sugaku"
         var blocks = ms.blocks
         for block in blocks {
             switch block {
+            case .heading(let level, _):
+                if level == 1 {
+                    sec += 1
+                    sugakuThm = 0; sugakuLem = 0; sugakuDef = 0
+                }
             case .displayMath(let dm):
                 eq += 1
                 if let label = dm.label { map[label] = "式(\(eq))" }
@@ -829,7 +1021,21 @@ public enum Typesetter {
             case .theorem(let kind, _, let label):
                 if kind != .proof {
                     thm += 1
-                    if let label { map[label] = kind == .lemma ? "補題\(thm)" : (kind == .definition ? "定義\(thm)" : "定理\(thm)") }
+                    if let label {
+                        if sugaku {
+                            let n: Int
+                            switch kind {
+                            case .theorem: sugakuThm += 1; n = sugakuThm
+                            case .lemma: sugakuLem += 1; n = sugakuLem
+                            case .definition: sugakuDef += 1; n = sugakuDef
+                            case .proof: n = 0
+                            }
+                            let name = kind == .lemma ? "補題" : (kind == .definition ? "定義" : "定理")
+                            map[label] = "\(name)\(max(sec, 1)).\(n)"
+                        } else {
+                            map[label] = kind == .lemma ? "補題\(thm)" : (kind == .definition ? "定義\(thm)" : "定理\(thm)")
+                        }
+                    }
                 }
             default: break
             }
@@ -847,6 +1053,7 @@ public enum Typesetter {
             switch block {
             case .paragraph(let i): return .paragraph(rewrite(i))
             case .theorem(let k, let b, let l): return .theorem(kind: k, body: rewrite(b), label: l)
+            case .acknowledgment(let paras): return .acknowledgment(paras.map(rewrite))
             default: return block
             }
         }
