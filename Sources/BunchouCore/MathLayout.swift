@@ -357,8 +357,37 @@ enum MathLayout {
         return MathBox(width: width, height: totalH / 2 + size * 0.2, depth: totalH / 2, italic: 0, draws: draws)
     }
 
-    static func layoutCases(_ rows: [[Noad]], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
-        layoutMatrix(rows.map { [$0] }, style: style, size: size, fonts: fonts, constants: constants)
+    static func layoutCases(_ rows: [[[Noad]]], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
+        let cellStyle: MathStyle = style.isDisplay ? .text : style
+        let laid = rows.map { row in row.map { layout($0, style: cellStyle, size: size, fonts: fonts, constants: constants) } }
+        let cols = laid.map(\.count).max() ?? 0
+        var colW = Array(repeating: 0.0, count: cols)
+        var rowH = Array(repeating: 0.0, count: laid.count)
+        var rowD = Array(repeating: 0.0, count: laid.count)
+        for (r, row) in laid.enumerated() {
+            for (c, cell) in row.enumerated() {
+                colW[c] = max(colW[c], cell.width)
+                rowH[r] = max(rowH[r], cell.height)
+                rowD[r] = max(rowD[r], cell.depth)
+            }
+        }
+        let gapX = size * 1.0
+        let gapY = size * 0.35
+        var draws: [MathDraw] = []
+        let totalH = zip(rowH, rowD).map(+).reduce(0, +) + gapY * Double(max(laid.count - 1, 0))
+        var y = totalH / 2 - (rowH.first ?? 0)
+        for (r, row) in laid.enumerated() {
+            var x = 0.0
+            for (c, cell) in row.enumerated() {
+                draws.append(contentsOf: cell.draws.map { MathDraw(kind: $0.kind, x: $0.x + x, y: $0.y + y) })
+                x += colW[c] + gapX
+            }
+            if r + 1 < laid.count {
+                y -= rowD[r] + gapY + rowH[r + 1]
+            }
+        }
+        let width = colW.reduce(0, +) + gapX * Double(max(cols - 1, 0))
+        return MathBox(width: width, height: totalH / 2 + size * 0.2, depth: totalH / 2, italic: 0, draws: draws)
     }
 
     static func layoutAlign(_ rows: [[[Noad]]], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -370,11 +399,11 @@ enum MathLayout {
         let cells: [[MathBox]] = spec.rows.map { row in
             row.map { layout($0.body, style: .display, size: size, fonts: fonts, constants: constants) }
         }
-        var colW = Array(repeating: size * 2.2, count: cols)
+        var colW = Array(repeating: size * 3.8, count: cols)
         for row in cells {
-            for (c, cell) in row.enumerated() { colW[c] = max(colW[c], cell.width + size) }
+            for (c, cell) in row.enumerated() { colW[c] = max(colW[c], cell.width + size * 2.0) }
         }
-        let rowH = size * 3.2
+        let rowH = size * 3.6
         var draws: [MathDraw] = []
         let rows = cells.count
         for (r, row) in cells.enumerated() {

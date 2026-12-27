@@ -11,7 +11,7 @@ indirect enum Noad: Sendable {
     case radical([Noad])
     case leftRight(left: String, body: [Noad], right: String)
     case matrix(rows: [[[Noad]]], left: String, right: String)
-    case cases([[Noad]])
+    case cases([[[Noad]]])
     case align([[ [Noad] ]])
     case diagram(DiagramSpec)
     case style(MathStyle, [Noad])
@@ -226,7 +226,7 @@ enum MathParse {
                 return .matrix(rows: rows, left: left, right: right)
             case "cases":
                 let rows = try parseMatrix()
-                return .cases(rows.map { row in row.flatMap { $0 } })
+                return .cases(rows)
             case "align", "aligned", "gather", "equation", "split":
                 let rows = try parseAlign()
                 return .align(rows)
@@ -589,6 +589,7 @@ private let symbols: [String: String] = [
     "pm": "±", "mp": "∓", "infty": "∞", "partial": "𝜕", "nabla": "∇",
     "sum": "∑", "int": "∫", "prod": "∏", "oint": "∮",
     "rightarrow": "→", "leftarrow": "←", "Rightarrow": "⇒", "to": "→",
+    "uparrow": "↑", "downarrow": "↓", "Uparrow": "⇑", "Downarrow": "⇓",
     "approx": "≈", "equiv": "≡", "subset": "⊂", "supset": "⊃",
     "in": "∈", "notin": "∉", "cup": "∪", "cap": "∩",
     "ldots": "…", "cdots": "⋯", "dots": "…",
