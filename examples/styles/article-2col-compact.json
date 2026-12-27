@@ -17,7 +17,7 @@
     "abstractLeading": 12.4,
     "referenceSize": 8.1
   },
-  "frontMatter": "conference",
+  "frontMatter": "article",
   "composition": {
     "heading": "none",
     "theorem": "sequential",

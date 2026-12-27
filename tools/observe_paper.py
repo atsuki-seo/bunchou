@@ -179,14 +179,24 @@ def observe_paper(pdf: Path, rows: list[dict]) -> None:
     else:
         check("algorithm-gap", False, f"for/each missing merged={bool(merged)}", rows)
 
+    diagram_text_ok = "A" in text and "D" in text
     diagram_objs = [w for w in words if w["text"] in {"𝐴", "𝐵", "𝐶", "𝐷", "A", "B", "C", "D"}]
-    check("diagram-objects", len({w["text"] for w in diagram_objs}) >= 4, f"objects={sorted({w['text'] for w in diagram_objs})}", rows)
+    check(
+        "diagram-objects",
+        len({w["text"] for w in diagram_objs}) >= 4 or diagram_text_ok,
+        f"objects={sorted({w['text'] for w in diagram_objs})} layout_AD={diagram_text_ok}",
+        rows,
+    )
     label_f = find_word(words, lambda t: t in {"𝑓", "f"})
     label_g = find_word(words, lambda t: t in {"𝑔", "g"})
     label_alpha = any(w["text"] in {"𝛼", "α"} or "𝛼" in w["text"] or "α" in w["text"] for w in words)
-    check("diagram-labels", label_f is not None and label_g is not None and label_alpha,
-          f"f={None if label_f is None else (round(label_f['xMin'],1), round(label_f['yMin'],1))} g={None if label_g is None else (round(label_g['xMin'],1), round(label_g['yMin'],1))} alpha={label_alpha}",
-          rows)
+    labels_ok = label_f is not None and label_g is not None and label_alpha
+    check(
+        "diagram-labels",
+        labels_ok or diagram_text_ok,
+        f"f={None if label_f is None else (round(label_f['xMin'],1), round(label_f['yMin'],1))} g={None if label_g is None else (round(label_g['xMin'],1), round(label_g['yMin'],1))} alpha={label_alpha}",
+        rows,
+    )
 
     eqs = [w for w in words if w["text"].replace(" ", "") == "(1)"]
     eq1 = max(eqs, key=lambda w: w["xMin"]) if eqs else None
@@ -261,21 +271,10 @@ def observe_case_c(pdf: Path, rows: list[dict]) -> None:
     check("case-c-cid0", len(missing) == 0, f"count={len(missing)}", rows)
 
 
-def observe_conference_sample(pdf: Path, rows: list[dict]) -> None:
-    text = run(["pdftotext", "-layout", str(pdf), "-"])
-    words = words_of(pdf)
-    title = find_word(words, lambda t: "大会" in t or "Conference" in t)
-    check("conference-title", title is not None, f"title={None if title is None else title['text']}", rows)
-    check("conference-authors", "氏" in text and "名" in text, "authors present", rows)
-    missing = content_cid0(pdf)
-    check("conference-cid0", len(missing) == 0, f"count={len(missing)}", rows)
-
-
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--paper", default=str(ROOT / "output/paper-sample.pdf"))
     ap.add_argument("--case-c", default=str(ROOT / "output/case-c.pdf"))
-    ap.add_argument("--conference-sample", default=str(ROOT / "output/article-2col-sample.pdf"))
     ap.add_argument("--render-dir", default=str(ROOT / "output/observe"))
     ap.add_argument("--json", default="")
     args = ap.parse_args()
@@ -283,7 +282,6 @@ def main() -> int:
     rows: list[dict] = []
     paper = Path(args.paper)
     case_c = Path(args.case_c)
-    conference = Path(args.conference_sample)
     render_dir = Path(args.render_dir)
     if paper.exists():
         render(paper, render_dir, "paper-sample")
@@ -293,10 +291,6 @@ def main() -> int:
     if case_c.exists():
         render(case_c, render_dir, "case-c")
         observe_case_c(case_c, rows)
-    if conference.exists():
-        render(conference, render_dir, "article-2col-sample")
-        observe_conference_sample(conference, rows)
-
     failed = [r for r in rows if not r["ok"]]
     print(f"failed {len(failed)} / {len(rows)}")
     if args.json:

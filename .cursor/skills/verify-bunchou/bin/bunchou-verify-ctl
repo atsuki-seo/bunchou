@@ -97,7 +97,7 @@ cmd_observe() {
   fi
   [[ $# -ge 2 ]] || { echo "observe needs <paper-pdf> <case-c-pdf>" >&2; exit 1; }
   local paper="$1" case_c="$2" render="${3:-$ROOT/output/verify-proof/observe-scratch}"
-  local args=(--paper "$paper" --case-c "$case_c" --conference-sample /nonexistent/bunchou-verify-conference.pdf --render-dir "$render")
+  local args=(--paper "$paper" --case-c "$case_c" --render-dir "$render")
   if [[ -n "$json" ]]; then
     args+=(--json "$json")
   fi

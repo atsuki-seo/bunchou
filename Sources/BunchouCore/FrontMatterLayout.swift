@@ -20,9 +20,10 @@ public struct FrontMatterStep: Sendable, Codable {
 
 public enum FrontMatterLayoutLoader {
     private static let legacyMap: [String: String] = [
-        "researchArticle": "research-article",
-        "journal": "research-article",
-        "conference": "conference",
+        "researchArticle": "article",
+        "journal": "article",
+        "research-article": "article",
+        "conference": "article",
         "letter": "letter",
     ]
 
@@ -52,7 +53,6 @@ enum FrontMatterPlacer {
     static func place(
         steps: [FrontMatterStep],
         title: TitleBlock,
-        metadata: ArticleMetadata,
         y startY: Double,
         left: Double,
         right: Double,
@@ -69,14 +69,14 @@ enum FrontMatterPlacer {
                 y -= step.gapAfterPt ?? 0
             case "authorRow":
                 guard let field = step.field else { continue }
-                let strings = strings(for: field, title: title, metadata: metadata)
+                let strings = strings(for: field, title: title)
                 if strings.isEmpty, step.skipIfEmpty == true { continue }
                 let size = resolveSize(step, options: options, body: body)
                 y -= size
                 Typesetter.placeAuthorRow(strings, y: y, size: size, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
                 y -= step.gapAfterPt ?? 4
             case "wrapped":
-                guard let field = step.field, let text = string(for: field, title: title, metadata: metadata), !text.isEmpty else { continue }
+                guard let field = step.field, let text = string(for: field, title: title), !text.isEmpty else { continue }
                 let size = resolveSize(step, options: options, body: body)
                 let lineH = resolveLeading(step, size: size, body: body)
                 let inset = (step.indentMM ?? 0) * Typesetter.mm
@@ -85,7 +85,7 @@ enum FrontMatterPlacer {
                 y -= step.gapAfterPt ?? 0
             case "plain":
                 guard let field = step.field else { continue }
-                guard let raw = string(for: field, title: title, metadata: metadata), !raw.isEmpty else {
+                guard let raw = string(for: field, title: title), !raw.isEmpty else {
                     if step.skipIfEmpty == true { continue }
                     continue
                 }
@@ -116,7 +116,7 @@ enum FrontMatterPlacer {
         return y
     }
 
-    private static func strings(for field: String, title: TitleBlock, metadata: ArticleMetadata) -> [String] {
+    private static func strings(for field: String, title: TitleBlock) -> [String] {
         switch field {
         case "authors": return title.authors
         case "affiliations": return title.affiliations
@@ -126,7 +126,7 @@ enum FrontMatterPlacer {
         }
     }
 
-    private static func string(for field: String, title: TitleBlock, metadata: ArticleMetadata) -> String? {
+    private static func string(for field: String, title: TitleBlock) -> String? {
         switch field {
         case "title": return title.title
         case "manuscriptType": return title.manuscriptType
@@ -135,10 +135,6 @@ enum FrontMatterPlacer {
         case "keywords": return title.keywords
         case "keywordsEn": return title.keywordsEn
         case "englishTitle": return title.englishTitle
-        case "receivedDate": return metadata.receivedDate
-        case "acceptedDate": return metadata.acceptedDate
-        case "volume": return metadata.volume
-        case "issue": return metadata.issue
         default: return nil
         }
     }

@@ -13,21 +13,28 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_document_classes() -> dict:
-    dc_dir = ROOT / "Sources" / "BunchouCore" / "DocumentClasses"
+    dc_dirs = [
+        ROOT / "Sources" / "BunchouCore" / "DocumentClasses",
+        ROOT / "examples" / "styles",
+    ]
     house: dict = {}
-    for path in sorted(dc_dir.glob("*.json")):
-        data = json.loads(path.read_text(encoding="utf-8"))
-        name = data["canonicalName"]
-        body = data["body"]
-        entry = {
-            "size": round(body["fontSize"], 3),
-            "leading": round(body["lineHeight"], 3),
-            "chars": data.get("measurement", {}).get("charsPerLineAtDefaultMargins", 8),
-            "gap": round(body["lineHeight"] - body["fontSize"], 3),
-        }
-        if "letter" in name:
-            entry["latin"] = True
-        house[name] = dict(entry)
+    for dc_dir in dc_dirs:
+        if not dc_dir.is_dir():
+            continue
+        for path in sorted(dc_dir.glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            name = data["canonicalName"]
+            body = data["body"]
+            entry = {
+                "size": round(body["fontSize"], 3),
+                "leading": round(body["lineHeight"], 3),
+                "chars": data.get("measurement", {}).get("charsPerLineAtDefaultMargins", 8),
+                "gap": round(body["lineHeight"] - body["fontSize"], 3),
+            }
+            if "letter" in name:
+                entry["latin"] = True
+            house[name] = dict(entry)
+    house.setdefault("article-2col-tight-textwidth", dict(house["article-2col-tight"]))
     return house
 
 

@@ -17,7 +17,7 @@
     "abstractLeading": 15.225,
     "referenceSize": 9.45
   },
-  "frontMatter": "conference",
+  "frontMatter": "article",
   "composition": {
     "heading": "none",
     "theorem": "sequential",
@@ -30,13 +30,10 @@
   "referenceBracket": false,
   "policy": {
     "authorMayOverride": ["font-size", "line-height", "text-align"],
-    "submissionFolio": false,
-    "submissionRunningHead": false,
-    "englishFootBand": true
+    "submissionFolio": false
   },
   "contract": {
     "submissionTrim": "A4",
-    "folio": "submission_forbidden",
     "pageCountGuide": "two_pages"
   },
   "measurement": {
@@ -48,8 +45,5 @@
       "markSymbol": "fullwidth-asterisk",
       "placement": "paragraph"
     }
-  },
-  "pageStyle": {
-    "furniture": "none"
   }
 }
