@@ -1,0 +1,12 @@
+\documentclass[border=0.5pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{backgrounds}
+\begin{document}
+\begin{tikzpicture}
+\begin{scope}[on background layer]
+\fill (-0.1,-0.1) rectangle (2.1,1.1);
+\end{scope}
+\draw (0,0) rectangle (2,1);
+\node at (1,0.5) {fg};
+\end{tikzpicture}
+\end{document}

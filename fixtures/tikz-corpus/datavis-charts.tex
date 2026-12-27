@@ -1,0 +1,12 @@
+\documentclass[border=0.5pt]{standalone}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[thin] (0.1,0.053) -- (0.626,0.053);
+\draw[thin] (0.1,0.053) -- (0.1,0.479);
+\draw[thick] (0.1,0.195) -- (0.363,0.336) -- (0.626,0.383);
+\foreach \p in {(0.1,0.195),(0.363,0.336),(0.626,0.383)} {
+  \fill \p circle (0.018);
+}
+\end{tikzpicture}
+\end{document}

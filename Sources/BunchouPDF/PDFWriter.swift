@@ -149,6 +149,7 @@ public enum PDFWriter {
                 let role = embedded[g.role] != nil ? g.role : .jpSerif
                 guard let font = embedded[role] ?? embedded[.jpSerif] else { continue }
                 let cid = font.cidForScalar[scalar.value] ?? 0
+                if cid == 0 { continue }
                 if g.invisible {
                     content += "3 Tr\n"
                 } else {
@@ -168,14 +169,60 @@ public enum PDFWriter {
                 content += String(format: "1 0 0 1 %.2f %.2f Tm\n<%04X> Tj\n", g.x, g.y, cid)
             }
             content += "ET\n0 Tr\n0 0 0 RG\n"
+            var shadingDict = ""
+            var patternDict = ""
+            var extGStateDict = ""
+            var shadingIndex = 0
+            var patternIndex = 0
+            var extGStateIndex = 0
             for fill in page.fills where fill.points.count >= 3 {
-                content += "0 0 0 rg\n"
                 let p0 = fill.points[0]
-                content += String(format: "%.2f %.2f m\n", p0.x, p0.y)
+                var pathOps = String(format: "%.2f %.2f m\n", p0.x, p0.y)
                 for p in fill.points.dropFirst() {
-                    content += String(format: "%.2f %.2f l\n", p.x, p.y)
+                    pathOps += String(format: "%.2f %.2f l\n", p.x, p.y)
                 }
-                content += "h f\n"
+                pathOps += "h\n"
+                switch fill.paint {
+                case .solid:
+                    content += "0 0 0 rg\n"
+                    content += pathOps + "f\n"
+                case .shade(let kind):
+                    shadingIndex += 1
+                    let name = "Sh\(shadingIndex)"
+                    let (shObj, coords) = makeAxialOrRadialShading(kind: kind, points: fill.points, add: add)
+                    shadingDict += "/\(name) \(shObj) 0 R "
+                    content += pathOps + "W n\n"
+                    content += String(format: "/\(name) sh\n")
+                    _ = coords
+                case .pattern(let pattern, let color):
+                    patternIndex += 1
+                    let name = "P\(patternIndex)"
+                    let patObj = makeTilingPattern(pattern: pattern, color: color, addStream: addStream)
+                    patternDict += "/\(name) \(patObj) 0 R "
+                    content += "/\(name) cs /\(name) scn\n"
+                    content += pathOps + "f\n"
+                case .fading(let color, let fading):
+                    extGStateIndex += 1
+                    shadingIndex += 1
+                    let gsName = "GS\(extGStateIndex)"
+                    let shName = "MaskSh\(shadingIndex)"
+                    let maskKind = PictureFadingCatalog.maskShade(for: fading)
+                    let (maskSh, _) = makeGrayShading(kind: maskKind, points: fill.points, add: add)
+                    let maskForm = makeLuminosityMaskForm(
+                        shadingId: maskSh,
+                        shadingName: shName,
+                        points: fill.points,
+                        addStream: addStream
+                    )
+                    let gs = add("""
+                    << /Type /ExtGState /SMask << /Type /Mask /S /Luminosity /G \(maskForm) 0 R >> /AIS false >>
+                    """)
+                    extGStateDict += "/\(gsName) \(gs) 0 R "
+                    content += "/\(gsName) gs\n"
+                    content += String(format: "%.3f %.3f %.3f rg\n", color.r, color.g, color.b)
+                    content += pathOps + "f\n"
+                    _ = gs
+                }
             }
             content += "0 0 0 RG\n"
             for r in page.rules {
@@ -189,9 +236,12 @@ public enum PDFWriter {
                 fontDict += "/F\(role.rawValue) \(font.fontId) 0 R "
             }
             let xoDict = xobjects.isEmpty ? "" : "/XObject << \(xobjects.joined(separator: " ")) >>"
+            let shDict = shadingDict.isEmpty ? "" : "/Shading << \(shadingDict)>>"
+            let patRes = patternDict.isEmpty ? "" : "/Pattern << \(patternDict)>>"
+            let gsRes = extGStateDict.isEmpty ? "" : "/ExtGState << \(extGStateDict)>>"
             let pageId = add("""
             << /Type /Page /Parent 2 0 R /MediaBox [0 0 \(fmt(layout.pageWidth)) \(fmt(layout.pageHeight))] \
-            /Resources << /Font << \(fontDict) >> \(xoDict) >> /Contents \(contentId) 0 R >>
+            /Resources << /Font << \(fontDict) >> \(xoDict) \(shDict) \(patRes) \(gsRes) >> /Contents \(contentId) 0 R >>
             """)
             pageIds.append(pageId)
         }
@@ -416,5 +466,146 @@ public enum PDFWriter {
         let hi = 0xD800 + (v >> 10)
         let lo = 0xDC00 + (v & 0x3FF)
         return String(format: "%04X%04X", hi, lo)
+    }
+
+    static func fillBBox(_ points: [(x: Double, y: Double)]) -> (minX: Double, minY: Double, maxX: Double, maxY: Double) {
+        var minX = Double.infinity, minY = Double.infinity, maxX = -Double.infinity, maxY = -Double.infinity
+        for p in points {
+            minX = min(minX, p.x)
+            minY = min(minY, p.y)
+            maxX = max(maxX, p.x)
+            maxY = max(maxY, p.y)
+        }
+        return (minX, minY, maxX, maxY)
+    }
+
+    static func rgbTriplet(_ c: RGBColor) -> String {
+        String(format: "%.3f %.3f %.3f", c.r, c.g, c.b)
+    }
+
+    static func grayLevel(_ c: RGBColor) -> Double {
+        (c.r + c.g + c.b) / 3.0
+    }
+
+    static func makeGrayShading(
+        kind: ShadePaintKind,
+        points: [(x: Double, y: Double)],
+        add: (String) -> Int
+    ) -> (Int, String) {
+        let bb = fillBBox(points)
+        func fn(_ a: RGBColor, _ b: RGBColor) -> Int {
+            add("""
+            << /FunctionType 2 /Domain [0 1] /C0 [\(fmt(grayLevel(a)))] /C1 [\(fmt(grayLevel(b)))] /N 1 >>
+            """)
+        }
+        switch kind {
+        case .axialVertical(let top, let bottom):
+            let f = fn(top, bottom)
+            let sh = add("""
+            << /Type /Shading /ShadingType 2 /ColorSpace /DeviceGray \
+            /Coords [\(fmt(bb.minX)) \(fmt(bb.maxY)) \(fmt(bb.minX)) \(fmt(bb.minY))] /Function \(f) 0 R >>
+            """)
+            return (sh, "")
+        case .axialHorizontal(let left, let right):
+            let f = fn(left, right)
+            let sh = add("""
+            << /Type /Shading /ShadingType 2 /ColorSpace /DeviceGray \
+            /Coords [\(fmt(bb.minX)) \(fmt(bb.minY)) \(fmt(bb.maxX)) \(fmt(bb.minY))] /Function \(f) 0 R >>
+            """)
+            return (sh, "")
+        case .radial(let inner, let outer):
+            let f = fn(inner, outer)
+            let cx = (bb.minX + bb.maxX) / 2
+            let cy = (bb.minY + bb.maxY) / 2
+            let r = max(bb.maxX - bb.minX, bb.maxY - bb.minY) / 2
+            let sh = add("""
+            << /Type /Shading /ShadingType 3 /ColorSpace /DeviceGray \
+            /Coords [\(fmt(cx)) \(fmt(cy)) 0 \(fmt(cx)) \(fmt(cy)) \(fmt(r))] /Function \(f) 0 R >>
+            """)
+            return (sh, "")
+        }
+    }
+
+    static func makeLuminosityMaskForm(
+        shadingId: Int,
+        shadingName: String,
+        points: [(x: Double, y: Double)],
+        addStream: (String, Data) -> Int
+    ) -> Int {
+        let bb = fillBBox(points)
+        let w = bb.maxX - bb.minX
+        let h = bb.maxY - bb.minY
+        let stream = """
+        q
+        \(fmt(bb.minX)) \(fmt(bb.minY)) \(fmt(w)) \(fmt(h)) re W n
+        /\(shadingName) sh
+        Q
+        """
+        let res = "/Resources << /Shading << /\(shadingName) \(shadingId) 0 R >> >>"
+        return addStream(
+            "/Type /XObject /Subtype /Form /BBox [\(fmt(bb.minX)) \(fmt(bb.minY)) \(fmt(bb.maxX)) \(fmt(bb.maxY))] /Group << /S /Transparency >> \(res)",
+            Data(stream.utf8)
+        )
+    }
+
+    static func makeAxialOrRadialShading(
+        kind: ShadePaintKind,
+        points: [(x: Double, y: Double)],
+        add: (String) -> Int
+    ) -> (Int, String) {
+        let bb = fillBBox(points)
+        switch kind {
+        case .axialVertical(let top, let bottom):
+            let fn = add("""
+            << /FunctionType 2 /Domain [0 1] /C0 [\(rgbTriplet(top))] /C1 [\(rgbTriplet(bottom))] /N 1 >>
+            """)
+            let sh = add("""
+            << /Type /Shading /ShadingType 2 /ColorSpace /DeviceRGB \
+            /Coords [\(fmt(bb.minX)) \(fmt(bb.maxY)) \(fmt(bb.minX)) \(fmt(bb.minY))] /Function \(fn) 0 R >>
+            """)
+            return (sh, "")
+        case .axialHorizontal(let left, let right):
+            let fn = add("""
+            << /FunctionType 2 /Domain [0 1] /C0 [\(rgbTriplet(left))] /C1 [\(rgbTriplet(right))] /N 1 >>
+            """)
+            let sh = add("""
+            << /Type /Shading /ShadingType 2 /ColorSpace /DeviceRGB \
+            /Coords [\(fmt(bb.minX)) \(fmt(bb.minY)) \(fmt(bb.maxX)) \(fmt(bb.minY))] /Function \(fn) 0 R >>
+            """)
+            return (sh, "")
+        case .radial(let inner, let outer):
+            let fn = add("""
+            << /FunctionType 2 /Domain [0 1] /C0 [\(rgbTriplet(inner))] /C1 [\(rgbTriplet(outer))] /N 1 >>
+            """)
+            let cx = (bb.minX + bb.maxX) / 2
+            let cy = (bb.minY + bb.maxY) / 2
+            let r = max(bb.maxX - bb.minX, bb.maxY - bb.minY) / 2
+            let sh = add("""
+            << /Type /Shading /ShadingType 3 /ColorSpace /DeviceRGB \
+            /Coords [\(fmt(cx)) \(fmt(cy)) 0 \(fmt(cx)) \(fmt(cy)) \(fmt(r))] /Function \(fn) 0 R >>
+            """)
+            return (sh, "")
+        }
+    }
+
+    static func makeTilingPattern(
+        pattern: BuiltinPattern,
+        color: RGBColor?,
+        addStream: (String, Data) -> Int
+    ) -> Int {
+        let ink = color ?? RGBColor(r: 0, g: 0, b: 0)
+        let tile: String
+        switch pattern {
+        case .northEastLines:
+            tile = String(format: "%.3f %.3f %.3f RG\n0.5 w\n0 0 m 8 8 l S\n", ink.r, ink.g, ink.b)
+        case .dots:
+            tile = String(format: "%.3f %.3f %.3f rg\n4 4 0.8 0 360 re f\n", ink.r, ink.g, ink.b)
+        case .grid:
+            tile = String(format: "%.3f %.3f %.3f RG\n0.3 w\n0 0 m 8 0 l 0 0 m 0 8 l S\n", ink.r, ink.g, ink.b)
+        }
+        return addStream(
+            "/Type /Pattern /PatternType 1 /PaintType 1 /TilingType 2 /BBox [0 0 8 8] /XStep 8 /YStep 8 /Resources << >>",
+            Data(tile.utf8)
+        )
     }
 }

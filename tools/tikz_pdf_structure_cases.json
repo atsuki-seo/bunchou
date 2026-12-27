@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "mode": "trial_reference_pdf",
+  "note": "Bbox remains the default CI gate. These cases assert paint-related objects exist in LaTeX reference PDFs; extend with lib-fadings when phase-A corpus lands.",
+  "cases": [
+    {
+      "corpus_id": "path-shade-axial",
+      "require": ["shading"]
+    },
+    {
+      "corpus_id": "path-shadedraw",
+      "require": ["shading"]
+    },
+    {
+      "corpus_id": "lib-shadings",
+      "require": ["shading"]
+    },
+    {
+      "corpus_id": "path-pattern-fill",
+      "require": ["pattern"]
+    },
+    {
+      "corpus_id": "lib-patterns",
+      "require": ["pattern"]
+    }
+  ],
+  "optional_when_present": [
+    {
+      "corpus_id": "lib-fadings",
+      "require": ["soft_mask"]
+    }
+  ]
+}

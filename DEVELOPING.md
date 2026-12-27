@@ -64,11 +64,19 @@ These files record probes, sources, and judgments. Start from the spec, then ope
 | House style tokens | [house-style-matrix.md](docs/house-style-matrix.md) | — | [house-style-prototypes.md](docs/house-style-prototypes.md), [house-style-remaining.md](docs/house-style-remaining.md), [house-style-sources.md](docs/house-style-sources.md) |
 | Paper sample | — | [paper-observation.md](docs/paper-observation.md) | [paper-judgment.md](docs/paper-judgment.md) |
 | Tables | [table-design.md](docs/table-design.md) | [table-standard-matrix.md](docs/table-standard-matrix.md) | — |
-| TikZ / diagrams | [tikz-scope.md](docs/tikz-scope.md) | [tikz-coverage-matrix.md](docs/tikz-coverage-matrix.md) | [tikz-prototypes.md](docs/tikz-prototypes.md) |
+| TikZ / diagrams | [tikz-scope.md](docs/tikz-scope.md) | [tikz-coverage-matrix.md](docs/tikz-coverage-matrix.md) | [tikz-prototypes.md](docs/tikz-prototypes.md), [tikz-execution-runbook.ja.md](docs/tikz-execution-runbook.ja.md) |
 | Letter class | — | [letter-measure.md](docs/letter-measure.md) | — |
 | Style migration | — | — | [style-migration-experiments.md](docs/style-migration-experiments.md) |
 
 Project-wide sources and acceptance criteria: [docs/sources.md](docs/sources.md), [docs/acceptance.md](docs/acceptance.md), [docs/judgment.md](docs/judgment.md), [docs/experiments.md](docs/experiments.md).
+
+### TikZ execution plan (post goal B)
+
+Product goal B (clear intentional skips) is **complete**. `./tools/tikz_execution_ctl.sh exit-check` prints `EXIT_MET`.
+
+- **Corpus gate:** `./tools/run_tikz_verify.sh` (bbox + trial PDF structure checks).
+- **Plan gate:** `./tools/verify_tikz_execution_plan.sh` — while `docs/tikz-execution-plan.json` has active `phases`, their `matrix_ids` must cover every non-permanent **意図的スキップ** row. After archive (**version ≥ 2**, `completed_at` set), `phases` is empty and phase definitions live in `archived_phases`; verify only checks that no non-permanent intentional skips remain and `permanent_skip_ids` is valid (`TZ-LIB-patterns-meta` today).
+- **Follow-up outside the archived plan:** [tikz-patterns-meta-followup.md](docs/tikz-patterns-meta-followup.md).
 
 ## Scope (current)
 

@@ -1,6 +1,10 @@
 import Foundation
 
 enum PictureCalc {
+    static func oblique3D(x: Double, y: Double, z: Double) -> PointCM {
+        PointCM(x: x - 0.5 * z, y: y + 0.35 * z)
+    }
+
     static func project(point p: PointCM, ontoLineFrom a: PointCM, to b: PointCM) -> PointCM {
         let dx = b.x - a.x
         let dy = b.y - a.y

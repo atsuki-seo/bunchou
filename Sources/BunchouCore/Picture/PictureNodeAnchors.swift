@@ -48,4 +48,34 @@ public enum NodeAnchor: String, Sendable, Equatable {
             return PointCM(x: placement.x + hx, y: placement.y + hy)
         }
     }
+
+    static func placementPoint(
+        center: PointCM,
+        anchor: NodeAnchor,
+        width: Double,
+        height: Double
+    ) -> PointCM {
+        let hx = width / 2
+        let hy = height / 2
+        switch anchor {
+        case .center:
+            return center
+        case .north:
+            return PointCM(x: center.x, y: center.y + hy)
+        case .south:
+            return PointCM(x: center.x, y: center.y - hy)
+        case .east:
+            return PointCM(x: center.x + hx, y: center.y)
+        case .west:
+            return PointCM(x: center.x - hx, y: center.y)
+        case .northEast:
+            return PointCM(x: center.x + hx, y: center.y + hy)
+        case .northWest:
+            return PointCM(x: center.x - hx, y: center.y + hy)
+        case .southEast:
+            return PointCM(x: center.x + hx, y: center.y - hy)
+        case .southWest:
+            return PointCM(x: center.x - hx, y: center.y - hy)
+        }
+    }
 }

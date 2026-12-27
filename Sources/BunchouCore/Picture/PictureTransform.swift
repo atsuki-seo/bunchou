@@ -50,4 +50,22 @@ enum PictureNodeMetrics {
     static func includeNodeBBox(at center: PointCM, text: String, into bbox: inout DrawingBBox) {
         includeNodeBBox(at: center, spec: NodeSpec(at: .cartesian(x: 0, y: 0, unit: .centimeter), text: text), into: &bbox)
     }
+
+    static func borderBox(at placement: PointCM, spec: NodeSpec) -> DrawingBBox {
+        let metrics = box(for: spec)
+        let center = NodeAnchor.centerFromPlacement(
+            placement,
+            anchor: spec.placementAnchor,
+            width: metrics.width,
+            height: metrics.height
+        )
+        let hx = metrics.width / 2
+        let hy = metrics.height / 2
+        return DrawingBBox(
+            minX: center.x - hx,
+            minY: center.y - hy,
+            maxX: center.x + hx,
+            maxY: center.y + hy
+        )
+    }
 }

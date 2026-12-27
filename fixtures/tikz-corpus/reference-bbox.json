@@ -31,6 +31,26 @@
       "pdf": "fixtures/tikz-corpus/reference-pdf/coord-relative-chain.pdf"
     },
     {
+      "id": "coord-barycentric",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 0.1411111111111111,
+        "max_y": 0.1411111111111111
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/coord-barycentric.pdf"
+    },
+    {
+      "id": "coord-canvas-clip",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 3.033888888888889,
+        "max_y": 2.046111111111111
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/coord-canvas-clip.pdf"
+    },
+    {
       "id": "path-hv-rect",
       "bbox_cm": {
         "min_x": 0.0,
@@ -39,6 +59,36 @@
         "max_y": 1.0583333333333333
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/path-hv-rect.pdf"
+    },
+    {
+      "id": "path-angle-parabola",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-angle-parabola.pdf"
+    },
+    {
+      "id": "path-double-complex",
+      "bbox_cm": {
+        "min_x": 0.035277777777777776,
+        "min_y": 0.0,
+        "max_x": 2.081388888888889,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-double-complex.pdf"
+    },
+    {
+      "id": "lib-angles",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.5522222222222224
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-angles.pdf"
     },
     {
       "id": "xfm-scope-shift",
@@ -59,6 +109,16 @@
         "max_y": 2.046111111111111
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/xfm-rotate-shape.pdf"
+    },
+    {
+      "id": "xfm-tikzset-inherit",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 0.035277777777777776
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/xfm-tikzset-inherit.pdf"
     },
     {
       "id": "node-basic-at",
@@ -251,6 +311,16 @@
       "pdf": "fixtures/tikz-corpus/reference-pdf/plot-domain-sin.pdf"
     },
     {
+      "id": "plot-table-file",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.5522222222222224
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/plot-table-file.pdf"
+    },
+    {
       "id": "matrix-spacing-anchor",
       "bbox_cm": {
         "min_x": 0.0,
@@ -321,6 +391,46 @@
       "pdf": "fixtures/tikz-corpus/reference-pdf/shapes-standard-set.pdf"
     },
     {
+      "id": "lib-shapes",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 3.033888888888889,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-shapes.pdf"
+    },
+    {
+      "id": "lib-shadows",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.0583333333333333,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-shadows.pdf"
+    },
+    {
+      "id": "tips-meta-edge",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 0.21166666666666667
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/tips-meta-edge.pdf"
+    },
+    {
+      "id": "lib-arrows-meta",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 0.17638888888888887
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-arrows-meta.pdf"
+    },
+    {
       "id": "tips-shorten-bend",
       "bbox_cm": {
         "min_x": 0.0,
@@ -349,6 +459,336 @@
         "max_y": 1.0583333333333333
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/node-anchor-border.pdf"
+    },
+    {
+      "id": "node-positioning-lib",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.0583333333333333,
+        "max_y": 3.0691666666666664
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/node-positioning-lib.pdf"
+    },
+    {
+      "id": "lib-positioning",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 3.0691666666666664,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-positioning.pdf"
+    },
+    {
+      "id": "path-shade-axial",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-shade-axial.pdf"
+    },
+    {
+      "id": "lib-shadings",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 3.033888888888889,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-shadings.pdf"
+    },
+    {
+      "id": "lib-fadings",
+      "bbox_cm": {
+        "min_x": -0.035277777777777776,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-fadings.pdf"
+    },
+    {
+      "id": "path-shadedraw",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-shadedraw.pdf"
+    },
+    {
+      "id": "path-pattern-fill",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-pattern-fill.pdf"
+    },
+    {
+      "id": "lib-patterns",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 2.046111111111111
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-patterns.pdf"
+    },
+    {
+      "id": "lib-fit",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.681111111111111,
+        "max_y": 1.6933333333333334
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-fit.pdf"
+    },
+    {
+      "id": "coord-intersection",
+      "bbox_cm": {
+        "min_x": 0.9525,
+        "min_y": 0.9525,
+        "max_x": 1.093611111111111,
+        "max_y": 1.093611111111111
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/coord-intersection.pdf"
+    },
+    {
+      "id": "lib-intersections",
+      "bbox_cm": {
+        "min_x": 0.9172222222222223,
+        "min_y": 0.9172222222222223,
+        "max_x": 1.093611111111111,
+        "max_y": 1.093611111111111
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-intersections.pdf"
+    },
+    {
+      "id": "lib-backgrounds",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.2225,
+        "max_y": 1.2347222222222223
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-backgrounds.pdf"
+    },
+    {
+      "id": "lib-bbox",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.187222222222222,
+        "max_y": 1.1994444444444445
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-bbox.pdf"
+    },
+    {
+      "id": "lib-spy",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 3.5630555555555556,
+        "max_y": 2.046111111111111
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-spy.pdf"
+    },
+    {
+      "id": "lib-svg-path",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-svg-path.pdf"
+    },
+    {
+      "id": "lib-through",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-through.pdf"
+    },
+    {
+      "id": "lib-perspective",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.6580555555555554,
+        "max_y": 0.42333333333333334
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-perspective.pdf"
+    },
+    {
+      "id": "lib-3d-projection",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-3d-projection.pdf"
+    },
+    {
+      "id": "deco-path-snake",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 3.033888888888889,
+        "max_y": 0.1411111111111111
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/deco-path-snake.pdf"
+    },
+    {
+      "id": "deco-brace-text",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 3.033888888888889,
+        "max_y": 0.8466666666666667
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/deco-brace-text.pdf"
+    },
+    {
+      "id": "lib-decorations",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 0.21166666666666667
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-decorations.pdf"
+    },
+    {
+      "id": "datavis-axes-ticks",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 0.5997222222222223,
+        "max_y": 0.49388888888888893
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/datavis-axes-ticks.pdf"
+    },
+    {
+      "id": "datavis-charts",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 0.5997222222222223,
+        "max_y": 0.45861111111111114
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/datavis-charts.pdf"
+    },
+    {
+      "id": "lib-datavis",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 0.7055555555555555,
+        "max_y": 0.45861111111111114
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-datavis.pdf"
+    },
+    {
+      "id": "graph-decl-edges",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.4341666666666666,
+        "max_y": 0.5997222222222223
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/graph-decl-edges.pdf"
+    },
+    {
+      "id": "lib-graphs",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.4341666666666666,
+        "max_y": 0.5644444444444444
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-graphs.pdf"
+    },
+    {
+      "id": "lib-quotes",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.4816666666666667,
+        "max_y": 0.6702777777777778
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-quotes.pdf"
+    },
+    {
+      "id": "gd-layered-coords",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.4816666666666667,
+        "max_y": 2.6458333333333335
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/gd-layered-coords.pdf"
+    },
+    {
+      "id": "gd-layout-suite",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.1641666666666668,
+        "max_y": 1.1288888888888888
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/gd-layout-suite.pdf"
+    },
+    {
+      "id": "lib-graphdrawing",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 0.5291666666666667,
+        "max_y": 2.6458333333333335
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-graphdrawing.pdf"
+    },
+    {
+      "id": "tree-child-growth",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.6580555555555554,
+        "max_y": 1.7286111111111113
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/tree-child-growth.pdf"
+    },
+    {
+      "id": "lib-trees",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.0108333333333333,
+        "max_y": 1.5522222222222224
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-trees.pdf"
+    },
+    {
+      "id": "lib-mindmap",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 4.092222222222222,
+        "max_y": 3.598333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/lib-mindmap.pdf"
     }
   ],
   "tolerance_pt": 1.0

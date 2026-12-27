@@ -1,0 +1,9 @@
+\documentclass[border=0.5pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\begin{document}
+\begin{tikzpicture}
+\node[minimum size=1cm, draw] (a) at (0.52,0.52) {A};
+\node[minimum size=1cm, draw, above=of a] (b) {B};
+\end{tikzpicture}
+\end{document}

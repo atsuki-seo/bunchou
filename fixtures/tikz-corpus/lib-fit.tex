@@ -1,0 +1,10 @@
+\documentclass[border=0.5pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{fit}
+\begin{document}
+\begin{tikzpicture}
+\node[draw] (a) at (0,0) {A};
+\node[draw] (b) at (2,1) {B};
+\node[fit=(a)(b), draw, inner sep=2pt] {};
+\end{tikzpicture}
+\end{document}

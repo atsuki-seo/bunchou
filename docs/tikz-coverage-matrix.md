@@ -19,9 +19,9 @@ Delivery order follows `dependency_order` in the JSON (coordinates & calc → pa
 | --- | --- | --- | --- | --- | --- |
 | TZ-C01 | Cartesian coordinates (default cm) | TikZ §3.1 | coord-cartesian-line | — | 実装済み |
 | TZ-C02 | Polar coordinates | TikZ §3.1 | coord-polar-ray | TZ-C01 | 未実装 |
-| TZ-C03 | Canvas coordinates | TikZ §3.1 | coord-canvas-clip | TZ-C01 | 未実装 |
+| TZ-C03 | Canvas coordinates | TikZ §3.1 | coord-canvas-clip | TZ-C01 | 実装済み |
 | TZ-C04 | Relative `++` / `+` | TikZ §3.1 | coord-relative-chain | TZ-C01 | 未実装 |
-| TZ-C05 | Barycentric | TikZ §3.1 | coord-barycentric | TZ-C01 | 未実装 |
+| TZ-C05 | Barycentric | TikZ §3.1 | coord-barycentric | TZ-C01 | 実装済み |
 | TZ-C06 | Intersection coords | intersections | coord-intersection | TZ-C01, TZ-P10 | 未実装 |
 | TZ-C07 | calc: linear combinations | calc | calc-midpoint | TZ-C01 | 未実装 |
 | TZ-C08 | calc: projections | calc | calc-projection | TZ-C07 | 未実装 |

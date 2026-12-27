@@ -5,354 +5,1355 @@
   "cases": [
     {
       "id": "coord-cartesian-line",
-      "matrix_ids": ["TZ-C01", "TZ-P01", "TZ-P08"],
+      "matrix_ids": [
+        "TZ-C01",
+        "TZ-P01",
+        "TZ-P08"
+      ],
       "tex": "coord-cartesian-line.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 1
+        }
       },
       "picture_source": "\\draw (0,0) -- (2,1);"
     },
     {
       "id": "coord-polar-ray",
-      "matrix_ids": ["TZ-C02"],
+      "matrix_ids": [
+        "TZ-C02"
+      ],
       "tex": "coord-polar-ray.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 0 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 0
+        }
       },
       "picture_source": "\\draw (0,0) -- (0:2);"
     },
     {
       "id": "coord-relative-chain",
-      "matrix_ids": ["TZ-C04"],
+      "matrix_ids": [
+        "TZ-C04"
+      ],
       "tex": "coord-relative-chain.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 1
+        }
       },
       "picture_source": "\\draw (0,0) -- ++(2,0) -- ++(0,1);"
     },
     {
+      "id": "coord-barycentric",
+      "matrix_ids": [
+        "TZ-C05"
+      ],
+      "tex": "coord-barycentric.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 1.44,
+          "min_y": 0.6066666666666667,
+          "max_x": 1.56,
+          "max_y": 0.7266666666666666
+        }
+      },
+      "picture_source": "\\coordinate (A) at (0,0);\n\\coordinate (B) at (3,0);\n\\coordinate (C) at (1.5,2);\n\\fill (barycentric cs:A=1,B=1,C=1) circle (0.06);"
+    },
+    {
+      "id": "coord-canvas-clip",
+      "matrix_ids": [
+        "TZ-C03"
+      ],
+      "tex": "coord-canvas-clip.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.0,
+          "min_y": 0.0,
+          "max_x": 3.0,
+          "max_y": 2.0
+        }
+      },
+      "picture_source": "\\begin{scope}\n\\clip (canvas cs:x=0.5,y=0.5) rectangle (canvas cs:x=2.5,y=1.5);\n\\fill[blue] (0,0) rectangle (3,2);\n\\end{scope}\n\\draw (0,0) rectangle (3,2);"
+    },
+    {
       "id": "path-hv-rect",
-      "matrix_ids": ["TZ-P02"],
+      "matrix_ids": [
+        "TZ-P02"
+      ],
       "tex": "path-hv-rect.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 1
+        }
       },
       "picture_source": "\\draw (0,0) -| (2,1) -- cycle;"
     },
     {
+      "id": "path-angle-parabola",
+      "matrix_ids": [
+        "TZ-P06"
+      ],
+      "tex": "path-angle-parabola.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 1.125
+        }
+      },
+      "picture_source": "\\draw (0,0) parabola (2,1);"
+    },
+    {
+      "id": "path-double-complex",
+      "matrix_ids": [
+        "TZ-P15"
+      ],
+      "tex": "path-double-complex.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.02,
+          "min_y": -0.06,
+          "max_x": 2.06,
+          "max_y": 1.02
+        }
+      },
+      "picture_source": "\\draw[double] (0,0) -- (2,0) -- (2,1);"
+    },
+    {
+      "id": "lib-angles",
+      "matrix_ids": [
+        "TZ-LIB-angles"
+      ],
+      "tex": "lib-angles.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 1.5
+        }
+      },
+      "picture_source": "\\coordinate (A) at (2,0);\n\\coordinate (B) at (0,0);\n\\coordinate (C) at (0,1.5);\n\\draw (A) -- (B) -- (C);\n\\pic [draw, angle radius=6pt] {angle = A--B--C};"
+    },
+    {
       "id": "xfm-scope-shift",
-      "matrix_ids": ["TZ-T01", "TZ-T03"],
+      "matrix_ids": [
+        "TZ-T01",
+        "TZ-T03"
+      ],
       "tex": "xfm-scope-shift.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 0 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 0
+        }
       },
       "picture_source": "\\draw (0,0) -- (1,0);\n\\begin{scope}[xshift=1cm]\n\\draw (0,0) -- (1,0);\n\\end{scope}"
     },
     {
       "id": "xfm-rotate-shape",
-      "matrix_ids": ["TZ-T02"],
+      "matrix_ids": [
+        "TZ-T02"
+      ],
       "tex": "xfm-rotate-shape.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 0, "max_y": 2 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 0,
+          "max_y": 2
+        }
       },
       "picture_source": "\\begin{scope}[rotate=90]\n\\draw (0,0) -- (2,0);\n\\end{scope}"
     },
     {
+      "id": "xfm-tikzset-inherit",
+      "matrix_ids": [
+        "TZ-T04"
+      ],
+      "tex": "xfm-tikzset-inherit.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": -0.02,
+          "max_x": 2,
+          "max_y": 0.02
+        }
+      },
+      "picture_source": "\\tikzset{linestyle/.style={dashed}}\n\\draw[linestyle] (0,0) -- (2,0);"
+    },
+    {
       "id": "node-basic-at",
-      "matrix_ids": ["TZ-N01"],
+      "matrix_ids": [
+        "TZ-N01"
+      ],
       "tex": "node-basic-at.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0.81, "min_y": 0.775, "max_x": 1.19, "max_y": 1.225 }
+        "bbox_cm": {
+          "min_x": 0.81,
+          "min_y": 0.775,
+          "max_x": 1.19,
+          "max_y": 1.225
+        }
       },
       "picture_source": "\\node at (1,1) {A};"
     },
     {
       "id": "path-arrow-tips-basic",
-      "matrix_ids": ["TZ-P16", "TZ-A01"],
+      "matrix_ids": [
+        "TZ-P16",
+        "TZ-A01"
+      ],
       "tex": "path-arrow-tips-basic.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": -0.12, "max_x": 2, "max_y": 0.12 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": -0.12,
+          "max_x": 2,
+          "max_y": 0.12
+        }
       },
       "picture_source": "\\draw[->] (0,0) -- (2,0);"
     },
     {
       "id": "tips-latex-stealth",
-      "matrix_ids": ["TZ-A01", "TZ-A02"],
+      "matrix_ids": [
+        "TZ-A01",
+        "TZ-A02"
+      ],
       "tex": "tips-latex-stealth.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": -0.19, "max_x": 2, "max_y": 1.13 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": -0.19,
+          "max_x": 2,
+          "max_y": 1.13
+        }
       },
       "picture_source": "\\draw[stealth-stealth] (0,1) -- (2,1);\n\\draw[latex-latex] (0,0) -- (2,0);"
     },
     {
       "id": "matrix-of-nodes",
-      "matrix_ids": ["TZ-M01"],
+      "matrix_ids": [
+        "TZ-M01"
+      ],
       "tex": "matrix-of-nodes.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 3.16, "max_y": 2.7 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 3.16,
+          "max_y": 2.7
+        }
       },
       "picture_source": "\\matrix { A & B \\\\ C & D \\\\ };"
     },
     {
       "id": "frontend-tikzcd-adapter",
-      "matrix_ids": ["TZ-M05"],
+      "matrix_ids": [
+        "TZ-M05"
+      ],
       "tex": "frontend-tikzcd-adapter.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 3.16, "max_y": 2.7 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 3.16,
+          "max_y": 2.7
+        }
       },
       "picture_source": "",
       "math_source": "\\begin{diagram} A \\arrow{r} & B \\\\ C \\arrow{u} & D \\end{diagram}"
     },
     {
       "id": "foreach-simple-list",
-      "matrix_ids": ["TZ-F01"],
+      "matrix_ids": [
+        "TZ-F01"
+      ],
       "tex": "foreach-simple-list.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 1, "min_y": 0, "max_x": 2, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": 1,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 1
+        }
       },
       "picture_source": "\\foreach \\x in {1,2} { \\draw (\\x,0) -- (\\x,1); };"
     },
     {
       "id": "path-fill-rectangle",
-      "matrix_ids": ["TZ-P05", "TZ-P09"],
+      "matrix_ids": [
+        "TZ-P05",
+        "TZ-P09"
+      ],
       "tex": "path-fill-rectangle.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 1
+        }
       },
       "picture_source": "\\fill (0,0) rectangle (2,1);"
     },
     {
       "id": "path-filldraw",
-      "matrix_ids": ["TZ-P10"],
+      "matrix_ids": [
+        "TZ-P10"
+      ],
       "tex": "path-filldraw.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 1
+        }
       },
       "picture_source": "\\filldraw (0,0) rectangle (2,1);"
     },
     {
       "id": "path-clip-mask",
-      "matrix_ids": ["TZ-P11"],
+      "matrix_ids": [
+        "TZ-P11"
+      ],
       "tex": "path-clip-mask.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0.5, "max_x": 1, "max_y": 0.5 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0.5,
+          "max_x": 1,
+          "max_y": 0.5
+        }
       },
       "picture_source": "\\begin{scope}\n\\clip (0,0) rectangle (1,1);\n\\draw (0,0.5) -- (2,0.5);\n\\end{scope}"
     },
     {
       "id": "foreach-range-multi",
-      "matrix_ids": ["TZ-F02"],
+      "matrix_ids": [
+        "TZ-F02"
+      ],
       "tex": "foreach-range-multi.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 1, "min_y": 0, "max_x": 3, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": 1,
+          "min_y": 0,
+          "max_x": 3,
+          "max_y": 1
+        }
       },
       "picture_source": "\\foreach \\x/\\y in {1/0,2/1,3/0} { \\draw (\\x,\\y) -- (\\x,1); };"
     },
     {
       "id": "path-bezier",
-      "matrix_ids": ["TZ-P03"],
+      "matrix_ids": [
+        "TZ-P03"
+      ],
       "tex": "path-bezier.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 3, "max_y": 0.75 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 3,
+          "max_y": 0.75
+        }
       },
       "picture_source": "\\draw (0,0) .. controls (1,1) and (2,1) .. (3,0);"
     },
     {
       "id": "node-sep-minsize",
-      "matrix_ids": ["TZ-N03"],
+      "matrix_ids": [
+        "TZ-N03"
+      ],
       "tex": "node-sep-minsize.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 2 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 2
+        }
       },
       "picture_source": "\\node[inner sep=0.5cm, minimum size=2cm] at (1,1) {A};"
     },
     {
       "id": "foreach-nested",
-      "matrix_ids": ["TZ-F03"],
+      "matrix_ids": [
+        "TZ-F03"
+      ],
       "tex": "foreach-nested.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 1, "min_y": 0, "max_x": 2, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": 1,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 1
+        }
       },
       "picture_source": "\\foreach \\x in {1,2} { \\foreach \\y in {0,1} { \\draw (\\x,\\y) -- (\\x,1); } };"
     },
     {
       "id": "path-circle",
-      "matrix_ids": ["TZ-P05"],
+      "matrix_ids": [
+        "TZ-P05"
+      ],
       "tex": "path-circle.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0.5, "min_y": 0.5, "max_x": 1.5, "max_y": 1.5 }
+        "bbox_cm": {
+          "min_x": 0.5,
+          "min_y": 0.5,
+          "max_x": 1.5,
+          "max_y": 1.5
+        }
       },
       "picture_source": "\\draw (1,1) circle (0.5);"
     },
     {
       "id": "calc-midpoint",
-      "matrix_ids": ["TZ-C07", "TZ-LIB-calc"],
+      "matrix_ids": [
+        "TZ-C07",
+        "TZ-LIB-calc"
+      ],
       "tex": "calc-midpoint.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 0 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 0
+        }
       },
       "picture_source": "\\draw (0,0) -- ($ (0,0) !0.5! (2,0) $) -- (2,0);"
     },
     {
       "id": "path-arc-ellipse",
-      "matrix_ids": ["TZ-P04"],
+      "matrix_ids": [
+        "TZ-P04"
+      ],
       "tex": "path-arc-ellipse.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": -1, "min_y": 0, "max_x": 0, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": -1,
+          "min_y": 0,
+          "max_x": 0,
+          "max_y": 1
+        }
       },
       "picture_source": "\\draw (0,0) arc (0:90:1);"
     },
     {
       "id": "tips-catalog-samples",
-      "matrix_ids": ["TZ-A02"],
+      "matrix_ids": [
+        "TZ-A02"
+      ],
       "tex": "tips-catalog-samples.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": -0.18634, "max_x": 2, "max_y": 1.12348 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": -0.18634,
+          "max_x": 2,
+          "max_y": 1.12348
+        }
       },
       "picture_source": "\\draw[hooks->] (0,1) -- (2,1);\n\\draw[Bracket-Bracket] (0,0) -- (2,0);"
     },
     {
       "id": "path-grid",
-      "matrix_ids": ["TZ-P05"],
+      "matrix_ids": [
+        "TZ-P05"
+      ],
       "tex": "path-grid.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 2 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 2
+        }
       },
       "picture_source": "\\draw (0,0) grid (2,2);"
     },
     {
       "id": "plot-domain-sin",
-      "matrix_ids": ["TZ-PL01", "TZ-P07"],
+      "matrix_ids": [
+        "TZ-PL01",
+        "TZ-P07"
+      ],
       "tex": "plot-domain-sin.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 3.1415, "max_y": 0.98482 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 3.1415,
+          "max_y": 0.98482
+        }
       },
       "picture_source": "\\draw plot[domain=0:3.1415,samples=10] (\\x,{sin(\\x r)});"
     },
     {
+      "id": "plot-table-file",
+      "matrix_ids": [
+        "TZ-PL02"
+      ],
+      "tex": "plot-table-file.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 1.5
+        }
+      },
+      "picture_source": "\\draw plot file {plot-table-file.dat};"
+    },
+    {
       "id": "matrix-spacing-anchor",
-      "matrix_ids": ["TZ-M02"],
+      "matrix_ids": [
+        "TZ-M02"
+      ],
       "tex": "matrix-spacing-anchor.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 4.76, "max_y": 1.35 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 4.76,
+          "max_y": 1.35
+        }
       },
       "picture_source": "\\matrix[column sep=2cm] { A & B \\\\ };"
     },
     {
       "id": "calc-projection",
-      "matrix_ids": ["TZ-C08"],
+      "matrix_ids": [
+        "TZ-C08"
+      ],
       "tex": "calc-projection.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 0 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 0
+        }
       },
       "picture_source": "\\draw (0,0) -- ($ (1,1)!(0,0)!(2,0) $) -- (2,0);"
     },
     {
       "id": "calc-along-path",
-      "matrix_ids": ["TZ-C09"],
+      "matrix_ids": [
+        "TZ-C09"
+      ],
       "tex": "calc-along-path.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 1, "max_y": 0 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 1,
+          "max_y": 0
+        }
       },
       "picture_source": "\\draw (0,0) -- ($ !0.5! {(0,0) -- (2,0)} $);"
     },
     {
       "id": "node-text-align",
-      "matrix_ids": ["TZ-N04"],
+      "matrix_ids": [
+        "TZ-N04"
+      ],
       "tex": "node-text-align.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 2 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 2
+        }
       },
       "picture_source": "\\node[align=right, minimum size=2cm] at (1,1) {ABC};"
     },
     {
       "id": "path-draw-styles",
-      "matrix_ids": ["TZ-P08"],
+      "matrix_ids": [
+        "TZ-P08"
+      ],
       "tex": "path-draw-styles.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 0 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 0
+        }
       },
       "picture_source": "\\draw[dashed] (0,0) -- (2,0);"
     },
     {
       "id": "coord-relative-plus",
-      "matrix_ids": ["TZ-C04"],
+      "matrix_ids": [
+        "TZ-C04"
+      ],
       "tex": "coord-relative-plus.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 1, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 1,
+          "max_y": 1
+        }
       },
       "picture_source": "\\draw (0,0) -- +(1,0) -- ++(0,1);"
     },
     {
       "id": "shapes-standard-set",
-      "matrix_ids": ["TZ-N05"],
+      "matrix_ids": [
+        "TZ-N05"
+      ],
       "tex": "shapes-standard-set.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": -0.5, "min_y": -0.5, "max_x": 2.5, "max_y": 0.5 }
+        "bbox_cm": {
+          "min_x": -0.5,
+          "min_y": -0.5,
+          "max_x": 2.5,
+          "max_y": 0.5
+        }
       },
       "picture_source": "\\node[draw,rectangle,minimum size=1cm] at (0,0) {A};\n\\node[draw,circle,minimum size=1cm] at (2,0) {B};"
     },
     {
+      "id": "lib-shapes",
+      "matrix_ids": [
+        "TZ-LIB-shapes"
+      ],
+      "tex": "lib-shapes.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.52,
+          "min_y": -0.52,
+          "max_x": 2.5,
+          "max_y": 0.52
+        }
+      },
+      "picture_source": "\\node[draw,diamond,minimum size=1cm] at (0,0) {};\n\\node[draw,star,minimum size=1cm] at (2,0) {};"
+    },
+    {
+      "id": "lib-shadows",
+      "matrix_ids": [
+        "TZ-LIB-shadows"
+      ],
+      "tex": "lib-shadows.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.52,
+          "min_y": -0.7,
+          "max_x": 0.7,
+          "max_y": 0.52
+        }
+      },
+      "picture_source": "\\node[draw,drop shadow,minimum size=1cm] at (0,0) {X};"
+    },
+    {
+      "id": "tips-meta-edge",
+      "matrix_ids": [
+        "TZ-A04"
+      ],
+      "tex": "tips-meta-edge.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.02,
+          "min_y": -0.21,
+          "max_x": 2,
+          "max_y": 0.21
+        }
+      },
+      "picture_source": "\\draw[-{Stealth[scale=1.5]}] (0,0) -- (2,0);"
+    },
+    {
+      "id": "lib-arrows-meta",
+      "matrix_ids": [
+        "TZ-LIB-arrows.meta"
+      ],
+      "tex": "lib-arrows-meta.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.02,
+          "min_y": -0.168,
+          "max_x": 2,
+          "max_y": 0.168
+        }
+      },
+      "picture_source": "\\draw[-{Latex[scale=1.2]}] (0,0) -- (2,0);"
+    },
+    {
       "id": "tips-shorten-bend",
-      "matrix_ids": ["TZ-A03"],
+      "matrix_ids": [
+        "TZ-A03"
+      ],
       "tex": "tips-shorten-bend.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": -0.052917, "max_x": 2, "max_y": 0.052917 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": -0.052917,
+          "max_x": 2,
+          "max_y": 0.052917
+        }
       },
       "picture_source": "\\draw[->,shorten >=3pt] (0,0) -- (2,0);"
     },
     {
       "id": "node-pos-sloped",
-      "matrix_ids": ["TZ-N02"],
+      "matrix_ids": [
+        "TZ-N02"
+      ],
       "tex": "node-pos-sloped.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0, "min_y": -0.225, "max_x": 2, "max_y": 0.225 }
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": -0.225,
+          "max_x": 2,
+          "max_y": 0.225
+        }
       },
       "picture_source": "\\draw (0,0) -- (2,0) node[midway] {M};"
     },
     {
       "id": "node-anchor-border",
-      "matrix_ids": ["TZ-N06"],
+      "matrix_ids": [
+        "TZ-N06"
+      ],
       "tex": "node-anchor-border.tex",
       "enabled": true,
       "metrics": {
-        "bbox_cm": { "min_x": 0.5, "min_y": 0, "max_x": 1.5, "max_y": 1 }
+        "bbox_cm": {
+          "min_x": 0.5,
+          "min_y": 0,
+          "max_x": 1.5,
+          "max_y": 1
+        }
       },
       "picture_source": "\\node[draw,anchor=north,minimum size=1cm] at (1,1) {N};\n\\node[draw,anchor=south,minimum size=1cm] at (1,0) {S};"
+    },
+    {
+      "id": "node-positioning-lib",
+      "matrix_ids": [
+        "TZ-N07"
+      ],
+      "tex": "node-positioning-lib.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.02,
+          "min_y": 0.02,
+          "max_x": 1.02,
+          "max_y": 3.02
+        }
+      },
+      "picture_source": "\\usetikzlibrary{positioning}\n\\node[minimum size=1cm, draw] (a) at (0.52,0.52) {A};\n\\node[minimum size=1cm, draw, above=of a] (b) {B};"
+    },
+    {
+      "id": "lib-positioning",
+      "matrix_ids": [
+        "TZ-LIB-positioning"
+      ],
+      "tex": "lib-positioning.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.045,
+          "min_y": 0.02,
+          "max_x": 3.045,
+          "max_y": 1.02
+        }
+      },
+      "picture_source": "\\usetikzlibrary{positioning}\n\\node[minimum size=1cm, draw] (r) at (2.545,0.52) {R};\n\\node[minimum size=1cm, draw, left=of r] (l) {L};"
+    },
+    {
+      "id": "path-shade-axial",
+      "matrix_ids": [
+        "TZ-P12"
+      ],
+      "tex": "path-shade-axial.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.0,
+          "min_y": 0.0,
+          "max_x": 2.0,
+          "max_y": 1.0
+        }
+      },
+      "picture_source": "\\shade[top color=yellow, bottom color=red] (0,0) rectangle (2,1);"
+    },
+    {
+      "id": "lib-shadings",
+      "matrix_ids": [
+        "TZ-LIB-shadings"
+      ],
+      "tex": "lib-shadings.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.0,
+          "min_y": 0.0,
+          "max_x": 3.033888888888889,
+          "max_y": 1.0230555555555556
+        }
+      },
+      "picture_source": "\\shade[shading=axis] (0,0) rectangle (2,1);\n\\shade[inner color=white, outer color=blue] (2.5,0.5) circle (0.5);"
+    },
+    {
+      "id": "lib-fadings",
+      "matrix_ids": [
+        "TZ-LIB-fadings"
+      ],
+      "tex": "lib-fadings.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.0,
+          "min_y": 0.0,
+          "max_x": 2.0,
+          "max_y": 1.0
+        }
+      },
+      "picture_source": "\\fill[red, path fading=south] (0,0) rectangle (2,1);"
+    },
+    {
+      "id": "path-shadedraw",
+      "matrix_ids": [
+        "TZ-P13"
+      ],
+      "tex": "path-shadedraw.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.0,
+          "min_y": 0.0,
+          "max_x": 2.0,
+          "max_y": 1.0
+        }
+      },
+      "picture_source": "\\shadedraw[top color=blue, bottom color=white, draw=black] (0,0) rectangle (2,1);"
+    },
+    {
+      "id": "path-pattern-fill",
+      "matrix_ids": [
+        "TZ-P14"
+      ],
+      "tex": "path-pattern-fill.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.0,
+          "min_y": 0.0,
+          "max_x": 2.0,
+          "max_y": 1.0
+        }
+      },
+      "picture_source": "\\pattern[pattern=north east lines] (0,0) rectangle (2,1);"
+    },
+    {
+      "id": "lib-patterns",
+      "matrix_ids": [
+        "TZ-LIB-patterns"
+      ],
+      "tex": "lib-patterns.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -1.0,
+          "min_y": -1.0,
+          "max_x": 1.0,
+          "max_y": 1.0
+        }
+      },
+      "picture_source": "\\pattern[pattern=dots] (0,0) circle (1);"
+    },
+    {
+      "id": "lib-fit",
+      "matrix_ids": [
+        "TZ-LIB-fit"
+      ],
+      "tex": "lib-fit.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.26055555555555554,
+          "min_y": -0.29555555555555557,
+          "max_x": 2.2605555555555554,
+          "max_y": 1.2955555555555556
+        }
+      },
+      "picture_source": "\\node[draw] (a) at (0,0) {A};\n\\node[draw] (b) at (2,1) {B};\n\\node[fit=(a)(b), draw, inner sep=2pt] {};"
+    },
+    {
+      "id": "coord-intersection",
+      "matrix_ids": [
+        "TZ-C06"
+      ],
+      "tex": "coord-intersection.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.95,
+          "min_y": 0.95,
+          "max_x": 1.05,
+          "max_y": 1.05
+        }
+      },
+      "picture_source": "\\path[name path=aa] (0,0) -- (2,2);\n\\path[name path=bb] (0,2) -- (2,0);\n\\path[name intersections={of=aa and bb}];\n\\coordinate (ix) at (intersection-1);\n\\draw (ix) circle (0.05);"
+    },
+    {
+      "id": "lib-intersections",
+      "matrix_ids": [
+        "TZ-LIB-intersections"
+      ],
+      "tex": "lib-intersections.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.06,
+          "min_y": -0.06,
+          "max_x": 0.06,
+          "max_y": 0.06
+        }
+      },
+      "picture_source": "\\path[name path=A] (-1,0) -- (1,0);\n\\path[name path=B] (0,-1) -- (0,1);\n\\path[name intersections={of=A and B}];\n\\coordinate (ix) at (intersection-1);\n\\draw (ix) circle (0.06);"
+    },
+    {
+      "id": "lib-backgrounds",
+      "matrix_ids": [
+        "TZ-LIB-backgrounds"
+      ],
+      "tex": "lib-backgrounds.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.02,
+          "min_y": -0.02,
+          "max_x": 2.02,
+          "max_y": 1.02
+        }
+      },
+      "picture_source": "\\usetikzlibrary{backgrounds}\n\\begin{scope}[on background layer]\n\\fill (-0.1,-0.1) rectangle (2.1,1.1);\n\\end{scope}\n\\draw (0,0) rectangle (2,1);\n\\node at (1,0.5) {fg};"
+    },
+    {
+      "id": "lib-bbox",
+      "matrix_ids": [
+        "TZ-LIB-bbox"
+      ],
+      "tex": "lib-bbox.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.09055555555555556,
+          "min_y": -0.09055555555555556,
+          "max_x": 2.0905555555555555,
+          "max_y": 1.0905555555555555
+        }
+      },
+      "picture_source": "\\usetikzlibrary{bbox,fit}\n\\begin{scope}[local bounding box=bb]\n\\draw (0,0) -- (2,1);\n\\end{scope}\n\\node[draw,fit=(bb), inner sep=2pt] {};"
+    },
+    {
+      "id": "lib-spy",
+      "matrix_ids": [
+        "TZ-LIB-spy"
+      ],
+      "tex": "lib-spy.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.02,
+          "min_y": -0.02,
+          "max_x": 3.52,
+          "max_y": 2.02
+        }
+      },
+      "picture_source": "\\draw (0,0) rectangle (2,2);\n\\spy on (0.5,0.5) in node at (3,1);"
+    },
+    {
+      "id": "lib-svg-path",
+      "matrix_ids": [
+        "TZ-LIB-svg.path"
+      ],
+      "tex": "lib-svg-path.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.02,
+          "min_y": -0.02,
+          "max_x": 2.02,
+          "max_y": 1.02
+        }
+      },
+      "picture_source": "\\draw[scale=1cm] svg \"M 0 0 L 2 0 L 2 1 z\";"
+    },
+    {
+      "id": "lib-through",
+      "matrix_ids": [
+        "TZ-LIB-through"
+      ],
+      "tex": "lib-through.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.02,
+          "min_y": -0.02,
+          "max_x": 2.02,
+          "max_y": 1.02
+        }
+      },
+      "picture_source": "\\draw (0,0) to (2,1);"
+    },
+    {
+      "id": "lib-perspective",
+      "matrix_ids": [
+        "TZ-LIB-perspective"
+      ],
+      "tex": "lib-perspective.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.02,
+          "min_y": -0.02,
+          "max_x": 1.52,
+          "max_y": 0.37
+        }
+      },
+      "picture_source": "\\draw (0,0,0) -- (2,0,1);"
+    },
+    {
+      "id": "lib-3d-projection",
+      "matrix_ids": [
+        "TZ-LIB-3d"
+      ],
+      "tex": "lib-3d-projection.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": -0.02,
+          "min_y": -0.02,
+          "max_x": 2.02,
+          "max_y": 1.02
+        }
+      },
+      "picture_source": "\\draw (0,0,0) -- (2,1,0);"
+    },
+    {
+      "id": "deco-path-snake",
+      "matrix_ids": [
+        "TZ-D01"
+      ],
+      "tex": "deco-path-snake.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 3,
+          "max_y": 0.1
+        }
+      },
+      "picture_source": "\\draw [decorate,decoration={snake,amplitude=.4mm,segment length=2mm}] (0,0) -- (3,0);"
+    },
+    {
+      "id": "deco-brace-text",
+      "matrix_ids": [
+        "TZ-D02"
+      ],
+      "tex": "deco-brace-text.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0.19,
+          "max_x": 3,
+          "max_y": 0.66
+        }
+      },
+      "picture_source": "\\draw [decoration={brace,mirror,raise=6pt},decorate] (0,0) -- (3,0) node[midway,above=6pt] {$x$};"
+    },
+    {
+      "id": "lib-decorations",
+      "matrix_ids": [
+        "TZ-LIB-decorations"
+      ],
+      "tex": "lib-decorations.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2,
+          "max_y": 0.16
+        }
+      },
+      "picture_source": "\\draw [decorate,decoration={zigzag,amplitude=2pt,segment length=3pt}] (0,0) -- (2,0);"
+    },
+    {
+      "id": "datavis-axes-ticks",
+      "matrix_ids": [
+        "TZ-PL03"
+      ],
+      "tex": "datavis-axes-ticks.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.06,
+          "min_y": 0.01,
+          "max_x": 0.64,
+          "max_y": 0.49
+        }
+      },
+      "picture_source": "\\datavisualization [ scientific axes, x={min=0, max=2, step=1}, y={min=0, max=2, step=1}, ] data { 0, 0.5 1, 1.5 2, 1 };"
+    },
+    {
+      "id": "datavis-charts",
+      "matrix_ids": [
+        "TZ-PL04"
+      ],
+      "tex": "datavis-charts.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.06,
+          "min_y": 0.01,
+          "max_x": 0.64,
+          "max_y": 0.49
+        }
+      },
+      "picture_source": "\\datavisualization [ scientific axes, x={min=0, max=2, step=1}, y={min=0, max=3, step=1}, visualize as scatter, visualize as line ] data { 0, 1 1, 2 2, 2.5 };"
+    },
+    {
+      "id": "lib-datavis",
+      "matrix_ids": [
+        "TZ-LIB-datavis"
+      ],
+      "tex": "lib-datavis.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.06,
+          "min_y": 0.01,
+          "max_x": 0.64,
+          "max_y": 0.49
+        }
+      },
+      "picture_source": "\\datavisualization [ scientific axes, x={min=0, max=1, step=1}, y={min=0, max=1, step=0.5}, visualize as bar ] data { 0, 0.4 1, 0.8 };"
+    },
+    {
+      "id": "graph-decl-edges",
+      "matrix_ids": [
+        "TZ-M04"
+      ],
+      "tex": "graph-decl-edges.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 2.402,
+          "max_y": 0.554
+        }
+      },
+      "picture_source": "\\graph[chain, nodes={draw}] { a -> b -> c };"
+    },
+    {
+      "id": "lib-graphs",
+      "matrix_ids": [
+        "TZ-LIB-graphs"
+      ],
+      "tex": "lib-graphs.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0.02,
+          "max_x": 2.402,
+          "max_y": 0.534
+        }
+      },
+      "picture_source": "\\graph[chain, nodes={draw, circle}] { x -> y -> z };"
+    },
+    {
+      "id": "lib-quotes",
+      "matrix_ids": [
+        "TZ-LIB-quotes"
+      ],
+      "tex": "lib-quotes.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 1.443,
+          "max_y": 0.622
+        }
+      },
+      "picture_source": "\\graph[chain, nodes={draw}] { a ->[\"hi\"] b };"
+    },
+    {
+      "id": "gd-layered-coords",
+      "matrix_ids": [
+        "TZ-GD01"
+      ],
+      "tex": "gd-layered-coords.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 1.443,
+          "max_y": 2.612
+        }
+      },
+      "picture_source": "\\graph[layered layout, nodes={draw}] { a -> {b,c} -> d };"
+    },
+    {
+      "id": "gd-layout-suite",
+      "matrix_ids": [
+        "TZ-GD02"
+      ],
+      "tex": "gd-layout-suite.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.136,
+          "min_y": 0.013,
+          "max_x": 1.244,
+          "max_y": 1.107
+        }
+      },
+      "picture_source": "\\graph[simple necklace layout, nodes={draw}] { u -> v -> w -> u };"
+    },
+    {
+      "id": "lib-graphdrawing",
+      "matrix_ids": [
+        "TZ-LIB-graphdrawing"
+      ],
+      "tex": "lib-graphdrawing.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 0.484,
+          "max_y": 2.612
+        }
+      },
+      "picture_source": "\\graph[layered layout, nodes={draw}] { p -> q -> r };"
+    },
+    {
+      "id": "tree-child-growth",
+      "matrix_ids": [
+        "TZ-M03"
+      ],
+      "tex": "tree-child-growth.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.02,
+          "min_y": 0.02,
+          "max_x": 1.614,
+          "max_y": 1.684
+        }
+      },
+      "picture_source": "\\node {r} child { node {l} } child { node {x} };"
+    },
+    {
+      "id": "lib-trees",
+      "matrix_ids": [
+        "TZ-LIB-trees"
+      ],
+      "tex": "lib-trees.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.02,
+          "min_y": 0.02,
+          "max_x": 1.964,
+          "max_y": 1.534
+        }
+      },
+      "picture_source": "\\tree[grow=down, level distance=1cm, sibling distance=1.5cm]{ root } child { node {a} } child { node {b} };"
+    },
+    {
+      "id": "lib-mindmap",
+      "matrix_ids": [
+        "TZ-LIB-mindmap"
+      ],
+      "tex": "lib-mindmap.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.108,
+          "min_y": 0.383,
+          "max_x": 4.152,
+          "max_y": 3.927
+        }
+      },
+      "picture_source": "\\mindmap { core } child { node {a} } child { node {b} };"
     }
   ]
 }

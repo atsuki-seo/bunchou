@@ -73,6 +73,12 @@ public struct Affine2D: Sendable, Equatable {
     }
 }
 
+public enum ShadePaintKind: Sendable, Equatable {
+    case axialVertical(top: RGBColor, bottom: RGBColor)
+    case axialHorizontal(left: RGBColor, right: RGBColor)
+    case radial(inner: RGBColor, outer: RGBColor)
+}
+
 public enum DrawingCommand: Sendable, Equatable {
     case pushTransform(Affine2D)
     case popTransform
@@ -81,6 +87,9 @@ public enum DrawingCommand: Sendable, Equatable {
     case strokePolyline([PointCM], lineWidth: Double, dashed: Bool)
     case arrowHead(at: PointCM, direction: PointCM, kind: ArrowTipKind, lineWidth: Double)
     case fillPath([PointCM], fillRule: FillRule)
+    case shadePath([PointCM], shade: ShadePaintKind)
+    case fadeFill([PointCM], color: RGBColor, fading: BuiltinFading)
+    case patternFill([PointCM], pattern: BuiltinPattern, color: RGBColor?)
     case textNode(at: PointCM, text: String, widthCm: Double, heightCm: Double, align: NodeTextAlign)
 }
 

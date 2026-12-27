@@ -1,6 +1,6 @@
 # TikZ figure language scope in Bunchou
 
-Normative semantics: PGF/TikZ (Manual for Package pgf, TikZ and PGF layers). Bunchou implements the **drawing semantics** described there. It does **not** implement the TeX macro layer, package loader, or catcode-driven parser that LaTeX uses to build those semantics.
+Normative semantics: PGF/TikZ (Manual for Package pgf, TikZ and PGF layers). Bunchou implements **semantic compatibility** with the drawing semantics in that manual. It does **not** guarantee **source-level** compatibility with passing `\begin{tikzpicture}...\end{tikzpicture}` through `pdflatex` / `lualatex`, and it does **not** implement the TeX macro layer, package loader, or catcode-driven parser that LaTeX uses to build those semantics.
 
 ## Goal
 
@@ -93,7 +93,11 @@ Commutative diagrams (`diagram`, `tikzcd`, and figure `diagram:`) remain a **fro
 
 ### Plot and data visualization
 
-- Coordinate plots: `\draw plot`, `plot[domain=…]`, function plots, file/plot table input.
+- Coordinate plots: `\draw plot`, `plot[domain=…]`, function plots, `plot table {…}` and `plot file {…}` (file paths resolve via `PicturePlotResources.dataRoot`).
+- `\tikzset{name/.style={…}}` with path style inheritance by name (subset: dashed, arrows, double).
+- Node shapes `diamond`, `star` (shapes.geometric subset); `drop shadow` as offset fill.
+- `arrows.meta` tip syntax `-{Tip[scale=…]}` on paths.
+- `double` / `double distance` on paths (parallel offset strokes for bbox).
 - `datavisualization` library: axes, ticks, legends, scatter/barchart/line plots as defined in the manual.
 
 ### Decorations
@@ -146,28 +150,47 @@ Syntax that looks like TeX (backslashes, braces) is allowed as **authoring sugar
 | Picture AST + Drawing IR | **Started** (`Sources/BunchouCore/Picture/`); parse/lowers Cartesian `\draw` segment chains; flat `DrawingCommand` stream |
 | Coverage tracking | `docs/tikz-coverage-matrix.{md,json}`; corpus `fixtures/tikz-corpus/`; verify `tools/run_tikz_verify.sh` |
 | Figure `picture:` field | `FigureBlock.pictureSource` parsed; basic `\draw` polylines paint via `PicturePaint` → `paintMath` |
-| Full TikZ scope above | **Matrix closed:** every `docs/tikz-coverage-matrix.json` row is 実装済み (corpus-backed where applicable) or 意図的スキップ with `skip_reason`. Corpus **35** cases. Sloped path labels / border anchors beyond compass: see row notes. |
+| Full TikZ scope above | **Goal B closed:** all 36 execution-plan matrix rows are 実装済み; corpus **79** cases. `TZ-LIB-patterns-meta` remains out of plan (`permanent_skip_ids`). Sloped path labels / border anchors beyond compass: see row notes. |
 
 New figure work should extend Picture AST and Drawing IR, not add special-case grid types beside the commutative frontend’s lowering path.
 
 ## Deliberate omissions (coverage matrix v1)
 
+**Full enumeration (44 rows), dependency bundles, and next-phase order:** [tikz-intentional-skips.md](tikz-intentional-skips.md) · [tikz-intentional-skips.ja.md](tikz-intentional-skips.ja.md)
+
 Rows marked **意図的スキップ** in `docs/tikz-coverage-matrix.json` are out of scope for the current Picture pipeline unless a row is later promoted to 実装済み. Grouped rationale:
 
 | Area | Why skipped now |
 |------|-----------------|
-| `datavisualization` (PL03–04, LIB-datavis) | Separate high-level chart frontend; not required for matrix/tikzcd path figures |
-| `graphdrawing` / `graphs` / `trees` (GD*, M03–04, LIB-*) | Declarative graph/tree syntax and layout engines not in Picture parser yet |
-| `decorations.*` (D01–02, LIB-decorations) | Path decoration expansion and markings not sampled into IR |
-| Shade / pattern / fadings (P12–14, LIB-shadings, patterns, fadings) | PDF gradient/pattern paint not wired in Drawing IR |
-| Canvas / barycentric / intersections (C03, C05–06, LIB-intersections, through) | Named-coordinate and intersection resolver not implemented |
-| `positioning` (N07, LIB-positioning) | Relative-node constraint layout deferred |
+| ~~`datavisualization` (PL03–04, LIB-datavis)~~ | **Done:** `\datavisualization` subset (scientific axes, scatter/line/bar, TeX table data). |
+| ~~`graphdrawing` / `graphs` / `trees` (GD*, M03–04, LIB-*)~~ | **Done:** `\graph` chain/layered/necklace layouts, `\tree` / `child` / `\mindmap` frontends, quotes-on-edge subset. Native layout (no LuaTeX). |
+| ~~`decorations.*` (D01–02, LIB-decorations)~~ | **Done:** `decorate` / `decoration={…}` on paths; snake, zigzag, brace (path morphing/replacing subset); path nodes `above=<dim>`. |
+| `patterns.meta` (TZ-LIB-patterns-meta) | Custom tile DSL; built-in patterns under TZ-P14 / TZ-LIB-patterns |
+| through (LIB-through) | Through-circle coordinate registry not implemented |
+| `positioning` (N07, LIB-positioning) | `above` / `below` / `left` / `right` / diagonal `=of` with default `node distance` (1cm); compound anchors only as listed in corpus |
 | `tikzset` inheritance (T04) | Global style keys not parsed; scoped transforms only |
-| angle/parabola helpers (P06, LIB-angles) | Depends on angle helper paths |
-| Misc libraries (backgrounds, bbox, fit, shadows, spy, svg.path, perspective, 3d, mindmap) | See per-row `skip_reason` in matrix JSON |
+| **backgrounds** | `on background` / `on foreground` layer scopes; background geometry omitted from picture bounding box (matches TikZ overlay). |
+| **bbox** | `local bounding box=<name>` on scopes registers a fit hull for `fit=(name)`. |
+| **spy** | `\spy on <coord> in node at <coord>` with magnification/size; lens outline in bbox. |
+| **svg.path** | `\draw[scale=<dim>] svg "<path>"` — M/L/H/V/Z subset; numbers map via `scale` to cm. |
+| Misc libraries (perspective, 3d, mindmap) | See per-row `skip_reason` in matrix JSON |
 | arrows.meta DSL edge cases (A04) | Tip bending/quick options; builtin tip geometry via A01–A03 |
 
 Promoting a skipped row requires Picture AST + lowering + corpus (or scope amendment) and clearing `skip_reason`.
+
+### Sprint 1 bundle A+B addendum (2025-12)
+
+Paint and coordinate bundles shipped in `DrawingCommand.shadePath` / `patternFill` with PDF axial/radial shadings and tiling patterns (`BunchouPDF/PDFWriter`). Lowering uses a **2-pass** `PictureBuildContext` (register named coords, node boxes, named paths, then emit). Intersections v1: line/line and line/circle exact; circle segments on `name path`; other curves flattened for intersection only. **Not in v1:** `shading=function`, arbitrary multi-stop gradients, `patterns.meta`, fit non-rectangular hulls, intersection `sort by` / three-or-more paths.
+
+**Fadings (v1, TZ-LIB-fadings):** `\usetikzlibrary{fadings}` is a no-op. `\fill[…, path fading=<name>]` supports built-in names (`north`, `south`, `east`, `west`, `fade out`, `fade in`, `fade up`, `fade down`, `fade left`, `fade right`) plus optional fill color keys (`red`, etc.). Lowering emits `fadeFill` (solid fill + luminosity soft mask in PDF). `\tikzfading` custom definitions are not implemented.
+
+**Double paths (v1, TZ-P15):** `\draw[double]` and `double distance=<dim>` emit two parallel offset polylines (default distance `2×` the corpus stroke width `0.04 cm`). Bbox includes stroke half-width padding; ink-box parity with pdfLaTeX is within corpus tolerance but not pixel-identical at corners.
+
+**Plot file/table (v1, TZ-PL02):** `plot file {path}` and `plot[table] { … }` ingest whitespace-separated `x y` rows (path relative to the picture resource root in corpus/tests). PGF column/index options and pgfplots table formats are not implemented.
+
+**Canvas / barycentric (v1):** `(canvas cs:x=…,y=…)` maps `x`/`y` to centimeters on the default picture axes (no `current bounding box` origin shift). `(barycentric cs:A=w,…)` uses the named-coordinate registry and normalizes weights. Coordinate-only `\coordinate` nodes do not expand the lowered bbox (TikZ-compatible).
+
+**Angle / parabola (v1):** `parabola` and `parabola bend` expand to quadratic Béziers (PGF default control for plain `parabola`). `\pic {angle = A--B--C}` with `angle radius` draws a circular arc at vertex `B` between legs to `A` and `C` when `draw` is set; other pic keys remain unsupported.
 
 ## Change policy
 

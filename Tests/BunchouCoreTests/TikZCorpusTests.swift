@@ -4,6 +4,8 @@ import XCTest
 final class TikZCorpusTests: XCTestCase {
     func testCorpusLoweringBBoxes() throws {
         let repoRoot = corpusRoot()
+        PicturePlotResources.dataRoot = repoRoot.appendingPathComponent("fixtures/tikz-corpus")
+        defer { PicturePlotResources.dataRoot = nil }
         let manifest = try loadManifest(at: repoRoot)
         for caseDef in manifest.cases where caseDef.enabled {
             let bbox: DrawingBBox
@@ -28,6 +30,59 @@ final class TikZCorpusTests: XCTestCase {
                 caseDef.id
             )
         }
+    }
+
+    func testMinimumSizeNodeBoxIsOneCentimeter() {
+        let spec = NodeSpec(
+            at: .cartesian(x: 0, y: 0, unit: .centimeter),
+            text: "A",
+            minimumSizeCm: 1,
+            draw: true
+        )
+        let box = PictureNodeMetrics.box(for: spec)
+        XCTAssertEqual(box.width, 1, accuracy: 0.001)
+        XCTAssertEqual(box.height, 1, accuracy: 0.001)
+    }
+
+    func testPositioningVerticalBBoxCentimeters() throws {
+        let src = """
+        \\node[minimum size=1cm, draw] (a) at (0,0) {A};
+        \\node[minimum size=1cm, draw, above=of a] (b) {B};
+        """
+        let pic = try PictureParse.parsePictureSource(src)
+        guard case .node(let bSpec) = pic.body[1] else {
+            return XCTFail("expected second node")
+        }
+        XCTAssertEqual(bSpec.relativePlacement?.distanceCm ?? -1, 1.0, accuracy: 0.001)
+        XCTAssertEqual(pic.body.count, 2)
+        let bbox = try PictureMeasure.bboxCentimeters(for: src)
+        XCTAssertEqual(bbox.maxY, 2.5, accuracy: 0.05)
+        XCTAssertEqual(bbox.minY, -0.5, accuracy: 0.05)
+    }
+
+    func testParseRelativePlacementDistance() throws {
+        let pic = try PictureParse.parsePictureSource(
+            "\\node[minimum size=1cm, draw, above=of a] (b) {B};"
+        )
+        guard case .node(let spec) = pic.body[0] else {
+            return XCTFail("expected node")
+        }
+        XCTAssertEqual(spec.relativePlacement?.distanceCm ?? -1, 1.0, accuracy: 0.001)
+        XCTAssertEqual(spec.relativePlacement?.ofNode, "a")
+    }
+
+    func testParseDecorationOptions() throws {
+        let src = "\\draw [decorate,decoration={snake,amplitude=.4mm,segment length=2mm}] (0,0) -- (3,0);"
+        let pic = try PictureParse.parsePictureSource(src)
+        guard case .path(let p) = pic.body[0] else {
+            return XCTFail("expected path")
+        }
+        XCTAssertTrue(p.applyDecoration)
+        guard case .snake(let amp, let seg) = p.decoration else {
+            return XCTFail("expected snake \(String(describing: p.decoration))")
+        }
+        XCTAssertEqual(amp, 0.04, accuracy: 0.001)
+        XCTAssertEqual(seg, 0.2, accuracy: 0.001)
     }
 
     func testParseDrawSimple() throws {
@@ -115,4 +170,5 @@ final class TikZCorpusTests: XCTestCase {
         let data = try Data(contentsOf: url)
         return try JSONDecoder().decode(Manifest.self, from: data)
     }
+
 }

@@ -1,0 +1,495 @@
+{
+  "version": 2,
+  "normative_matrix": "docs/tikz-coverage-matrix.json",
+  "baseline_milestone": {
+    "id": "milestone-sprint1",
+    "title": "Sprint 1 完了（束 A 一部 + 束 B 交点・fit）",
+    "matrix_ids": [
+      "TZ-P12",
+      "TZ-P13",
+      "TZ-P14",
+      "TZ-LIB-shadings",
+      "TZ-LIB-patterns",
+      "TZ-LIB-fit",
+      "TZ-C06",
+      "TZ-LIB-intersections"
+    ],
+    "note": "行列上は実装済み。以下フェーズの前提。検証は run_tikz_verify.sh 全体。"
+  },
+  "verify_script_default": "./tools/run_tikz_verify.sh",
+  "permanent_skip_ids": [
+    "TZ-LIB-patterns-meta"
+  ],
+  "ci_pdf_structure_assert": {
+    "decision": "trial_reference_pdf",
+    "script": "./tools/verify_tikz_pdf_structure.py",
+    "cases_config": "tools/tikz_pdf_structure_cases.json",
+    "note": "Default gate remains bbox (verify_tikz_corpus + TikZCorpus). Paint cases also probe LaTeX reference PDFs for /Shading and /Pattern. Mandatory for Bunchou-emitted PDFs deferred until diagram PDF export is in CI."
+  },
+  "run_mode": {
+    "style": "autonomous_serial",
+    "driver": "./tools/tikz_execution_ctl.sh",
+    "runbook": "docs/tikz-execution-runbook.ja.md",
+    "exit_predicate": "intentional_skip_rows == 0 && all_phases_done && ./tools/run_tikz_verify.sh green && ./tools/verify_tikz_execution_plan.sh green",
+    "iteration": [
+      "tikz_execution_ctl.sh next",
+      "implement phase (gates 1-5)",
+      "run_tikz_verify.sh",
+      "verify_tikz_execution_plan.sh",
+      "tikz_execution_ctl.sh exit-check (until MET)"
+    ],
+    "note": "並列 wave は人間が複数 PR を切る用。単一エージェント走破は execution_serial_order の順で ready から next を取る。"
+  },
+  "product_goal": {
+    "decision": "B",
+    "statement": "Completed: goal B cleared all 36 intentional-skip rows (TZ-LIB-patterns-meta remains permanent). Active work continues via matrix + scope; new rows need a new execution plan version.",
+    "scope_note": "行列に無い patterns.meta 等はスキップ行が増えた時点でフェーズを足す。"
+  },
+  "mandatory_tracks": {
+    "track-F-datavis": {
+      "title": "束 F — datavisualization",
+      "phase_ids": [
+        "phase-F-plot-file",
+        "phase-F-datavis"
+      ],
+      "product_status": "required"
+    },
+    "track-G-graph": {
+      "title": "束 G — graph / tree / graphdrawing",
+      "phase_ids": [
+        "phase-G1-graph-syntax",
+        "phase-G2-trees",
+        "phase-G3-graphdrawing"
+      ],
+      "product_status": "required"
+    }
+  },
+  "dod_gates": [
+    "Picture AST に construct（TeX マクロ実行なし）",
+    "PictureLower → Drawing IR → PicturePaint / PDFWriter で幾何・ペイント",
+    "fixtures/tikz-corpus/ に test_id、./tools/run_tikz_verify.sh 緑",
+    "tikz-coverage-matrix.json の status 実装済み、skip_reason null",
+    "仕様を狭めたら docs/tikz-scope.md addendum 更新"
+  ],
+  "explicitly_out_of_plan": [
+    {
+      "id": "TZ-LIB-patterns-meta",
+      "matrix_id": "TZ-LIB-patterns-meta",
+      "title": "patterns.meta カスタム tile",
+      "reason": "行列行 TZ-LIB-patterns-meta を意図的スキップで追跡。ゴール B の 16 フェーズ外（permanent_skip_ids）。実装時は専用フェーズを計画 JSON に足してから permanent から外す。"
+    }
+  ],
+  "spikes": {
+    "phase_granularity": {
+      "location": ".scratch/tikz-spikes/phase-granularity.json",
+      "recommendation_rows_per_phase_max": 6
+    },
+    "fadings_vs_shade": {
+      "location": ".scratch/tikz-spikes/fading-softmask-spike.pdf",
+      "recommendation": "IR/paint に ExtGState・SMask 経路を追加。P12 の shadePath 流用のみでは不足。"
+    },
+    "bundle_g_frontend": {
+      "location": ".scratch/tikz-spikes/graph-parse-smoke.swift",
+      "recommendation": "PictureParse に graph/child なし。専用フロントエンドで Picture AST へ展開する案を phase-G で採用。"
+    }
+  },
+  "completed_at": "2026-12-27T14:55:00+09:00",
+  "completion": {
+    "exit_predicate": "EXIT_MET",
+    "phases_completed": 16,
+    "product_goal": "B",
+    "note": "All non-permanent intentional skips cleared; run_tikz_verify.sh green at archive."
+  },
+  "archived_phases": [
+    {
+      "id": "phase-A-fadings",
+      "title": "束 A 残り — フェードリソースとマスク",
+      "matrix_ids": [
+        "TZ-LIB-fadings"
+      ],
+      "test_ids": [
+        "lib-fadings"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1"
+      ],
+      "parallel_group": "wave-1",
+      "layers": [
+        "parse",
+        "lower",
+        "IR",
+        "paint",
+        "PDF"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 4
+    },
+    {
+      "id": "phase-B1-barycentric-canvas",
+      "title": "束 B — 重心・キャンバス座標",
+      "matrix_ids": [
+        "TZ-C05",
+        "TZ-C03"
+      ],
+      "test_ids": [
+        "coord-barycentric",
+        "coord-canvas-clip"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1"
+      ],
+      "parallel_group": "wave-1",
+      "layers": [
+        "parse",
+        "lower",
+        "IR"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 2
+    },
+    {
+      "id": "phase-B2-coord-projection-libs",
+      "title": "束 B — through / perspective / 3d 射影 LIB",
+      "matrix_ids": [
+        "TZ-LIB-through",
+        "TZ-LIB-perspective",
+        "TZ-LIB-3d"
+      ],
+      "test_ids": [
+        "lib-through",
+        "lib-perspective",
+        "lib-3d-projection"
+      ],
+      "depends_on_phases": [
+        "phase-B1-barycentric-canvas"
+      ],
+      "parallel_group": "wave-2",
+      "layers": [
+        "parse",
+        "lower",
+        "IR"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 11
+    },
+    {
+      "id": "phase-C1-path-angle",
+      "title": "束 C — angle / parabola と angles LIB",
+      "matrix_ids": [
+        "TZ-P06",
+        "TZ-LIB-angles"
+      ],
+      "test_ids": [
+        "path-angle-parabola",
+        "lib-angles"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1"
+      ],
+      "parallel_group": "wave-1",
+      "layers": [
+        "parse",
+        "lower",
+        "IR",
+        "paint"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 3
+    },
+    {
+      "id": "phase-C2-decorations",
+      "title": "束 C — パス装飾（snake・brace）",
+      "matrix_ids": [
+        "TZ-D01",
+        "TZ-D02",
+        "TZ-LIB-decorations"
+      ],
+      "test_ids": [
+        "deco-path-snake",
+        "deco-brace-text",
+        "lib-decorations"
+      ],
+      "depends_on_phases": [
+        "phase-C1-path-angle"
+      ],
+      "parallel_group": "wave-2",
+      "layers": [
+        "parse",
+        "lower",
+        "IR",
+        "paint"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 12
+    },
+    {
+      "id": "phase-C3-path-complex",
+      "title": "束 C — 二重パス・複雑パス",
+      "matrix_ids": [
+        "TZ-P15"
+      ],
+      "test_ids": [
+        "path-double-complex"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1"
+      ],
+      "parallel_group": "wave-1",
+      "layers": [
+        "lower",
+        "IR"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 6
+    },
+    {
+      "id": "phase-D1-positioning",
+      "title": "束 D — 相対配置（above=of）",
+      "matrix_ids": [
+        "TZ-N07",
+        "TZ-LIB-positioning"
+      ],
+      "test_ids": [
+        "node-positioning-lib",
+        "lib-positioning"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1"
+      ],
+      "parallel_group": "wave-1",
+      "layers": [
+        "parse",
+        "lower",
+        "IR"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 1
+    },
+    {
+      "id": "phase-D2-shapes-shadows",
+      "title": "束 D — shapes 拡張・ノード影",
+      "matrix_ids": [
+        "TZ-LIB-shapes",
+        "TZ-LIB-shadows"
+      ],
+      "test_ids": [
+        "lib-shapes",
+        "lib-shadows"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1"
+      ],
+      "parallel_group": "wave-1",
+      "layers": [
+        "parse",
+        "lower",
+        "IR",
+        "paint"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 7
+    },
+    {
+      "id": "phase-D3-arrows-meta",
+      "title": "束 D — arrows.meta Tip DSL",
+      "matrix_ids": [
+        "TZ-A04",
+        "TZ-LIB-arrows.meta"
+      ],
+      "test_ids": [
+        "tips-meta-edge",
+        "lib-arrows-meta"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1"
+      ],
+      "parallel_group": "wave-1",
+      "layers": [
+        "parse",
+        "lower",
+        "IR",
+        "paint"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 8
+    },
+    {
+      "id": "phase-E-tikzset-inherit",
+      "title": "束 E — グローバル \\tikzset 継承",
+      "matrix_ids": [
+        "TZ-T04"
+      ],
+      "test_ids": [
+        "xfm-tikzset-inherit"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1"
+      ],
+      "parallel_group": "wave-1",
+      "layers": [
+        "parse",
+        "lower"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 9
+    },
+    {
+      "id": "phase-H-misc-libs",
+      "title": "束 H — backgrounds / bbox / spy / svg.path",
+      "matrix_ids": [
+        "TZ-LIB-backgrounds",
+        "TZ-LIB-bbox",
+        "TZ-LIB-spy",
+        "TZ-LIB-svg.path"
+      ],
+      "test_ids": [
+        "lib-backgrounds",
+        "lib-bbox",
+        "lib-spy",
+        "lib-svg-path"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1"
+      ],
+      "parallel_group": "wave-3",
+      "layers": [
+        "parse",
+        "lower",
+        "IR",
+        "paint"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 10
+    },
+    {
+      "id": "phase-F-plot-file",
+      "title": "束 F — 外部 plot ファイル",
+      "matrix_ids": [
+        "TZ-PL02"
+      ],
+      "test_ids": [
+        "plot-table-file"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1"
+      ],
+      "parallel_group": "track-F",
+      "deferred_track": "track-F-datavis",
+      "layers": [
+        "parse",
+        "lower",
+        "IR"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 5
+    },
+    {
+      "id": "phase-F-datavis",
+      "title": "束 F — datavisualization 軸・チャート",
+      "matrix_ids": [
+        "TZ-PL03",
+        "TZ-PL04",
+        "TZ-LIB-datavis"
+      ],
+      "test_ids": [
+        "datavis-axes-ticks",
+        "datavis-charts",
+        "lib-datavis"
+      ],
+      "depends_on_phases": [
+        "phase-F-plot-file"
+      ],
+      "parallel_group": "track-F",
+      "deferred_track": "track-F-datavis",
+      "layers": [
+        "parse",
+        "lower",
+        "IR",
+        "paint"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 13
+    },
+    {
+      "id": "phase-G1-graph-syntax",
+      "title": "束 G — TikZ graph 構文フロントエンド",
+      "matrix_ids": [
+        "TZ-M04",
+        "TZ-LIB-graphs",
+        "TZ-LIB-quotes"
+      ],
+      "test_ids": [
+        "graph-decl-edges",
+        "lib-graphs",
+        "lib-quotes"
+      ],
+      "depends_on_phases": [
+        "milestone-sprint1",
+        "phase-D1-positioning"
+      ],
+      "parallel_group": "track-G",
+      "deferred_track": "track-G-graph",
+      "layers": [
+        "parse",
+        "lower",
+        "IR"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 14
+    },
+    {
+      "id": "phase-G2-trees",
+      "title": "束 G — child 木・mindmap",
+      "matrix_ids": [
+        "TZ-M03",
+        "TZ-LIB-trees",
+        "TZ-LIB-mindmap"
+      ],
+      "test_ids": [
+        "tree-child-growth",
+        "lib-trees",
+        "lib-mindmap"
+      ],
+      "depends_on_phases": [
+        "phase-G1-graph-syntax"
+      ],
+      "parallel_group": "track-G",
+      "deferred_track": "track-G-graph",
+      "layers": [
+        "parse",
+        "lower",
+        "IR"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 16
+    },
+    {
+      "id": "phase-G3-graphdrawing",
+      "title": "束 G — graphdrawing レイアウト",
+      "matrix_ids": [
+        "TZ-GD01",
+        "TZ-GD02",
+        "TZ-LIB-graphdrawing"
+      ],
+      "test_ids": [
+        "gd-layered-coords",
+        "gd-layout-suite",
+        "lib-graphdrawing"
+      ],
+      "depends_on_phases": [
+        "phase-G1-graph-syntax"
+      ],
+      "parallel_group": "track-G",
+      "deferred_track": "track-G-graph",
+      "layers": [
+        "parse",
+        "lower",
+        "IR",
+        "paint"
+      ],
+      "verify_script": "./tools/run_tikz_verify.sh",
+      "execution_serial_order": 15
+    }
+  ],
+  "phases": []
+}

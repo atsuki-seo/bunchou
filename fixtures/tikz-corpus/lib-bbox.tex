@@ -1,0 +1,11 @@
+\documentclass[border=0.5pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{bbox,fit}
+\begin{document}
+\begin{tikzpicture}
+\begin{scope}[local bounding box=bb]
+\draw (0,0) -- (2,1);
+\end{scope}
+\node[draw,fit=(bb),inner sep=2pt] {};
+\end{tikzpicture}
+\end{document}

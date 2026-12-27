@@ -72,7 +72,19 @@ public enum PicturePaint {
             case .fillPath(let pts, _):
                 guard pts.count >= 3 else { break }
                 let mapped = pts.map { (x: xPt($0.x), y: yPt($0.y)) }
-                fillPolys.append(MathFillPoly(points: mapped))
+                fillPolys.append(MathFillPoly(points: mapped, paint: .solid))
+            case .shadePath(let pts, let shade):
+                guard pts.count >= 3 else { break }
+                let mapped = pts.map { (x: xPt($0.x), y: yPt($0.y)) }
+                fillPolys.append(MathFillPoly(points: mapped, paint: .shade(shade)))
+            case .fadeFill(let pts, let color, let fading):
+                guard pts.count >= 3 else { break }
+                let mapped = pts.map { (x: xPt($0.x), y: yPt($0.y)) }
+                fillPolys.append(MathFillPoly(points: mapped, paint: .fading(color, fading)))
+            case .patternFill(let pts, let pattern, let color):
+                guard pts.count >= 3 else { break }
+                let mapped = pts.map { (x: xPt($0.x), y: yPt($0.y)) }
+                fillPolys.append(MathFillPoly(points: mapped, paint: .pattern(pattern, color)))
             case .pushTransform, .popTransform:
                 break
             case .pushClip, .popClip:

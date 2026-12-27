@@ -1,0 +1,11 @@
+\documentclass[border=0.5pt]{standalone}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}
+\begin{scope}
+\clip (canvas cs:x=0.5,y=0.5) rectangle (canvas cs:x=2.5,y=1.5);
+\fill[blue] (0,0) rectangle (3,2);
+\end{scope}
+\draw (0,0) rectangle (3,2);
+\end{tikzpicture}
+\end{document}
