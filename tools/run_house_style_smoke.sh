@@ -92,6 +92,14 @@ check_pdffonts "$SCRATCH/article-2col-tight-repr.pdf"
 typeset_one "$ROOT/examples/article-2col-compact-repr.txt" "$SCRATCH/article-2col-compact-repr.pdf"
 check_pdffonts "$SCRATCH/article-2col-compact-repr.pdf"
 
+for profile in article-2col-tight article-2col-compact; do
+  python3 "$ROOT/tools/gen_layout_fill.py" "$profile" >/dev/null
+  fill_ms="$ROOT/examples/layout-fill-${profile}.txt"
+  fill_pdf="$SCRATCH/layout-fill-${profile}.pdf"
+  typeset_one "$fill_ms" "$fill_pdf"
+  python3 "$ROOT/tools/measure_house.py" --layout "$profile" "$fill_pdf" || fail "measure_house --layout $profile"
+done
+
 if [[ -f "$ROOT/examples/article-repr.txt" ]]; then
   typeset_one "$ROOT/examples/article-repr.txt" "$SCRATCH/article-repr.pdf"
   check_pdffonts "$SCRATCH/article-repr.pdf"

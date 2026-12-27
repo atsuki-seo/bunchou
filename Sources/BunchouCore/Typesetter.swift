@@ -124,11 +124,10 @@ public enum Typesetter {
         if let v = options.marginRightMM { setup.marginRightMM = v }
         if let v = options.columnGapMM { setup.columnGapMM = v }
 
-        let pageSize = PaperSize.points(for: setup.paper)
-        let pageW = pageSize.width
-        let pageH = pageSize.height
         let pageBoxes = PageBoxSetResolve.resolve(bundle: bundle, trimMode: setup.trim)
         let trimIsFinal = PageBoxSetResolve.useTrimAnchorsForPageReferences(trimMode: setup.trim)
+        let pageW = pageBoxes.trimWidthPt
+        let pageH = pageBoxes.trimHeightPt
         let left = setup.marginLeftMM * mm
         let right = pageW - setup.marginRightMM * mm
         let top = pageH - setup.marginTopMM * mm

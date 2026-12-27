@@ -433,6 +433,34 @@ import Testing
     #expect(abs(boxes.pdfTrimBox()[0] - b) < 0.01)
 }
 
+@Test func typesetterPageSizeMatchesPageBoxTrim() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("Japanese font missing")
+        return
+    }
+    let src = """
+    style: article-2col-tight
+    trim: submission
+    paper: A4
+    title: 題
+    author: 著
+    # 本文
+    あいうえお
+    """
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+  #expect(abs(layout.pageWidth - layout.pageBoxes.trimWidthPt) < 0.01)
+  #expect(abs(layout.pageHeight - layout.pageBoxes.trimHeightPt) < 0.01)
+    let boxes = PageBoxSetResolve.resolve(
+        bundle: StyleRegistry.bundle(named: "article-2col-tight")!,
+        trimMode: "submission"
+    )
+  #expect(abs(layout.pageWidth - boxes.trimWidthPt) < 0.01)
+  #expect(abs(layout.pageHeight - boxes.trimHeightPt) < 0.01)
+}
+
 @Test func marginTopBandsIgnoreTrimPaperSwitch() throws {
     StyleTestSupport.useReferenceStylesheets()
     guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {

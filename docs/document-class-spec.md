@@ -12,7 +12,7 @@ Reference stylesheets for regression manuscripts live in `examples/styles/` (not
 | --- | --- |
 | `canonicalName` | Value of `style:` after resolve |
 | `paper` | Default `paper:` (`A4`, `Letter`, …) |
-| `pageWidthPt`, `pageHeightPt` | Media box when the paper name is known |
+| `pageWidthPt`, `pageHeightPt` | PDF media box (pt). Layout trim width and height come from `contract.submissionTrim` / `contract.finalTrim` via `PageBoxSetResolve`, not from the manuscript `paper:` label. |
 | `defaultColumns` | Default `columns:` |
 | `margin*MM`, `columnGapMM` | Default margin keys |
 | `body` | Body, caption, abstract, reference sizes (pt) |

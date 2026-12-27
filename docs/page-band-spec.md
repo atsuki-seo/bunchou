@@ -211,6 +211,15 @@ Spread parity: use `pageMasters.recto` / `verso` to place `runningMark` on `top-
 
 `PDFWriter` emits `MediaBox`, `TrimBox`, and `BleedBox` per page. Trim content is laid out in trim coordinates; the content stream is offset by `bleedPt` so trim sits inside the expanded media. See [page-band-judgment.md](page-band-judgment.md) for anchor rules.
 
+**Submission trim invariant (A4 journal profiles):** `pdfinfo -box` reports a larger `Page size` / `MediaBox` (media plus default 3 mm bleed). The `TrimBox` width and height must stay **595.28 × 841.89 pt** for IPSJ/JPS submission classes (`article-2col-tight`, `article-2col-compact`, …). Smoke and matrix row T1 check that trim extent, not the media line from `pdfinfo` without `-box`.
+
+```bash
+pdfinfo -box output.pdf | awk '/TrimBox/{print $3-$2, $4-$2}'
+# expect 595.28 841.89 (within 0.06 pt)
+```
+
+`Typesetter` sets `LayoutResult.pageWidth` / `pageHeight` from `pageBoxes.trimWidthPt` / `trimHeightPt` so kihon geometry matches the same trim `PageBoxSet` ships to PDF.
+
 ### What bands are not (scope)
 
 These stay **out of scope** for page-band work. The engine does not implement them; class JSON keys that encoded the retired furniture model remain **forbidden** on load.
