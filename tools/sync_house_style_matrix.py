@@ -17,6 +17,7 @@ SECTIONS = {
     "Sugaku": "sugaku",
     "JPS journal": "jps",
     "Japanese, math, PDF": "platform",
+    "Western": "western",
 }
 
 

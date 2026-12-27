@@ -75,6 +75,19 @@ After resolve, optional `font-size:` and `line-height:` (positive `pt`) override
 
 Add a class by dropping a new JSON file on a `--style-path` directory (or ship more files under `DocumentClasses/` when building a custom binary). Rebuild after changing bundled resources.
 
+## Text layout profile (`language:`)
+
+Text layout profile (`western`, `jlreq`, `mixed`) is resolved from the manuscript and is orthogonal to document-class JSON. Kinsoku, ruby placement, and Western line breaking stay in the engine only.
+
+| Manuscript `language:` | Effective profile |
+| --- | --- |
+| `western`, `en`, `english`, `latin` | `western` |
+| `jlreq`, `ja`, `japanese` | `jlreq` |
+| `mixed`, `ja-en`, `bilingual` | `mixed` |
+| *(omitted)* | `jlreq` |
+
+`mixed` keeps per-character rules: JLREQ kinsoku on Japanese classes, Western word boundaries and optional hyphenation on Latin classes.
+
 ## Closed policies
 
 | Topic | Choice |

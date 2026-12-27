@@ -160,6 +160,10 @@ public enum StyleResolution {
         } else if !f.paper {
             ms.setup.paper = bundle.submissionTrim
         }
+        if !f.language {
+            ms.setup.textLayoutProfile = TextLayoutProfileResolution.defaultProfile
+        }
+        ms.setup.hyphenationEnabled = ms.setup.textLayoutProfile != .jlreq
     }
 
     static func mergeNotesPolicy(bundle: NotesPolicy, manuscript: Manuscript) -> NotesPolicy {

@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "normative_matrix": "docs/house-style-matrix.json",
+  "normative_matrix_markdown": "docs/house-style-matrix.md",
+  "baseline_milestone": {
+    "id": "milestone-western-plan",
+    "title": "Western profile plan + matrix rows W1-W5",
+    "matrix_ids": [],
+    "note": "Spike decisions recorded before engine phase."
+  },
+  "verify_script_default": "./tools/verify_western_profile_execution_plan.sh",
+  "product_goal": {
+    "decision": "western-profile",
+    "statement": "Text layout profile western|jlreq|mixed orthogonal to document class JSON."
+  },
+  "western_closure_ids": ["W1", "W2", "W3", "W4", "W5"],
+  "out_of_scope_ids": ["W-SK1", "W-SK2"],
+  "spike_decisions": {
+    "document_class": {
+      "spike": "phase-W-spike-1",
+      "options": {
+        "A": "style letter + language en",
+        "B": "style article-2col-tight + language en + article frontMatter"
+      },
+      "decision": "B for W2-W4, A for W1 letter leading; new document class count 0"
+    },
+    "hyphen": {
+      "spike": "phase-W-spike-2",
+      "H0": "EnglishHyphenator.Options.off",
+      "H1": "Bundled HyphenPatterns/hyph-en-us.pat.txt (TeX hyph-en-us)",
+      "decision": "H1",
+      "pattern_path": "Sources/BunchouCore/HyphenPatterns/hyph-en-us.pat.txt"
+    }
+  },
+  "phases": [
+    {
+      "id": "phase-W-spike",
+      "title": "Spikes: class combo + hyphen",
+      "matrix_ids": [],
+      "depends_on_phases": ["milestone-western-plan"],
+      "execution_serial_order": 1,
+      "dod": "spike_decisions populated with class and hyphen recommendation."
+    },
+    {
+      "id": "phase-W-engine",
+      "title": "Engine profile + W1-W4 gates",
+      "matrix_ids": ["W1", "W2", "W3", "W4"],
+      "depends_on_phases": ["phase-W-spike"],
+      "execution_serial_order": 2,
+      "dod": "verify_western_profile.py --gate passes."
+    },
+    {
+      "id": "phase-W-platform",
+      "title": "Platform smoke + paper-sample (W5)",
+      "matrix_ids": ["W5"],
+      "depends_on_phases": ["phase-W-engine"],
+      "execution_serial_order": 3,
+      "dod": "run_house_style_smoke.sh and verify_paper on paper-sample."
+    }
+  ],
+  "exit_gates": [
+    { "id": "verify-plan", "cmd": ["./tools/verify_western_profile_execution_plan.sh"] },
+    { "id": "swift-test", "cmd": ["swift", "test"] },
+    { "id": "western-measure", "cmd": ["python3", "tools/verify_western_profile.py", "--gate"] },
+    { "id": "platform-smoke", "cmd": ["./tools/run_house_style_smoke.sh"] },
+    { "id": "platform-plan", "cmd": ["./tools/verify_house_style_execution_plan.sh"] },
+    { "id": "platform-exit", "cmd": ["./tools/house_style_execution_ctl.sh", "exit-check"] }
+  ]
+}

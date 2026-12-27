@@ -1,4 +1,5 @@
 style: letter
+language: en
 title: Letter Article Sample
 author: Author Name
 abstract: A one-column Letter-sized article body uses the letter style bundle for paper size, margins, heading numbers, and body tokens.

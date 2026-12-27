@@ -1,0 +1,27 @@
+style: article-2col-tight
+language: en
+title: English Two-Column Sample
+author: Author Name
+abstract: Latin body fill for two-column leading probes on article-2col-tight with western text layout profile.
+
+# Introduction
+
+This manuscript declares language en so the engine uses the western text layout profile while reusing the article-2col-tight document class for geometry and decimalDot headings.
+
+Paragraph one repeats enough Latin letters to form a full line in the left column at the class body size with the class line height in article two column tight layout. Paragraph two repeats enough Latin letters to form a full line in the right column at the class body size with the class line height in article two column tight layout.
+
+Paragraph three repeats enough Latin letters to form a full line in the left column at the class body size with the class line height in article two column tight layout. Paragraph four repeats enough Latin letters to form a full line in the right column at the class body size with the class line height in article two column tight layout.
+
+Paragraph five repeats enough Latin letters to form a full line in the left column at the class body size with the class line height in article two column tight layout. Paragraph six repeats enough Latin letters to form a full line in the right column at the class body size with the class line height in article two column tight layout.
+
+Paragraph seven repeats enough Latin letters to form a full line in the left column at the class body size with the class line height in article two column tight layout. Paragraph eight repeats enough Latin letters to form a full line in the right column at the class body size with the class line height in article two column tight layout.
+
+Supercalifragilisticexpialidocious antidisestablishmentarianism incomprehensibilities hydrochlorofluorocarbons neurophysiological disproportionableness demonstrates hyphenation breakpoints when words stretch toward the column edge without manual breaks.
+
+## Background
+
+Subsections use decimal dot numbering when composition requests decimalDot.
+
+# Conclusion
+
+The bundle keeps two columns without vendoring any external PDF reference.

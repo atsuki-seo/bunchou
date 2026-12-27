@@ -28,6 +28,7 @@ let package = Package(
                 .copy("DocumentClasses"),
                 .copy("FrontMatterLayouts"),
                 .copy("CompositionPresets"),
+                .copy("HyphenPatterns"),
             ]
         ),
         .target(

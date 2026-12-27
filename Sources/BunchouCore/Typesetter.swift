@@ -1,3 +1,5 @@
+import Foundation
+
 public struct PlacedGlyph: Sendable {
     public var text: String
     public var x: Double
@@ -142,6 +144,15 @@ public enum Typesetter {
             throw ParseError.message("字面が行送り以上")
         }
         let defaultHeadingSize = bundle.headingLevel1SizePt ?? (body.fontSize * 1.15)
+        let textProfile = setup.textLayoutProfile
+        let hyphenOpts: EnglishHyphenator.Options = {
+            guard setup.hyphenationEnabled, textProfile != .jlreq else { return .off }
+            if ProcessInfo.processInfo.environment["BUNCHOU_HYPHENATION"] == "0" {
+                return .off
+            }
+            EnglishHyphenator.logSourceOnce()
+            return EnglishHyphenator.Options(enabled: true)
+        }()
 
         var pages: [PlacedPage] = []
         var glyphs: [PlacedGlyph] = []
@@ -211,7 +222,7 @@ public enum Typesetter {
                 guard let note = endnoteByID[id] else { continue }
                 let prefix = ms.notesPolicy.endnote.markDisplay(id: id) + "　"
                 let prefixW = width(of: prefix, size: size, measurer: measurer)
-                let items = buildItems(note.inlines, size: size, measurer: measurer, fonts: fonts, constants: constants, indent: false, notesPolicy: ms.notesPolicy)
+                let items = buildItems(note.inlines, size: size, measurer: measurer, fonts: fonts, constants: constants, indent: false, notesPolicy: ms.notesPolicy, textProfile: textProfile, hyphen: hyphenOpts)
                 let solved = Breaker.solve(items, lineWidth: colW - prefixW)
                 let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
                 for (bi, br) in breaks.enumerated() {
@@ -313,7 +324,7 @@ public enum Typesetter {
                 }
                 y -= lineH
                 place(prefix, x: colLeft(column), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
-                let items = buildItems(caption.japanese, size: size, measurer: measurer, fonts: fonts, constants: constants, indent: false)
+                let items = buildItems(caption.japanese, size: size, measurer: measurer, fonts: fonts, constants: constants, indent: false, textProfile: textProfile, hyphen: hyphenOpts)
                 let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
                 placeLine(items, br, x: colLeft(column) + width(of: prefix, size: size, measurer: measurer), y: y, width: colW, size: size, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
             }
@@ -324,7 +335,7 @@ public enum Typesetter {
                 y -= cols > 1 ? lineH : lineH * 0.9
                 let enPrefix = prefix.replacingOccurrences(of: "図", with: "Fig. ").replacingOccurrences(of: "表", with: "Table ")
                 place(enPrefix, x: colLeft(column), y: y, size: size * 0.95, measurer: measurer, role: .latinItalic, into: &glyphs)
-                let items = buildItems(caption.english, size: size * 0.95, measurer: measurer, fonts: fonts, constants: constants, indent: false)
+                let items = buildItems(caption.english, size: size * 0.95, measurer: measurer, fonts: fonts, constants: constants, indent: false, textProfile: textProfile, hyphen: hyphenOpts)
                 let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
                 placeLine(items, br, x: colLeft(column) + width(of: enPrefix, size: size * 0.95, measurer: measurer), y: y, width: colW, size: size * 0.95, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
             }
@@ -361,7 +372,7 @@ public enum Typesetter {
                         paraEndnotes.append(id)
                     }
                 }
-                let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true, notesPolicy: ms.notesPolicy)
+                let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true, notesPolicy: ms.notesPolicy, textProfile: textProfile, hyphen: hyphenOpts)
                 let solved = Breaker.solve(items, lineWidth: colW)
                 let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
                 for br in breaks {
@@ -506,7 +517,7 @@ public enum Typesetter {
                 colY -= 4
                 for (idx, ref) in refs.enumerated() {
                     let label = bundle.referenceListRules.prefix(for: idx + 1)
-                    let items = buildItems(ref, size: body.referenceSize, measurer: measurer, fonts: fonts, constants: constants, indent: false)
+                    let items = buildItems(ref, size: body.referenceSize, measurer: measurer, fonts: fonts, constants: constants, indent: false, textProfile: textProfile, hyphen: hyphenOpts)
                     let solved = Breaker.solve(items, lineWidth: colW - fontSize * 2)
                     let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
                     for (bi, br) in breaks.enumerated() {
@@ -592,7 +603,7 @@ public enum Typesetter {
                 var inlines: [Inline] = [.text(head)]
                 inlines.append(contentsOf: body)
                 if kind == .proof { inlines.append(.text(" □")) }
-                let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: false)
+                let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: false, textProfile: textProfile, hyphen: hyphenOpts)
                 let solved = Breaker.solve(items, lineWidth: colW)
                 let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
                 for br in breaks {
@@ -604,7 +615,7 @@ public enum Typesetter {
                 takeGrid(lineH * 2)
                 place("謝辞", x: colLeft(col), y: colY, size: body.fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
                 for para in paras {
-                    let items = buildItems(para, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true)
+                    let items = buildItems(para, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true, textProfile: textProfile, hyphen: hyphenOpts)
                     let solved = Breaker.solve(items, lineWidth: colW)
                     let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
                     for br in breaks {
@@ -785,7 +796,7 @@ public enum Typesetter {
     }
 
     public static func buildItems(_ inlines: [Inline], size: Double, measurer: TextMeasuring, indent: Bool) -> [BoxItem] {
-        buildItems(inlines, size: size, measurer: measurer, fonts: measurer as? FontSetMeasurer, constants: MathTableLoader.fallback(), indent: indent)
+        buildItems(inlines, size: size, measurer: measurer, fonts: measurer as? FontSetMeasurer, constants: MathTableLoader.fallback(), indent: indent, textProfile: .jlreq, hyphen: .off)
     }
 
     static func buildItems(
@@ -795,7 +806,9 @@ public enum Typesetter {
         fonts: FontSetMeasurer?,
         constants: MathConstants,
         indent: Bool,
-        notesPolicy: NotesPolicy = .standard
+        notesPolicy: NotesPolicy = .standard,
+        textProfile: TextLayoutProfile = .jlreq,
+        hyphen: EnglishHyphenator.Options = .off
     ) -> [BoxItem] {
         var items: [BoxItem] = []
         if indent {
@@ -806,7 +819,8 @@ public enum Typesetter {
             let cls = Classes.classify(s)
             let drawSize = glyphSize ?? size
             var startPen = 0.0
-            if prevClass != nil {
+            let charMode = TextLayoutProfileResolution.layoutMode(for: cls, profile: textProfile)
+            if prevClass != nil, charMode == .jlreq {
                 if Spacing.forbidsLineStart(cls) || s == "ー" || s == "々" {
                     startPen = cls == .smallKana ? 150 : Breaker.infinity
                 }
@@ -824,8 +838,9 @@ public enum Typesetter {
             let w = em * drawSize
             items.append(BoxItem(kind: .box, width: w, glyph: GlyphRun(text: String(s), size: drawSize, offsetEm: Classes.glyphOffsetEm(cls), ruby: ruby, rubySize: rubySize, rubySpan: rubySpan, kenten: kenten, note: note, rise: rise)))
             if let p = prevClass {
+                let prevMode = TextLayoutProfileResolution.layoutMode(for: p, profile: textProfile)
                 var pen = 0.0
-                if Spacing.forbidsLineEnd(p) {
+                if prevMode == .jlreq, Spacing.forbidsLineEnd(p) {
                     pen = Breaker.infinity
                 }
                 if westernWordContinues(prev: p, next: cls, scalar: s) {
@@ -833,11 +848,55 @@ public enum Typesetter {
                 }
                 if pen > 0 {
                     items.append(BoxItem(kind: .penalty, penalty: pen))
-                } else if startPen == 0 && (cls == .space || s == "-" || s == "‐" || Classes.isWaji(cls)) {
+                } else if startPen == 0 && (cls == .space || s == "-" || s == "‐" || Classes.isWaji(cls) || charMode == .western) {
                     items.append(BoxItem(kind: .penalty, penalty: 0))
                 }
             }
             prevClass = cls
+        }
+
+        func emitWesternWord(_ word: String) {
+            let breaks = hyphen.enabled ? Set(EnglishHyphenator.breakIndices(in: word, options: hyphen)) : []
+            var charIndex = 0
+            for s in word.unicodeScalars {
+                addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
+                charIndex += 1
+                if breaks.contains(charIndex) {
+                    items.append(BoxItem(kind: .penalty, penalty: 50))
+                }
+            }
+        }
+
+        func emitText(_ t: String) {
+            let useWesternWords = textProfile == .western || textProfile == .mixed
+            guard useWesternWords else {
+                for s in t.unicodeScalars {
+                    addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
+                }
+                return
+            }
+            let scalars = Array(t.unicodeScalars)
+            var i = 0
+            while i < scalars.count {
+                let s = scalars[i]
+                let cls = Classes.classify(s)
+                if cls == .western, s != "-", s != "‐" {
+                    var j = i
+                    while j < scalars.count {
+                        let sj = scalars[j]
+                        if Classes.classify(sj) == .western, sj != "-", sj != "‐" {
+                            j += 1
+                        } else {
+                            break
+                        }
+                    }
+                    emitWesternWord(String(String.UnicodeScalarView(scalars[i ..< j])))
+                    i = j
+                } else {
+                    addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
+                    i += 1
+                }
+            }
         }
 
         func widenIfRubyLonger(_ ruby: String, rubySize: Double, baseCount: Int) {
@@ -871,9 +930,7 @@ public enum Typesetter {
         for inline in inlines {
             switch inline {
             case .text(let t):
-                for s in t.unicodeScalars {
-                    addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
-                }
+                emitText(t)
             case .ruby(let base, let ruby, let kind):
                 let rubySize = size / 2
                 switch kind {

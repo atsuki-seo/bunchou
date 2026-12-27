@@ -235,6 +235,10 @@ public enum Parser {
             throw ParseError.message("header:/footer: は廃止。band-<slot>: を使う")
         case "folio":
             throw ParseError.message("folio は preamble では使えない")
+        case "language":
+            setup.language = value
+            setup.textLayoutProfile = try TextLayoutProfileResolution.mapLanguageToken(value)
+            flags.language = true
         case "style":
             setup.style = value
             flags.style = true

@@ -1,4 +1,5 @@
 public struct PreambleFlags: Sendable {
+    public var language = false
     public var style = false
     public var paper = false
     public var columns = false
@@ -32,6 +33,9 @@ public struct PageSetup: Sendable {
     public var marginRightMM: Double = 20
     public var columnGapMM: Double = 7
     public var style: String = ""
+    public var language: String = ""
+    public var textLayoutProfile: TextLayoutProfile = .jlreq
+    public var hyphenationEnabled: Bool = true
     public var fontSize: Double? = nil
     public var lineHeight: Double? = nil
     public var defaultTextAlign: TextAlign = .justify

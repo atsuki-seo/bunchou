@@ -569,6 +569,97 @@
       "measurement": "v1 platform skip",
       "status": "意図的スキップ",
       "skip_reason": "intentional skip: PDF/UA (Tagged PDF)"
+    },
+    {
+      "id": "W1",
+      "section": "western",
+      "requirement": "1-column leading",
+      "source": "letter-measure",
+      "obligation": "必須",
+      "stage": "投稿用",
+      "layer": "western",
+      "test": "letter + western manuscript",
+      "measurement": "`measure_house --layout letter` leading vs class JSON ±0.05 pt",
+      "status": "適合",
+      "skip_reason": null
+    },
+    {
+      "id": "W2",
+      "section": "western",
+      "requirement": "2-column leading",
+      "source": "document-class-measure",
+      "obligation": "必須",
+      "stage": "投稿用",
+      "layer": "western",
+      "test": "`article-2col-tight` + `english-paper-sample.txt`",
+      "measurement": "same probe on Latin body lines",
+      "status": "適合",
+      "skip_reason": null
+    },
+    {
+      "id": "W3",
+      "section": "western",
+      "requirement": "Decimal headings",
+      "source": "composition decimalDot",
+      "obligation": "必須",
+      "stage": "投稿用",
+      "layer": "western",
+      "test": "W2 PDF",
+      "measurement": "pdftotext shows `1.` prefix",
+      "status": "適合",
+      "skip_reason": null
+    },
+    {
+      "id": "W4",
+      "section": "western",
+      "requirement": "Overfull proxy",
+      "source": "verify_western_profile",
+      "obligation": "必須",
+      "stage": "投稿用",
+      "layer": "western",
+      "test": "W2 PDF",
+      "measurement": "words with `xMax` past `columnRightPt` below H0 (hyphen on)",
+      "status": "適合",
+      "skip_reason": null
+    },
+    {
+      "id": "W5",
+      "section": "western",
+      "requirement": "Platform non-regression",
+      "source": "house-style platform",
+      "obligation": "必須",
+      "stage": "投稿用",
+      "layer": "society/pdf",
+      "test": "`run_house_style_smoke.sh` + `verify_paper` on paper-sample",
+      "measurement": "existing gates pass",
+      "status": "適合",
+      "skip_reason": null
+    },
+    {
+      "id": "W-SK1",
+      "section": "western",
+      "requirement": "OpenType shaping (HarfBuzz)",
+      "source": "v1 out of scope",
+      "obligation": "—",
+      "stage": "—",
+      "layer": "western",
+      "test": "—",
+      "measurement": "engine shaping",
+      "status": "対象外",
+      "skip_reason": "out of scope: OpenType shaping (HarfBuzz)"
+    },
+    {
+      "id": "W-SK2",
+      "section": "western",
+      "requirement": "Microtypography (protrusion / expansion)",
+      "source": "v1 out of scope",
+      "obligation": "—",
+      "stage": "—",
+      "layer": "western",
+      "test": "—",
+      "measurement": "font expansion",
+      "status": "対象外",
+      "skip_reason": "out of scope: Microtypography (protrusion / expansion)"
     }
   ]
 }

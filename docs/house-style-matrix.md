@@ -73,3 +73,15 @@ Measurements are from 2026-12-26. `pdftotext` presence alone is not a pass.
 | F1 | PDF figure as Form XObject | ISO 32000 8.10 | 必須 | both | PDF | `/Subtype /Form` | paper-sample forms=1 | 適合 |
 | F2 | Embedded fonts subset (`pdffonts sub yes`) | acceptance.md §5 | 必須 | 投稿用 | PDF | pdffonts | CID OpenType `sub yes` via six-letter tag | 適合 |
 | UA1 | PDF/UA (Tagged PDF) | ISO 14289 | 推奨 | both | PDF | — | v1 platform skip | 意図的スキップ |
+
+## Western
+
+| ID | Requirement | Source | Obligation | Stage | Layer | Test | Measurement | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| W1 | 1-column leading | letter-measure | 必須 | 投稿用 | western | letter + western manuscript | `measure_house --layout letter` leading vs class JSON ±0.05 pt | 適合 |
+| W2 | 2-column leading | document-class-measure | 必須 | 投稿用 | western | `article-2col-tight` + `english-paper-sample.txt` | same probe on Latin body lines | 適合 |
+| W3 | Decimal headings | composition decimalDot | 必須 | 投稿用 | western | W2 PDF | pdftotext shows `1.` prefix | 適合 |
+| W4 | Overfull proxy | verify_western_profile | 必須 | 投稿用 | western | W2 PDF | words with `xMax` past `columnRightPt` below H0 (hyphen on) | 適合 |
+| W5 | Platform non-regression | house-style platform | 必須 | 投稿用 | society/pdf | `run_house_style_smoke.sh` + `verify_paper` on paper-sample | existing gates pass | 適合 |
+| W-SK1 | OpenType shaping (HarfBuzz) | v1 out of scope | — | — | western | — | engine shaping | 対象外 |
+| W-SK2 | Microtypography (protrusion / expansion) | v1 out of scope | — | — | western | — | font expansion | 対象外 |
