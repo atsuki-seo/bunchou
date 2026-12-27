@@ -109,11 +109,11 @@ public enum PictureTransform: Sendable, Equatable {
 public struct ForeachSpec: Sendable {
     public var variable: String
     public var values: [String]
-    public var body: [PictureElement]
-    public init(variable: String, values: [String], body: [PictureElement]) {
+    public var bodySource: String
+    public init(variable: String, values: [String], bodySource: String) {
         self.variable = variable
         self.values = values
-        self.body = body
+        self.bodySource = bodySource
     }
 }
 

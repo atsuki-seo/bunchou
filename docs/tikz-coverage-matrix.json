@@ -70,7 +70,7 @@
     {"id": "TZ-PL04", "group": "plot_datavis", "feature": "scatter, barchart, line datavisualization", "manual": "datavisualization", "test_id": "datavis-charts", "depends": ["TZ-PL03"], "status": "未実装", "skip_reason": null},
     {"id": "TZ-GD01", "group": "graph_drawing", "feature": "Layered layout (documented specs)", "manual": "graphdrawing", "test_id": "gd-layered-coords", "depends": ["TZ-M04", "TZ-LIB-graphdrawing"], "status": "未実装", "skip_reason": null},
     {"id": "TZ-GD02", "group": "graph_drawing", "feature": "Force, circular, tree layouts", "manual": "graphdrawing", "test_id": "gd-layout-suite", "depends": ["TZ-GD01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-F01", "group": "foreach", "feature": "foreach list parsing", "manual": "TikZ §36", "test_id": "foreach-simple-list", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
+    {"id": "TZ-F01", "group": "foreach", "feature": "foreach list parsing", "manual": "TikZ §36", "test_id": "foreach-simple-list", "depends": ["TZ-P01"], "status": "実装済み", "skip_reason": null},
     {"id": "TZ-F02", "group": "foreach", "feature": "Ranges and multiple variables", "manual": "TikZ §36", "test_id": "foreach-range-multi", "depends": ["TZ-F01"], "status": "未実装", "skip_reason": null},
     {"id": "TZ-F03", "group": "foreach", "feature": "Nested foreach loops", "manual": "TikZ §36", "test_id": "foreach-nested", "depends": ["TZ-F02"], "status": "未実装", "skip_reason": null},
     {"id": "TZ-LIB-angles", "group": "libraries", "feature": "angles library drawing semantics", "manual": "angles", "test_id": "lib-angles", "depends": ["TZ-P06"], "status": "未実装", "skip_reason": null},

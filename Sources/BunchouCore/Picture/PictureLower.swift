@@ -30,7 +30,10 @@ public enum PictureLower {
                 for value in loop.values {
                     var env = foreachEnv
                     env[loop.variable] = value
-                    lowerElements(loop.body, into: &commands, bbox: &bbox, transform: &transform, foreachEnv: env)
+                    let expanded = expandForeachSource(loop.bodySource, variable: loop.variable, value: value)
+                    if let picture = try? PictureParse.parsePictureSource(expanded) {
+                        lowerElements(picture.body, into: &commands, bbox: &bbox, transform: &transform, foreachEnv: env)
+                    }
                 }
             case .node(let id, let at, let text):
                 _ = id
@@ -157,6 +160,10 @@ public enum PictureLower {
             let r = radiusUnit.toCentimeters(radius)
             return PointCM(x: r * cos(rad), y: r * sin(rad))
         }
+    }
+
+    private static func expandForeachSource(_ source: String, variable: String, value: String) -> String {
+        source.replacingOccurrences(of: "\\\(variable)", with: value)
     }
 
     static func resolveDelta(_ coord: Coordinate) -> PointCM {

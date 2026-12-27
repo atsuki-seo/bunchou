@@ -113,6 +113,16 @@
       },
       "picture_source": "",
       "math_source": "\\begin{diagram} A \\arrow{r} & B \\\\ C \\arrow{u} & D \\end{diagram}"
+    },
+    {
+      "id": "foreach-simple-list",
+      "matrix_ids": ["TZ-F01"],
+      "tex": "foreach-simple-list.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 1, "min_y": 0, "max_x": 2, "max_y": 1 }
+      },
+      "picture_source": "\\foreach \\x in {1,2} { \\draw (\\x,0) -- (\\x,1); };"
     }
   ]
 }

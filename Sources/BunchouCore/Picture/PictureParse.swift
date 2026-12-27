@@ -46,6 +46,9 @@ public enum PictureParse {
             if peekCommand("matrix") {
                 return try parseMatrix()
             }
+            if peekCommand("foreach") {
+                return try parseForeach()
+            }
             if peekCommand("draw") || peekCommand("path") {
                 return try .path(parseDrawPath(action: .draw))
             }
@@ -78,6 +81,47 @@ public enum PictureParse {
                 children.append(try parseElement())
             }
             throw PictureParseError.unexpected("unclosed scope")
+        }
+
+        mutating func parseForeach() throws -> PictureElement {
+            try consumeCommand("foreach")
+            skipSpace()
+            guard i < chars.count, chars[i] == "\\" else {
+                throw PictureParseError.unexpected("foreach variable")
+            }
+            i += 1
+            let varStart = i
+            while i < chars.count, chars[i].isLetter { i += 1 }
+            let variable = String(chars[varStart..<i])
+            skipSpace()
+            guard peek("in") else { throw PictureParseError.unexpected("foreach missing in") }
+            i += 2
+            skipSpace()
+            let listRaw = try parseBraceGroup()
+            let values = parseForeachList(listRaw)
+            let bodyText = try parseBraceGroup()
+            skipSpace()
+            if i < chars.count, chars[i] == ";" { i += 1 }
+            return .foreach(ForeachSpec(variable: variable, values: values, bodySource: bodyText))
+        }
+
+        func parseForeachList(_ raw: String) -> [String] {
+            let items = raw.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }
+            var out: [String] = []
+            var i = 0
+            while i < items.count {
+                if i + 2 < items.count, items[i + 1] == "..." {
+                    if let a = Int(items[i]), let b = Int(items[i + 2]) {
+                        if a <= b { for n in a...b { out.append(String(n)) } }
+                        else { for n in stride(from: a, through: b, by: -1) { out.append(String(n)) } }
+                        i += 3
+                        continue
+                    }
+                }
+                out.append(items[i])
+                i += 1
+            }
+            return out
         }
 
         mutating func parseMatrix() throws -> PictureElement {
