@@ -1,16 +1,15 @@
 import Foundation
 
 public enum FrontMatterKind: Sendable {
-    case journal
+    case researchArticle
     case conference
     case letter
 }
 
 public enum HeadingNumbering: Sendable {
     case none
-    case jpJournal
-    case jpMath
     case decimalDot
+    case sectionTheorem
 }
 
 public enum TheoremNumbering: Sendable {
@@ -64,29 +63,17 @@ public struct StyleBundle: Sendable {
 }
 
 public enum StyleRegistry {
-    private static let loaded = DocumentClassLoader.loadAll()
-
-    public static let legacyAliases: [String: String] = loaded.aliases
+    public static let bundles: [String: StyleBundle] = DocumentClassLoader.loadAll()
 
     public static func canonicalName(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
         if bundles[trimmed] != nil { return trimmed }
-        if let mapped = legacyAliases[trimmed] { return mapped }
         return trimmed
     }
 
     public static func bundle(named raw: String) -> StyleBundle? {
         bundles[canonicalName(raw)]
     }
-
-    public static let bundles: [String: StyleBundle] = loaded.bundles
-
-    static let legacyEmbeddedAliases: [String: String] = [
-        "journal": "jp-journal-2col",
-        "taikai": "jp-conference-2col",
-        "sugaku": "jp-math-article",
-        "jps": "jp-physics-article",
-    ]
 
     static let legacyEmbeddedBundles: [String: StyleBundle] = [
         "jp-journal-2col": StyleBundle(
@@ -108,8 +95,8 @@ public enum StyleRegistry {
                 abstractLeading: 12.755905511811024,
                 referenceSize: 8.837866400996264
             ),
-            frontMatter: .journal,
-            heading: .jpJournal,
+            frontMatter: .researchArticle,
+            heading: .decimalDot,
             theoremNumbering: .sequential,
             displayMathIndented: true,
             referenceBracket: true,
@@ -161,7 +148,7 @@ public enum StyleRegistry {
                 referenceSize: 9.45
             ),
             frontMatter: .conference,
-            heading: .jpMath,
+            heading: .sectionTheorem,
             theoremNumbering: .perSection,
             displayMathIndented: false,
             referenceBracket: false,

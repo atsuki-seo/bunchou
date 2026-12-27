@@ -1,6 +1,5 @@
 {
   "canonicalName": "en-whitepaper-letter",
-  "legacyAliases": [],
   "paper": "Letter",
   "pageWidthPt": 612.0,
   "pageHeightPt": 792.0,
@@ -23,12 +22,7 @@
   "theoremNumbering": "sequential",
   "displayMathIndented": false,
   "referenceBracket": false,
-  "contract": {
-    "referenceManuscript": "bitcoin.org/bitcoin.pdf",
-    "notes": "Sixth class for data-only registration smoke test; same tokens as letter-article."
-  },
   "measurement": {
-    "charsPerLineAtDefaultMargins": 94,
-    "referenceSource": "bitcoin.org/bitcoin.pdf Latin body"
+    "charsPerLineAtDefaultMargins": 94
   }
 }

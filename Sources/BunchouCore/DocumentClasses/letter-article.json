@@ -1,6 +1,5 @@
 {
   "canonicalName": "letter-article",
-  "legacyAliases": [],
   "paper": "Letter",
   "pageWidthPt": 612.0,
   "pageHeightPt": 792.0,
@@ -30,7 +29,6 @@
     "submissionTrim": "US Letter"
   },
   "measurement": {
-    "charsPerLineAtDefaultMargins": 94,
-    "referenceSource": "bitcoin.org/bitcoin.pdf Latin body"
+    "charsPerLineAtDefaultMargins": 94
   }
 }

@@ -54,14 +54,14 @@ Published *Butsuri* 79(12) page 2: Tf 9.0 pt is the body size after 7.0 pt. Lead
 
 ## Current Bunchou
 
-Read after the society sources: `Parser.swift`, `Typesetter.swift`, `HouseLayout`, `examples/`, `README.md`.
+Read after the society sources: `Parser.swift`, `Typesetter.swift`, `StyleRegistry`, `examples/`, `README.md`.
 
-- `style:` is optional. An empty style becomes `journal` when the title block has an abstract or keywords, otherwise `taikai`.
-- `HouseLayout.named("journal")` sets body 9.574 pt on 14.882 pt, caption 8.101 pt, abstract 8.838 pt on 12.756 pt, references 8.838 pt.
-- `HouseLayout.named("jps")` sets body 9.0 pt on 14.80 pt.
-- Other styles, including `sugaku` and `taikai`, use 10.5 pt on 16.5 pt.
+- `style:` is optional. An empty style requires an explicit `style:` when the title block has an abstract or keywords, otherwise `jp-conference-2col`.
+- `StyleRegistry.bundle(named: "jp-journal-2col")` sets body 9.574 pt on 14.882 pt, caption 8.101 pt, abstract 8.838 pt on 12.756 pt, references 8.838 pt.
+- `StyleRegistry.bundle(named: "jp-physics-article")` sets body 9.0 pt on 14.80 pt.
+- Other styles, including `jp-math-article` and `jp-conference-2col`, use 10.5 pt on 16.5 pt.
 - Headings use `1.15 ×` body size. Journal heading Tf on the current fill PDF is 11.01 pt.
-- There is no manuscript key for character size or leading. `LayoutOptions` still has `fontSize` 10.5 and `lineHeight` 16.5, and the typesetter ignores those two fields in favor of `HouseLayout`.
+- There is no manuscript key for character size or leading. `LayoutOptions` still has `fontSize` 10.5 and `lineHeight` 16.5, and the typesetter ignores those two fields in favor of `StyleRegistry`.
 - Two-column line take and the baseline grid use the body leading.
 - Unknown preamble keys are ignored. `margin-top` with a missing or non-numeric value becomes 0.
 

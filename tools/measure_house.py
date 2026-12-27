@@ -28,8 +28,6 @@ def load_document_classes() -> dict:
         if "letter" in name:
             entry["latin"] = True
         house[name] = dict(entry)
-        for alias in data.get("legacyAliases") or []:
-            house[alias] = dict(entry)
     return house
 
 
@@ -231,7 +229,7 @@ def check_paper(m: dict) -> list[dict]:
     if "定理" in text and "style" not in text:
         sugaku = find_word(words, lambda t: t.startswith("定理1.1") or t == "定理1.1")
         if sugaku:
-            add("sugaku-theorem", True, sugaku["text"])
+            add("section-theorem-head", True, sugaku["text"])
 
     fig = find_word(words, lambda t: t.startswith("図1") or t == "図1")
     table = find_word(words, lambda t: t.startswith("表1") or t == "表1")

@@ -241,7 +241,7 @@ def observe_paper(pdf: Path, rows: list[dict]) -> None:
 def observe_case_c(pdf: Path, rows: list[dict]) -> None:
     words = words_of(pdf)
     text = run(["pdftotext", str(pdf), "-"])
-    check("case-c-title", "全国大会" in text, "national convention title", rows)
+    check("case-c-title", "大会講演" in text, "conference front title", rows)
     ruby = find_word(words, lambda t: t == "しめん")
     base = find_word(words, lambda t: t.startswith("文字を紙"))
     if ruby and base:
@@ -261,21 +261,21 @@ def observe_case_c(pdf: Path, rows: list[dict]) -> None:
     check("case-c-cid0", len(missing) == 0, f"count={len(missing)}", rows)
 
 
-def observe_ipsj(pdf: Path, rows: list[dict]) -> None:
+def observe_conference_sample(pdf: Path, rows: list[dict]) -> None:
     text = run(["pdftotext", "-layout", str(pdf), "-"])
     words = words_of(pdf)
-    title = find_word(words, lambda t: "全国大会" in t)
-    check("ipsj-title", title is not None, f"title={None if title is None else title['text']}", rows)
-    check("ipsj-authors", "氏" in text and "名" in text, "authors present", rows)
+    title = find_word(words, lambda t: "大会" in t or "Conference" in t)
+    check("conference-title", title is not None, f"title={None if title is None else title['text']}", rows)
+    check("conference-authors", "氏" in text and "名" in text, "authors present", rows)
     missing = content_cid0(pdf)
-    check("ipsj-cid0", len(missing) == 0, f"count={len(missing)}", rows)
+    check("conference-cid0", len(missing) == 0, f"count={len(missing)}", rows)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--paper", default=str(ROOT / "output/paper-sample.pdf"))
     ap.add_argument("--case-c", default=str(ROOT / "output/case-c.pdf"))
-    ap.add_argument("--ipsj", default=str(ROOT / "output/ipsj-sample.pdf"))
+    ap.add_argument("--conference-sample", default=str(ROOT / "output/jp-conference-2col-sample.pdf"))
     ap.add_argument("--render-dir", default=str(ROOT / "output/observe"))
     ap.add_argument("--json", default="")
     args = ap.parse_args()
@@ -283,7 +283,7 @@ def main() -> int:
     rows: list[dict] = []
     paper = Path(args.paper)
     case_c = Path(args.case_c)
-    ipsj = Path(args.ipsj)
+    conference = Path(args.conference_sample)
     render_dir = Path(args.render_dir)
     if paper.exists():
         render(paper, render_dir, "paper-sample")
@@ -293,9 +293,9 @@ def main() -> int:
     if case_c.exists():
         render(case_c, render_dir, "case-c")
         observe_case_c(case_c, rows)
-    if ipsj.exists():
-        render(ipsj, render_dir, "ipsj-sample")
-        observe_ipsj(ipsj, rows)
+    if conference.exists():
+        render(conference, render_dir, "jp-conference-2col-sample")
+        observe_conference_sample(conference, rows)
 
     failed = [r for r in rows if not r["ok"]]
     print(f"failed {len(failed)} / {len(rows)}")

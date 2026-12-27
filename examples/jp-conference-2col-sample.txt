@@ -6,7 +6,7 @@ margin-bottom: 25mm
 margin-left: 20mm
 margin-right: 20mm
 column-gap: 7mm
-title: IPSJ 全国大会論文フォーマット（タイトル）
+title: 二段組大会講演フォーマット（タイトル）
 author: 氏　名†
 author: 氏　名‡
 affiliation: 所　属†

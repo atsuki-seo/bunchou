@@ -39,7 +39,7 @@ public struct TitleBlock: Sendable {
     public var keywords: String?
     public var keywordsEn: String?
 
-    public var isJournal: Bool {
+    public var hasAbstractBlock: Bool {
         abstract != nil || abstractEn != nil || keywords != nil || keywordsEn != nil
     }
 }

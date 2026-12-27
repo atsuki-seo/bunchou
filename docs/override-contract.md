@@ -16,7 +16,7 @@ The goal is a PDF whose body size and leading come from `style:` unless the manu
 
 ## Adopted override rules
 
-- `style: journal` keeps body 9.574 pt on 14.882 pt. `style: jps` keeps 9.0 pt on 14.80 pt. `style: sugaku` and `style: taikai` keep 10.5 pt on 16.5 pt.
+- `style: jp-journal-2col` keeps body 9.574 pt on 14.882 pt. `style: jp-physics-article` keeps 9.0 pt on 14.80 pt. `style: jp-math-article` and `style: jp-conference-2col` keep 10.5 pt on 16.5 pt.
 - `font-size` replaces the body em square. `line-height` replaces body leading.
 - A size-only override keeps the society leading. A leading-only override keeps the society body size.
 - A leading override also moves line take and the two-column baseline grid to the new leading.

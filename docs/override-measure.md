@@ -5,16 +5,16 @@ All PDF numbers are PDF points. Character size is the Tf em square. Ink height i
 Reproduce a default house row with:
 
 ```bash
-python3 tools/measure_house.py --layout journal path/to/kana-journal.pdf
+python3 tools/measure_house.py --layout jp-journal-2col path/to/kana-journal.pdf
 ```
 
 Reproduce an override row with:
 
 ```bash
-python3 tools/measure_house.py --layout journal --size 10.5 --leading 14.882 path/to/override.pdf
+python3 tools/measure_house.py --layout jp-journal-2col --size 10.5 --leading 14.882 path/to/override.pdf
 ```
 
-`--layout` also accepts `sugaku`, `jps`, and `taikai`.
+`--layout` also accepts `jp-math-article`, `jp-physics-article`, and `jp-conference-2col`.
 
 ## Defaults before the override change
 
@@ -29,13 +29,13 @@ Fill manuscripts, current binary, inferred or explicit style.
 
 JPS fill did not fill the right column, so the recorded right edge is the left-column edge.
 
-Journal fill hierarchy on the same PDF: heading Tf 11.01, abstract Tf 8.84, caption Tf 8.10 on `journal-repr.pdf`.
+Journal fill hierarchy on the same PDF: heading Tf 11.01, abstract Tf 8.84, caption Tf 8.10 on `jp-journal-2col-repr.pdf`.
 
 ## Override checks before the fix
 
-Journal fill with `font-size: 10.5pt` still measured Tf 9.57 and leading 14.88. `--layout journal --size 10.5 --leading 14.882` failed body-size and line-gap.
+Journal fill with `font-size: 10.5pt` still measured Tf 9.57 and leading 14.88. `--layout jp-journal-2col --size 10.5 --leading 14.882` failed body-size and line-gap.
 
-Journal fill with `line-height: 18pt` still measured leading 14.88. `--layout journal --size 9.574 --leading 18` failed leading and line-gap.
+Journal fill with `line-height: 18pt` still measured leading 14.88. `--layout jp-journal-2col --size 9.574 --leading 18` failed leading and line-gap.
 
 A manuscript with an abstract and no `style:` still wrote a PDF.
 
@@ -63,13 +63,13 @@ Journal fill, measured values.
 | `line-height: 18pt` | 9.57 | 10.34 | 18.00 | 8.43 | 24 | 28 left | 11.01 | 8.84 |
 | both keys | 10.50 | 11.34 | 18.00 | 7.50 | 22 | 28 left | 11.01 | 8.84 |
 
-`--layout journal --size 10.5 --leading 14.882` passed on the size override. `--layout journal --size 9.574 --leading 18` passed on the leading override.
+`--layout jp-journal-2col --size 10.5 --leading 14.882` passed on the size override. `--layout jp-journal-2col --size 9.574 --leading 18` passed on the leading override.
 
 On `journal-fill-lead.pdf`, left-column y 253.1 matches right-column y 253.1, and the next shared step is 18.0 pt. The two-column grid followed the new leading.
 
 On `journal-lead.pdf`, display `(1)` to the next body line is 18.0 pt. The ruby line `かんじ` to the next body line is 18.0 pt.
 
-`journal-repr.pdf` still has caption Tf 8.10 and reference ink 9.55. A size override left those hierarchy sizes in place.
+`jp-journal-2col-repr.pdf` still has caption Tf 8.10 and reference ink 9.55. A size override left those hierarchy sizes in place.
 
 ## Invalid values and collision after the later fix
 
@@ -83,7 +83,7 @@ On `journal-lead.pdf`, display `(1)` to the next body line is 18.0 pt. The ruby 
 ## Narrow columns and overfull
 
 - `paper-sample.pdf` max x 529.73, margin 23.12 mm. No word crossed the 20 mm right margin.
-- `journal-repr.pdf` max x 531.41, margin 22.53 mm.
+- `jp-journal-2col-repr.pdf` max x 531.41, margin 22.53 mm.
 - `case-c.pdf` max x 461.40. The short sample does not fill the measure.
 - `--layout` still records `right-edge` and does not hide a line that crosses the margin.
 - JPS fill still ends at the left-column edge because the fill text does not enter the right column.

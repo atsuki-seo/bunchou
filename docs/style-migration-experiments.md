@@ -4,11 +4,10 @@
 
 | Approach | Tests touched | Example/doc hits | Runtime surface |
 | --- | --- | --- | --- |
-| Alias table only | 0 if examples keep old names | 0 | `StyleRegistry.legacyAliases` + resolve canonicalization |
-| Bulk replace only | 8 parser strings + 1 formal accept string | 9 example files + README | Unknown styles error at resolve |
-| **Both (shipped)** | 11 test updates to generic names | examples + README on generic names | Aliases keep old manuscripts working |
+| Canonical `style:` only (current) | Examples and docs use class ids | Short names `journal` / `taikai` / `sugaku` / `jps` no longer resolve | Only `jp-*` / `letter-article` names |
+| Alias table (removed 2026-12-27) | Legacy society short names | — | Dropped in favor of class ids only |
 
-**Recommendation:** keep the alias table and migrate in-repo examples/docs/tests to generic names. Tests prove both old and new names (`resolveMapsLegacyStyleAliases`). Bulk replace alone breaks external manuscripts without a coordinated release; alias-only leaves README/examples on society-specific names.
+**Adopted (2026-12-27):** alias table removed; in-repo manuscripts and docs bulk-updated to `jp-*` class ids. External manuscripts must rename `style:` lines or pin an older Bunchou release.
 
 ## 2. `TitleBlock.isJournal` vs bundle `frontMatter`
 

@@ -2,7 +2,6 @@ import Foundation
 
 private struct DocumentClassFile: Decodable {
     var canonicalName: String
-    var legacyAliases: [String]?
     var paper: String
     var pageWidthPt: Double
     var pageHeightPt: Double
@@ -22,10 +21,9 @@ private struct DocumentClassFile: Decodable {
 }
 
 public enum DocumentClassLoader {
-    public static func loadAll() -> (bundles: [String: StyleBundle], aliases: [String: String]) {
+    public static func loadAll() -> [String: StyleBundle] {
         guard let dir = bundleClassesDirectory() else { return fallbackEmbedded() }
         var bundles: [String: StyleBundle] = [:]
-        var aliases: [String: String] = [:]
         let urls = (try? FileManager.default.contentsOfDirectory(
             at: dir,
             includingPropertiesForKeys: nil
@@ -53,12 +51,9 @@ public enum DocumentClassLoader {
                 headingLevel1SizePt: file.headingLevel1SizePt
             )
             bundles[file.canonicalName] = bundle
-            for alias in file.legacyAliases ?? [] {
-                aliases[alias] = file.canonicalName
-            }
         }
         if bundles.isEmpty { return fallbackEmbedded() }
-        return (bundles, aliases)
+        return bundles
     }
 
     private static func bundleClassesDirectory() -> URL? {
@@ -71,7 +66,7 @@ public enum DocumentClassLoader {
 
     private static func decodeFrontMatter(_ raw: String) -> FrontMatterKind {
         switch raw {
-        case "journal": return .journal
+        case "researchArticle", "journal": return .researchArticle
         case "letter": return .letter
         default: return .conference
         }
@@ -79,9 +74,8 @@ public enum DocumentClassLoader {
 
     private static func decodeHeading(_ raw: String) -> HeadingNumbering {
         switch raw {
-        case "jpJournal": return .jpJournal
-        case "jpMath": return .jpMath
-        case "decimalDot": return .decimalDot
+        case "decimalDot", "jpJournal": return .decimalDot
+        case "sectionTheorem", "jpMath": return .sectionTheorem
         default: return .none
         }
     }
@@ -90,7 +84,7 @@ public enum DocumentClassLoader {
         raw == "perSection" ? .perSection : .sequential
     }
 
-    private static func fallbackEmbedded() -> (bundles: [String: StyleBundle], aliases: [String: String]) {
-        (StyleRegistry.legacyEmbeddedBundles, StyleRegistry.legacyEmbeddedAliases)
+    private static func fallbackEmbedded() -> [String: StyleBundle] {
+        StyleRegistry.legacyEmbeddedBundles
     }
 }

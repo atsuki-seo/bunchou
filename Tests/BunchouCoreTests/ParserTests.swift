@@ -29,7 +29,7 @@ import Testing
     let src = try String(contentsOfFile: "examples/case-c.txt", encoding: .utf8)
     let ms = try Parser.parse(src)
     #expect(ms.setup.columns == 2)
-    #expect(ms.title.title?.contains("IPSJ") == true)
+    #expect(ms.title.title?.contains("大会") == true)
     #expect(ms.footnotes.count == 1)
     #expect(ms.blocks.contains { if case .heading = $0 { return true }; return false })
     #expect(ms.blocks.contains { if case .table = $0 { return true }; return false })
@@ -49,7 +49,7 @@ import Testing
 @Test func parseExtras() throws {
     let src = try String(contentsOfFile: "examples/with-extras.txt", encoding: .utf8)
     let ms = try Parser.parse(src)
-    #expect(ms.title.isJournal)
+    #expect(ms.title.hasAbstractBlock)
     #expect(ms.blocks.contains { if case .figure = $0 { return true }; return false })
     #expect(ms.blocks.contains { if case .displayMath = $0 { return true }; return false })
     #expect(ms.blocks.contains { if case .references = $0 { return true }; return false })
@@ -108,17 +108,6 @@ import Testing
         var ms = try Parser.parse(src)
         try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     }
-}
-
-@Test func resolveMapsLegacyStyleAliases() throws {
-    var ms = try Parser.parse("""
-    style: journal
-    title: 例
-    abstract: 概要
-    本文
-    """)
-    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
-    #expect(ms.setup.style == "jp-journal-2col")
 }
 
 @Test func resolveRejectsUnknownStyle() {

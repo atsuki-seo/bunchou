@@ -125,8 +125,8 @@ public enum Typesetter {
         var y = top
         let constants = MathTableLoader.load(fontPath: fonts?.measurer(.math).path ?? FontLocator.defaultSet()?.path(.math) ?? "")
         switch bundle.frontMatter {
-        case .journal:
-            y = placeJournalFront(ms.title, y: y, left: left, right: right, options: options, body: body, measurer: measurer, fonts: fonts, into: &glyphs)
+        case .researchArticle:
+            y = placeResearchArticleFront(ms.title, y: y, left: left, right: right, options: options, body: body, measurer: measurer, fonts: fonts, into: &glyphs)
         case .conference:
             y = placeTaikaiFront(ms.title, y: y, left: left, right: right, options: options, measurer: measurer, into: &glyphs)
         case .letter:
@@ -197,9 +197,9 @@ public enum Typesetter {
         var subNo = 0
         var appNo = 0
         var inAppendix = false
-        var sugakuThm = 0
-        var sugakuLem = 0
-        var sugakuDef = 0
+        var sectionThm = 0
+        var sectionLem = 0
+        var sectionDef = 0
 
         func placeCaption(_ caption: Caption, prefix: String, y: inout Double, pinnedColumn: Int? = nil) {
             let size = body.captionSize
@@ -237,7 +237,7 @@ public enum Typesetter {
                 let size = level == 1 ? headingSize : body.fontSize
                 let label = numberedHeading(text, level: level, numbering: bundle.heading, inAppendix: inAppendix, secNo: &secNo, subNo: &subNo, appNo: &appNo)
                 if bundle.theoremNumbering == .perSection, level == 1, !inAppendix {
-                    sugakuThm = 0; sugakuLem = 0; sugakuDef = 0
+                    sectionThm = 0; sectionLem = 0; sectionDef = 0
                 }
                 place(label, x: colLeft(col), y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
             case .paragraph(let inlines):
@@ -374,9 +374,9 @@ public enum Typesetter {
                     if bundle.theoremNumbering == .perSection, kind != .proof {
                         let n: Int
                         switch kind {
-                        case .theorem: sugakuThm += 1; n = sugakuThm
-                        case .lemma: sugakuLem += 1; n = sugakuLem
-                        case .definition: sugakuDef += 1; n = sugakuDef
+                        case .theorem: sectionThm += 1; n = sectionThm
+                        case .lemma: sectionLem += 1; n = sectionLem
+                        case .definition: sectionDef += 1; n = sectionDef
                         case .proof: n = 0
                         }
                         let sec = max(secNo, 1)
@@ -881,7 +881,7 @@ public enum Typesetter {
         return y
     }
 
-    static func placeJournalFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, body: BodyTokens, measurer: TextMeasuring, fonts: FontSetMeasurer?, into glyphs: inout [PlacedGlyph]) -> Double {
+    static func placeResearchArticleFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, body: BodyTokens, measurer: TextMeasuring, fonts: FontSetMeasurer?, into glyphs: inout [PlacedGlyph]) -> Double {
         var y = startY
         if let kind = title.manuscriptType, !kind.isEmpty {
             y -= body.abstractLeading
@@ -973,13 +973,13 @@ public enum Typesetter {
         switch numbering {
         case .none:
             return text
-        case .decimalDot, .jpJournal:
+        case .decimalDot:
             if inAppendix {
                 if level == 1 {
                     appNo += 1
                     subNo = 0
                     let letter = String(UnicodeScalar(64 + min(appNo, 26))!)
-                    return numbering == .jpJournal ? "\(letter). \(text)" : "\(letter). \(text)"
+                    return "\(letter). \(text)"
                 }
                 subNo += 1
                 let letter = String(UnicodeScalar(64 + min(max(appNo, 1), 26))!)
@@ -993,7 +993,7 @@ public enum Typesetter {
             if secNo == 0 { secNo = 1 }
             subNo += 1
             return "\(secNo).\(subNo) \(text)"
-        case .jpMath:
+        case .sectionTheorem:
             if inAppendix {
                 if level == 1 {
                     appNo += 1
@@ -1020,7 +1020,7 @@ public enum Typesetter {
         var map: [String: String] = [:]
         var eq = 0, fig = 0, tbl = 0, alg = 0, thm = 0
         var sec = 0
-        var sugakuThm = 0, sugakuLem = 0, sugakuDef = 0
+        var sectionThm = 0, sectionLem = 0, sectionDef = 0
         let perSection = StyleRegistry.bundle(named: ms.setup.style)?.theoremNumbering == .perSection
         var blocks = ms.blocks
         for block in blocks {
@@ -1028,7 +1028,7 @@ public enum Typesetter {
             case .heading(let level, _):
                 if level == 1 {
                     sec += 1
-                    sugakuThm = 0; sugakuLem = 0; sugakuDef = 0
+                    sectionThm = 0; sectionLem = 0; sectionDef = 0
                 }
             case .displayMath(let dm):
                 eq += 1
@@ -1048,9 +1048,9 @@ public enum Typesetter {
                         if perSection {
                             let n: Int
                             switch kind {
-                            case .theorem: sugakuThm += 1; n = sugakuThm
-                            case .lemma: sugakuLem += 1; n = sugakuLem
-                            case .definition: sugakuDef += 1; n = sugakuDef
+                            case .theorem: sectionThm += 1; n = sectionThm
+                            case .lemma: sectionLem += 1; n = sectionLem
+                            case .definition: sectionDef += 1; n = sectionDef
                             case .proof: n = 0
                             }
                             let name = kind == .lemma ? "補題" : (kind == .definition ? "定義" : "定理")
