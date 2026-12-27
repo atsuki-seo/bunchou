@@ -45,6 +45,21 @@ enum PictureArrow {
                 y: tipPt.y - shaft.uy * ah * 0.72
             )
             return [baseL, tipPt, notch, baseR, tipPt]
+        case .hooks, .hook:
+            let hook = PointCM(
+                x: tipPt.x - shaft.ux * ah * 0.3 - shaft.uy * ah * 0.85,
+                y: tipPt.y - shaft.uy * ah * 0.3 + shaft.ux * ah * 0.85
+            )
+            return [hook, tipPt, baseL, tipPt, baseR]
+        case .bracket:
+            let inner = ah * 0.35
+            let l1 = PointCM(x: tipPt.x - shaft.ux * inner - shaft.uy * wing, y: tipPt.y - shaft.uy * inner + shaft.ux * wing)
+            let l2 = PointCM(x: tipPt.x - shaft.ux * ah - shaft.uy * wing, y: tipPt.y - shaft.uy * ah + shaft.ux * wing)
+            let r2 = PointCM(x: tipPt.x - shaft.ux * ah + shaft.uy * wing, y: tipPt.y - shaft.uy * ah - shaft.ux * wing)
+            let r1 = PointCM(x: tipPt.x - shaft.ux * inner + shaft.uy * wing, y: tipPt.y - shaft.uy * inner - shaft.ux * wing)
+            return [l1, l2, tipPt, r2, r1, tipPt]
+        case .barrett, .to:
+            return [baseL, tipPt, baseR]
         default:
             return [baseL, tipPt, baseR]
         }
@@ -61,6 +76,9 @@ private extension ArrowTipKind {
         case .default, .stealth: return 1
         case .latex: return 1.15
         case .triangle: return 0.85
+        case .hooks, .hook: return 1.05
+        case .to, .barrett: return 0.95
+        case .bracket: return 1.1
         }
     }
 
@@ -68,6 +86,8 @@ private extension ArrowTipKind {
         switch self {
         case .triangle: return 0.65
         case .stealth: return 0.45
+        case .bracket: return 0.55
+        case .hooks, .hook: return 0.4
         default: return 0.5
         }
     }

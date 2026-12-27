@@ -35,17 +35,105 @@ public struct PointCM: Sendable, Equatable {
 public enum Coordinate: Sendable, Equatable {
     case cartesian(x: Double, y: Double, unit: LengthUnit)
     case polar(angleDegrees: Double, radius: Double, radiusUnit: LengthUnit)
+    indirect case calcBlend(from: Coordinate, to: Coordinate, fraction: Double)
+    indirect case calcProjection(point: Coordinate, lineA: Coordinate, lineB: Coordinate)
+    indirect case calcAlongPath(fraction: Double, pathSource: String)
+}
+
+public enum NodeTextAlign: String, Sendable, Equatable {
+    case left
+    case center
+    case right
+}
+
+public enum NodeShapeKind: String, Sendable, Equatable {
+    case rectangle
+    case circle
+    case ellipse
 }
 
 public enum PathSegment: Sendable, Equatable {
     case move(Coordinate)
     case line(Coordinate)
     case relativeLine(Coordinate)
+    case relativeLinePlus(Coordinate)
     case horizontal(Double, unit: LengthUnit)
     case vertical(Double, unit: LengthUnit)
     case orthoCorner(Coordinate, OrthoCornerKind)
     case rectangle(Coordinate)
+    case cubicBezier(control1: Coordinate, control2: Coordinate, end: Coordinate)
+    case quadraticBezier(control: Coordinate, end: Coordinate)
+    case circle(radius: Double, unit: LengthUnit)
+    case arc(startDegrees: Double, endDegrees: Double, radius: Double, radiusUnit: LengthUnit, yRadius: Double?)
+    case grid(Coordinate)
+    case plot(PlotSpec)
     case close
+    case attachedNode(AttachedNodeSpec)
+}
+
+public struct AttachedNodeSpec: Sendable, Equatable {
+    public var pos: Double
+    public var text: String
+    public var innerSepCm: Double
+    public var outerSepCm: Double
+    public var minimumSizeCm: Double?
+    public var textAlign: NodeTextAlign
+    public var anchor: NodeAnchor
+
+    public init(
+        pos: Double = 0.5,
+        text: String,
+        innerSepCm: Double = 0,
+        outerSepCm: Double = 0,
+        minimumSizeCm: Double? = nil,
+        textAlign: NodeTextAlign = .center,
+        anchor: NodeAnchor = .center
+    ) {
+        self.pos = pos
+        self.text = text
+        self.innerSepCm = innerSepCm
+        self.outerSepCm = outerSepCm
+        self.minimumSizeCm = minimumSizeCm
+        self.textAlign = textAlign
+        self.anchor = anchor
+    }
+}
+
+public struct NodeSpec: Sendable, Equatable {
+    public var id: String?
+    public var at: Coordinate
+    public var text: String
+    public var innerSepCm: Double
+    public var outerSepCm: Double
+    public var minimumSizeCm: Double?
+    public var textAlign: NodeTextAlign
+    public var draw: Bool
+    public var shape: NodeShapeKind
+    public var anchor: NodeAnchor
+
+    public init(
+        id: String? = nil,
+        at: Coordinate,
+        text: String,
+        innerSepCm: Double = 0,
+        outerSepCm: Double = 0,
+        minimumSizeCm: Double? = nil,
+        textAlign: NodeTextAlign = .center,
+        draw: Bool = false,
+        shape: NodeShapeKind = .rectangle,
+        anchor: NodeAnchor = .center
+    ) {
+        self.id = id
+        self.at = at
+        self.text = text
+        self.innerSepCm = innerSepCm
+        self.outerSepCm = outerSepCm
+        self.minimumSizeCm = minimumSizeCm
+        self.textAlign = textAlign
+        self.draw = draw
+        self.shape = shape
+        self.anchor = anchor
+    }
 }
 
 public enum OrthoCornerKind: Sendable, Equatable {
@@ -67,6 +155,11 @@ public enum ArrowTipKind: String, Sendable, Equatable {
     case stealth
     case latex
     case triangle
+    case hooks
+    case hook
+    case to
+    case barrett
+    case bracket
 }
 
 public struct PathSpec: Sendable, Equatable {
@@ -75,18 +168,21 @@ public struct PathSpec: Sendable, Equatable {
     public var arrowStart: ArrowTipKind?
     public var arrowEnd: ArrowTipKind?
     public var dashed: Bool
+    public var shortenCm: Double?
     public init(
         action: PathAction = .draw,
         segments: [PathSegment],
         arrowStart: ArrowTipKind? = nil,
         arrowEnd: ArrowTipKind? = nil,
-        dashed: Bool = false
+        dashed: Bool = false,
+        shortenCm: Double? = nil
     ) {
         self.action = action
         self.segments = segments
         self.arrowStart = arrowStart
         self.arrowEnd = arrowEnd
         self.dashed = dashed
+        self.shortenCm = shortenCm
     }
 }
 
@@ -108,25 +204,32 @@ public enum PictureTransform: Sendable, Equatable {
 }
 
 public struct ForeachSpec: Sendable {
-    public var variable: String
-    public var values: [String]
+    public var variables: [String]
+    public var rows: [[String]]
     public var bodySource: String
-    public init(variable: String, values: [String], bodySource: String) {
-        self.variable = variable
-        self.values = values
+    public init(variables: [String], rows: [[String]], bodySource: String) {
+        self.variables = variables
+        self.rows = rows
         self.bodySource = bodySource
     }
 }
 
 public struct MatrixOfNodesSpec: Sendable {
     public var rows: [[String]]
-    public init(rows: [[String]]) { self.rows = rows }
+    public var columnSepCm: Double?
+    public var rowSepCm: Double?
+
+    public init(rows: [[String]], columnSepCm: Double? = nil, rowSepCm: Double? = nil) {
+        self.rows = rows
+        self.columnSepCm = columnSepCm
+        self.rowSepCm = rowSepCm
+    }
 }
 
 public enum PictureElement: Sendable {
     case scope(ScopeSpec)
     case path(PathSpec)
-    case node(id: String?, at: Coordinate, text: String)
+    case node(NodeSpec)
     case matrix(MatrixOfNodesSpec)
     case foreach(ForeachSpec)
 }

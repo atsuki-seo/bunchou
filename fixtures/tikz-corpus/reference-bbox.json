@@ -129,6 +129,226 @@
         "max_y": 1.0230555555555556
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/path-fill-rectangle.pdf"
+    },
+    {
+      "id": "path-filldraw",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-filldraw.pdf"
+    },
+    {
+      "id": "path-clip-mask",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.45861111111111114,
+        "max_x": 1.0230555555555556,
+        "max_y": 0.5291666666666667
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-clip-mask.pdf"
+    },
+    {
+      "id": "foreach-range-multi",
+      "bbox_cm": {
+        "min_x": -0.035277777777777776,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/foreach-range-multi.pdf"
+    },
+    {
+      "id": "path-bezier",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 3.033888888888889,
+        "max_y": 0.7761111111111112
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-bezier.pdf"
+    },
+    {
+      "id": "node-sep-minsize",
+      "bbox_cm": {
+        "min_x": 0.8466666666666667,
+        "min_y": 0.8466666666666667,
+        "max_x": 1.1288888888888888,
+        "max_y": 1.1288888888888888
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/node-sep-minsize.pdf"
+    },
+    {
+      "id": "foreach-nested",
+      "bbox_cm": {
+        "min_x": -0.035277777777777776,
+        "min_y": 0.0,
+        "max_x": 1.0230555555555556,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/foreach-nested.pdf"
+    },
+    {
+      "id": "path-circle",
+      "bbox_cm": {
+        "min_x": -0.035277777777777776,
+        "min_y": 0.0,
+        "max_x": 1.0230555555555556,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-circle.pdf"
+    },
+    {
+      "id": "calc-midpoint",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.0108333333333333,
+        "max_y": 0.035277777777777776
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/calc-midpoint.pdf"
+    },
+    {
+      "id": "path-arc-ellipse",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.0230555555555556,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-arc-ellipse.pdf"
+    },
+    {
+      "id": "tips-catalog-samples",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.1288888888888888
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/tips-catalog-samples.pdf"
+    },
+    {
+      "id": "path-grid",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 2.046111111111111
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-grid.pdf"
+    },
+    {
+      "id": "plot-domain-sin",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 3.175,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/plot-domain-sin.pdf"
+    },
+    {
+      "id": "matrix-spacing-anchor",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 0.0,
+        "max_y": 0.0
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/matrix-spacing-anchor.pdf"
+    },
+    {
+      "id": "calc-projection",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/calc-projection.pdf"
+    },
+    {
+      "id": "calc-along-path",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.0583333333333333,
+        "max_y": 0.035277777777777776
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/calc-along-path.pdf"
+    },
+    {
+      "id": "node-text-align",
+      "bbox_cm": {
+        "min_x": 0.635,
+        "min_y": 0.8819444444444444,
+        "max_x": 1.411111111111111,
+        "max_y": 1.1641666666666668
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/node-text-align.pdf"
+    },
+    {
+      "id": "path-draw-styles",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 0.035277777777777776
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-draw-styles.pdf"
+    },
+    {
+      "id": "coord-relative-plus",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.0583333333333333,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/coord-relative-plus.pdf"
+    },
+    {
+      "id": "shapes-standard-set",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 3.033888888888889,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/shapes-standard-set.pdf"
+    },
+    {
+      "id": "tips-shorten-bend",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.9402777777777775,
+        "max_y": 0.21166666666666667
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/tips-shorten-bend.pdf"
+    },
+    {
+      "id": "node-pos-sloped",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.10583333333333333,
+        "max_x": 2.046111111111111,
+        "max_y": 0.3880555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/node-pos-sloped.pdf"
+    },
+    {
+      "id": "node-anchor-border",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.0583333333333333,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/node-anchor-border.pdf"
     }
   ],
   "tolerance_pt": 1.0

@@ -1,0 +1,7 @@
+\documentclass[border=0.5pt]{standalone}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}
+\draw plot[domain=0:3.1415,samples=10] (\x,{sin(\x r)});
+\end{tikzpicture}
+\end{document}

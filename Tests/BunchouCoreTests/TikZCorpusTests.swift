@@ -7,10 +7,15 @@ final class TikZCorpusTests: XCTestCase {
         let manifest = try loadManifest(at: repoRoot)
         for caseDef in manifest.cases where caseDef.enabled {
             let bbox: DrawingBBox
-            if let math = caseDef.mathSource, !math.isEmpty {
-                bbox = try bboxFromMathDiagram(math)
-            } else {
-                bbox = try PictureMeasure.bboxCentimeters(for: caseDef.pictureSource)
+            do {
+                if let math = caseDef.mathSource, !math.isEmpty {
+                    bbox = try bboxFromMathDiagram(math)
+                } else {
+                    bbox = try PictureMeasure.bboxCentimeters(for: caseDef.pictureSource)
+                }
+            } catch {
+                XCTFail("\(caseDef.id): \(error)")
+                continue
             }
             let expected = DrawingBBox(
                 minX: caseDef.metrics.bboxCm.minX,

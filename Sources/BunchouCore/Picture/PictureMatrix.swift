@@ -43,11 +43,13 @@ enum PictureMatrix {
                 rowH[r] = max(rowH[r], m.height)
             }
         }
+        let colSep = matrix.columnSepCm ?? columnSepCm
+        let rowSep = matrix.rowSepCm ?? rowSepCm
         for c in 0..<colCount {
-            colW[c] = max(colW[c], 0.35) + columnSepCm
+            colW[c] = max(colW[c], 0.35) + colSep
         }
         for r in 0..<rowCount {
-            rowH[r] = max(rowH[r], 0.4) + rowSepCm
+            rowH[r] = max(rowH[r], 0.4) + rowSep
         }
         return GridLayout(
             colW: colW,
@@ -68,7 +70,7 @@ enum PictureMatrix {
                 let center = transform.apply(p)
                 let m = PictureNodeMetrics.box(for: text)
                 PictureNodeMetrics.includeNodeBBox(at: center, text: text, into: &bbox)
-                commands.append(.textNode(at: center, text: text, widthCm: m.width, heightCm: m.height))
+                commands.append(.textNode(at: center, text: text, widthCm: m.width, heightCm: m.height, align: .center))
             }
         }
         bbox.include(x: 0, y: 0)

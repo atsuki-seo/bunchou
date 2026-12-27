@@ -1,0 +1,11 @@
+\documentclass{standalone}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}
+\foreach \x in {1,2} {
+  \foreach \y in {0,1} {
+    \draw (\x,\y) -- (\x,1);
+  }
+};
+\end{tikzpicture}
+\end{document}

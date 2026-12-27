@@ -142,13 +142,32 @@ Syntax that looks like TeX (backslashes, braces) is allowed as **authoring sugar
 | Area | Status |
 |------|--------|
 | Raster figures | Shipped (`FigureBlock.path`) |
-| Commutative diagrams | `DiagramSpec` → `DiagramAdapter` → Picture AST; `MathLayout.layoutDiagram` uses `PictureLower` / `PicturePaint` |
+| Commutative diagrams | **Done:** `DiagramSpec` → `DiagramAdapter` → matrix-of-nodes Picture AST; `MathLayout.layoutDiagram` uses `PictureLower` / `PicturePaint` only (no separate grid IR) |
 | Picture AST + Drawing IR | **Started** (`Sources/BunchouCore/Picture/`); parse/lowers Cartesian `\draw` segment chains; flat `DrawingCommand` stream |
 | Coverage tracking | `docs/tikz-coverage-matrix.{md,json}`; corpus `fixtures/tikz-corpus/`; verify `tools/run_tikz_verify.sh` |
 | Figure `picture:` field | `FigureBlock.pictureSource` parsed; basic `\draw` polylines paint via `PicturePaint` → `paintMath` |
-| Full TikZ scope above | In progress; coords/paths (4 cases), scope transforms (2), basic `\\node` (1); see coverage matrix |
+| Full TikZ scope above | **Matrix closed:** every `docs/tikz-coverage-matrix.json` row is 実装済み (corpus-backed where applicable) or 意図的スキップ with `skip_reason`. Corpus **35** cases. Sloped path labels / border anchors beyond compass: see row notes. |
 
 New figure work should extend Picture AST and Drawing IR, not add special-case grid types beside the commutative frontend’s lowering path.
+
+## Deliberate omissions (coverage matrix v1)
+
+Rows marked **意図的スキップ** in `docs/tikz-coverage-matrix.json` are out of scope for the current Picture pipeline unless a row is later promoted to 実装済み. Grouped rationale:
+
+| Area | Why skipped now |
+|------|-----------------|
+| `datavisualization` (PL03–04, LIB-datavis) | Separate high-level chart frontend; not required for matrix/tikzcd path figures |
+| `graphdrawing` / `graphs` / `trees` (GD*, M03–04, LIB-*) | Declarative graph/tree syntax and layout engines not in Picture parser yet |
+| `decorations.*` (D01–02, LIB-decorations) | Path decoration expansion and markings not sampled into IR |
+| Shade / pattern / fadings (P12–14, LIB-shadings, patterns, fadings) | PDF gradient/pattern paint not wired in Drawing IR |
+| Canvas / barycentric / intersections (C03, C05–06, LIB-intersections, through) | Named-coordinate and intersection resolver not implemented |
+| `positioning` (N07, LIB-positioning) | Relative-node constraint layout deferred |
+| `tikzset` inheritance (T04) | Global style keys not parsed; scoped transforms only |
+| angle/parabola helpers (P06, LIB-angles) | Depends on angle helper paths |
+| Misc libraries (backgrounds, bbox, fit, shadows, spy, svg.path, perspective, 3d, mindmap) | See per-row `skip_reason` in matrix JSON |
+| arrows.meta DSL edge cases (A04) | Tip bending/quick options; builtin tip geometry via A01–A03 |
+
+Promoting a skipped row requires Picture AST + lowering + corpus (or scope amendment) and clearing `skip_reason`.
 
 ## Change policy
 

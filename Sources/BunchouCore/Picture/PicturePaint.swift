@@ -51,11 +51,18 @@ public enum PicturePaint {
                         y: yPt(a.y)
                     ))
                 }
-            case .textNode(let at, let text, let widthCm, let heightCm):
+            case .textNode(let at, let text, let widthCm, let heightCm, let align):
                 guard !text.isEmpty else { continue }
                 let sizePt = heightCm * cmToPt * 0.85
                 let wPt = widthCm * cmToPt
-                let left = xPt(at.x) - wPt / 2
+                let textW = max(Double(text.count) * sizePt * 0.55, sizePt * 0.4)
+                let cx = xPt(at.x)
+                let left: Double
+                switch align {
+                case .left: left = cx - wPt / 2
+                case .right: left = cx + wPt / 2 - textW
+                case .center: left = cx - textW / 2
+                }
                 let baseline = yPt(at.y) - sizePt * 0.35
                 draws.append(MathDraw(
                     kind: .glyph(text: text, role: .latinRoman, size: sizePt),
@@ -66,7 +73,9 @@ public enum PicturePaint {
                 guard pts.count >= 3 else { break }
                 let mapped = pts.map { (x: xPt($0.x), y: yPt($0.y)) }
                 fillPolys.append(MathFillPoly(points: mapped))
-            case .pushTransform, .popTransform, .pushClip, .popClip:
+            case .pushTransform, .popTransform:
+                break
+            case .pushClip, .popClip:
                 break
             }
         }

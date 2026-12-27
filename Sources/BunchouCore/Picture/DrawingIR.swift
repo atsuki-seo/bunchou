@@ -76,12 +76,12 @@ public struct Affine2D: Sendable, Equatable {
 public enum DrawingCommand: Sendable, Equatable {
     case pushTransform(Affine2D)
     case popTransform
-    case pushClip
+    case pushClip([PointCM])
     case popClip
     case strokePolyline([PointCM], lineWidth: Double, dashed: Bool)
     case arrowHead(at: PointCM, direction: PointCM, kind: ArrowTipKind, lineWidth: Double)
     case fillPath([PointCM], fillRule: FillRule)
-    case textNode(at: PointCM, text: String, widthCm: Double, heightCm: Double)
+    case textNode(at: PointCM, text: String, widthCm: Double, heightCm: Double, align: NodeTextAlign)
 }
 
 public enum FillRule: Sendable, Equatable {

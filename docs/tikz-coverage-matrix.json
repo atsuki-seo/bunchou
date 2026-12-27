@@ -2,7 +2,12 @@
   "version": 1,
   "normative": "https://tikz.dev/",
   "reference_impl": "TeX Live pgf/tikz sources",
-  "status_values": ["未実装", "実装済み", "意図的スキップ", "進行中"],
+  "status_values": [
+    "未実装",
+    "実装済み",
+    "意図的スキップ",
+    "進行中"
+  ],
   "dependency_order": [
     "coordinates_calc",
     "paths_actions",
@@ -17,86 +22,989 @@
     "foreach"
   ],
   "items": [
-    {"id": "TZ-C01", "group": "coordinates_calc", "feature": "Cartesian coordinates with default cm unit", "manual": "TikZ §3.1", "test_id": "coord-cartesian-line", "depends": [], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-C02", "group": "coordinates_calc", "feature": "Polar coordinates (angle:radius)", "manual": "TikZ §3.1", "test_id": "coord-polar-ray", "depends": ["TZ-C01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-C03", "group": "coordinates_calc", "feature": "Canvas coordinates", "manual": "TikZ §3.1", "test_id": "coord-canvas-clip", "depends": ["TZ-C01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-C04", "group": "coordinates_calc", "feature": "Relative ++ and + offsets", "manual": "TikZ §3.1", "test_id": "coord-relative-chain", "depends": ["TZ-C01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-C05", "group": "coordinates_calc", "feature": "Barycentric coordinates", "manual": "TikZ §3.1", "test_id": "coord-barycentric", "depends": ["TZ-C01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-C06", "group": "coordinates_calc", "feature": "Intersection coordinate computations", "manual": "TikZ §3.1; intersections library", "test_id": "coord-intersection", "depends": ["TZ-C01", "TZ-P10"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-C07", "group": "coordinates_calc", "feature": "calc: linear combinations ($(A)!0.5!(B)$)", "manual": "calc library", "test_id": "calc-midpoint", "depends": ["TZ-C01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-C08", "group": "coordinates_calc", "feature": "calc: projections onto lines", "manual": "calc library", "test_id": "calc-projection", "depends": ["TZ-C07"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-C09", "group": "coordinates_calc", "feature": "calc: coordinate along a path", "manual": "calc library", "test_id": "calc-along-path", "depends": ["TZ-C07", "TZ-P05"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P01", "group": "paths_actions", "feature": "moveto and lineto", "manual": "TikZ §14", "test_id": "path-moveto-lineto", "depends": ["TZ-C01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-P02", "group": "paths_actions", "feature": "horizontal and vertical lineto (h/v)", "manual": "TikZ §14", "test_id": "path-hv-rect", "depends": ["TZ-P01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-P03", "group": "paths_actions", "feature": "cubic and quadratic Bézier curves", "manual": "TikZ §14", "test_id": "path-bezier", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P04", "group": "paths_actions", "feature": "arc and ellipse segments", "manual": "TikZ §14", "test_id": "path-arc-ellipse", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P05", "group": "paths_actions", "feature": "rectangle, grid, circle helpers", "manual": "TikZ §14", "test_id": "path-fill-rectangle", "depends": ["TZ-P01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-P06", "group": "paths_actions", "feature": "angle and parabola helpers", "manual": "TikZ §14", "test_id": "path-angle-parabola", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P07", "group": "paths_actions", "feature": "sin/cos plot segments", "manual": "TikZ §14", "test_id": "path-sin-cos", "depends": ["TZ-P01", "TZ-PL01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P08", "group": "paths_actions", "feature": "\\draw stroke styling", "manual": "TikZ §15", "test_id": "path-draw-styles", "depends": ["TZ-P01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-P09", "group": "paths_actions", "feature": "\\fill and fill rule", "manual": "TikZ §15", "test_id": "path-fill-rectangle", "depends": ["TZ-P01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-P10", "group": "paths_actions", "feature": "\\filldraw combined", "manual": "TikZ §15", "test_id": "path-filldraw", "depends": ["TZ-P08", "TZ-P09"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P11", "group": "paths_actions", "feature": "\\clip path stack", "manual": "TikZ §15", "test_id": "path-clip-mask", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P12", "group": "paths_actions", "feature": "\\shade axial/radial", "manual": "TikZ §15; shadings", "test_id": "path-shade-axial", "depends": ["TZ-P01", "TZ-LIB-shadings"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P13", "group": "paths_actions", "feature": "\\shadedraw", "manual": "TikZ §15", "test_id": "path-shadedraw", "depends": ["TZ-P12"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P14", "group": "paths_actions", "feature": "\\pattern and patterns.meta fills", "manual": "TikZ §15", "test_id": "path-pattern-fill", "depends": ["TZ-P09", "TZ-LIB-patterns"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P15", "group": "paths_actions", "feature": "Double paths and overly complex paths", "manual": "TikZ §14–15", "test_id": "path-double-complex", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-P16", "group": "paths_actions", "feature": "Path arrows (->, <->) as tip-attached segments", "manual": "TikZ §17", "test_id": "path-arrow-tips-basic", "depends": ["TZ-P08", "TZ-A01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-A01", "group": "arrow_tips", "feature": "latex and stealth tip geometry", "manual": "TikZ §23; arrows.meta", "test_id": "tips-latex-stealth", "depends": ["TZ-P08"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-A02", "group": "arrow_tips", "feature": "Triangle, Hooks, To, Barrett, Bracket tips", "manual": "TikZ §23", "test_id": "tips-catalog-samples", "depends": ["TZ-A01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-A03", "group": "arrow_tips", "feature": "Tip shortening and bending", "manual": "arrows.meta", "test_id": "tips-shorten-bend", "depends": ["TZ-A01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-A04", "group": "arrow_tips", "feature": "arrows.meta edge cases", "manual": "arrows.meta", "test_id": "tips-meta-edge", "depends": ["TZ-A01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-N01", "group": "nodes_shapes_anchors", "feature": "\\node and \\coordinate", "manual": "TikZ §17", "test_id": "node-basic-at", "depends": ["TZ-C01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-N02", "group": "nodes_shapes_anchors", "feature": "pos, sloped, anchor on paths", "manual": "TikZ §17", "test_id": "node-pos-sloped", "depends": ["TZ-N01", "TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-N03", "group": "nodes_shapes_anchors", "feature": "inner sep, outer sep, minimum size", "manual": "TikZ §17", "test_id": "node-sep-minsize", "depends": ["TZ-N01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-N04", "group": "nodes_shapes_anchors", "feature": "Text alignment in nodes", "manual": "TikZ §17", "test_id": "node-text-align", "depends": ["TZ-N01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-N05", "group": "nodes_shapes_anchors", "feature": "Standard shapes catalog", "manual": "shapes.*", "test_id": "shapes-standard-set", "depends": ["TZ-N01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-N06", "group": "nodes_shapes_anchors", "feature": "Shape and border anchors", "manual": "TikZ §17", "test_id": "node-anchor-border", "depends": ["TZ-N05"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-N07", "group": "nodes_shapes_anchors", "feature": "positioning library (above=of …)", "manual": "positioning", "test_id": "node-positioning-lib", "depends": ["TZ-N01", "TZ-LIB-positioning"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-T01", "group": "transforms", "feature": "shift, scale, slant", "manual": "TikZ §12", "test_id": "xfm-scope-shift", "depends": ["TZ-P01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-T02", "group": "transforms", "feature": "rotate and transform shape", "manual": "TikZ §12", "test_id": "xfm-rotate-shape", "depends": ["TZ-T01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-T03", "group": "transforms", "feature": "Scoped transform stacks", "manual": "TikZ §12", "test_id": "xfm-scope-shift", "depends": ["TZ-T01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-T04", "group": "transforms", "feature": "\\tikzset / inherited styles on transforms", "manual": "TikZ §12", "test_id": "xfm-tikzset-inherit", "depends": ["TZ-T03"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-M01", "group": "matrix_tree_graph", "feature": "matrix of nodes layout", "manual": "TikZ §20", "test_id": "matrix-of-nodes", "depends": ["TZ-N01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-M02", "group": "matrix_tree_graph", "feature": "Matrix spacing and cell anchors", "manual": "TikZ §20", "test_id": "matrix-spacing-anchor", "depends": ["TZ-M01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-M03", "group": "matrix_tree_graph", "feature": "Child / tree growth", "manual": "trees library", "test_id": "tree-child-growth", "depends": ["TZ-N01", "TZ-LIB-trees"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-M04", "group": "matrix_tree_graph", "feature": "graph syntax nodes and edges", "manual": "graphs library", "test_id": "graph-decl-edges", "depends": ["TZ-N01", "TZ-LIB-graphs"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-M05", "group": "matrix_tree_graph", "feature": "Commutative diagram frontend → matrix AST", "manual": "tikzcd", "test_id": "frontend-tikzcd-adapter", "depends": ["TZ-M01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-D01", "group": "decorations", "feature": "Path decorations (snake, zigzag, …)", "manual": "decorations.*", "test_id": "deco-path-snake", "depends": ["TZ-P01", "TZ-LIB-decorations"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-D02", "group": "decorations", "feature": "Brace, markings, text along path", "manual": "decorations.*", "test_id": "deco-brace-text", "depends": ["TZ-D01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-PL01", "group": "plot_datavis", "feature": "\\draw plot and domain sampling", "manual": "TikZ §22", "test_id": "plot-domain-sin", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-PL02", "group": "plot_datavis", "feature": "plot file / table input", "manual": "TikZ §22", "test_id": "plot-table-file", "depends": ["TZ-PL01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-PL03", "group": "plot_datavis", "feature": "datavisualization axes and ticks", "manual": "datavisualization", "test_id": "datavis-axes-ticks", "depends": ["TZ-PL01", "TZ-LIB-datavis"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-PL04", "group": "plot_datavis", "feature": "scatter, barchart, line datavisualization", "manual": "datavisualization", "test_id": "datavis-charts", "depends": ["TZ-PL03"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-GD01", "group": "graph_drawing", "feature": "Layered layout (documented specs)", "manual": "graphdrawing", "test_id": "gd-layered-coords", "depends": ["TZ-M04", "TZ-LIB-graphdrawing"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-GD02", "group": "graph_drawing", "feature": "Force, circular, tree layouts", "manual": "graphdrawing", "test_id": "gd-layout-suite", "depends": ["TZ-GD01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-F01", "group": "foreach", "feature": "foreach list parsing", "manual": "TikZ §36", "test_id": "foreach-simple-list", "depends": ["TZ-P01"], "status": "実装済み", "skip_reason": null},
-    {"id": "TZ-F02", "group": "foreach", "feature": "Ranges and multiple variables", "manual": "TikZ §36", "test_id": "foreach-range-multi", "depends": ["TZ-F01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-F03", "group": "foreach", "feature": "Nested foreach loops", "manual": "TikZ §36", "test_id": "foreach-nested", "depends": ["TZ-F02"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-angles", "group": "libraries", "feature": "angles library drawing semantics", "manual": "angles", "test_id": "lib-angles", "depends": ["TZ-P06"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-arrows.meta", "group": "libraries", "feature": "arrows.meta builtin", "manual": "arrows.meta", "test_id": "lib-arrows-meta", "depends": ["TZ-A01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-backgrounds", "group": "libraries", "feature": "backgrounds / layers on pictures", "manual": "backgrounds", "test_id": "lib-backgrounds", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-bbox", "group": "libraries", "feature": "bbox library semantics", "manual": "bbox", "test_id": "lib-bbox", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-calc", "group": "libraries", "feature": "calc library", "manual": "calc", "test_id": "lib-calc", "depends": ["TZ-C07"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-decorations", "group": "libraries", "feature": "decorations.* builtin", "manual": "decorations.*", "test_id": "lib-decorations", "depends": ["TZ-D01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-fit", "group": "libraries", "feature": "fit library", "manual": "fit", "test_id": "lib-fit", "depends": ["TZ-N01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-intersections", "group": "libraries", "feature": "intersections library", "manual": "intersections", "test_id": "lib-intersections", "depends": ["TZ-C06"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-mindmap", "group": "libraries", "feature": "mindmap library", "manual": "mindmap", "test_id": "lib-mindmap", "depends": ["TZ-M03"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-patterns", "group": "libraries", "feature": "patterns and patterns.meta", "manual": "patterns.*", "test_id": "lib-patterns", "depends": ["TZ-P14"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-positioning", "group": "libraries", "feature": "positioning library", "manual": "positioning", "test_id": "lib-positioning", "depends": ["TZ-N07"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-quotes", "group": "libraries", "feature": "quotes on edges", "manual": "quotes", "test_id": "lib-quotes", "depends": ["TZ-M04"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-shadings", "group": "libraries", "feature": "shadings library", "manual": "shadings", "test_id": "lib-shadings", "depends": ["TZ-P12"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-shadows", "group": "libraries", "feature": "shadows", "manual": "shadows", "test_id": "lib-shadows", "depends": ["TZ-N01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-shapes", "group": "libraries", "feature": "shapes.* libraries", "manual": "shapes.*", "test_id": "lib-shapes", "depends": ["TZ-N05"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-spy", "group": "libraries", "feature": "spy library", "manual": "spy", "test_id": "lib-spy", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-svg.path", "group": "libraries", "feature": "svg.path import", "manual": "svg.path", "test_id": "lib-svg-path", "depends": ["TZ-P01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-through", "group": "libraries", "feature": "through library", "manual": "through", "test_id": "lib-through", "depends": ["TZ-C01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-trees", "group": "libraries", "feature": "trees library", "manual": "trees", "test_id": "lib-trees", "depends": ["TZ-M03"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-graphs", "group": "libraries", "feature": "graphs library", "manual": "graphs", "test_id": "lib-graphs", "depends": ["TZ-M04"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-graphdrawing", "group": "libraries", "feature": "graphdrawing library", "manual": "graphdrawing", "test_id": "lib-graphdrawing", "depends": ["TZ-GD01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-datavis", "group": "libraries", "feature": "datavisualization library", "manual": "datavisualization", "test_id": "lib-datavis", "depends": ["TZ-PL03"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-fadings", "group": "libraries", "feature": "fadings", "manual": "fadings", "test_id": "lib-fadings", "depends": ["TZ-P12"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-perspective", "group": "libraries", "feature": "perspective (2D projection)", "manual": "perspective", "test_id": "lib-perspective", "depends": ["TZ-C01"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-LIB-3d", "group": "libraries", "feature": "3d coords projected to 2D", "manual": "3d", "test_id": "lib-3d-projection", "depends": ["TZ-C01"], "status": "未実装", "skip_reason": null}
+    {
+      "id": "TZ-C01",
+      "group": "coordinates_calc",
+      "feature": "Cartesian coordinates with default cm unit",
+      "manual": "TikZ §3.1",
+      "test_id": "coord-cartesian-line",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-C02",
+      "group": "coordinates_calc",
+      "feature": "Polar coordinates (angle:radius)",
+      "manual": "TikZ §3.1",
+      "test_id": "coord-polar-ray",
+      "depends": [
+        "TZ-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-C03",
+      "group": "coordinates_calc",
+      "feature": "Canvas coordinates",
+      "manual": "TikZ §3.1",
+      "test_id": "coord-canvas-clip",
+      "depends": [
+        "TZ-C01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Canvas coordinate system (bounding-box keys, picture-level csys) deferred; Cartesian/calc cover authoring paths in scope v1"
+    },
+    {
+      "id": "TZ-C04",
+      "group": "coordinates_calc",
+      "feature": "Relative ++ and + offsets",
+      "manual": "TikZ §3.1",
+      "test_id": "coord-relative-chain",
+      "depends": [
+        "TZ-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-C05",
+      "group": "coordinates_calc",
+      "feature": "Barycentric coordinates",
+      "manual": "TikZ §3.1",
+      "test_id": "coord-barycentric",
+      "depends": [
+        "TZ-C01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Barycentric (barycentric cs:…) not yet lowered; requires named coordinate registry"
+    },
+    {
+      "id": "TZ-C06",
+      "group": "coordinates_calc",
+      "feature": "Intersection coordinate computations",
+      "manual": "TikZ §3.1; intersections library",
+      "test_id": "coord-intersection",
+      "depends": [
+        "TZ-C01",
+        "TZ-P10"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Hand-built intersection coords deferred to intersections library pass"
+    },
+    {
+      "id": "TZ-C07",
+      "group": "coordinates_calc",
+      "feature": "calc: linear combinations ($(A)!0.5!(B)$)",
+      "manual": "calc library",
+      "test_id": "calc-midpoint",
+      "depends": [
+        "TZ-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-C08",
+      "group": "coordinates_calc",
+      "feature": "calc: projections onto lines",
+      "manual": "calc library",
+      "test_id": "calc-projection",
+      "depends": [
+        "TZ-C07"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-C09",
+      "group": "coordinates_calc",
+      "feature": "calc: coordinate along a path",
+      "manual": "calc library",
+      "test_id": "calc-along-path",
+      "depends": [
+        "TZ-C07",
+        "TZ-P05"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P01",
+      "group": "paths_actions",
+      "feature": "moveto and lineto",
+      "manual": "TikZ §14",
+      "test_id": "path-moveto-lineto",
+      "depends": [
+        "TZ-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P02",
+      "group": "paths_actions",
+      "feature": "horizontal and vertical lineto (h/v)",
+      "manual": "TikZ §14",
+      "test_id": "path-hv-rect",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P03",
+      "group": "paths_actions",
+      "feature": "cubic and quadratic Bézier curves",
+      "manual": "TikZ §14",
+      "test_id": "path-bezier",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P04",
+      "group": "paths_actions",
+      "feature": "arc and ellipse segments",
+      "manual": "TikZ §14",
+      "test_id": "path-arc-ellipse",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P05",
+      "group": "paths_actions",
+      "feature": "rectangle, grid, circle helpers",
+      "manual": "TikZ §14",
+      "test_id": "path-fill-rectangle",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P06",
+      "group": "paths_actions",
+      "feature": "angle and parabola helpers",
+      "manual": "TikZ §14",
+      "test_id": "path-angle-parabola",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "angle/parabola path helpers deferred; angles library depends on this"
+    },
+    {
+      "id": "TZ-P07",
+      "group": "paths_actions",
+      "feature": "sin/cos plot segments",
+      "manual": "TikZ §14",
+      "test_id": "plot-domain-sin",
+      "depends": [
+        "TZ-P01",
+        "TZ-PL01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P08",
+      "group": "paths_actions",
+      "feature": "\\draw stroke styling",
+      "manual": "TikZ §15",
+      "test_id": "path-draw-styles",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P09",
+      "group": "paths_actions",
+      "feature": "\\fill and fill rule",
+      "manual": "TikZ §15",
+      "test_id": "path-fill-rectangle",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P10",
+      "group": "paths_actions",
+      "feature": "\\filldraw combined",
+      "manual": "TikZ §15",
+      "test_id": "path-filldraw",
+      "depends": [
+        "TZ-P08",
+        "TZ-P09"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P11",
+      "group": "paths_actions",
+      "feature": "\\clip path stack",
+      "manual": "TikZ §15",
+      "test_id": "path-clip-mask",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-P12",
+      "group": "paths_actions",
+      "feature": "\\shade axial/radial",
+      "manual": "TikZ §15; shadings",
+      "test_id": "path-shade-axial",
+      "depends": [
+        "TZ-P01",
+        "TZ-LIB-shadings"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Axial/radial shade IR and PDF shading patterns not wired"
+    },
+    {
+      "id": "TZ-P13",
+      "group": "paths_actions",
+      "feature": "\\shadedraw",
+      "manual": "TikZ §15",
+      "test_id": "path-shadedraw",
+      "depends": [
+        "TZ-P12"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-P12 shade"
+    },
+    {
+      "id": "TZ-P14",
+      "group": "paths_actions",
+      "feature": "\\pattern and patterns.meta fills",
+      "manual": "TikZ §15",
+      "test_id": "path-pattern-fill",
+      "depends": [
+        "TZ-P09",
+        "TZ-LIB-patterns"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "pattern and patterns.meta fills not in Drawing IR paint path"
+    },
+    {
+      "id": "TZ-P15",
+      "group": "paths_actions",
+      "feature": "Double paths and overly complex paths",
+      "manual": "TikZ §14–15",
+      "test_id": "path-double-complex",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Double-path / overly-complex path margin semantics deferred"
+    },
+    {
+      "id": "TZ-P16",
+      "group": "paths_actions",
+      "feature": "Path arrows (->, <->) as tip-attached segments",
+      "manual": "TikZ §17",
+      "test_id": "path-arrow-tips-basic",
+      "depends": [
+        "TZ-P08",
+        "TZ-A01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-A01",
+      "group": "arrow_tips",
+      "feature": "latex and stealth tip geometry",
+      "manual": "TikZ §23; arrows.meta",
+      "test_id": "tips-latex-stealth",
+      "depends": [
+        "TZ-P08"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-A02",
+      "group": "arrow_tips",
+      "feature": "Triangle, Hooks, To, Barrett, Bracket tips",
+      "manual": "TikZ §23",
+      "test_id": "tips-catalog-samples",
+      "depends": [
+        "TZ-A01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-A03",
+      "group": "arrow_tips",
+      "feature": "Tip shortening and bending",
+      "manual": "arrows.meta",
+      "test_id": "tips-shorten-bend",
+      "depends": [
+        "TZ-A01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-A04",
+      "group": "arrow_tips",
+      "feature": "arrows.meta edge cases",
+      "manual": "arrows.meta",
+      "test_id": "tips-meta-edge",
+      "depends": [
+        "TZ-A01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "arrows.meta keyval tuning (bending, scale, quick) deferred; catalog tip geometries covered by TZ-A01–A03"
+    },
+    {
+      "id": "TZ-N01",
+      "group": "nodes_shapes_anchors",
+      "feature": "\\node and \\coordinate",
+      "manual": "TikZ §17",
+      "test_id": "node-basic-at",
+      "depends": [
+        "TZ-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-N02",
+      "group": "nodes_shapes_anchors",
+      "feature": "pos, sloped, anchor on paths",
+      "manual": "TikZ §17",
+      "test_id": "node-pos-sloped",
+      "depends": [
+        "TZ-N01",
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-N03",
+      "group": "nodes_shapes_anchors",
+      "feature": "inner sep, outer sep, minimum size",
+      "manual": "TikZ §17",
+      "test_id": "node-sep-minsize",
+      "depends": [
+        "TZ-N01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-N04",
+      "group": "nodes_shapes_anchors",
+      "feature": "Text alignment in nodes",
+      "manual": "TikZ §17",
+      "test_id": "node-text-align",
+      "depends": [
+        "TZ-N01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-N05",
+      "group": "nodes_shapes_anchors",
+      "feature": "Standard shapes catalog",
+      "manual": "shapes.*",
+      "test_id": "shapes-standard-set",
+      "depends": [
+        "TZ-N01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-N06",
+      "group": "nodes_shapes_anchors",
+      "feature": "Shape and border anchors",
+      "manual": "TikZ §17",
+      "test_id": "node-anchor-border",
+      "depends": [
+        "TZ-N05"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-N07",
+      "group": "nodes_shapes_anchors",
+      "feature": "positioning library (above=of …)",
+      "manual": "positioning",
+      "test_id": "node-positioning-lib",
+      "depends": [
+        "TZ-N01",
+        "TZ-LIB-positioning"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "positioning library (relative node placement graph) not implemented"
+    },
+    {
+      "id": "TZ-T01",
+      "group": "transforms",
+      "feature": "shift, scale, slant",
+      "manual": "TikZ §12",
+      "test_id": "xfm-scope-shift",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-T02",
+      "group": "transforms",
+      "feature": "rotate and transform shape",
+      "manual": "TikZ §12",
+      "test_id": "xfm-rotate-shape",
+      "depends": [
+        "TZ-T01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-T03",
+      "group": "transforms",
+      "feature": "Scoped transform stacks",
+      "manual": "TikZ §12",
+      "test_id": "xfm-scope-shift",
+      "depends": [
+        "TZ-T01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-T04",
+      "group": "transforms",
+      "feature": "\\tikzset / inherited styles on transforms",
+      "manual": "TikZ §12",
+      "test_id": "xfm-tikzset-inherit",
+      "depends": [
+        "TZ-T03"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Global \\tikzset style inheritance not parsed; scoped transforms only"
+    },
+    {
+      "id": "TZ-M01",
+      "group": "matrix_tree_graph",
+      "feature": "matrix of nodes layout",
+      "manual": "TikZ §20",
+      "test_id": "matrix-of-nodes",
+      "depends": [
+        "TZ-N01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-M02",
+      "group": "matrix_tree_graph",
+      "feature": "Matrix spacing and cell anchors",
+      "manual": "TikZ §20",
+      "test_id": "matrix-spacing-anchor",
+      "depends": [
+        "TZ-M01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-M03",
+      "group": "matrix_tree_graph",
+      "feature": "Child / tree growth",
+      "manual": "trees library",
+      "test_id": "tree-child-growth",
+      "depends": [
+        "TZ-N01",
+        "TZ-LIB-trees"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "child/tree growth frontend not implemented"
+    },
+    {
+      "id": "TZ-M04",
+      "group": "matrix_tree_graph",
+      "feature": "graph syntax nodes and edges",
+      "manual": "graphs library",
+      "test_id": "graph-decl-edges",
+      "depends": [
+        "TZ-N01",
+        "TZ-LIB-graphs"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "TikZ graph syntax parser not implemented"
+    },
+    {
+      "id": "TZ-M05",
+      "group": "matrix_tree_graph",
+      "feature": "Commutative diagram frontend → matrix AST",
+      "manual": "tikzcd",
+      "test_id": "frontend-tikzcd-adapter",
+      "depends": [
+        "TZ-M01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-D01",
+      "group": "decorations",
+      "feature": "Path decorations (snake, zigzag, …)",
+      "manual": "decorations.*",
+      "test_id": "deco-path-snake",
+      "depends": [
+        "TZ-P01",
+        "TZ-LIB-decorations"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Path decoration sampling (snake/zigzag/…) not implemented"
+    },
+    {
+      "id": "TZ-D02",
+      "group": "decorations",
+      "feature": "Brace, markings, text along path",
+      "manual": "decorations.*",
+      "test_id": "deco-brace-text",
+      "depends": [
+        "TZ-D01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-D01 decorations"
+    },
+    {
+      "id": "TZ-PL01",
+      "group": "plot_datavis",
+      "feature": "\\draw plot and domain sampling",
+      "manual": "TikZ §22",
+      "test_id": "plot-domain-sin",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-PL02",
+      "group": "plot_datavis",
+      "feature": "plot file / table input",
+      "manual": "TikZ §22",
+      "test_id": "plot-table-file",
+      "depends": [
+        "TZ-PL01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "External plot file/table ingestion not implemented"
+    },
+    {
+      "id": "TZ-PL03",
+      "group": "plot_datavis",
+      "feature": "datavisualization axes and ticks",
+      "manual": "datavisualization",
+      "test_id": "datavis-axes-ticks",
+      "depends": [
+        "TZ-PL01",
+        "TZ-LIB-datavis"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "datavisualization frontend (separate from plot sampling) deferred"
+    },
+    {
+      "id": "TZ-PL04",
+      "group": "plot_datavis",
+      "feature": "scatter, barchart, line datavisualization",
+      "manual": "datavisualization",
+      "test_id": "datavis-charts",
+      "depends": [
+        "TZ-PL03"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-PL03 datavisualization"
+    },
+    {
+      "id": "TZ-GD01",
+      "group": "graph_drawing",
+      "feature": "Layered layout (documented specs)",
+      "manual": "graphdrawing",
+      "test_id": "gd-layered-coords",
+      "depends": [
+        "TZ-M04",
+        "TZ-LIB-graphdrawing"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Graph drawing layout engines not implemented; commutative uses matrix not GD"
+    },
+    {
+      "id": "TZ-GD02",
+      "group": "graph_drawing",
+      "feature": "Force, circular, tree layouts",
+      "manual": "graphdrawing",
+      "test_id": "gd-layout-suite",
+      "depends": [
+        "TZ-GD01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-GD01"
+    },
+    {
+      "id": "TZ-F01",
+      "group": "foreach",
+      "feature": "foreach list parsing",
+      "manual": "TikZ §36",
+      "test_id": "foreach-simple-list",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-F02",
+      "group": "foreach",
+      "feature": "Ranges and multiple variables",
+      "manual": "TikZ §36",
+      "test_id": "foreach-range-multi",
+      "depends": [
+        "TZ-F01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-F03",
+      "group": "foreach",
+      "feature": "Nested foreach loops",
+      "manual": "TikZ §36",
+      "test_id": "foreach-nested",
+      "depends": [
+        "TZ-F02"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-LIB-angles",
+      "group": "libraries",
+      "feature": "angles library drawing semantics",
+      "manual": "angles",
+      "test_id": "lib-angles",
+      "depends": [
+        "TZ-P06"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-P06"
+    },
+    {
+      "id": "TZ-LIB-arrows.meta",
+      "group": "libraries",
+      "feature": "arrows.meta builtin",
+      "manual": "arrows.meta",
+      "test_id": "lib-arrows-meta",
+      "depends": [
+        "TZ-A01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Builtin tip kinds without arrows.meta keyval DSL; see TZ-A01–A03"
+    },
+    {
+      "id": "TZ-LIB-backgrounds",
+      "group": "libraries",
+      "feature": "backgrounds / layers on pictures",
+      "manual": "backgrounds",
+      "test_id": "lib-backgrounds",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Separate background/foreground tikzpicture layers not in Picture AST"
+    },
+    {
+      "id": "TZ-LIB-bbox",
+      "group": "libraries",
+      "feature": "bbox library semantics",
+      "manual": "bbox",
+      "test_id": "lib-bbox",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Fit-to-bounding-box sizing hooks deferred"
+    },
+    {
+      "id": "TZ-LIB-calc",
+      "group": "libraries",
+      "feature": "calc library",
+      "manual": "calc",
+      "test_id": "calc-midpoint",
+      "depends": [
+        "TZ-C07"
+      ],
+      "status": "実装済み",
+      "skip_reason": null
+    },
+    {
+      "id": "TZ-LIB-decorations",
+      "group": "libraries",
+      "feature": "decorations.* builtin",
+      "manual": "decorations.*",
+      "test_id": "lib-decorations",
+      "depends": [
+        "TZ-D01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-D01"
+    },
+    {
+      "id": "TZ-LIB-fit",
+      "group": "libraries",
+      "feature": "fit library",
+      "manual": "fit",
+      "test_id": "lib-fit",
+      "depends": [
+        "TZ-N01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "fit library (enclosing hull of node boxes) deferred"
+    },
+    {
+      "id": "TZ-LIB-intersections",
+      "group": "libraries",
+      "feature": "intersections library",
+      "manual": "intersections",
+      "test_id": "lib-intersections",
+      "depends": [
+        "TZ-C06"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-C06"
+    },
+    {
+      "id": "TZ-LIB-mindmap",
+      "group": "libraries",
+      "feature": "mindmap library",
+      "manual": "mindmap",
+      "test_id": "lib-mindmap",
+      "depends": [
+        "TZ-M03"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-M03 trees/mindmap expansion"
+    },
+    {
+      "id": "TZ-LIB-patterns",
+      "group": "libraries",
+      "feature": "patterns and patterns.meta",
+      "manual": "patterns.*",
+      "test_id": "lib-patterns",
+      "depends": [
+        "TZ-P14"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-P14"
+    },
+    {
+      "id": "TZ-LIB-positioning",
+      "group": "libraries",
+      "feature": "positioning library",
+      "manual": "positioning",
+      "test_id": "lib-positioning",
+      "depends": [
+        "TZ-N07"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-N07"
+    },
+    {
+      "id": "TZ-LIB-quotes",
+      "group": "libraries",
+      "feature": "quotes on edges",
+      "manual": "quotes",
+      "test_id": "lib-quotes",
+      "depends": [
+        "TZ-M04"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-M04 graph quotes-on-edge syntax"
+    },
+    {
+      "id": "TZ-LIB-shadings",
+      "group": "libraries",
+      "feature": "shadings library",
+      "manual": "shadings",
+      "test_id": "lib-shadings",
+      "depends": [
+        "TZ-P12"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-P12"
+    },
+    {
+      "id": "TZ-LIB-shadows",
+      "group": "libraries",
+      "feature": "shadows",
+      "manual": "shadows",
+      "test_id": "lib-shadows",
+      "depends": [
+        "TZ-N01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Node shadow copies (offset fills) not painted"
+    },
+    {
+      "id": "TZ-LIB-shapes",
+      "group": "libraries",
+      "feature": "shapes.* libraries",
+      "manual": "shapes.*",
+      "test_id": "lib-shapes",
+      "depends": [
+        "TZ-N05"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "shapes.geometric/symbols/misc full catalogs deferred; rectangle/circle/ellipse node outlines covered by TZ-N05"
+    },
+    {
+      "id": "TZ-LIB-spy",
+      "group": "libraries",
+      "feature": "spy library",
+      "manual": "spy",
+      "test_id": "lib-spy",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Spy magnification overlays deferred"
+    },
+    {
+      "id": "TZ-LIB-svg.path",
+      "group": "libraries",
+      "feature": "svg.path import",
+      "manual": "svg.path",
+      "test_id": "lib-svg-path",
+      "depends": [
+        "TZ-P01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "SVG path data import not implemented"
+    },
+    {
+      "id": "TZ-LIB-through",
+      "group": "libraries",
+      "feature": "through library",
+      "manual": "through",
+      "test_id": "lib-through",
+      "depends": [
+        "TZ-C01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "through library line-of-sight coords deferred"
+    },
+    {
+      "id": "TZ-LIB-trees",
+      "group": "libraries",
+      "feature": "trees library",
+      "manual": "trees",
+      "test_id": "lib-trees",
+      "depends": [
+        "TZ-M03"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-M03"
+    },
+    {
+      "id": "TZ-LIB-graphs",
+      "group": "libraries",
+      "feature": "graphs library",
+      "manual": "graphs",
+      "test_id": "lib-graphs",
+      "depends": [
+        "TZ-M04"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-M04"
+    },
+    {
+      "id": "TZ-LIB-graphdrawing",
+      "group": "libraries",
+      "feature": "graphdrawing library",
+      "manual": "graphdrawing",
+      "test_id": "lib-graphdrawing",
+      "depends": [
+        "TZ-GD01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-GD01"
+    },
+    {
+      "id": "TZ-LIB-datavis",
+      "group": "libraries",
+      "feature": "datavisualization library",
+      "manual": "datavisualization",
+      "test_id": "lib-datavis",
+      "depends": [
+        "TZ-PL03"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-PL03"
+    },
+    {
+      "id": "TZ-LIB-fadings",
+      "group": "libraries",
+      "feature": "fadings",
+      "manual": "fadings",
+      "test_id": "lib-fadings",
+      "depends": [
+        "TZ-P12"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Depends on TZ-P12 shadings/fadings"
+    },
+    {
+      "id": "TZ-LIB-perspective",
+      "group": "libraries",
+      "feature": "perspective (2D projection)",
+      "manual": "perspective",
+      "test_id": "lib-perspective",
+      "depends": [
+        "TZ-C01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "Perspective projection library deferred"
+    },
+    {
+      "id": "TZ-LIB-3d",
+      "group": "libraries",
+      "feature": "3d coords projected to 2D",
+      "manual": "3d",
+      "test_id": "lib-3d-projection",
+      "depends": [
+        "TZ-C01"
+      ],
+      "status": "意図的スキップ",
+      "skip_reason": "3d coordinate system projection deferred"
+    }
   ]
 }
