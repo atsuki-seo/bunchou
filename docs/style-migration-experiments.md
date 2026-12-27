@@ -4,7 +4,7 @@
 
 | Approach | Tests touched | Example/doc hits | Runtime surface |
 | --- | --- | --- | --- |
-| Canonical `style:` only (current) | Examples and docs use class ids | Short names `journal` / `taikai` / `sugaku` / `jps` no longer resolve | Only locale-neutral sample ids (`journal-2col`, `math-article`, …) |
+| Canonical `style:` only (current) | Examples and docs use class ids | Legacy short names no longer resolve | `article`, `article-2col`, `article-2col-tight`, `article-2col-compact`, `letter` |
 | Alias table (removed 2026-12-27) | Legacy society short names | — | Dropped in favor of class ids only |
 | `jp-*` / `en-*` prefixes (removed 2026-12-27) | Bulk rename in repo | — | Language belongs in manuscript `lang` / script mechanisms, not stylesheet names |
 
@@ -12,9 +12,9 @@
 
 ## 2. `TitleBlock.isJournal` vs bundle `frontMatter`
 
-| Approach | letter-article | conference-2col with abstract fields | Behavior source |
+| Approach | letter | article-2col with abstract fields | Behavior source |
 | --- | --- | --- | --- |
-| `isJournal` heuristic | Wrong if abstract present | Conference + abstract → journal front | Title metadata |
-| **`frontMatter` on bundle (shipped)** | `.letter` front placer | `.conference` even with abstract | Style name |
+| `isJournal` heuristic | Wrong if abstract present | Two-column + abstract → research front | Title metadata |
+| **`frontMatter` on bundle (shipped)** | letter front placer | conference preset even with abstract | Bundle record |
 
-**Recommendation:** bundle `frontMatter` enum. `letter-article` and society samples coexist without abstract fields stealing conference layout.
+**Recommendation:** bundle `frontMatter` enum. `letter` and article samples coexist without abstract fields stealing the wrong front layout.

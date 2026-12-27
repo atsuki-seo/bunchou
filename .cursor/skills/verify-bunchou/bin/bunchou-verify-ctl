@@ -80,7 +80,7 @@ cmd_typeset() {
   [[ $# -eq 2 ]] || { echo "typeset needs <manuscript> <pdf>" >&2; exit 1; }
   [[ -x "$BIN" ]] || cmd_build
   mkdir -p "$(dirname "$2")"
-  "$BIN" "$1" -o "$2"
+  "$BIN" "$1" --style-path "$ROOT/examples/styles" -o "$2"
   echo "wrote $2"
 }
 

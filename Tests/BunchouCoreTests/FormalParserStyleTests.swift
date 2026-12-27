@@ -25,6 +25,7 @@ private func preambleWithoutStyle(rng: inout UInt64) -> String {
 }
 
 @Test func formalResolveAppliesUADefaultWhenStyleOmitted() throws {
+    StyleTestSupport.useReferenceStylesheets()
     var rng: UInt64 = 0xB0B0
     for _ in 0..<300 {
         let src = preambleWithoutStyle(rng: &rng)
@@ -36,14 +37,15 @@ private func preambleWithoutStyle(rng: inout UInt64) -> String {
     }
 }
 
-@Test func formalResolveAcceptsMinimalJournalWithStyle() throws {
+@Test func formalResolveAcceptsMinimalArticle2colTightWithStyle() throws {
+    StyleTestSupport.useReferenceStylesheets()
     let src = """
-    style: journal-2col
+    style: article-2col-tight
     title: 例
     abstract: 概要
     本文
     """
     var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
-    #expect(ms.setup.style == "journal-2col")
+    #expect(ms.setup.style == "article-2col-tight")
 }

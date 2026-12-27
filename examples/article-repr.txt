@@ -1,5 +1,5 @@
 paper: A4
-style: math-article
+style: article
 columns: 1
 margin-top: 25mm
 margin-bottom: 25mm

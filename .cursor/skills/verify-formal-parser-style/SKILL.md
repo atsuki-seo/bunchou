@@ -5,7 +5,7 @@ description: Formally exercise style resolution after parse — optional style i
 
 # Formal verify: style resolution
 
-**Property (plain language):** `Parser.parse` may leave `style` empty. `StyleResolution.resolve` applies the UA default (`math-article` tokens) when manuscript, CLI, and `bunchou.toml` all omit a style, and leaves `ms.setup.style` empty. Priority: manuscript `style:` > `--style` > `bunchou.toml` > UA default. Unknown names still error. **Harm if broken:** Bunchou would typeset with wrong geometry or accept undefined class names.
+**Property (plain language):** `Parser.parse` may leave `style` empty. `StyleResolution.resolve` applies the UA default (`article` tokens) when manuscript, CLI, and `bunchou.toml` all omit a style, and leaves `ms.setup.style` empty. Priority: manuscript `style:` > `--style` > `bunchou.toml` > UA default. Unknown names still error. **Harm if broken:** Bunchou would typeset with wrong geometry or accept undefined class names.
 
 **Tool:** Swift Testing against `BunchouCore.Parser` and `StyleResolution` (`300` random preambles without `style` per run).
 
@@ -15,7 +15,7 @@ description: Formally exercise style resolution after parse — optional style i
 |------|------|
 | `Sources/BunchouCore/Parser.swift` | Preamble; style optional at parse |
 | `Sources/BunchouCore/StyleBundle.swift` | `StyleResolution.resolve`, bundles, UA default |
-| `Tests/BunchouCoreTests/FormalParserStyleTests.swift` | `formalParserAllowsMissingStyleBeforeResolve`, `formalResolveAppliesUADefaultWhenStyleOmitted`, `formalResolveAcceptsMinimalJournalWithStyle` |
+| `Tests/BunchouCoreTests/FormalParserStyleTests.swift` | `formalParserAllowsMissingStyleBeforeResolve`, `formalResolveAppliesUADefaultWhenStyleOmitted`, `formalResolveAcceptsMinimalArticle2colTightWithStyle` |
 
 ## Run
 

@@ -1,14 +1,14 @@
 # Author-override judgment
 
-The goal is a PDF whose society defaults come from `style:`, and whose body size and leading follow `font-size` and `line-height` when those keys are present.
+The goal is a PDF whose stylesheet defaults come from `style:`, and whose body size and leading follow `font-size` and `line-height` when those keys are present.
 
 ## Adopted
 
 - Omitted `style:` resolves to the UA default. Unknown names still throw at resolve.
-- `style: journal-2col` keeps 9.574 pt on 14.882 pt. `style: physics-article` keeps 9.0 pt on 14.80 pt. `style: math-article` and `style: conference-2col` keep 10.5 pt on 16.5 pt.
+- `style: article-2col-tight` keeps 9.574 pt on 14.882 pt. `style: article-2col-compact` keeps 9.0 pt on 14.80 pt. `style: article` and `style: article-2col` keep 10.5 pt on 16.5 pt.
 - `font-size` and `line-height` override body size and leading. No CLI flags were added.
-- A size-only override keeps society leading. A leading override moves line take and the two-column grid.
-- Heading, caption, abstract, and references keep society sizes.
+- A size-only override keeps stylesheet leading. A leading override moves line take and the two-column grid.
+- Heading, caption, abstract, and references keep stylesheet sizes.
 - `font-size` and `line-height` require a positive number and `pt`.
 - A resolved body whose ink height is at least the leading is rejected. Ink height is 1.08 times the body em square.
 
@@ -22,8 +22,8 @@ Before the fix, size and leading override checks failed, and the parser test did
 
 ## Regression
 
-Rebuilt `examples/conference-2col-sample.txt` and `examples/case-c.txt`. `tools/observe_paper.py` passed 27 of 27. Line-start prohibition, ruby, emphasis dots, and the taikai title remain. `swift test` passed 13 tests.
+Rebuilt `examples/article-2col-sample.txt` and `examples/case-c.txt`. `tools/observe_paper.py` passed 27 of 27. Line-start prohibition, ruby, emphasis dots, and the two-column title block remain. `swift test` passed 13 tests.
 
 ## Pass
 
-Default journal, taikai, *Sugaku*, and `style: physics-article` keep the previous body metrics. Override PDFs use the written size and leading. Added tests pass. Existing Japanese PDFs keep the observed features.
+Default `article-2col-tight`, `article-2col`, `article`, and `article-2col-compact` keep the previous body metrics. Override PDFs use the written size and leading. Added tests pass. Existing Japanese PDFs keep the observed features.

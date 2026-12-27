@@ -1,6 +1,6 @@
 # National convention sample (case C)
 
-Typeset `examples/case-c.txt` (`conference-2col`) and prove ruby sits above base text, the table caption stays above the table, and no CID 0000 placeholders appear.
+Typeset `examples/case-c.txt` (`article-2col`) and prove ruby sits above base text, the table caption stays above the table, and no CID 0000 placeholders appear.
 
 ## Sub-features
 

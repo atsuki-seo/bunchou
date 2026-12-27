@@ -1,7 +1,7 @@
 paper: A4
-style: physics-article
+style: article-2col-tight
 columns: 2
-margin-top: 25mm
+margin-top: 30mm
 margin-bottom: 25mm
 margin-left: 20mm
 margin-right: 20mm

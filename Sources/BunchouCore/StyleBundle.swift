@@ -79,7 +79,7 @@ public enum StyleRegistry {
         bundles[canonicalName(raw)]
     }
 
-    public static let userAgentDefaultStyleName = "math-article"
+    public static let userAgentDefaultStyleName = "article"
 
     public static func resolvedBundle(for manuscriptStyle: String) -> StyleBundle? {
         let trimmed = manuscriptStyle.trimmingCharacters(in: .whitespaces)

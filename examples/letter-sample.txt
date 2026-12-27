@@ -1,11 +1,11 @@
-style: letter-article
+style: letter
 title: Letter Article Sample
 author: Author Name
-abstract: A one-column Letter-sized article body uses the letter-article style bundle for paper size, margins, heading numbers, and body tokens.
+abstract: A one-column Letter-sized article body uses the letter style bundle for paper size, margins, heading numbers, and body tokens.
 
 # Introduction
 
-This sample uses style letter-article. Section headings receive decimal numbers like 1. Introduction. The following paragraphs exist so measure_house can estimate leading on Latin body lines without vendoring any reference PDF.
+This sample uses style letter. Section headings receive decimal numbers like 1. Introduction. The following paragraphs exist so measure_house can estimate leading on Latin body lines without vendoring any reference PDF.
 
 Paragraph one repeats enough Latin letters to form a full line in the Letter column at ten point body size with twelve point leading. Paragraph two repeats enough Latin letters to form a full line in the Letter column at ten point body size with twelve point leading.
 

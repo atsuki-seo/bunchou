@@ -1,6 +1,10 @@
 # Document class specification
 
-Document classes are JSON stylesheets under `Sources/BunchouCore/DocumentClasses/`. They are locale-neutral sample injections for societies, not hard-coded engine branches. `StyleRegistry` loads every `*.json` from that resource folder and from each `--style-path` directory (later paths override earlier ones). The manuscript may name a class with `style:`; when it is omitted and neither `--style` nor `bunchou.toml` supplies one, the engine applies the UA default geometry and composition tokens of `math-article` without setting `style:` on the manuscript record. Unknown names still error at resolve.
+Document classes are JSON stylesheets. The engine ships one class, `article`, under `Sources/BunchouCore/DocumentClasses/`. That record is also the UA default when `style:` is omitted. Any other class is loaded from `--style-path` directories (later paths override earlier ones).
+
+The manuscript may name a class with `style:`. When it is omitted and neither `--style` nor `bunchou.toml` supplies one, the engine applies the UA default geometry and composition tokens of `article` without setting `style:` on the manuscript record. Unknown names still error at resolve.
+
+Reference stylesheets for regression manuscripts live in `examples/styles/` (not bundled). See `examples/styles/README.md`.
 
 ## Record fields
 
@@ -29,11 +33,11 @@ Document classes are JSON stylesheets under `Sources/BunchouCore/DocumentClasses
 
 `frontMatter` names a JSON step list in `Sources/BunchouCore/FrontMatterLayouts/`. The engine runs those steps against title and article metadata keys only. Loader accepts legacy `journal` as `research-article`.
 
-| Preset | Typical sample class |
+| Preset | Typical use |
 | --- | --- |
-| `researchArticle` / `research-article` | `journal-2col` |
-| `conference` | `conference-2col`, `math-article` |
-| `letter` | `letter-article` |
+| `researchArticle` / `research-article` | Narrow-body two-column research layouts |
+| `conference` | Two-column or one-column layouts with conference-style title blocks |
+| `letter` | Letter front matter |
 
 ### `heading`
 
@@ -64,27 +68,23 @@ After resolve, optional `font-size:` and `line-height:` (positive `pt`) override
 
 `manuscript-type:`, `affiliation-en:`, `received-date:`, `accepted-date:`, `volume:`, `issue:`, and the existing title/author/abstract keys. See `examples/paper-sample.txt`.
 
-## Shipped classes
+## Shipped class
 
 | `style:` | Columns | Body (pt / pt leading) | Notes |
 | --- | --- | --- | --- |
-| `journal-2col` | 2 | 9.574 / 14.882 | `researchArticle`, bracket refs, indented display math |
-| `conference-2col` | 2 | 10.5 / 16.5 | `conference`, no heading numbers |
-| `math-article` | 1 | 10.5 / 16.5 | `sectionTheorem`, per-section theorems |
-| `physics-article` | 2 | 9.0 / 14.8 | Compact two-column body |
-| `letter-article` | 1 | 10.0 / 12.0 | US Letter, `letter` front |
+| `article` | 1 | 10.5 / 16.5 | UA default when `style:` is omitted; `sectionTheorem`, per-section theorems |
 
-Add a class by dropping a new JSON file and rebuilding. The shipped `math-article` record is also the UA default when `style:` is omitted.
+Add a class by dropping a new JSON file on a `--style-path` directory (or ship more files under `DocumentClasses/` when building a custom binary). Rebuild after changing bundled resources.
 
 ## Closed policies
 
 | Topic | Choice |
 | --- | --- |
-| Omitted `style:` | UA default (`math-article` tokens); manuscript `style:` stays empty |
+| Omitted `style:` | UA default (`article` tokens); manuscript `style:` stays empty |
 | Unknown `style:` | Error at resolve |
 | Extra page styles | Geometry comes from the class record only |
 | Submission folio / running head | Not emitted on `trim: submission` |
-| Final furniture | `journal-2col` and `math-article` on `trim: final` only; `conference-2col` never |
+| Final furniture | Defined per stylesheet record (see reference `article-2col-tight` in `examples/styles/`) |
 | Final trim | `contract.finalTrim` switches paper when `trim: final` |
 
 Japanese line-start prohibition and ruby stay in the layout engine, not in the class file.

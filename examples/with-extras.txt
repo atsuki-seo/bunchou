@@ -1,5 +1,5 @@
 paper: A4
-style: journal-2col
+style: article-2col-tight
 columns: 2
 margin-top: 30mm
 margin-bottom: 25mm

@@ -2,8 +2,9 @@ import Testing
 @testable import BunchouCore
 
 @Test func parseTextAlignBeforeParagraph() throws {
+    StyleTestSupport.useReferenceStylesheets()
     let src = """
-    style: conference-2col
+    style: article-2col
     title: t
     text-align: center
     中央
@@ -18,8 +19,9 @@ import Testing
 }
 
 @Test func parseAlignFence() throws {
+    StyleTestSupport.useReferenceStylesheets()
     let src = """
-    style: journal-2col
+    style: article-2col-tight
     title: t
     abstract: a
     ::: align
@@ -37,8 +39,9 @@ import Testing
 }
 
 @Test func headingFontSizeJournalOnly() throws {
+    StyleTestSupport.useReferenceStylesheets()
     let src = """
-    style: journal-2col
+    style: article-2col-tight
     title: t
     heading-font-size: 14pt
     # 見出し
@@ -49,8 +52,9 @@ import Testing
 }
 
 @Test func rejectHeadingFontSizeOnConference() throws {
+    StyleTestSupport.useReferenceStylesheets()
     var ms = try Parser.parse("""
-    style: conference-2col
+    style: article-2col
     title: t
     heading-font-size: 14pt
     本文
@@ -61,8 +65,9 @@ import Testing
 }
 
 @Test func trimFinalUsesB5Paper() throws {
+    StyleTestSupport.useReferenceStylesheets()
     var ms = try Parser.parse("""
-    style: journal-2col
+    style: article-2col-tight
     title: t
     abstract: a
     trim: final
@@ -74,7 +79,7 @@ import Testing
 
 @Test func parseTableFence() throws {
     let src = """
-    style: journal-2col
+    style: article-2col-tight
     title: t
     abstract: a
     ::: table
@@ -157,19 +162,20 @@ import Testing
 
 @Test func parseFontSizeAndLineHeight() throws {
     let src = """
-    style: journal-2col
+    style: article-2col-tight
     font-size: 10.5pt
     line-height: 18pt
     title: 例
     本文
     """
     let ms = try Parser.parse(src)
-    #expect(ms.setup.style == "journal-2col")
+    #expect(ms.setup.style == "article-2col-tight")
     #expect(ms.setup.fontSize == 10.5)
     #expect(ms.setup.lineHeight == 18)
 }
 
 @Test func resolveAppliesUADefaultWhenStyleOmitted() throws {
+    StyleTestSupport.useReferenceStylesheets()
     let src = """
     title: 例
     abstract: 概要
@@ -202,32 +208,32 @@ import Testing
     }
 }
 
-@Test func resolveLoadsMathArticleSampleStylesheet() throws {
-    StyleRegistry.resetCaches()
+@Test func resolveLoadsArticleSampleStylesheet() throws {
+    StyleTestSupport.useReferenceStylesheets()
     var ms = try Parser.parse("""
-    style: math-article
+    style: article
     title: 例
     本文
     """)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
-    #expect(ms.setup.style == "math-article")
+    #expect(ms.setup.style == "article")
     let bundle = try #require(StyleRegistry.bundle(named: ms.setup.style))
     #expect(bundle.body.fontSize == 10.5)
     #expect(bundle.theoremRules.perSection == true)
 }
 
-@Test func userAgentDefaultMatchesMathArticleStylesheet() throws {
-    StyleRegistry.resetCaches()
+@Test func userAgentDefaultMatchesArticleStylesheet() throws {
+    StyleTestSupport.useReferenceStylesheets()
     let ua = try #require(StyleRegistry.resolvedBundle(for: ""))
-    let sample = try #require(StyleRegistry.bundle(named: "math-article"))
+    let sample = try #require(StyleRegistry.bundle(named: "article"))
     #expect(ua.canonicalName == sample.canonicalName)
     #expect(ua.body.fontSize == sample.body.fontSize)
     #expect(ua.marginTopMM == sample.marginTopMM)
 }
 
-@Test func documentClassDataMatchesJournalBodyTokens() throws {
-    StyleRegistry.resetCaches()
-    let bundle = try #require(StyleRegistry.bundle(named: "journal-2col"))
+@Test func documentClassDataMatchesArticle2colTightBodyTokens() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    let bundle = try #require(StyleRegistry.bundle(named: "article-2col-tight"))
     #expect(abs(bundle.body.fontSize - 9.574355267745954) < 1e-9)
     #expect(abs(bundle.body.lineHeight - 14.881889763779528) < 1e-6)
     #expect(abs((bundle.headingLevel1SizePt ?? 0) - 11.828037119) < 1e-9)
@@ -235,20 +241,20 @@ import Testing
     #expect(bundle.referenceListRules.entryPrefix.contains("["))
     #expect(bundle.displayMathRules.placement == .indentOneEm)
     guard case .whenTrim(_, let furniture) = bundle.pageFurniture else {
-        Issue.record("journal final furniture missing")
+        Issue.record("article-2col-tight final furniture missing")
         return
     }
     #expect(furniture.metadataLines.count == 2)
 }
 
 @Test func layoutEmitsJournalArticleMetadata() throws {
-    StyleRegistry.resetCaches()
+    StyleTestSupport.useReferenceStylesheets()
     guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
         Issue.record("Japanese font missing")
         return
     }
     let src = """
-    style: journal-2col
+    style: article-2col-tight
     trim: final
     volume: 65
     issue: 12
@@ -277,7 +283,7 @@ import Testing
 
 @Test func parseManuscriptTypeAndEnglishAffiliation() throws {
     let ms = try Parser.parse("""
-    style: journal-2col
+    style: article-2col-tight
     manuscript-type: 研究論文
     title: 題
     affiliation-en: Example University
@@ -288,13 +294,14 @@ import Testing
 }
 
 @Test func resolvePrefersManuscriptOverCLIAndConfig() throws {
+    StyleTestSupport.useReferenceStylesheets()
     var ms = try Parser.parse("""
-    style: conference-2col
+    style: article-2col
     title: 例
     本文
     """)
-    try StyleResolution.resolve(&ms, cliStyle: "letter-article", configDefaultStyle: "journal-2col")
-    #expect(ms.setup.style == "conference-2col")
+    try StyleResolution.resolve(&ms, cliStyle: "letter", configDefaultStyle: "article-2col-tight")
+    #expect(ms.setup.style == "article-2col")
 }
 
 @Test func parseRejectsInvalidFontSizeAndLineHeight() {
@@ -312,7 +319,7 @@ import Testing
     ]
     for key in bad {
         let src = """
-        style: journal-2col
+        style: article-2col-tight
         \(key)
         title: 例
         本文
@@ -324,6 +331,7 @@ import Testing
 }
 
 @Test func layoutRejectsInkTallerThanLeading() throws {
+    StyleTestSupport.useReferenceStylesheets()
     guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
         Issue.record("Japanese font missing")
         return
@@ -334,7 +342,7 @@ import Testing
         return ms
     }
     let collide = try resolved("""
-    style: journal-2col
+    style: article-2col-tight
     font-size: 13.8pt
     title: 例
     あいうえお
@@ -343,14 +351,14 @@ import Testing
         _ = try Typesetter.layout(collide, fonts: fonts)
     }
     let tight = try resolved("""
-    style: journal-2col
+    style: article-2col-tight
     font-size: 13.5pt
     title: 例
     あいうえお
     """)
     _ = try Typesetter.layout(tight, fonts: fonts)
     let shortLead = try resolved("""
-    style: journal-2col
+    style: article-2col-tight
     line-height: 10pt
     title: 例
     あいうえお
@@ -359,7 +367,7 @@ import Testing
         _ = try Typesetter.layout(shortLead, fonts: fonts)
     }
     let okLead = try resolved("""
-    style: journal-2col
+    style: article-2col-tight
     line-height: 10.4pt
     title: 例
     あいうえお
@@ -369,7 +377,7 @@ import Testing
 
 @Test func parseAcknowledgmentAndAppendix() throws {
     let src = """
-    style: journal-2col
+    style: article-2col-tight
     title: 例
     abstract: 概要
     # 方法

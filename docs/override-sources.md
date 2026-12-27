@@ -56,10 +56,10 @@ Published *Butsuri* 79(12) page 2: Tf 9.0 pt is the body size after 7.0 pt. Lead
 
 Read after the society sources: `Parser.swift`, `Typesetter.swift`, `StyleRegistry`, `examples/`, `README.md`.
 
-- `style:` is optional. An empty style requires an explicit `style:` when the title block has an abstract or keywords, otherwise `conference-2col`.
-- `StyleRegistry.bundle(named: "journal-2col")` sets body 9.574 pt on 14.882 pt, caption 8.101 pt, abstract 8.838 pt on 12.756 pt, references 8.838 pt.
-- `StyleRegistry.bundle(named: "physics-article")` sets body 9.0 pt on 14.80 pt.
-- Other styles, including `math-article` and `conference-2col`, use 10.5 pt on 16.5 pt.
+- `style:` is optional. An empty style requires an explicit `style:` when the title block has an abstract or keywords, otherwise `article-2col`.
+- `StyleRegistry.bundle(named: "article-2col-tight")` sets body 9.574 pt on 14.882 pt, caption 8.101 pt, abstract 8.838 pt on 12.756 pt, references 8.838 pt.
+- `StyleRegistry.bundle(named: "article-2col-compact")` sets body 9.0 pt on 14.80 pt.
+- Other styles, including `article` and `article-2col`, use 10.5 pt on 16.5 pt.
 - Headings use `1.15 ×` body size. Journal heading Tf on the current fill PDF is 11.01 pt.
 - There is no manuscript key for character size or leading. `LayoutOptions` still has `fontSize` 10.5 and `lineHeight` 16.5, and the typesetter ignores those two fields in favor of `StyleRegistry`.
 - Two-column line take and the baseline grid use the body leading.
