@@ -258,6 +258,39 @@ def column_groups(line: list[dict]) -> list[list[dict]]:
     return groups
 
 
+def latin_body(words: list[dict], min_y: float = 120.0) -> list[dict]:
+    lines: list[list[dict]] = []
+    for w in sorted(words, key=lambda z: (z["page"], z["yMin"], z["xMin"])):
+        placed = False
+        for line in lines:
+            if line[0]["page"] == w["page"] and abs(line[0]["yMin"] - w["yMin"]) < 2.4:
+                line.append(w)
+                placed = True
+                break
+        if not placed:
+            lines.append([w])
+    body: list[dict] = []
+    for line in lines:
+        if not line:
+            continue
+        for group in column_groups(line):
+            text = "".join(w["text"] for w in group)
+            letters = sum(1 for ch in text if ("a" <= ch <= "z") or ("A" <= ch <= "Z"))
+            if letters >= 40 and group[0]["yMin"] >= min_y:
+                body.append(
+                    {
+                        "page": group[0]["page"],
+                        "y": group[0]["yMin"],
+                        "x": group[0]["xMin"],
+                        "x2": group[-1]["xMax"],
+                        "n": len(text.replace(" ", "")),
+                        "ink": group[0]["yMax"] - group[0]["yMin"],
+                        "text": text,
+                    }
+                )
+    return body
+
+
 def kana_body(words: list[dict], min_y: float = 200.0) -> list[dict]:
     lines: list[list[dict]] = []
     for w in sorted(words, key=lambda z: (z["page"], z["yMin"], z["xMin"])):
@@ -302,10 +335,15 @@ def median(xs: list[float]) -> float | None:
 
 
 HOUSE = {
+    "jp-journal-2col": {"size": 9.574, "leading": 14.882, "chars": 24, "gap": 5.308},
+    "jp-conference-2col": {"size": 10.500, "leading": 16.500, "chars": 22, "gap": 6.000},
+    "jp-math-article": {"size": 10.500, "leading": 16.500, "chars": 43, "gap": 6.000},
+    "jp-physics-article": {"size": 9.000, "leading": 14.800, "chars": 25, "gap": 5.800},
+    "letter-article": {"size": 10.0, "leading": 12.0, "chars": 94, "gap": 2.0, "latin": True},
     "journal": {"size": 9.574, "leading": 14.882, "chars": 24, "gap": 5.308},
+    "taikai": {"size": 10.500, "leading": 16.500, "chars": 22, "gap": 6.000},
     "sugaku": {"size": 10.500, "leading": 16.500, "chars": 43, "gap": 6.000},
     "jps": {"size": 9.000, "leading": 14.800, "chars": 25, "gap": 5.800},
-    "taikai": {"size": 10.500, "leading": 16.500, "chars": 22, "gap": 6.000},
 }
 
 
@@ -322,7 +360,8 @@ def check_layout(pdf: Path, house: str, size: float | None = None, leading_expec
     words, pages = words_of(pdf)
     page_w = pages[0][0] if pages else 0.0
     sizes = tf_sizes(pdf)
-    body = kana_body(words)
+    use_latin = bool(expect.get("latin"))
+    body = latin_body(words, min_y=80.0 if use_latin else 200.0) if use_latin else kana_body(words)
     ink = median([b["ink"] for b in body]) if body else None
     body_tf = None
     if ink is not None and sizes:
@@ -377,13 +416,27 @@ def check_layout(pdf: Path, house: str, size: float | None = None, leading_expec
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("pdf")
+    ap.add_argument("pdf", nargs="?")
     ap.add_argument("--json", default="")
     ap.add_argument("--layout", choices=sorted(HOUSE), default="")
     ap.add_argument("--size", type=float, default=None)
     ap.add_argument("--leading", type=float, default=None)
+    ap.add_argument("--reference", default="", help="external reference PDF path or https URL")
     args = ap.parse_args()
-    pdf = Path(args.pdf)
+    pdf: Path | None = Path(args.pdf) if args.pdf else None
+    if args.reference:
+        ref = args.reference.strip()
+        if ref.startswith("http://") or ref.startswith("https://"):
+            import tempfile
+            import urllib.request
+
+            tmp = Path(tempfile.gettempdir()) / "bunchou-measure-ref.pdf"
+            urllib.request.urlretrieve(ref, tmp)
+            pdf = tmp
+        else:
+            pdf = Path(ref)
+    if pdf is None:
+        ap.error("pdf path or --reference is required")
     if args.layout:
         rows = check_layout(pdf, args.layout, size=args.size, leading_expect=args.leading)
     else:

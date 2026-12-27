@@ -1,3 +1,16 @@
+public struct PreambleFlags: Sendable {
+    public var style = false
+    public var paper = false
+    public var columns = false
+    public var marginTop = false
+    public var marginBottom = false
+    public var marginLeft = false
+    public var marginRight = false
+    public var columnGap = false
+
+    public init() {}
+}
+
 public struct PageSetup: Sendable {
     public var paper: String = "A4"
     public var columns: Int = 1
@@ -112,6 +125,15 @@ public struct Manuscript: Sendable {
     public var title: TitleBlock
     public var blocks: [Block]
     public var footnotes: [Footnote]
+    public var preambleFlags: PreambleFlags
+
+    public init(setup: PageSetup, title: TitleBlock, blocks: [Block], footnotes: [Footnote], preambleFlags: PreambleFlags = PreambleFlags()) {
+        self.setup = setup
+        self.title = title
+        self.blocks = blocks
+        self.footnotes = footnotes
+        self.preambleFlags = preambleFlags
+    }
 }
 
 public enum ParseError: Error, CustomStringConvertible {

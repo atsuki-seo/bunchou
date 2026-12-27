@@ -58,47 +58,6 @@ public struct LayoutOptions: Sendable {
     public init() {}
 }
 
-struct HouseLayout {
-    var fontSize: Double
-    var lineHeight: Double
-    var captionSize: Double
-    var abstractSize: Double
-    var abstractLeading: Double
-    var referenceSize: Double
-
-    static func named(_ style: String) -> HouseLayout {
-        switch style {
-        case "journal":
-            return HouseLayout(
-                fontSize: 9.574355267745954,
-                lineHeight: 14.881889763779528,
-                captionSize: 8.101377534246575,
-                abstractSize: 8.837866400996264,
-                abstractLeading: 12.755905511811024,
-                referenceSize: 8.837866400996264
-            )
-        case "jps":
-            return HouseLayout(
-                fontSize: 9.0,
-                lineHeight: 14.8,
-                captionSize: 8.1,
-                abstractSize: 8.55,
-                abstractLeading: 12.4,
-                referenceSize: 8.1
-            )
-        default:
-            return HouseLayout(
-                fontSize: 10.5,
-                lineHeight: 16.5,
-                captionSize: 9.45,
-                abstractSize: 9.975,
-                abstractLeading: 15.225,
-                referenceSize: 9.45
-            )
-        }
-    }
-}
-
 public enum Typesetter {
     public static let mm = 72.0 / 25.4
 
@@ -118,7 +77,10 @@ public enum Typesetter {
 
     static func layout(_ ms: Manuscript, fonts: FontSetMeasurer?, fallback measurer: TextMeasuring, options: LayoutOptions) throws -> LayoutResult {
         let numbered = resolveRefs(ms)
-        let styleName = numbered.setup.style
+        guard let bundle = StyleRegistry.bundle(named: numbered.setup.style) else {
+            throw ParseError.message("未知の style: \(numbered.setup.style)")
+        }
+        let body = bundle.body
         var setup = numbered.setup
         let ms = numbered
         if let v = options.paper { setup.paper = v }
@@ -129,8 +91,9 @@ public enum Typesetter {
         if let v = options.marginRightMM { setup.marginRightMM = v }
         if let v = options.columnGapMM { setup.columnGapMM = v }
 
-        let pageW = 595.28
-        let pageH = 841.89
+        let pageSize = PaperSize.points(for: setup.paper)
+        let pageW = pageSize.width
+        let pageH = pageSize.height
         let left = setup.marginLeftMM * mm
         let right = pageW - setup.marginRightMM * mm
         let top = pageH - setup.marginTopMM * mm
@@ -138,14 +101,13 @@ public enum Typesetter {
         let cols = max(1, setup.columns)
         let gap = setup.columnGapMM * mm
         let colW = (right - left - gap * Double(cols - 1)) / Double(cols)
-        let house = HouseLayout.named(styleName)
-        let fontSize = setup.fontSize ?? house.fontSize
-        let lineH = setup.lineHeight ?? house.lineHeight
+        let fontSize = setup.fontSize ?? body.fontSize
+        let lineH = setup.lineHeight ?? body.lineHeight
         let ink = fontSize * 1.08
         if ink >= lineH {
             throw ParseError.message("字面が行送り以上")
         }
-        let headingSize = house.fontSize * 1.15
+        let headingSize = body.fontSize * 1.15
 
         var pages: [PlacedPage] = []
         var glyphs: [PlacedGlyph] = []
@@ -162,10 +124,13 @@ public enum Typesetter {
 
         var y = top
         let constants = MathTableLoader.load(fontPath: fonts?.measurer(.math).path ?? FontLocator.defaultSet()?.path(.math) ?? "")
-        if ms.title.isJournal {
-            y = placeJournalFront(ms.title, y: y, left: left, right: right, options: options, house: house, measurer: measurer, fonts: fonts, into: &glyphs)
-        } else {
+        switch bundle.frontMatter {
+        case .journal:
+            y = placeJournalFront(ms.title, y: y, left: left, right: right, options: options, body: body, measurer: measurer, fonts: fonts, into: &glyphs)
+        case .conference:
             y = placeTaikaiFront(ms.title, y: y, left: left, right: right, options: options, measurer: measurer, into: &glyphs)
+        case .letter:
+            y = placeLetterFront(ms.title, y: y, left: left, right: right, options: options, body: body, measurer: measurer, into: &glyphs)
         }
 
         let bodyTop = y
@@ -174,7 +139,7 @@ public enum Typesetter {
         var spanFloor: Double? = nil
         let noteReserve: Double = {
             var h = 0.0
-            if !ms.title.isJournal, ms.title.englishTitle != nil || !ms.title.englishAuthors.isEmpty {
+            if bundle.frontMatter == .conference, ms.title.englishTitle != nil || !ms.title.englishAuthors.isEmpty {
                 h += 10 + Double(1 + ms.title.englishAuthors.count) * 12
             }
             h += Double(ms.footnotes.count) * 12
@@ -237,7 +202,7 @@ public enum Typesetter {
         var sugakuDef = 0
 
         func placeCaption(_ caption: Caption, prefix: String, y: inout Double) {
-            let size = house.captionSize
+            let size = body.captionSize
             if !caption.japanese.isEmpty || !prefix.isEmpty {
                 if y - lineH < colBottom() { newColumn(); y = colY }
                 y -= lineH
@@ -264,9 +229,9 @@ public enum Typesetter {
                 let need = lineH * 2
                 if colY - need < colBottom() + lineH { newColumn() }
                 takeGrid(lineH * 2)
-                let size = level == 1 ? headingSize : house.fontSize
-                let label = numberedHeading(text, level: level, style: styleName, inAppendix: inAppendix, secNo: &secNo, subNo: &subNo, appNo: &appNo)
-                if styleName == "sugaku", level == 1, !inAppendix {
+                let size = level == 1 ? headingSize : body.fontSize
+                let label = numberedHeading(text, level: level, numbering: bundle.heading, inAppendix: inAppendix, secNo: &secNo, subNo: &subNo, appNo: &appNo)
+                if bundle.theoremNumbering == .perSection, level == 1, !inAppendix {
                     sugakuThm = 0; sugakuLem = 0; sugakuDef = 0
                 }
                 place(label, x: colLeft(col), y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
@@ -351,7 +316,7 @@ public enum Typesetter {
                 let need = max(lineH * 1.6, box.height + box.depth + 10)
                 ensure(need)
                 colY -= box.height + 6
-                let indent = ms.title.isJournal ? fontSize : max(0, (colW - box.width) / 2)
+                let indent = bundle.displayMathIndented ? fontSize : max(0, (colW - box.width) / 2)
                 let x = colLeft(col) + indent
                 paintMath(box, x: x, y: colY, into: &glyphs, rules: &rules)
                 if dm.label != nil || true {
@@ -363,19 +328,19 @@ public enum Typesetter {
             case .references(let refs):
                 ensure(lineH * 2)
                 colY -= lineH
-                place("参考文献", x: colLeft(col), y: colY, size: house.fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
+                place("参考文献", x: colLeft(col), y: colY, size: body.fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
                 colY -= 4
                 for (idx, ref) in refs.enumerated() {
-                    let label = ms.title.isJournal ? "[\(idx + 1)] " : "\(idx + 1). "
-                    let items = buildItems(ref, size: house.referenceSize, measurer: measurer, fonts: fonts, constants: constants, indent: false)
+                    let label = bundle.referenceBracket ? "[\(idx + 1)] " : "\(idx + 1). "
+                    let items = buildItems(ref, size: body.referenceSize, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                     let solved = Breaker.solve(items, lineWidth: colW - fontSize * 2)
                     let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
                     for (bi, br) in breaks.enumerated() {
                         if cols > 1 { takeGrid(lineH) } else { ensure(lineH); colY -= lineH }
                         if bi == 0 {
-                            place(label, x: colLeft(col), y: colY, size: house.referenceSize, measurer: measurer, into: &glyphs)
+                            place(label, x: colLeft(col), y: colY, size: body.referenceSize, measurer: measurer, into: &glyphs)
                         }
-                        placeLine(items, br, x: colLeft(col) + fontSize * 2, y: colY, width: colW - fontSize * 2, size: house.referenceSize, measurer: measurer, into: &glyphs, rules: &rules)
+                        placeLine(items, br, x: colLeft(col) + fontSize * 2, y: colY, width: colW - fontSize * 2, size: body.referenceSize, measurer: measurer, into: &glyphs, rules: &rules)
                     }
                 }
                 colY -= 6
@@ -400,7 +365,7 @@ public enum Typesetter {
             case .theorem(let kind, let body, _):
                 if kind != .proof { thmNo += 1 }
                 let head: String = {
-                    if styleName == "sugaku", kind != .proof {
+                    if bundle.theoremNumbering == .perSection, kind != .proof {
                         let n: Int
                         switch kind {
                         case .theorem: sugakuThm += 1; n = sugakuThm
@@ -438,7 +403,7 @@ public enum Typesetter {
                 colY -= 6
             case .acknowledgment(let paras):
                 takeGrid(lineH * 2)
-                place("謝辞", x: colLeft(col), y: colY, size: house.fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
+                place("謝辞", x: colLeft(col), y: colY, size: body.fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
                 for para in paras {
                     let items = buildItems(para, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true)
                     let solved = Breaker.solve(items, lineWidth: colW)
@@ -515,7 +480,7 @@ public enum Typesetter {
         }
 
         let noteY = bottom + 4
-        if !ms.title.isJournal, let et = ms.title.englishTitle {
+        if bundle.frontMatter == .conference, let et = ms.title.englishTitle {
             let ruleY = noteY + Double(ms.title.englishAuthors.count + 1) * 12 + 6
             rules.append(PlacedRule(x1: left, y: ruleY, x2: left + colW * 0.85))
             var ny = ruleY - 12
@@ -886,7 +851,31 @@ public enum Typesetter {
         return y
     }
 
-    static func placeJournalFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, house: HouseLayout, measurer: TextMeasuring, fonts: FontSetMeasurer?, into glyphs: inout [PlacedGlyph]) -> Double {
+    static func placeLetterFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, body: BodyTokens, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph]) -> Double {
+        var y = startY
+        if let t = title.title {
+            let size = options.titleSize
+            let w = width(of: t, size: size, measurer: measurer)
+            y -= size
+            place(t, x: left + max(0, (right - left - w) / 2), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
+            y -= 14
+        }
+        if !title.authors.isEmpty {
+            y -= options.authorSize
+            placeAuthorRow(title.authors, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
+            y -= 12
+        }
+        if let abs = title.abstract {
+            y = placeWrapped(abs, x: left, width: right - left, y: y, size: body.fontSize, lineH: body.lineHeight, measurer: measurer, into: &glyphs)
+            y -= 10
+        }
+        if title.title != nil || !title.authors.isEmpty || title.abstract != nil {
+            y -= 20
+        }
+        return y
+    }
+
+    static func placeJournalFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, body: BodyTokens, measurer: TextMeasuring, fonts: FontSetMeasurer?, into glyphs: inout [PlacedGlyph]) -> Double {
         var y = startY
         if let t = title.title {
             y -= options.titleSize
@@ -905,12 +894,12 @@ public enum Typesetter {
             y -= 10
         }
         if let abs = title.abstract {
-            y = placeWrapped("概要：" + abs, x: left + 16, width: right - left - 32, y: y, size: house.abstractSize, lineH: house.abstractLeading, measurer: measurer, into: &glyphs)
+            y = placeWrapped("概要：" + abs, x: left + 16, width: right - left - 32, y: y, size: body.abstractSize, lineH: body.abstractLeading, measurer: measurer, into: &glyphs)
             y -= 6
         }
         if let kw = title.keywords {
-            y -= house.abstractLeading
-            place("キーワード：" + kw, x: left + 16, y: y, size: house.abstractSize, measurer: measurer, into: &glyphs)
+            y -= body.abstractLeading
+            place("キーワード：" + kw, x: left + 16, y: y, size: body.abstractSize, measurer: measurer, into: &glyphs)
             y -= 16
         }
         if let t = title.englishTitle {
@@ -962,29 +951,53 @@ public enum Typesetter {
         ch.unicodeScalars.reduce(0) { $0 + measurer.advance(of: $1, size: size) }
     }
 
-    static func numberedHeading(_ text: String, level: Int, style: String, inAppendix: Bool, secNo: inout Int, subNo: inout Int, appNo: inout Int) -> String {
+    static func numberedHeading(_ text: String, level: Int, numbering: HeadingNumbering, inAppendix: Bool, secNo: inout Int, subNo: inout Int, appNo: inout Int) -> String {
         if text.hasPrefix("謝辞") || text.hasPrefix("付録") || text.hasPrefix("参考文献") { return text }
         if text.first?.isNumber == true || text.hasPrefix("A") { return text }
-        if style != "journal" && style != "sugaku" { return text }
-        if inAppendix {
-            if level == 1 {
-                appNo += 1
-                subNo = 0
-                let letter = String(UnicodeScalar(64 + min(appNo, 26))!)
-                return style == "journal" ? "\(letter). \(text)" : "\(letter) \(text)"
+        switch numbering {
+        case .none:
+            return text
+        case .decimalDot, .jpJournal:
+            if inAppendix {
+                if level == 1 {
+                    appNo += 1
+                    subNo = 0
+                    let letter = String(UnicodeScalar(64 + min(appNo, 26))!)
+                    return numbering == .jpJournal ? "\(letter). \(text)" : "\(letter). \(text)"
+                }
+                subNo += 1
+                let letter = String(UnicodeScalar(64 + min(max(appNo, 1), 26))!)
+                return "\(letter).\(subNo) \(text)"
             }
+            if level == 1 {
+                secNo += 1
+                subNo = 0
+                return "\(secNo). \(text)"
+            }
+            if secNo == 0 { secNo = 1 }
             subNo += 1
-            let letter = String(UnicodeScalar(64 + min(max(appNo, 1), 26))!)
-            return "\(letter).\(subNo) \(text)"
+            return "\(secNo).\(subNo) \(text)"
+        case .jpMath:
+            if inAppendix {
+                if level == 1 {
+                    appNo += 1
+                    subNo = 0
+                    let letter = String(UnicodeScalar(64 + min(appNo, 26))!)
+                    return "\(letter) \(text)"
+                }
+                subNo += 1
+                let letter = String(UnicodeScalar(64 + min(max(appNo, 1), 26))!)
+                return "\(letter).\(subNo) \(text)"
+            }
+            if level == 1 {
+                secNo += 1
+                subNo = 0
+                return "\(secNo) \(text)"
+            }
+            if secNo == 0 { secNo = 1 }
+            subNo += 1
+            return "\(secNo).\(subNo) \(text)"
         }
-        if level == 1 {
-            secNo += 1
-            subNo = 0
-            return style == "journal" ? "\(secNo). \(text)" : "\(secNo) \(text)"
-        }
-        if secNo == 0 { secNo = 1 }
-        subNo += 1
-        return "\(secNo).\(subNo) \(text)"
     }
 
     static func resolveRefs(_ ms: Manuscript) -> Manuscript {
@@ -992,7 +1005,7 @@ public enum Typesetter {
         var eq = 0, fig = 0, tbl = 0, alg = 0, thm = 0
         var sec = 0
         var sugakuThm = 0, sugakuLem = 0, sugakuDef = 0
-        let sugaku = ms.setup.style == "sugaku"
+        let perSection = StyleRegistry.bundle(named: ms.setup.style)?.theoremNumbering == .perSection
         var blocks = ms.blocks
         for block in blocks {
             switch block {
@@ -1016,7 +1029,7 @@ public enum Typesetter {
                 if kind != .proof {
                     thm += 1
                     if let label {
-                        if sugaku {
+                        if perSection {
                             let n: Int
                             switch kind {
                             case .theorem: sugakuThm += 1; n = sugakuThm

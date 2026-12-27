@@ -1,5 +1,5 @@
 paper: A4
-style: journal
+style: jp-journal-2col
 columns: 2
 margin-top: 30mm
 margin-bottom: 25mm

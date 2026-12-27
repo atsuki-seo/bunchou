@@ -3,7 +3,7 @@ import Testing
 
 @Test func parseTableFence() throws {
     let src = """
-    style: journal
+    style: jp-journal-2col
     title: t
     abstract: a
     ::: table
@@ -86,27 +86,49 @@ import Testing
 
 @Test func parseFontSizeAndLineHeight() throws {
     let src = """
-    style: journal
+    style: jp-journal-2col
     font-size: 10.5pt
     line-height: 18pt
     title: 例
     本文
     """
     let ms = try Parser.parse(src)
-    #expect(ms.setup.style == "journal")
+    #expect(ms.setup.style == "jp-journal-2col")
     #expect(ms.setup.fontSize == 10.5)
     #expect(ms.setup.lineHeight == 18)
 }
 
-@Test func parseRequiresStyle() {
+@Test func resolveRequiresStyle() {
     let src = """
     title: 例
     abstract: 概要
     本文
     """
     #expect(throws: ParseError.self) {
-        try Parser.parse(src)
+        var ms = try Parser.parse(src)
+        try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     }
+}
+
+@Test func resolveMapsLegacyStyleAliases() throws {
+    var ms = try Parser.parse("""
+    style: journal
+    title: 例
+    abstract: 概要
+    本文
+    """)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    #expect(ms.setup.style == "jp-journal-2col")
+}
+
+@Test func resolvePrefersManuscriptOverCLIAndConfig() throws {
+    var ms = try Parser.parse("""
+    style: jp-conference-2col
+    title: 例
+    本文
+    """)
+    try StyleResolution.resolve(&ms, cliStyle: "letter-article", configDefaultStyle: "jp-journal-2col")
+    #expect(ms.setup.style == "jp-conference-2col")
 }
 
 @Test func parseRejectsInvalidFontSizeAndLineHeight() {
@@ -124,7 +146,7 @@ import Testing
     ]
     for key in bad {
         let src = """
-        style: journal
+        style: jp-journal-2col
         \(key)
         title: 例
         本文
@@ -140,8 +162,13 @@ import Testing
         Issue.record("Japanese font missing")
         return
     }
-    let collide = try Parser.parse("""
-    style: journal
+    func resolved(_ src: String) throws -> Manuscript {
+        var ms = try Parser.parse(src)
+        try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+        return ms
+    }
+    let collide = try resolved("""
+    style: jp-journal-2col
     font-size: 13.8pt
     title: 例
     あいうえお
@@ -149,15 +176,15 @@ import Testing
     #expect(throws: ParseError.self) {
         _ = try Typesetter.layout(collide, fonts: fonts)
     }
-    let tight = try Parser.parse("""
-    style: journal
+    let tight = try resolved("""
+    style: jp-journal-2col
     font-size: 13.5pt
     title: 例
     あいうえお
     """)
     _ = try Typesetter.layout(tight, fonts: fonts)
-    let shortLead = try Parser.parse("""
-    style: journal
+    let shortLead = try resolved("""
+    style: jp-journal-2col
     line-height: 10pt
     title: 例
     あいうえお
@@ -165,8 +192,8 @@ import Testing
     #expect(throws: ParseError.self) {
         _ = try Typesetter.layout(shortLead, fonts: fonts)
     }
-    let okLead = try Parser.parse("""
-    style: journal
+    let okLead = try resolved("""
+    style: jp-journal-2col
     line-height: 10.4pt
     title: 例
     あいうえお
@@ -176,7 +203,7 @@ import Testing
 
 @Test func parseAcknowledgmentAndAppendix() throws {
     let src = """
-    style: journal
+    style: jp-journal-2col
     title: 例
     abstract: 概要
     # 方法

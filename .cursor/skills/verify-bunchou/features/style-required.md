@@ -1,6 +1,6 @@
 # Manuscript requires a style field
 
-Every manuscript must declare `style: journal`, `style: taikai`, `style: sugaku`, or `style: jps` before body text. Missing style is a user-visible error.
+Typesetting needs a resolved style: manuscript `style:`, CLI `--style`, or `bunchou.toml` `default_style`. Missing style after resolve is a user-visible error (`style がない`).
 
 ## Sub-features
 
@@ -20,7 +20,7 @@ Preconditions:
 
 - **Write bad manuscript.** `printf '%s\n' 'title: 例' 'abstract: 概要' '本文' > "$SCRATCH/no-style.txt"`.
 - **Expect failure.** `bunchou-verify-ctl typeset "$SCRATCH/no-style.txt" "$SCRATCH/no-style.pdf"` must exit non-zero; stderr or stdout mentions missing style (`style がない`).
-- **Good control.** `printf '%s\n' 'style: journal' 'title: 例' 'abstract: 概要' '本文' > "$SCRATCH/ok.txt"` then typeset to `$SCRATCH/ok.pdf`; exit `0`.
+- **Good control.** `printf '%s\n' 'style: jp-journal-2col' 'title: 例' 'abstract: 概要' '本文' > "$SCRATCH/ok.txt"` then typeset to `$SCRATCH/ok.pdf`; exit `0`.
 
 Formal randomized coverage lives in `FormalParserStyleTests` via `tools/formal/run_parser_style.sh` (see `verify-formal-parser-style` skill).
 

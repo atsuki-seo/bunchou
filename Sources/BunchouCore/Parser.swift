@@ -7,6 +7,7 @@ public enum Parser {
         var title = TitleBlock()
         var blocks: [Block] = []
         var footnotes: [Footnote] = []
+        var preambleFlags = PreambleFlags()
         var i = 0
 
         func trim(_ s: String) -> String { s.trimmingCharacters(in: .whitespaces) }
@@ -15,15 +16,11 @@ public enum Parser {
             let t = trim(lines[i])
             if t.isEmpty { i += 1; if title.title != nil || setup.columns != 1 { break } else { continue } }
             if let (k, v) = keyValue(t) {
-                try applyPreamble(k, v, setup: &setup, title: &title)
+                try applyPreamble(k, v, setup: &setup, title: &title, flags: &preambleFlags)
                 i += 1
                 continue
             }
             break
-        }
-
-        if setup.style.isEmpty {
-            throw ParseError.message("style がない")
         }
 
         var para: [String] = []
@@ -146,7 +143,7 @@ public enum Parser {
             i += 1
         }
         try flushPara()
-        return Manuscript(setup: setup, title: title, blocks: blocks, footnotes: footnotes)
+        return Manuscript(setup: setup, title: title, blocks: blocks, footnotes: footnotes, preambleFlags: preambleFlags)
     }
 
     static func keyValue(_ line: String) -> (String, String)? {
@@ -157,15 +154,15 @@ public enum Parser {
         return (key, value)
     }
 
-    static func applyPreamble(_ key: String, _ value: String, setup: inout PageSetup, title: inout TitleBlock) throws {
+    static func applyPreamble(_ key: String, _ value: String, setup: inout PageSetup, title: inout TitleBlock, flags: inout PreambleFlags) throws {
         switch key {
-        case "paper": setup.paper = value
-        case "columns": setup.columns = Int(value) ?? 1
-        case "margin-top": setup.marginTopMM = mmValue(value)
-        case "margin-bottom": setup.marginBottomMM = mmValue(value)
-        case "margin-left": setup.marginLeftMM = mmValue(value)
-        case "margin-right": setup.marginRightMM = mmValue(value)
-        case "column-gap": setup.columnGapMM = mmValue(value)
+        case "paper": setup.paper = value; flags.paper = true
+        case "columns": setup.columns = Int(value) ?? 1; flags.columns = true
+        case "margin-top": setup.marginTopMM = mmValue(value); flags.marginTop = true
+        case "margin-bottom": setup.marginBottomMM = mmValue(value); flags.marginBottom = true
+        case "margin-left": setup.marginLeftMM = mmValue(value); flags.marginLeft = true
+        case "margin-right": setup.marginRightMM = mmValue(value); flags.marginRight = true
+        case "column-gap": setup.columnGapMM = mmValue(value); flags.columnGap = true
         case "title": title.title = value
         case "author": title.authors.append(value)
         case "affiliation": title.affiliations.append(value)
@@ -175,7 +172,7 @@ public enum Parser {
         case "abstract-en": title.abstractEn = value
         case "keywords": title.keywords = value
         case "keywords-en": title.keywordsEn = value
-        case "style": setup.style = value
+        case "style": setup.style = value; flags.style = true
         case "font-size": setup.fontSize = try ptValue(value, key: key)
         case "line-height": setup.lineHeight = try ptValue(value, key: key)
         default: break

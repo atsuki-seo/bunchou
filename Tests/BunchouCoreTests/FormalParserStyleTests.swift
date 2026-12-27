@@ -16,22 +16,33 @@ private func preambleWithoutStyle(rng: inout UInt64) -> String {
     return lines.joined(separator: "\n")
 }
 
-@Test func formalParserRejectsMissingStyle() {
+@Test func formalParserAllowsMissingStyleBeforeResolve() throws {
+    var rng: UInt64 = 0xB0B0
+    for _ in 0..<300 {
+        let src = preambleWithoutStyle(rng: &rng)
+        _ = try Parser.parse(src)
+    }
+}
+
+@Test func formalResolveRejectsMissingStyle() {
     var rng: UInt64 = 0xB0B0
     for _ in 0..<300 {
         let src = preambleWithoutStyle(rng: &rng)
         #expect(throws: ParseError.self) {
-            try Parser.parse(src)
+            var ms = try Parser.parse(src)
+            try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
         }
     }
 }
 
-@Test func formalParserAcceptsMinimalJournalWithStyle() throws {
+@Test func formalResolveAcceptsMinimalJournalWithStyle() throws {
     let src = """
-    style: journal
+    style: jp-journal-2col
     title: 例
     abstract: 概要
     本文
     """
-    _ = try Parser.parse(src)
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    #expect(ms.setup.style == "jp-journal-2col")
 }
