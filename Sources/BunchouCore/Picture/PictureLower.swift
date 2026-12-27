@@ -32,6 +32,8 @@ public enum PictureLower {
     ) {
         for element in elements {
             switch element {
+            case .declarePattern(let decl):
+                context.declaredPatterns[decl.name] = decl.definition
             case .scope(let scope):
                 let local = PictureTransformBuilder.affine(for: scope.transforms)
                 let saved = transform
@@ -116,7 +118,7 @@ public enum PictureLower {
                     )
                     collectPath(path, context: &context, transform: transform)
                 }
-            case .matrix, .anglePic, .spy, .datavis:
+            case .declarePattern, .matrix, .anglePic, .spy, .datavis:
                 break
             }
         }
@@ -154,7 +156,7 @@ public enum PictureLower {
                         collectLocalBBox(picture.body, context: context, transform: transform, into: &hull, foreachEnv: env)
                     }
                 }
-            case .fitNode, .matrix, .anglePic, .spy, .datavis, .graph, .tree:
+            case .declarePattern, .fitNode, .matrix, .anglePic, .spy, .datavis, .graph, .tree:
                 break
             }
         }
@@ -331,6 +333,8 @@ public enum PictureLower {
                 } else {
                     lowerTree(spec, transform: transform, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox)
                 }
+            case .declarePattern:
+                break
             }
         }
     }
@@ -608,7 +612,7 @@ public enum PictureLower {
             emitShade(poly, kind: shadePaintKind(shade), clipStack: clipStack, into: &commands, bbox: &bbox)
         }
         if spec.action == .pattern, let pattern = spec.pattern, poly.count >= 2 {
-            emitPattern(poly, spec: pattern, clipStack: clipStack, into: &commands, bbox: &bbox)
+            emitPattern(poly, spec: pattern, context: context, clipStack: clipStack, into: &commands, bbox: &bbox)
         }
         if runs.isEmpty, spec.action != .shade, spec.action != .shadeDraw, spec.action != .pattern { return }
 
@@ -744,6 +748,7 @@ public enum PictureLower {
     private static func emitPattern(
         _ poly: [PointCM],
         spec: PatternSpec,
+        context: PictureBuildContext,
         clipStack: [ClipRect],
         into commands: inout [DrawingCommand],
         bbox: inout DrawingBBox
@@ -755,7 +760,8 @@ public enum PictureLower {
             guard fillPoly.count >= 3 else { return }
         }
         for p in fillPoly { bbox.include(x: p.x, y: p.y) }
-        commands.append(.patternFill(fillPoly, pattern: spec.pattern, color: spec.color))
+        let tile = spec.resolveTile(declared: context.declaredPatterns)
+        commands.append(.patternFill(fillPoly, tile: tile, color: spec.color))
     }
 
     private static func plotPolylinePoints(_ spec: PlotSpec, transform: Affine2D) -> [PointCM] {

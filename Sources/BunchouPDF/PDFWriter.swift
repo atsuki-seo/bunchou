@@ -194,10 +194,10 @@ public enum PDFWriter {
                     content += pathOps + "W n\n"
                     content += String(format: "/\(name) sh\n")
                     _ = coords
-                case .pattern(let pattern, let color):
+                case .pattern(let tile, let color):
                     patternIndex += 1
                     let name = "P\(patternIndex)"
-                    let patObj = makeTilingPattern(pattern: pattern, color: color, addStream: addStream)
+                    let patObj = makeTilingPattern(tile: tile, color: color, addStream: addStream)
                     patternDict += "/\(name) \(patObj) 0 R "
                     content += "/\(name) cs /\(name) scn\n"
                     content += pathOps + "f\n"
@@ -589,23 +589,46 @@ public enum PDFWriter {
     }
 
     static func makeTilingPattern(
-        pattern: BuiltinPattern,
+        tile: PatternTile,
         color: RGBColor?,
         addStream: (String, Data) -> Int
     ) -> Int {
         let ink = color ?? RGBColor(r: 0, g: 0, b: 0)
-        let tile: String
-        switch pattern {
-        case .northEastLines:
-            tile = String(format: "%.3f %.3f %.3f RG\n0.5 w\n0 0 m 8 8 l S\n", ink.r, ink.g, ink.b)
-        case .dots:
-            tile = String(format: "%.3f %.3f %.3f rg\n4 4 0.8 0 360 re f\n", ink.r, ink.g, ink.b)
-        case .grid:
-            tile = String(format: "%.3f %.3f %.3f RG\n0.3 w\n0 0 m 8 0 l 0 0 m 0 8 l S\n", ink.r, ink.g, ink.b)
+        var stream = String(format: "%.3f %.3f %.3f RG\n", ink.r, ink.g, ink.b)
+        if tile.lineWidth > 0, !tile.strokes.isEmpty {
+            stream += String(format: "%.5f w\n", tile.lineWidth)
+            for s in tile.strokes {
+                stream += String(format: "%.5f %.5f m %.5f %.5f l\n", s.x1, s.y1, s.x2, s.y2)
+            }
+            stream += "S\n"
         }
-        return addStream(
-            "/Type /Pattern /PatternType 1 /PaintType 1 /TilingType 2 /BBox [0 0 8 8] /XStep 8 /YStep 8 /Resources << >>",
-            Data(tile.utf8)
-        )
+        for d in tile.dots {
+            stream += String(format: "%.3f %.3f %.3f rg\n", ink.r, ink.g, ink.b)
+            stream += String(format: "%.5f %.5f %.5f 0 360 re f\n", d.cx - d.radius, d.cy - d.radius, d.radius * 2)
+        }
+
+        let matrix = patternTileMatrix(xShift: tile.xShift, yShift: tile.yShift, angleDegrees: tile.angleDegrees)
+        let dict = """
+        /Type /Pattern /PatternType 1 /PaintType 1 /TilingType 2 \
+        /BBox [\(fmt(tile.bboxMinX)) \(fmt(tile.bboxMinY)) \(fmt(tile.bboxMaxX)) \(fmt(tile.bboxMaxY))] \
+        /XStep \(fmt(tile.xStep)) /YStep \(fmt(tile.yStep)) /Matrix [\(matrix)] /Resources << >>
+        """
+        return addStream(dict, Data(stream.utf8))
+    }
+
+    private static func patternTileMatrix(xShift: Double, yShift: Double, angleDegrees: Double) -> String {
+        if xShift == 0, yShift == 0, angleDegrees == 0 {
+            return "1 0 0 1 0 0"
+        }
+        let rad = angleDegrees * .pi / 180
+        let c = cos(rad)
+        let s = sin(rad)
+        let a = c
+        let b = s
+        let c2 = -s
+        let d = c
+        let e = xShift
+        let f = yShift
+        return String(format: "%.6f %.6f %.6f %.6f %.6f %.6f", a, b, c2, d, e, f)
     }
 }

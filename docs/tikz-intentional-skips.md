@@ -14,11 +14,9 @@ All rows that were **意図的スキップ** under goal B are now **実装済み
 
 After archive, `docs/tikz-execution-plan.json` is **version 2** with `completed_at` and `phases: []`. Phase definitions live in `archived_phases`. See [DEVELOPING.md](../DEVELOPING.md) for the execution-plan verify rules.
 
-## Still skipped (outside goal B)
+## Follow-up completed
 
-| ID | Reason |
-|----|--------|
-| **TZ-LIB-patterns-meta** | `patterns.meta` custom tile DSL — tracked as permanent skip in the execution plan. Follow-up: [tikz-patterns-meta-followup.md](tikz-patterns-meta-followup.md). |
+**TZ-LIB-patterns-meta** (`patterns.meta` v1 catalog) shipped via [tikz-patterns-meta-execution-plan.json](tikz-patterns-meta-execution-plan.json). No matrix rows remain **意図的スキップ**.
 
 ## Promotion gate (for new matrix rows)
 

@@ -89,7 +89,7 @@ public enum DrawingCommand: Sendable, Equatable {
     case fillPath([PointCM], fillRule: FillRule)
     case shadePath([PointCM], shade: ShadePaintKind)
     case fadeFill([PointCM], color: RGBColor, fading: BuiltinFading)
-    case patternFill([PointCM], pattern: BuiltinPattern, color: RGBColor?)
+    case patternFill([PointCM], tile: PatternTile, color: RGBColor?)
     case textNode(at: PointCM, text: String, widthCm: Double, heightCm: Double, align: NodeTextAlign)
 }
 

@@ -75,8 +75,8 @@ Project-wide sources and acceptance criteria: [docs/sources.md](docs/sources.md)
 Product goal B (clear intentional skips) is **complete**. `./tools/tikz_execution_ctl.sh exit-check` prints `EXIT_MET`.
 
 - **Corpus gate:** `./tools/run_tikz_verify.sh` (bbox + trial PDF structure checks).
-- **Plan gate:** `./tools/verify_tikz_execution_plan.sh` — while `docs/tikz-execution-plan.json` has active `phases`, their `matrix_ids` must cover every non-permanent **意図的スキップ** row. After archive (**version ≥ 2**, `completed_at` set), `phases` is empty and phase definitions live in `archived_phases`; verify only checks that no non-permanent intentional skips remain and `permanent_skip_ids` is valid (`TZ-LIB-patterns-meta` today).
-- **Follow-up outside the archived plan:** [tikz-patterns-meta-followup.md](docs/tikz-patterns-meta-followup.md).
+- **Plan gate:** `./tools/verify_tikz_execution_plan.sh` — while `docs/tikz-execution-plan.json` has active `phases`, their `matrix_ids` must cover every non-permanent **意図的スキップ** row. After archive (**version ≥ 2**, `completed_at` set), `phases` is empty and phase definitions live in `archived_phases`; verify only checks that no non-permanent intentional skips remain and `permanent_skip_ids` is valid (empty when none).
+- **patterns.meta follow-up (done):** [tikz-patterns-meta-followup.md](docs/tikz-patterns-meta-followup.md), plan [tikz-patterns-meta-execution-plan.json](docs/tikz-patterns-meta-execution-plan.json).
 
 ## Scope (current)
 

@@ -59,19 +59,37 @@ public struct ShadeSpec: Sendable, Equatable {
     }
 }
 
-public enum BuiltinPattern: String, Sendable, Equatable {
-    case northEastLines = "north east lines"
-    case dots
-    case grid
-}
-
 public struct PatternSpec: Sendable, Equatable {
-    public var pattern: BuiltinPattern
+    public var patternName: String
+    public var options: [String: String]
     public var color: RGBColor?
 
-    public init(pattern: BuiltinPattern, color: RGBColor? = nil) {
-        self.pattern = pattern
+    public init(patternName: String, options: [String: String] = [:], color: RGBColor? = nil) {
+        self.patternName = patternName
+        self.options = options
         self.color = color
+    }
+
+    public func resolveTile(
+        declared: [String: DeclaredPatternDefinition] = [:],
+        defaultLineWidthCm: Double = PatternTileCatalog.defaultMetaLineWidthCm
+    ) -> PatternTile {
+        PatternTileCatalog.resolve(
+            name: patternName,
+            options: options,
+            declared: declared,
+            defaultLineWidthCm: defaultLineWidthCm
+        )
+    }
+}
+
+public struct DeclarePatternSpec: Sendable, Equatable {
+    public var name: String
+    public var definition: DeclaredPatternDefinition
+
+    public init(name: String, definition: DeclaredPatternDefinition = DeclaredPatternDefinition(catalogName: "Lines")) {
+        self.name = name
+        self.definition = definition
     }
 }
 
@@ -568,6 +586,7 @@ public struct DatavisSpec: Sendable {
 }
 
 public enum PictureElement: Sendable {
+    case declarePattern(DeclarePatternSpec)
     case scope(ScopeSpec)
     case path(PathSpec)
     case node(NodeSpec)

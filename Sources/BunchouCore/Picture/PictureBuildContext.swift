@@ -1,6 +1,7 @@
 import Foundation
 
 struct PictureBuildContext {
+    var declaredPatterns: [String: DeclaredPatternDefinition] = [:]
     var namedCoords: [String: PointCM] = [:]
     var nodeBoxes: [String: DrawingBBox] = [:]
     var namedPathPolylines: [String: [PointCM]] = [:]

@@ -22,6 +22,10 @@
     {
       "corpus_id": "lib-patterns",
       "require": ["pattern"]
+    },
+    {
+      "corpus_id": "lib-patterns-meta",
+      "require": ["pattern"]
     }
   ],
   "optional_when_present": [

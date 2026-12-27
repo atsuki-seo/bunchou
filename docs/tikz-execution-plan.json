@@ -17,9 +17,7 @@
     "note": "行列上は実装済み。以下フェーズの前提。検証は run_tikz_verify.sh 全体。"
   },
   "verify_script_default": "./tools/run_tikz_verify.sh",
-  "permanent_skip_ids": [
-    "TZ-LIB-patterns-meta"
-  ],
+  "permanent_skip_ids": [],
   "ci_pdf_structure_assert": {
     "decision": "trial_reference_pdf",
     "script": "./tools/verify_tikz_pdf_structure.py",
@@ -42,8 +40,8 @@
   },
   "product_goal": {
     "decision": "B",
-    "statement": "Completed: goal B cleared all 36 intentional-skip rows (TZ-LIB-patterns-meta remains permanent). Active work continues via matrix + scope; new rows need a new execution plan version.",
-    "scope_note": "行列に無い patterns.meta 等はスキップ行が増えた時点でフェーズを足す。"
+    "statement": "Completed: goal B cleared all 36 intentional-skip rows. TZ-LIB-patterns-meta shipped via tikz-patterns-meta-execution-plan.json (2026-12). New matrix rows need a new execution plan version.",
+    "scope_note": "Follow-up plans (patterns.meta) are separate version-1 JSON files; main plan stays archived at version 2."
   },
   "mandatory_tracks": {
     "track-F-datavis": {
@@ -71,14 +69,7 @@
     "tikz-coverage-matrix.json の status 実装済み、skip_reason null",
     "仕様を狭めたら docs/tikz-scope.md addendum 更新"
   ],
-  "explicitly_out_of_plan": [
-    {
-      "id": "TZ-LIB-patterns-meta",
-      "matrix_id": "TZ-LIB-patterns-meta",
-      "title": "patterns.meta カスタム tile",
-      "reason": "行列行 TZ-LIB-patterns-meta を意図的スキップで追跡。ゴール B の 16 フェーズ外（permanent_skip_ids）。実装時は専用フェーズを計画 JSON に足してから permanent から外す。"
-    }
-  ],
+  "explicitly_out_of_plan": [],
   "spikes": {
     "phase_granularity": {
       "location": ".scratch/tikz-spikes/phase-granularity.json",

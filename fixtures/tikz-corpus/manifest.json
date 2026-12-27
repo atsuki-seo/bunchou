@@ -931,6 +931,23 @@
       "picture_source": "\\pattern[pattern=dots] (0,0) circle (1);"
     },
     {
+      "id": "lib-patterns-meta",
+      "matrix_ids": [
+        "TZ-LIB-patterns-meta"
+      ],
+      "tex": "lib-patterns-meta.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0.0,
+          "min_y": -1.2,
+          "max_x": 2.0,
+          "max_y": 1.0
+        }
+      },
+      "picture_source": "\\usetikzlibrary{patterns.meta}\n\\pattern[pattern={Hatch},pattern color=blue] (0,0) rectangle (2,1);\n\\pattern[pattern={Lines[distance=6pt,angle=21,line width=2pt]},pattern color=red] (0,-1.2) rectangle (2,-0.2);"
+    },
+    {
       "id": "lib-fit",
       "matrix_ids": [
         "TZ-LIB-fit"

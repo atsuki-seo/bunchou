@@ -1,19 +1,28 @@
-# Follow-up plan: `patterns.meta` (TZ-LIB-patterns-meta)
+# `patterns.meta` (TZ-LIB-patterns-meta) — v2
 
-Not part of TikZ **product goal B** (completed 2026-12). The matrix row stays **意図的スキップ** and is listed in `docs/tikz-execution-plan.json` → `permanent_skip_ids`.
+**Status:** matrix row **実装済み**. Phase 1 (built-in `Hatch` / `Lines`) is in-tree; phase 2 tracks arbitrary `code={…}` in [tikz-patterns-meta-execution-plan.json](tikz-patterns-meta-execution-plan.json).
 
-## Scope
+## v2 semantics (scope addendum)
 
-- TikZ / PGF `patterns.meta` custom pattern tiles (beyond built-in patterns covered by TZ-P14 / TZ-LIB-patterns).
-- Likely needs: tile definition AST, IR tiling aligned with `PDFWriter` pattern resources, corpus `lib-patterns-meta` (placeholder `test_id` in matrix).
+- `\usetikzlibrary{patterns.meta}` is a no-op for loading; corpus uses it for parity with TeX.
+- `\pattern[..., pattern={Name}[options], pattern color=…]` lowers to a **PatternTile** (BBox, XStep/YStep, tile matrix for xshift/yshift then angle, stroke program). Phase 1 catalog: **`Hatch`** and **`Lines`** with `/pgf/pattern keys/` options `distance`, `angle`, `xshift`, `yshift`, `line width` (PGF defaults: `3pt`, `0`, `0pt`, `0pt`, `\pgflinewidth`).
+- `pattern color=` supplies the uncolored stroke/fill ink (PDF PaintType 1 stream).
+- Legacy TikZ `patterns` library names (`north east lines`, `dots`, `grid`) still parse and lower to fixed **PatternTile** prototypes (not the meta catalog).
+- `\pgfdeclarepattern{… name=…}` / `\tikzdeclarepattern` register **`DeclaredPatternDefinition`** (catalog prototype name; phase 1 defaults to `Lines`, `type=` in the body is not executed).
 
-## Suggested start
+**Not in v2 phase 1:** executable `code={…}` for user patterns, `type=colored`, full `*` meta catalog, PDF pattern deduplication.
 
-1. Add `version: 1` execution JSON (separate from archived goal-B plan) with a single phase and matrix id `TZ-LIB-patterns-meta`.
-2. Remove id from `permanent_skip_ids` only when that phase is active.
-3. Amend `docs/tikz-scope.md` with v1 semantics before lowering.
+## Gates
+
+1. Picture AST (`PatternSpec`, `DeclarePatternSpec`, `PatternTile` / `PatternTileCatalog`)
+2. Lowering (`emitPattern` → `patternFill(tile:)` + `PictureBuildContext.declaredPatterns`)
+3. PDF Type 1 tiling from `PatternTile` (`BunchouPDF/PDFWriter`)
+4. Corpus `lib-patterns-meta`, green `./tools/run_tikz_verify.sh`
+5. Matrix `TZ-LIB-patterns-meta` → 実装済み, `skip_reason` null
+6. This addendum + `docs/tikz-scope.md` sprint notes
 
 ## References
 
 - Matrix: `docs/tikz-coverage-matrix.json` → `TZ-LIB-patterns-meta`
-- Sprint 1 paint: `DrawingCommand.patternFill`, `tools/verify_tikz_pdf_structure.py`
+- Implementation: `Sources/BunchouCore/Picture/PicturePatternTile.swift`
+- Paint: `DrawingCommand.patternFill`, `tools/verify_tikz_pdf_structure.py`

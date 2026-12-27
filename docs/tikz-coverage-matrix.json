@@ -836,8 +836,8 @@
         "TZ-P14",
         "TZ-LIB-patterns"
       ],
-      "status": "\u610f\u56f3\u7684\u30b9\u30ad\u30c3\u30d7",
-      "skip_reason": "patterns.meta tile DSL and custom pattern declarations not implemented; built-in patterns closed under TZ-P14 / TZ-LIB-patterns"
+      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "skip_reason": null
     },
     {
       "id": "TZ-LIB-positioning",

@@ -71,6 +71,34 @@ final class TikZCorpusTests: XCTestCase {
         XCTAssertEqual(spec.relativePlacement?.ofNode, "a")
     }
 
+    func testParseMetaPatternOption() throws {
+        let src = "\\pattern[pattern={Hatch},pattern color=blue] (0,0) rectangle (2,1);"
+        let pic = try PictureParse.parsePictureSource(src)
+        guard case .path(let p) = pic.body[0] else {
+            return XCTFail("expected path")
+        }
+        XCTAssertEqual(p.action, .pattern)
+        guard let spec = p.pattern else {
+            return XCTFail("expected pattern spec")
+        }
+        XCTAssertEqual(spec.patternName, "Hatch")
+        let tile = spec.resolveTile()
+        XCTAssertEqual(tile.strokes.count, 2)
+        XCTAssertEqual(tile.xStep, PatternTileCatalog.defaultMetaDistanceCm, accuracy: 1e-6)
+        XCTAssertEqual(spec.color, RGBColor(r: 0, g: 0, b: 1))
+
+        let src2 =
+            "\\pattern[pattern={Lines[distance=6pt,angle=21,line width=2pt]},pattern color=red] (0,0) rectangle (1,1);"
+        let pic2 = try PictureParse.parsePictureSource(src2)
+        guard case .path(let p2) = pic2.body[0], let spec2 = p2.pattern else {
+            return XCTFail("expected lines meta pattern")
+        }
+        XCTAssertEqual(spec2.options["angle"], "21")
+        let tile2 = spec2.resolveTile()
+        XCTAssertEqual(tile2.angleDegrees, 21, accuracy: 1e-6)
+        XCTAssertEqual(tile2.lineWidth, 2 * 2.54 / 72, accuracy: 1e-6)
+    }
+
     func testParseDecorationOptions() throws {
         let src = "\\draw [decorate,decoration={snake,amplitude=.4mm,segment length=2mm}] (0,0) -- (3,0);"
         let pic = try PictureParse.parsePictureSource(src)

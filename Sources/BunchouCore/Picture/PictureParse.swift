@@ -46,6 +46,18 @@ public enum PictureParse {
                 try parser.ingestTikzset(try parser.parseBraceGroup())
                 continue
             }
+            if parser.peekCommand("pgfdeclarepattern") || parser.peekCommand("tikzdeclarepattern") {
+                if parser.peekCommand("pgfdeclarepattern") {
+                    try parser.consumeCommand("pgfdeclarepattern")
+                } else {
+                    try parser.consumeCommand("tikzdeclarepattern")
+                }
+                let body = try parser.parseBraceGroup()
+                if let name = Parser.extractDeclarePatternName(body) {
+                    elements.append(.declarePattern(DeclarePatternSpec(name: name)))
+                }
+                continue
+            }
             elements.append(try parser.parseElement())
         }
         return PicturePicture(body: elements)
@@ -1379,6 +1391,25 @@ public enum PictureParse {
                     if i < chars.count, chars[i] == "," { i += 1 }
                     continue
                 }
+                if peek("pattern color") {
+                    i += "pattern color".count
+                    skipSpace()
+                    if i < chars.count, chars[i] == "=" { i += 1 }
+                    skipSpace()
+                    let word = parseWordToken()
+                    if let rgb = rgbColor(named: word) {
+                        let existing = opts.pattern
+                        opts.pattern = PatternSpec(
+                            patternName: existing?.patternName ?? "north east lines",
+                            options: existing?.options ?? [:],
+                            color: rgb
+                        )
+                    }
+                    continue
+                }
+                if parsePatternKeyOption(into: &opts) {
+                    continue
+                }
                 if parseColorKeyOption(into: &opts) {
                     continue
                 }
@@ -1400,17 +1431,17 @@ public enum PictureParse {
                 }
                 if peek("north east lines") {
                     i += "north east lines".count
-                    opts.pattern = PatternSpec(pattern: .northEastLines, color: opts.pattern?.color)
+                    opts.pattern = PatternSpec(patternName: "north east lines", color: opts.pattern?.color)
                     continue
                 }
                 if peek("dots") {
                     i += 4
-                    opts.pattern = PatternSpec(pattern: .dots, color: opts.pattern?.color)
+                    opts.pattern = PatternSpec(patternName: "dots", color: opts.pattern?.color)
                     continue
                 }
                 if peek("grid") {
                     i += 4
-                    opts.pattern = PatternSpec(pattern: .grid, color: opts.pattern?.color)
+                    opts.pattern = PatternSpec(patternName: "grid", color: opts.pattern?.color)
                     continue
                 }
                 if peek("shorten") {
@@ -2230,13 +2261,7 @@ public enum PictureParse {
             for pattern in ["north east lines", "dots", "grid"] {
                 if peek(pattern) {
                     i += pattern.count
-                    let builtin: BuiltinPattern
-                    switch pattern {
-                    case "north east lines": builtin = .northEastLines
-                    case "dots": builtin = .dots
-                    default: builtin = .grid
-                    }
-                    opts.pattern = PatternSpec(pattern: builtin)
+                    opts.pattern = PatternSpec(patternName: pattern)
                     skipSpace()
                     if i < chars.count, chars[i] == "," { i += 1 }
                     return true
@@ -2249,14 +2274,12 @@ public enum PictureParse {
                 i += 1
                 skipSpace()
                 let word = parseWordToken()
-                let builtin: BuiltinPattern?
                 switch word.lowercased() {
-                case "north east lines": builtin = .northEastLines
-                case "dots": builtin = .dots
-                case "grid": builtin = .grid
-                default: builtin = nil
+                case "north east lines", "dots", "grid":
+                    opts.pattern = PatternSpec(patternName: word)
+                default:
+                    break
                 }
-                if let b = builtin { opts.pattern = PatternSpec(pattern: b) }
                 skipSpace()
                 if i < chars.count, chars[i] == "," { i += 1 }
                 return true
@@ -2280,6 +2303,102 @@ public enum PictureParse {
                 }
             }
             return false
+        }
+
+        static func extractDeclarePatternName(_ body: String) -> String? {
+            let normalized = body.replacingOccurrences(of: "\n", with: " ")
+            guard let range = normalized.range(of: "name=") else { return nil }
+            var tail = normalized[range.upperBound...].trimmingCharacters(in: .whitespaces)
+            if tail.hasPrefix("{") {
+                tail = String(tail.dropFirst())
+                if let end = tail.firstIndex(of: "}") {
+                    return String(tail[..<end]).trimmingCharacters(in: .whitespaces)
+                }
+            }
+            if let stop = tail.firstIndex(where: { $0 == "," || $0 == "}" }) {
+                return String(tail[..<stop]).trimmingCharacters(in: .whitespaces)
+            }
+            return tail.isEmpty ? nil : tail
+        }
+
+        mutating func parsePatternKeyOption(into opts: inout PathDrawOptions) -> Bool {
+            guard peek("pattern"), !peek("pattern color") else { return false }
+            i += "pattern".count
+            skipSpace()
+            guard i < chars.count, chars[i] == "=" else { return false }
+            i += 1
+            skipSpace()
+            if i < chars.count, chars[i] == "{" {
+                do {
+                    let (name, options) = try parseMetaPatternBracedValue()
+                    opts.pattern = PatternSpec(patternName: name, options: options, color: opts.pattern?.color)
+                    return true
+                } catch {
+                    return false
+                }
+            }
+            let word = parseWordToken()
+            guard !word.isEmpty else { return false }
+            switch word.lowercased() {
+            case "north east lines", "dots", "grid":
+                opts.pattern = PatternSpec(patternName: word, color: opts.pattern?.color)
+            default:
+                opts.pattern = PatternSpec(patternName: word, options: [:], color: opts.pattern?.color)
+            }
+            return true
+        }
+
+        mutating func parseMetaPatternBracedValue() throws -> (String, [String: String]) {
+            guard i < chars.count, chars[i] == "{" else {
+                throw PictureParseError.unexpected("meta pattern brace")
+            }
+            i += 1
+            skipSpace()
+            var name = ""
+            while i < chars.count, chars[i].isLetter {
+                name.append(chars[i])
+                i += 1
+            }
+            guard !name.isEmpty else {
+                throw PictureParseError.unexpected("meta pattern name")
+            }
+            let options = try parseMetaPatternKeyOptions()
+            skipSpace()
+            guard i < chars.count, chars[i] == "}" else {
+                throw PictureParseError.unexpected("meta pattern close")
+            }
+            i += 1
+            skipSpace()
+            return (name, options)
+        }
+
+        mutating func parseMetaPatternKeyOptions() throws -> [String: String] {
+            guard i < chars.count, chars[i] == "[" else { return [:] }
+            i += 1
+            var options: [String: String] = [:]
+            while i < chars.count, chars[i] != "]" {
+                skipSpace()
+                var key = ""
+                while i < chars.count, chars[i] != "=", chars[i] != ",", chars[i] != "]" {
+                    key.append(chars[i])
+                    i += 1
+                }
+                key = key.trimmingCharacters(in: .whitespaces)
+                guard !key.isEmpty, i < chars.count, chars[i] == "=" else { break }
+                i += 1
+                skipSpace()
+                var value = ""
+                while i < chars.count, chars[i] != ",", chars[i] != "]" {
+                    value.append(chars[i])
+                    i += 1
+                }
+                options[key] = value.trimmingCharacters(in: .whitespaces)
+                skipSpace()
+                if i < chars.count, chars[i] == "," { i += 1 }
+            }
+            if i < chars.count, chars[i] == "]" { i += 1 }
+            skipSpace()
+            return options
         }
 
         mutating func parsePathFadingOption() -> BuiltinFading? {

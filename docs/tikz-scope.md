@@ -150,22 +150,22 @@ Syntax that looks like TeX (backslashes, braces) is allowed as **authoring sugar
 | Picture AST + Drawing IR | **Started** (`Sources/BunchouCore/Picture/`); parse/lowers Cartesian `\draw` segment chains; flat `DrawingCommand` stream |
 | Coverage tracking | `docs/tikz-coverage-matrix.{md,json}`; corpus `fixtures/tikz-corpus/`; verify `tools/run_tikz_verify.sh` |
 | Figure `picture:` field | `FigureBlock.pictureSource` parsed; basic `\draw` polylines paint via `PicturePaint` → `paintMath` |
-| Full TikZ scope above | **Goal B closed:** all 36 execution-plan matrix rows are 実装済み; corpus **79** cases. `TZ-LIB-patterns-meta` remains out of plan (`permanent_skip_ids`). Sloped path labels / border anchors beyond compass: see row notes. |
+| Full TikZ scope above | **Goal B closed** plus **TZ-LIB-patterns-meta** follow-up: no 意図的スキップ rows; corpus **80** cases. Sloped path labels / border anchors beyond compass: see row notes. |
 
 New figure work should extend Picture AST and Drawing IR, not add special-case grid types beside the commutative frontend’s lowering path.
 
 ## Deliberate omissions (coverage matrix v1)
 
-**Full enumeration (44 rows), dependency bundles, and next-phase order:** [tikz-intentional-skips.md](tikz-intentional-skips.md) · [tikz-intentional-skips.ja.md](tikz-intentional-skips.ja.md)
+**Historical skip bundles and promotion gates:** [tikz-intentional-skips.md](tikz-intentional-skips.md) · [tikz-intentional-skips.ja.md](tikz-intentional-skips.ja.md)
 
-Rows marked **意図的スキップ** in `docs/tikz-coverage-matrix.json` are out of scope for the current Picture pipeline unless a row is later promoted to 実装済み. Grouped rationale:
+As of 2026-12, `docs/tikz-coverage-matrix.json` has **no** 意図的スキップ rows. The table below records past deferrals and narrow v1 bounds still noted in row text:
 
 | Area | Why skipped now |
 |------|-----------------|
 | ~~`datavisualization` (PL03–04, LIB-datavis)~~ | **Done:** `\datavisualization` subset (scientific axes, scatter/line/bar, TeX table data). |
 | ~~`graphdrawing` / `graphs` / `trees` (GD*, M03–04, LIB-*)~~ | **Done:** `\graph` chain/layered/necklace layouts, `\tree` / `child` / `\mindmap` frontends, quotes-on-edge subset. Native layout (no LuaTeX). |
 | ~~`decorations.*` (D01–02, LIB-decorations)~~ | **Done:** `decorate` / `decoration={…}` on paths; snake, zigzag, brace (path morphing/replacing subset); path nodes `above=<dim>`. |
-| `patterns.meta` (TZ-LIB-patterns-meta) | Custom tile DSL; built-in patterns under TZ-P14 / TZ-LIB-patterns |
+| ~~`patterns.meta` (TZ-LIB-patterns-meta)~~ | **Done (v1):** catalog names + declare name → builtin tiling; not arbitrary `code={…}` tile DSL. |
 | through (LIB-through) | Through-circle coordinate registry not implemented |
 | `positioning` (N07, LIB-positioning) | `above` / `below` / `left` / `right` / diagonal `=of` with default `node distance` (1cm); compound anchors only as listed in corpus |
 | `tikzset` inheritance (T04) | Global style keys not parsed; scoped transforms only |
@@ -180,7 +180,9 @@ Promoting a skipped row requires Picture AST + lowering + corpus (or scope amend
 
 ### Sprint 1 bundle A+B addendum (2025-12)
 
-Paint and coordinate bundles shipped in `DrawingCommand.shadePath` / `patternFill` with PDF axial/radial shadings and tiling patterns (`BunchouPDF/PDFWriter`). Lowering uses a **2-pass** `PictureBuildContext` (register named coords, node boxes, named paths, then emit). Intersections v1: line/line and line/circle exact; circle segments on `name path`; other curves flattened for intersection only. **Not in v1:** `shading=function`, arbitrary multi-stop gradients, `patterns.meta`, fit non-rectangular hulls, intersection `sort by` / three-or-more paths.
+Paint and coordinate bundles shipped in `DrawingCommand.shadePath` / `patternFill` with PDF axial/radial shadings and tiling patterns (`BunchouPDF/PDFWriter`). Lowering uses a **2-pass** `PictureBuildContext` (register named coords, node boxes, named paths, then emit). Intersections v1: line/line and line/circle exact; circle segments on `name path`; other curves flattened for intersection only. **Not in v1:** `shading=function`, arbitrary multi-stop gradients, fit non-rectangular hulls, intersection `sort by` / three-or-more paths.
+
+**patterns.meta (v2 phase 1, TZ-LIB-patterns-meta):** `\pattern[pattern={Hatch|Lines}[keys], …]` lowers to **PatternTile** IR (BBox, steps, shift→rotate matrix, strokes) with `pattern color=` as ink; built-in `Hatch` / `Lines` follow `pgflibrarypatterns.meta.code.tex`. Legacy `patterns` names (`north east lines`, `dots`, `grid`) use separate fixed tiles. User `code={…}` is phase 2. See [tikz-patterns-meta-followup.md](tikz-patterns-meta-followup.md).
 
 **Fadings (v1, TZ-LIB-fadings):** `\usetikzlibrary{fadings}` is a no-op. `\fill[…, path fading=<name>]` supports built-in names (`north`, `south`, `east`, `west`, `fade out`, `fade in`, `fade up`, `fade down`, `fade left`, `fade right`) plus optional fill color keys (`red`, etc.). Lowering emits `fadeFill` (solid fill + luminosity soft mask in PDF). `\tikzfading` custom definitions are not implemented.
 

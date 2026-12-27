@@ -14,11 +14,9 @@
 
 走破後、`docs/tikz-execution-plan.json` は **version 2**・`completed_at` 付き・`phases: []`。フェーズ定義は `archived_phases` に格納。検証ルールは [DEVELOPING.md](../DEVELOPING.md)。
 
-## スキップのまま（ゴール B 外）
+## フォローアップ完了
 
-| ID | 理由 |
-|----|------|
-| **TZ-LIB-patterns-meta** | `patterns.meta` カスタム tile DSL。計画 JSON の `permanent_skip_ids`。追跡: [tikz-patterns-meta-followup.md](tikz-patterns-meta-followup.md)。 |
+**TZ-LIB-patterns-meta** は [tikz-patterns-meta-execution-plan.json](tikz-patterns-meta-execution-plan.json) で出荷済み。行列に **意図的スキップ** 行は残っていない。
 
 ## 新規行列行を上げるときのゲート
 

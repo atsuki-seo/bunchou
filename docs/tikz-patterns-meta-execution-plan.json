@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "product_goal": "patterns-meta",
+  "normative_matrix": "docs/tikz-coverage-matrix.json",
+  "verify_script_default": "./tools/run_tikz_verify.sh",
+  "permanent_skip_ids": [],
+  "completed_at": "2026-12-28",
+  "phases": [
+    {
+      "id": "phase-patterns-meta",
+      "title": "patterns.meta PatternTile v2 (Hatch/Lines phase 1)",
+      "matrix_ids": [
+        "TZ-LIB-patterns-meta"
+      ],
+      "test_ids": [
+        "lib-patterns-meta"
+      ],
+      "depends_on_phases": [],
+      "execution_serial_order": 1,
+      "verify_script": "./tools/run_tikz_verify.sh"
+    }
+  ],
+  "exit_predicate": "TZ-LIB-patterns-meta status 実装済み && run_tikz_verify green"
+}

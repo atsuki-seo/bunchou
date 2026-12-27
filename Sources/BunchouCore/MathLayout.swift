@@ -15,7 +15,7 @@ public enum MathFillPaint: Sendable, Equatable {
     case solid
     case shade(ShadePaintKind)
     case fading(RGBColor, BuiltinFading)
-    case pattern(BuiltinPattern, RGBColor?)
+    case pattern(PatternTile, RGBColor?)
 }
 
 public struct MathFillPoly: Sendable {
