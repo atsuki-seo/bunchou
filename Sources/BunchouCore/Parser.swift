@@ -407,7 +407,8 @@ public enum Parser {
         case "figure":
             return .figure(FigureBlock(
                 path: fields["path"] ?? "",
-                diagramSource: fields["diagram"] ?? fields["source"],
+                diagramSource: fields["diagram"] ?? (fields["picture"] == nil ? fields["source"] : nil),
+                pictureSource: fields["picture"],
                 caption: cap,
                 label: fields["id"] ?? fields["label"],
                 span: fields["span"] == "true" || fields["columns"] == "2"

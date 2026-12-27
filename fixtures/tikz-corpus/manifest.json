@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "unit_cm": true,
+  "bbox_tolerance_pt": 1.0,
+  "cases": [
+    {
+      "id": "coord-cartesian-line",
+      "matrix_ids": ["TZ-C01", "TZ-P01", "TZ-P08"],
+      "tex": "coord-cartesian-line.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 1 }
+      },
+      "picture_source": "\\draw (0,0) -- (2,1);"
+    },
+    {
+      "id": "coord-polar-ray",
+      "matrix_ids": ["TZ-C02"],
+      "tex": "coord-polar-ray.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 0 }
+      },
+      "picture_source": "\\draw (0,0) -- (0:2);"
+    },
+    {
+      "id": "coord-relative-chain",
+      "matrix_ids": ["TZ-C04"],
+      "tex": "coord-relative-chain.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 1 }
+      },
+      "picture_source": "\\draw (0,0) -- ++(2,0) -- ++(0,1);"
+    },
+    {
+      "id": "path-hv-rect",
+      "matrix_ids": ["TZ-P02"],
+      "tex": "path-hv-rect.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 1 }
+      },
+      "picture_source": "\\draw (0,0) -| (2,1) -- cycle;"
+    }
+  ]
+}

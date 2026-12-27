@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {
+      "id": "coord-cartesian-line",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/coord-cartesian-line.pdf"
+    },
+    {
+      "id": "coord-polar-ray",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 0.035277777777777776
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/coord-polar-ray.pdf"
+    },
+    {
+      "id": "coord-relative-chain",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/coord-relative-chain.pdf"
+    },
+    {
+      "id": "path-hv-rect",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-hv-rect.pdf"
+    }
+  ],
+  "tolerance_pt": 1.0
+}

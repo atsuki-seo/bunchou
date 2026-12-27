@@ -378,6 +378,24 @@ public enum Typesetter {
                 figNo += 1
                 let spanW = fig.span ? (right - left) : colW
                 let capH = lineH * 2
+                if let picture = fig.pictureSource,
+                   !picture.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                   let pic = try? PictureParse.parsePictureSource(picture) {
+                    let program = PictureLower.lower(pic)
+                    let box = PicturePaint.mathBox(from: program)
+                    let need = max(lineH, box.height + box.depth + 10) + capH + 8
+                    if colY - need < colBottom() { newColumn() }
+                    ensure(min(need, colY - colBottom()))
+                    colY -= box.height + 6
+                    let fx = colLeft(col) + max(0, (spanW - box.width) / 2)
+                    paintMath(box, x: fx, y: colY, into: &glyphs, rules: &rules)
+                    colY -= box.depth + 8
+                    var capY = colY
+                    placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
+                    colY = capY - 8
+                    snapGrid()
+                    break
+                }
                 if let diagram = fig.diagramSource, !diagram.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let fonts {
                     let figPol = ms.notesPolicy.figure
                     let env = figPol.diagramEnvironment
