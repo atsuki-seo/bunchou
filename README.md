@@ -1,6 +1,10 @@
-# Bunchou
+<p align="center">
+  <img src="docs/bunchou-icon.png" alt="Bunchou" width="128" height="128" />
+</p>
 
-Bunchou is a Swift engine for horizontal Japanese typesetting. You pass a manuscript file and it writes a PDF.
+<h1 align="center">Bunchou</h1>
+
+<p align="center">Swift engine for horizontal Japanese typesetting — manuscript in, PDF out.</p>
 
 ## Fonts
 
