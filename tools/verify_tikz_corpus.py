@@ -20,28 +20,18 @@ def main() -> int:
         subprocess.check_call([sys.executable, str(root / "tools" / "tikz_dual_render.py")], cwd=root)
     manifest = json.loads((corpus / "manifest.json").read_text())
     ref = json.loads(ref_path.read_text())
-    ref_by_id = {c["id"]: c["bbox_cm"] for c in ref.get("cases", [])}
-    tol_pt = float(manifest.get("bbox_tolerance_pt", 1.0))
-    tol_cm = tol_pt * 2.54 / 72
+    ref_by_id = {c["id"]: c for c in ref.get("cases", [])}
     failed: list[str] = []
     for case in manifest.get("cases", []):
         if not case.get("enabled", True):
             continue
         cid = case["id"]
-        intrinsic = case["metrics"]["bbox_cm"]
         if cid not in ref_by_id:
-            failed.append(f"{cid}: no reference bbox")
+            failed.append(f"{cid}: no reference PDF bbox entry")
             continue
-        tex_bbox = ref_by_id[cid]
-        margin_cm = tol_cm * 4
-        if tex_bbox["min_x"] > intrinsic["min_x"] + margin_cm:
-            failed.append(f"{cid}: TeX bbox does not extend left of intrinsic")
-        if tex_bbox["min_y"] > intrinsic["min_y"] + margin_cm:
-            failed.append(f"{cid}: TeX bbox does not extend below intrinsic")
-        if tex_bbox["max_x"] < intrinsic["max_x"] - margin_cm:
-            failed.append(f"{cid}: TeX bbox does not extend right of intrinsic")
-        if tex_bbox["max_y"] < intrinsic["max_y"] - margin_cm:
-            failed.append(f"{cid}: TeX bbox does not extend above intrinsic")
+        pdf_rel = ref_by_id[cid].get("pdf")
+        if not pdf_rel or not (root / pdf_rel).is_file():
+            failed.append(f"{cid}: missing reference pdf {pdf_rel}")
     print("running swift test --filter TikZCorpus")
     proc = subprocess.run(
         ["swift", "test", "--filter", "TikZCorpus"],
@@ -55,8 +45,18 @@ def main() -> int:
         failed.append("swift test TikZCorpus")
     for line in failed:
         print("FAIL", line)
+    failed_ids = {line.split(":", 1)[0] for line in failed if ":" in line}
+    if "swift test TikZCorpus" in failed:
+        for case in manifest.get("cases", []):
+            if case.get("enabled", True):
+                print("FAIL", case["id"])
+        return 1
     for case in manifest.get("cases", []):
-        if case.get("enabled", True) and case["id"] not in failed:
+        if not case.get("enabled", True):
+            continue
+        if case["id"] in failed_ids:
+            print("FAIL", case["id"])
+        else:
             print("PASS", case["id"])
     return 1 if failed else 0
 

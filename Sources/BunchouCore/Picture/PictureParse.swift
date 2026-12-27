@@ -18,7 +18,7 @@ public enum PictureParse {
         var parser = Parser(chars: Array(trimmed))
         var elements: [PictureElement] = []
         while parser.i < parser.chars.count {
-            try parser.skipSpace()
+            parser.skipSpace()
             if parser.i >= parser.chars.count { break }
             elements.append(try parser.parseElement())
         }
@@ -34,6 +34,15 @@ public enum PictureParse {
         }
 
         mutating func parseElement() throws -> PictureElement {
+            if peekCommand("begin") {
+                return try parseBeginEnvironment()
+            }
+            if peekCommand("node") {
+                return try parseNode(coordinate: false)
+            }
+            if peekCommand("coordinate") {
+                return try parseNode(coordinate: true)
+            }
             if peekCommand("draw") || peekCommand("path") {
                 return try .path(parseDrawPath(action: .draw))
             }
@@ -43,8 +52,125 @@ public enum PictureParse {
             throw PictureParseError.unexpected("unsupported picture command at \(i)")
         }
 
+        mutating func parseBeginEnvironment() throws -> PictureElement {
+            try consumeCommand("begin")
+            let env = try parseBraceGroup()
+            guard env == "scope" else {
+                throw PictureParseError.unexpected("only scope environment is supported, got \(env)")
+            }
+            let transforms = try parseOptionalBracketOptions()
+            var children: [PictureElement] = []
+            while i < chars.count {
+                skipSpace()
+                if peekCommand("end") {
+                    try consumeCommand("end")
+                    let endEnv = try parseBraceGroup()
+                    guard endEnv == "scope" else {
+                        throw PictureParseError.unexpected("expected \\end{scope}")
+                    }
+                    skipSpace()
+                    if i < chars.count, chars[i] == ";" { i += 1 }
+                    return .scope(ScopeSpec(transforms: transforms, children: children))
+                }
+                children.append(try parseElement())
+            }
+            throw PictureParseError.unexpected("unclosed scope")
+        }
+
+        mutating func parseNode(coordinate: Bool) throws -> PictureElement {
+            if coordinate { try consumeCommand("coordinate") }
+            else { try consumeCommand("node") }
+            _ = try parseOptionalBracketOptions()
+            var name: String?
+            if i < chars.count, chars[i] == "(" {
+                name = try parseParenName()
+            }
+            skipSpace()
+            guard peek("at") else {
+                throw PictureParseError.unexpected("expected 'at' in node")
+            }
+            i += 2
+            skipSpace()
+            let at = try parseCoordinate()
+            let text = coordinate ? "" : try parseBraceGroup()
+            skipSpace()
+            if i < chars.count, chars[i] == ";" { i += 1 }
+            return .node(id: name, at: at, text: text)
+        }
+
+        mutating func parseParenName() throws -> String {
+            guard chars[i] == "(" else { throw PictureParseError.unexpected("expected '('") }
+            i += 1
+            let start = i
+            while i < chars.count, chars[i] != ")" { i += 1 }
+            let name = String(chars[start..<i])
+            if i < chars.count, chars[i] == ")" { i += 1 }
+            skipSpace()
+            return name
+        }
+
+        mutating func parseBraceGroup() throws -> String {
+            skipSpace()
+            guard i < chars.count, chars[i] == "{" else {
+                throw PictureParseError.unexpected("expected '{' at \(i)")
+            }
+            i += 1
+            var depth = 1
+            let start = i
+            while i < chars.count, depth > 0 {
+                if chars[i] == "{" { depth += 1 }
+                if chars[i] == "}" { depth -= 1; if depth == 0 { break } }
+                i += 1
+            }
+            let inner = String(chars[start..<i])
+            if i < chars.count, chars[i] == "}" { i += 1 }
+            skipSpace()
+            return inner
+        }
+
+        mutating func parseOptionalBracketOptions() throws -> [PictureTransform] {
+            skipSpace()
+            guard i < chars.count, chars[i] == "[" else { return [] }
+            i += 1
+            var out: [PictureTransform] = []
+            while i < chars.count, chars[i] != "]" {
+                skipSpace()
+                let keyStart = i
+                while i < chars.count, chars[i].isLetter { i += 1 }
+                let key = String(chars[keyStart..<i])
+                guard i < chars.count, chars[i] == "=" else { break }
+                i += 1
+                let (value, unit) = try parseDimensionValue()
+                switch key {
+                case "xshift": out.append(.xShift(value, unit))
+                case "yshift": out.append(.yShift(value, unit))
+                case "rotate": out.append(.rotate(degrees: value))
+                case "scale": out.append(.scale(x: value, y: value))
+                case "xscale": out.append(.scale(x: value, y: 1))
+                case "yscale": out.append(.scale(x: 1, y: value))
+                default: break
+                }
+                skipSpace()
+                if i < chars.count, chars[i] == "," { i += 1 }
+            }
+            if i < chars.count, chars[i] == "]" { i += 1 }
+            skipSpace()
+            return out
+        }
+
+        mutating func parseDimensionValue() throws -> (Double, LengthUnit) {
+            skipSpace()
+            let n = try parseNumber()
+            skipSpace()
+            if peek("cm") { i += 2; return (n, .centimeter) }
+            if peek("mm") { i += 2; return (n, .millimeter) }
+            if peek("pt") { i += 2; return (n, .point) }
+            if peek("in") { i += 2; return (n, .inch) }
+            return (n, .centimeter)
+        }
+
         func peekCommand(_ name: String) -> Bool {
-            guard chars[i] == "\\" else { return false }
+            guard i < chars.count, chars[i] == "\\" else { return false }
             let start = i + 1
             let end = start + name.count
             guard end <= chars.count else { return false }
@@ -65,6 +191,7 @@ public enum PictureParse {
         mutating func parseDrawPath(action: PathAction) throws -> PathSpec {
             if action == .draw { try consumeCommand("draw") }
             else if action == .fill { try consumeCommand("fill") }
+            _ = try parseOptionalBracketOptions()
             var segments: [PathSegment] = []
             while i < chars.count {
                 skipSpace()
@@ -99,12 +226,12 @@ public enum PictureParse {
                 let coord = try parseCoordinate()
                 return .line(coord)
             }
-            if chars[i] == "h" {
+            if i < chars.count, chars[i] == "h" {
                 i += 1
                 let v = try parseNumber()
                 return .horizontal(v, unit: .centimeter)
             }
-            if chars[i] == "v" {
+            if i < chars.count, chars[i] == "v" {
                 i += 1
                 let v = try parseNumber()
                 return .vertical(v, unit: .centimeter)
@@ -136,7 +263,7 @@ public enum PictureParse {
 
         mutating func parseCoordinate() throws -> Coordinate {
             skipSpace()
-            guard chars[i] == "(" else {
+            guard i < chars.count, chars[i] == "(" else {
                 throw PictureParseError.unexpected("expected '(' at \(i)")
             }
             i += 1

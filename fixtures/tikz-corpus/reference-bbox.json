@@ -39,6 +39,36 @@
         "max_y": 1.0583333333333333
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/path-hv-rect.pdf"
+    },
+    {
+      "id": "xfm-scope-shift",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 0.035277777777777776
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/xfm-scope-shift.pdf"
+    },
+    {
+      "id": "xfm-rotate-shape",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 0.035277777777777776,
+        "max_y": 2.046111111111111
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/xfm-rotate-shape.pdf"
+    },
+    {
+      "id": "node-basic-at",
+      "bbox_cm": {
+        "min_x": 0.1411111111111111,
+        "min_y": 0.10583333333333333,
+        "max_x": 0.3880555555555556,
+        "max_y": 0.3880555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/node-basic-at.pdf"
     }
   ],
   "tolerance_pt": 1.0

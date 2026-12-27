@@ -146,7 +146,7 @@ Syntax that looks like TeX (backslashes, braces) is allowed as **authoring sugar
 | Picture AST + Drawing IR | **Started** (`Sources/BunchouCore/Picture/`); parse/lowers Cartesian `\draw` segment chains; flat `DrawingCommand` stream |
 | Coverage tracking | `docs/tikz-coverage-matrix.{md,json}`; corpus `fixtures/tikz-corpus/`; verify `tools/run_tikz_verify.sh` |
 | Figure `picture:` field | `FigureBlock.pictureSource` parsed; basic `\draw` polylines paint via `PicturePaint` → `paintMath` |
-| Full TikZ scope above | In progress; only TZ-C01 / TZ-P01 / TZ-P08 subset on `coord-cartesian-line` |
+| Full TikZ scope above | In progress; coords/paths (4 cases), scope transforms (2), basic `\\node` (1); see coverage matrix |
 
 New figure work should extend Picture AST and Drawing IR, not add special-case grid types beside the commutative frontend’s lowering path.
 

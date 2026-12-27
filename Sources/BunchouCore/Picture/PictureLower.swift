@@ -19,7 +19,11 @@ public enum PictureLower {
         for element in elements {
             switch element {
             case .scope(let scope):
+                let local = PictureTransformBuilder.affine(for: scope.transforms)
+                let saved = transform
+                transform = transform.concat(local)
                 lowerElements(scope.children, into: &commands, bbox: &bbox, transform: &transform, foreachEnv: foreachEnv)
+                transform = saved
             case .path(let path):
                 lowerPath(path, into: &commands, bbox: &bbox, transform: transform)
             case .foreach(let loop):
@@ -28,7 +32,13 @@ public enum PictureLower {
                     env[loop.variable] = value
                     lowerElements(loop.body, into: &commands, bbox: &bbox, transform: &transform, foreachEnv: env)
                 }
-            case .node, .matrix:
+            case .node(let id, let at, let text):
+                _ = id
+                let center = transform.apply(resolve(at))
+                let metrics = PictureNodeMetrics.box(for: text)
+                PictureNodeMetrics.includeNodeBBox(at: center, text: text, into: &bbox)
+                commands.append(.textNode(at: center, text: text, widthCm: metrics.width, heightCm: metrics.height))
+            case .matrix:
                 break
             }
         }

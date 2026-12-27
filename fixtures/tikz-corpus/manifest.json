@@ -42,6 +42,36 @@
         "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 1 }
       },
       "picture_source": "\\draw (0,0) -| (2,1) -- cycle;"
+    },
+    {
+      "id": "xfm-scope-shift",
+      "matrix_ids": ["TZ-T01", "TZ-T03"],
+      "tex": "xfm-scope-shift.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 0 }
+      },
+      "picture_source": "\\draw (0,0) -- (1,0);\n\\begin{scope}[xshift=1cm]\n\\draw (0,0) -- (1,0);\n\\end{scope}"
+    },
+    {
+      "id": "xfm-rotate-shape",
+      "matrix_ids": ["TZ-T02"],
+      "tex": "xfm-rotate-shape.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 0, "max_y": 2 }
+      },
+      "picture_source": "\\begin{scope}[rotate=90]\n\\draw (0,0) -- (2,0);\n\\end{scope}"
+    },
+    {
+      "id": "node-basic-at",
+      "matrix_ids": ["TZ-N01"],
+      "tex": "node-basic-at.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0.81, "min_y": 0.775, "max_x": 1.19, "max_y": 1.225 }
+      },
+      "picture_source": "\\node at (1,1) {A};"
     }
   ]
 }

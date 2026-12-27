@@ -71,8 +71,20 @@ public struct PathSpec: Sendable, Equatable {
 }
 
 public struct ScopeSpec: Sendable {
+    public var transforms: [PictureTransform]
     public var children: [PictureElement]
-    public init(children: [PictureElement]) { self.children = children }
+    public init(transforms: [PictureTransform] = [], children: [PictureElement]) {
+        self.transforms = transforms
+        self.children = children
+    }
+}
+
+public enum PictureTransform: Sendable, Equatable {
+    case shift(x: Double, xUnit: LengthUnit, y: Double, yUnit: LengthUnit)
+    case xShift(Double, LengthUnit)
+    case yShift(Double, LengthUnit)
+    case rotate(degrees: Double)
+    case scale(x: Double, y: Double)
 }
 
 public struct ForeachSpec: Sendable {

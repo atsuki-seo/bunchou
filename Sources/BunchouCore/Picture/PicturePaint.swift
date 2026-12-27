@@ -29,6 +29,17 @@ public enum PicturePaint {
                         y: yPt(a.y)
                     ))
                 }
+            case .textNode(let at, let text, let widthCm, let heightCm):
+                guard !text.isEmpty else { continue }
+                let sizePt = heightCm * cmToPt * 0.85
+                let wPt = widthCm * cmToPt
+                let left = xPt(at.x) - wPt / 2
+                let baseline = yPt(at.y) - sizePt * 0.35
+                draws.append(MathDraw(
+                    kind: .glyph(text: text, role: .latinRoman, size: sizePt),
+                    x: left,
+                    y: baseline
+                ))
             case .pushTransform, .popTransform, .pushClip, .popClip, .fillPath:
                 break
             }
