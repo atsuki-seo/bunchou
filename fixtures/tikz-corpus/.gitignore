@@ -1,4 +1,4 @@
+# LaTeX / comparison PDFs next to sources (see tools/tikz_dual_render.py for reference-pdf/).
 *.aux
 *.log
 *.pdf
-!reference-pdf/

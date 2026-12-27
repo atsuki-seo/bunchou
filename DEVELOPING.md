@@ -6,6 +6,10 @@ This note is for people changing the engine. End-user setup and a single typeset
 
 The README uses [docs/bunchou-icon.png](docs/bunchou-icon.png). The same artwork is copied to [docs/bunchou-icon-social.png](docs/bunchou-icon-social.png) for the repository **social preview** (Open Graph image when the repo URL is shared). Open the repo on GitHub, go to **Settings** → **General**, scroll to **Social preview**, choose **Edit**, upload `docs/bunchou-icon-social.png` from your checkout, and save. Re-upload after every icon change. The **About** gear on the repository home page only sets description, links, and topics, not this image.
 
+## Working tree and `.gitignore`
+
+Typesetting output goes under `output/`. Spikes and local venvs go under `.scratch/` and are not committed. Python caches under `tools/` are ignored. PDFs are ignored by default; committed exceptions are `examples/**/*.pdf` and anything under `docs/`. TikZ corpus PDFs (including `fixtures/tikz-corpus/reference-pdf/` from `tools/tikz_dual_render.py`) stay local like `output/`. Math corpus still versions some LaTeX `.aux` / `.log` files next to sources.
+
 ## Layout and PDF
 
 Layout decisions live in **BunchouCore**. PDF writing lives in **BunchouPDF**. The layout stage does not depend on PDF output.

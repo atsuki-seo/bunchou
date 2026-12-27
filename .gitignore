@@ -1,10 +1,41 @@
+# Swift Package Manager
 .build/
 .swiftpm/
+
+# Bunchou CLI output (see DEVELOPING.md)
 output/
+
+# PDFs are build artifacts unless explicitly allowlisted below.
 *.pdf
+!docs/
 !docs/**
+!examples/
 !examples/**/*.pdf
-.DS_Store
+
+# User-supplied Noto files (see README)
 fonts/*.otf
 !fonts/LICENSE-OFL.txt
+
+# Local measurement dumps (regenerated probes)
 .audit/
+
+# Throwaway spikes, venvs, and table/math/tikz experiments (see docs/*-prototypes.md)
+.scratch/
+
+# Python under tools/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Optional local venv at repo root (prefer .scratch/ for experiments)
+/.venv/
+/venv/
+
+# LaTeX ephemera (fixture trees may define their own rules)
+texput.log
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# OS
+.DS_Store
