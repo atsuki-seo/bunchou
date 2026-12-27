@@ -37,10 +37,17 @@ public struct MathBox: Sendable {
     public var fills: [MathFillPoly]
 }
 
+struct DelimVariant {
+    var advance: Double
+    var uni: UInt32?
+}
+
 struct MathConstants {
     var upem: Double = 1000
     var values: [String: Double] = [:]
     var italic: [UInt32: Double] = [:]
+    var vertVariants: [UInt32: [DelimVariant]] = [:]
+    var minConnectorOverlap: Double = 0
 
     func c(_ name: String, size: Double) -> Double {
         (values[name] ?? 0) * size / upem
@@ -49,6 +56,26 @@ struct MathConstants {
     func italicCorrection(_ text: String, size: Double) -> Double {
         guard let s = text.unicodeScalars.first else { return 0 }
         return (italic[s.value] ?? 0) * size / upem
+    }
+
+    func variantGlyph(for text: String, targetHeight: Double, size: Double) -> (text: String, drawSize: Double) {
+        guard let scalar = text.unicodeScalars.first,
+              let records = vertVariants[scalar.value], !records.isEmpty
+        else {
+            return (text, max(size, targetHeight))
+        }
+        let target = targetHeight * upem / size
+        var pick = records[0]
+        for rec in records where rec.advance >= target {
+            pick = rec
+            break
+        }
+        if pick.advance < target { pick = records[records.count - 1] }
+        if let uni = pick.uni, let ch = UnicodeScalar(uni) {
+            let drawSize = pick.advance * size / upem
+            return (String(ch), drawSize)
+        }
+        return (text, max(size, targetHeight))
     }
 }
 
@@ -82,6 +109,24 @@ enum MathTableLoader {
                         else if let n = v as? Int { constants.italic[uni] = Double(n) }
                     }
                 }
+            }
+            if let vars = obj["vertVariants"] as? [String: Any] {
+                for (k, arr) in vars {
+                    guard let uni = UInt32(k), let rows = arr as? [[String: Any]] else { continue }
+                    constants.vertVariants[uni] = rows.compactMap { row in
+                        let adv: Double
+                        if let n = row["advance"] as? Int { adv = Double(n) }
+                        else if let n = row["advance"] as? Double { adv = n }
+                        else { return nil }
+                        let u = row["uni"] as? Int
+                        return DelimVariant(advance: Double(adv), uni: u.map(UInt32.init))
+                    }
+                }
+            }
+            if let overlap = obj["minConnectorOverlap"] as? Int {
+                constants.minConnectorOverlap = Double(overlap)
+            } else if let overlap = obj["minConnectorOverlap"] as? Double {
+                constants.minConnectorOverlap = overlap
             }
             return constants
         } catch {
@@ -150,8 +195,8 @@ enum MathLayout {
             return layout(inner, style: style, size: size, fonts: fonts, constants: constants)
         case .frac(let num, let den, let forced):
             return layoutFrac(num: num, den: den, style: forced ?? style, size: size, fonts: fonts, constants: constants)
-        case .radical(let inner):
-            return layoutRadical(inner, style: style, size: size, fonts: fonts, constants: constants)
+        case .radical(let inner, let index):
+            return layoutRadical(inner, index: index, style: style, size: size, fonts: fonts, constants: constants)
         case .leftRight(let left, let body, let right):
             return layoutFenced(left: left, body: layout(body, style: style, size: size, fonts: fonts, constants: constants), right: right, size: size, fonts: fonts, constants: constants)
         case .matrix(let rows, let left, let right):
@@ -166,7 +211,41 @@ enum MathLayout {
             return layoutDiagram(spec, size: size, fonts: fonts, constants: constants)
         case .style(let s, let inner):
             return layout(inner, style: s, size: size, fonts: fonts, constants: constants)
+        case .accent(let kind, let base):
+            return layoutAccent(kind: kind, base: base, style: style, size: size, fonts: fonts, constants: constants)
         }
+    }
+
+    static func layoutAccent(kind: String, base: [Noad], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
+        let body = layout(base, style: style, size: size, fonts: fonts, constants: constants)
+        let drawSize = size * style.sizeFactor * 0.55
+        let accentText: String = switch kind {
+        case "hat", "widehat": "^"
+        case "bar", "overline": "‾"
+        case "vec", "overrightarrow": "→"
+        case "tilde", "widetilde": "~"
+        case "check": "ˇ"
+        case "breve": "˘"
+        case "acute": "´"
+        case "grave": "`"
+        default: "^"
+        }
+        let accentAtom = Atom(cls: .ord, text: accentText, upright: true, sub: nil, sup: nil, limits: false)
+        var accent = glyphBox(accentAtom, size: drawSize, fonts: fonts, constants: constants)
+        if accent.width < body.width * 0.85 {
+            let scale = (body.width * 0.9) / max(accent.width, 0.1)
+            accent = glyphBox(accentAtom, size: drawSize * scale, fonts: fonts, constants: constants)
+        }
+        var gap = constants.c("AccentBaseHeight", size: size * style.sizeFactor)
+        if gap <= 0 { gap = size * 0.1 }
+        gap = min(gap, size * 0.35)
+        let shift = body.height + gap
+        var draws = body.draws
+        let ax = (max(body.width, accent.width) - accent.width) / 2
+        draws.append(contentsOf: accent.draws.map { MathDraw(kind: $0.kind, x: $0.x + ax, y: $0.y + shift) })
+        let width = max(body.width, accent.width)
+        let height = shift + accent.height
+        return MathBox(width: width, height: height, depth: body.depth, italic: 0, draws: draws, fills: [])
     }
 
     static func layoutAtom(_ atom: Atom, style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -219,7 +298,8 @@ enum MathLayout {
         var depth = nucleus.depth
         if let sup {
             let sb = layout(sup, style: scriptStyle, size: scriptSize, fonts: fonts, constants: constants)
-            let shift = constants.c(style == .text || style == .display ? "SuperscriptShiftUp" : "SuperscriptShiftUpCramped", size: size * style.sizeFactor)
+            let upright = !style.isCramped && (style.level == .text || style.level == .display)
+            let shift = constants.c(upright ? "SuperscriptShiftUp" : "SuperscriptShiftUpCramped", size: size * style.sizeFactor)
             let x = nucleus.width + nucleus.italic
             draws.append(contentsOf: sb.draws.map { MathDraw(kind: $0.kind, x: $0.x + x, y: $0.y + shift) })
             width = max(width, x + sb.width)
@@ -279,8 +359,8 @@ enum MathLayout {
     }
 
     static func layoutFrac(num: [Noad], den: [Noad], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
-        let nStyle: MathStyle = style.isDisplay ? .text : .script
-        let dStyle: MathStyle = style.isDisplay ? .text : .script
+        let nStyle = MathStyle.fractionNumerator(from: style)
+        let dStyle = MathStyle.fractionDenominator(from: style)
         let nb = layout(num, style: nStyle, size: size, fonts: fonts, constants: constants)
         let db = layout(den, style: dStyle, size: size, fonts: fonts, constants: constants)
         let axis = constants.c("AxisHeight", size: size)
@@ -299,19 +379,25 @@ enum MathLayout {
         return MathBox(width: width, height: height, depth: depth, italic: 0, draws: draws, fills: [])
     }
 
-    static func layoutRadical(_ inner: [Noad], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
-        let cramped: MathStyle = style.script == .script && !style.isDisplay ? .script : style
-        let body = layout(inner, style: cramped, size: size, fonts: fonts, constants: constants)
+    static func layoutRadical(_ inner: [Noad], index: [Noad]?, style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
+        let body = layout(inner, style: style.crampedStyle, size: size, fonts: fonts, constants: constants)
         let gap = constants.c(style.isDisplay ? "RadicalDisplayStyleVerticalGap" : "RadicalVerticalGap", size: size)
         let rule = constants.c("RadicalRuleThickness", size: size)
         let extra = constants.c("RadicalExtraAscender", size: size)
-        let surdSize = body.height + body.depth + gap + rule
-        let surdFont = max(size, surdSize)
-        let sb = glyphBox(Atom(cls: .ord, text: "√", upright: false, sub: nil, sup: nil, limits: false), size: surdFont, fonts: fonts, constants: constants)
-        let bodyX = sb.width
+        let targetH = body.height + body.depth
+        let surdPick = constants.variantGlyph(for: "√", targetHeight: targetH, size: size)
+        let sb = glyphBox(Atom(cls: .ord, text: surdPick.text, upright: false, sub: nil, sup: nil, limits: false), size: surdPick.drawSize, fonts: fonts, constants: constants)
+        var bodyX = sb.width
         var draws = sb.draws
-        let bodyY = 0.0
-        draws.append(contentsOf: body.draws.map { MathDraw(kind: $0.kind, x: $0.x + bodyX, y: $0.y + bodyY) })
+        var indexX = 0.0
+        if let index, !index.isEmpty {
+            let ib = layout(index, style: .scriptScript, size: size, fonts: fonts, constants: constants)
+            indexX = ib.width + size * 0.05
+            bodyX += indexX
+            let shift = constants.c("SuperscriptShiftUpCramped", size: size * MathStyle.scriptScript.sizeFactor)
+            draws.append(contentsOf: ib.draws.map { MathDraw(kind: $0.kind, x: $0.x, y: $0.y + shift) })
+        }
+        draws.append(contentsOf: body.draws.map { MathDraw(kind: $0.kind, x: $0.x + bodyX, y: $0.y) })
         let ruleY = body.height + gap
         draws.append(MathDraw(kind: .rule(width: body.width + size * 0.1, thickness: rule), x: bodyX, y: ruleY))
         let height = max(sb.height, ruleY + rule + extra)
@@ -319,25 +405,37 @@ enum MathLayout {
         return MathBox(width: bodyX + body.width + size * 0.1, height: height, depth: depth, italic: 0, draws: draws, fills: [])
     }
 
+    static func layoutDelim(_ text: String, body: MathBox, size: Double, fonts: FontSetMeasurer, constants: MathConstants, cls: MathClass) -> (box: MathBox, width: Double) {
+        let target = body.height + body.depth
+        let pick = constants.variantGlyph(for: text, targetHeight: target, size: size)
+        let box = glyphBox(Atom(cls: cls, text: pick.text, upright: true, sub: nil, sup: nil, limits: false), size: pick.drawSize, fonts: fonts, constants: constants)
+        return (box, box.width)
+    }
+
     static func layoutFenced(left: String, body: MathBox, right: String, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
-        let delimSize = max(size, body.height + body.depth)
         var draws: [MathDraw] = []
         var x = 0.0
+        var height = body.height
+        var depth = body.depth
         if !left.isEmpty {
-            let lb = glyphBox(Atom(cls: .open, text: left, upright: true, sub: nil, sup: nil, limits: false), size: delimSize, fonts: fonts, constants: constants)
+            let (lb, w) = layoutDelim(left, body: body, size: size, fonts: fonts, constants: constants, cls: .open)
             let y = (body.height - body.depth) / 2 - (lb.height - lb.depth) / 2
             draws.append(contentsOf: lb.draws.map { MathDraw(kind: $0.kind, x: $0.x, y: $0.y + y) })
-            x += lb.width
+            x += w
+            height = max(height, lb.height)
+            depth = max(depth, lb.depth)
         }
         draws.append(contentsOf: body.draws.map { MathDraw(kind: $0.kind, x: $0.x + x, y: $0.y) })
         x += body.width
         if !right.isEmpty {
-            let rb = glyphBox(Atom(cls: .close, text: right, upright: true, sub: nil, sup: nil, limits: false), size: delimSize, fonts: fonts, constants: constants)
+            let (rb, w) = layoutDelim(right, body: body, size: size, fonts: fonts, constants: constants, cls: .close)
             let y = (body.height - body.depth) / 2 - (rb.height - rb.depth) / 2
             draws.append(contentsOf: rb.draws.map { MathDraw(kind: $0.kind, x: $0.x + x, y: $0.y + y) })
-            x += rb.width
+            x += w
+            height = max(height, rb.height)
+            depth = max(depth, rb.depth)
         }
-        return MathBox(width: x, height: max(body.height, delimSize * 0.7), depth: max(body.depth, delimSize * 0.3), italic: 0, draws: draws, fills: [])
+        return MathBox(width: x, height: height, depth: depth, italic: 0, draws: draws, fills: [])
     }
 
     static func layoutMatrix(_ rows: [[[Noad]]], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -409,7 +507,41 @@ enum MathLayout {
     }
 
     static func layoutAlign(_ rows: [[[Noad]]], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
-        layoutMatrix(rows, style: style, size: size, fonts: fonts, constants: constants)
+        let cellStyle: MathStyle = style.isDisplay ? .text : style
+        let laid = rows.map { row in row.map { layout($0, style: cellStyle, size: size, fonts: fonts, constants: constants) } }
+        let colCount = laid.map(\.count).max() ?? 0
+        var colW = Array(repeating: 0.0, count: colCount)
+        var rowH = Array(repeating: 0.0, count: laid.count)
+        var rowD = Array(repeating: 0.0, count: laid.count)
+        for (r, row) in laid.enumerated() {
+            for (c, cell) in row.enumerated() {
+                colW[c] = max(colW[c], cell.width)
+                rowH[r] = max(rowH[r], cell.height)
+                rowD[r] = max(rowD[r], cell.depth)
+            }
+        }
+        let gapX = size * 0.55
+        var draws: [MathDraw] = []
+        let totalH = zip(rowH, rowD).map(+).reduce(0, +) + size * 0.35 * Double(max(laid.count - 1, 0))
+        var y = totalH / 2 - (rowH.first ?? 0)
+        for (r, row) in laid.enumerated() {
+            var x = 0.0
+            for (c, cell) in row.enumerated() {
+                let cellX: Double
+                if c % 2 == 0 {
+                    cellX = x + colW[c] - cell.width
+                } else {
+                    cellX = x
+                }
+                draws.append(contentsOf: cell.draws.map { MathDraw(kind: $0.kind, x: $0.x + cellX, y: $0.y + y) })
+                x += colW[c] + gapX
+            }
+            if r + 1 < laid.count {
+                y -= rowD[r] + size * 0.35 + rowH[r + 1]
+            }
+        }
+        let width = colW.reduce(0, +) + gapX * Double(max(colCount - 1, 0))
+        return MathBox(width: width, height: totalH / 2 + size * 0.2, depth: totalH / 2, italic: 0, draws: draws, fills: [])
     }
 
     static func layoutDiagram(_ spec: DiagramSpec, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -488,23 +620,42 @@ enum MathLayout {
         return MathBox(width: x, height: max(height, size * 0.4), depth: depth, italic: italic, draws: draws, fills: [])
     }
 
+    /// TeXbook Appendix G thin/med/thick = 3/4/5 mu at text size.
+    private static let glueMu: [[UInt8]] = [
+        //        ord op  bin rel open close punct inner
+        /*ord*/   [0, 3, 0, 5, 0, 0, 0, 3],
+        /*op*/    [3, 3, 0, 5, 0, 0, 0, 3],
+        /*bin*/   [4, 4, 0, 0, 4, 0, 0, 4],
+        /*rel*/   [5, 5, 0, 0, 0, 0, 0, 5],
+        /*open*/  [0, 0, 0, 0, 0, 0, 0, 0],
+        /*close*/ [0, 3, 4, 5, 0, 0, 0, 3],
+        /*punct*/ [3, 3, 0, 3, 3, 3, 1, 3],
+        /*inner*/ [3, 3, 4, 5, 3, 0, 3, 3],
+    ]
+
     static func mathGlue(_ a: MathClass, _ b: MathClass, size: Double) -> Double {
-        if a == .punct { return size * 0.15 }
-        if (a == .bin && (b == .ord || b == .open || b == .inner)) || ((a == .ord || a == .close || a == .inner) && b == .bin) {
-            return size * 0.22
+        let mu = glueMu[classIndex(a)][classIndex(b)]
+        return Double(mu) * size / 18.0
+    }
+
+    private static func classIndex(_ c: MathClass) -> Int {
+        switch c {
+        case .ord: return 0
+        case .op: return 1
+        case .bin: return 2
+        case .rel: return 3
+        case .open: return 4
+        case .close: return 5
+        case .punct: return 6
+        case .inner: return 7
         }
-        if (a == .rel && (b == .ord || b == .open || b == .inner)) || ((a == .ord || a == .close || a == .inner) && b == .rel) {
-            return size * 0.28
-        }
-        if a == .op && b == .ord { return size * 0.17 }
-        return 0
     }
 
     static func classOf(_ noad: Noad) -> MathClass {
         switch noad {
         case .atom(let a): return a.cls
         case .leftRight: return .inner
-        case .frac, .radical, .matrix, .cases: return .inner
+        case .frac, .radical, .matrix, .cases, .accent: return .inner
         default: return .ord
         }
     }

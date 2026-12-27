@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "normative_matrix": "docs/math-coverage-matrix.json",
+  "baseline_milestone": {
+    "id": "milestone-math-docs",
+    "title": "Math scope docs + corpus manifest (this change)",
+    "matrix_ids": [
+      "MX-F01",
+      "MX-D01",
+      "MX-E03",
+      "MX-DG02"
+    ],
+    "note": "Matrix rows already 実装済み or 部分実装; corpus records baseline boxes."
+  },
+  "verify_script_default": "./tools/verify_math_execution_plan.sh",
+  "corpus_manifest": "fixtures/math-corpus/manifest.json",
+  "product_goal": {
+    "decision": "B",
+    "statement": "house-style + paper-sample math closure (TikZ goal-B analogue).",
+    "target_skip_count": 3
+  },
+  "permanent_skip_ids": ["MX-SK01", "MX-SK02"],
+  "goal_b_extra_skip_ids": ["MX-N02"],
+  "goal_b_closure_ids": ["MX-N01", "MX-N02", "MX-N03", "MX-S04", "MX-S05"],
+  "dod_gates": [
+    "Noad parse without TeX macro interpreter",
+    "MathLayout → MathBox with MATH constants",
+    "fixtures/math-corpus/ case at test_id when present",
+    "math-coverage-matrix.json status 実装済み, skip_reason null",
+    "docs/math-scope.md addendum if semantics narrow"
+  ],
+  "critical_path": [
+    "MX-S01",
+    "MX-S02",
+    "MX-S07",
+    "MX-S08",
+    "MX-R02"
+  ],
+  "phases": [
+    {
+      "id": "phase-1-spacing-style",
+      "title": "Cramped style pass + Appendix G mathGlue",
+      "matrix_ids": [
+        "MX-S01",
+        "MX-S02",
+        "MX-S03"
+      ],
+      "test_ids": [
+        null,
+        "math-frac-inline",
+        null
+      ],
+      "depends_on_phases": [
+        "milestone-math-docs"
+      ],
+      "execution_serial_order": 1,
+      "dod": "Cramped distinct from script; glue table from MATH/TeX goup; displaystyle body attaches; corpus frac-inline within tolerance."
+    },
+    {
+      "id": "phase-2-align",
+      "title": "Align column layout at &",
+      "matrix_ids": [
+        "MX-S07",
+        "MX-E03"
+      ],
+      "test_ids": [
+        "math-align-one-row",
+        "math-align-one-row"
+      ],
+      "depends_on_phases": [
+        "phase-1-spacing-style"
+      ],
+      "execution_serial_order": 2,
+      "dod": "math-align-one-row MathBox width within tolerance of manifest goal; & columns aligned."
+    },
+    {
+      "id": "phase-3-delimiters-radicals",
+      "title": "Extensible delimiters + sqrt index",
+      "matrix_ids": [
+        "MX-S08",
+        "MX-R02",
+        "MX-D01"
+      ],
+      "test_ids": [
+        "math-delimiter-frac",
+        null,
+        "math-delimiter-frac"
+      ],
+      "depends_on_phases": [
+        "phase-2-align"
+      ],
+      "execution_serial_order": 3,
+      "dod": "Delimiter growth uses MATH variants; optional sqrt index lays out; corpus delimiter case green."
+    }
+  ],
+  "explicitly_out_of_plan": [
+    "MX-SK01",
+    "MX-SK02",
+    "MX-N02",
+    "MX-DG02"
+  ],
+  "note": "Diagram paint parity remains Picture/TikZ phases; MX-DG02 listed out_of_plan for math-only serial runs."
+}

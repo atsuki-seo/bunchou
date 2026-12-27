@@ -8,13 +8,14 @@ indirect enum Noad: Sendable {
     case atom(Atom)
     case list([Noad])
     case frac(num: [Noad], den: [Noad], style: MathStyle?)
-    case radical([Noad])
+    case radical([Noad], index: [Noad]?)
     case leftRight(left: String, body: [Noad], right: String)
     case matrix(rows: [[[Noad]]], left: String, right: String)
     case cases([[[Noad]]])
     case align([[ [Noad] ]])
     case diagram(DiagramSpec)
     case style(MathStyle, [Noad])
+    case accent(kind: String, base: [Noad])
 }
 
 struct Atom: Sendable {
@@ -26,22 +27,56 @@ struct Atom: Sendable {
     var limits: Bool
 }
 
-enum MathStyle: Sendable {
-    case display, text, script, scriptScript
-    var cramped: MathStyle { self }
+struct MathStyle: Sendable, Equatable {
+    enum Level: UInt8, Sendable { case display, text, script, scriptScript }
+
+    var level: Level
+    var isCramped: Bool
+
+    static let display = MathStyle(level: .display, isCramped: false)
+    static let text = MathStyle(level: .text, isCramped: false)
+    static let script = MathStyle(level: .script, isCramped: false)
+    static let scriptScript = MathStyle(level: .scriptScript, isCramped: false)
+
+    var crampedStyle: MathStyle {
+        switch level {
+        case .display: return MathStyle(level: .text, isCramped: true)
+        case .text: return MathStyle(level: .text, isCramped: true)
+        case .script: return MathStyle(level: .script, isCramped: true)
+        case .scriptScript: return MathStyle(level: .scriptScript, isCramped: true)
+        }
+    }
+
     var sizeFactor: Double {
-        switch self {
+        switch level {
         case .display, .text: return 1
         case .script: return 0.7
         case .scriptScript: return 0.5
         }
     }
-    var isDisplay: Bool { self == .display }
+
+    var isDisplay: Bool { level == .display }
+
     var script: MathStyle {
-        switch self {
-        case .display, .text: return .script
-        case .script, .scriptScript: return .scriptScript
+        let next: Level = switch level {
+        case .display, .text: .script
+        case .script: .scriptScript
+        case .scriptScript: .scriptScript
         }
+        return MathStyle(level: next, isCramped: isCramped)
+    }
+
+    static func fractionNumerator(from parent: MathStyle) -> MathStyle {
+        switch parent.level {
+        case .display: return .text
+        case .text: return .script
+        case .script: return .scriptScript
+        case .scriptScript: return .scriptScript
+        }
+    }
+
+    static func fractionDenominator(from parent: MathStyle) -> MathStyle {
+        fractionNumerator(from: parent).crampedStyle
     }
 }
 
@@ -169,12 +204,14 @@ enum MathParse {
                 let style: MathStyle? = name == "dfrac" ? .display : (name == "tfrac" ? .text : nil)
                 return .frac(num: num, den: den, style: style)
             case "sqrt":
+                var index: [Noad]?
                 skipSpace()
                 if i < chars.count, chars[i] == "[" {
-                    while i < chars.count, chars[i] != "]" { i += 1 }
-                    if i < chars.count { i += 1 }
+                    i += 1
+                    index = try parseList(stop: "]")
+                    if i < chars.count, chars[i] == "]" { i += 1 }
                 }
-                return .radical(try parseGroup())
+                return .radical(try parseGroup(), index: index)
             case "left":
                 let left = try parseDelim()
                 let body = try parseUntilRight()
@@ -191,12 +228,14 @@ enum MathParse {
             case "begin":
                 return try parseEnv()
             case "end":
-                _ = try parseRawGroup()
-                return .list([])
+                let ended = try parseRawGroup()
+                throw ParseError.message("unexpected \\end{\(ended)}")
             case "displaystyle":
                 return .style(.display, [])
             case "textstyle":
                 return .style(.text, [])
+            case "hat", "widehat", "check", "breve", "acute", "grave", "tilde", "widetilde", "bar", "overline", "vec", "overrightarrow":
+                return .accent(kind: name, base: try parseGroup())
             case "quad":
                 return .atom(Atom(cls: .ord, text: "\u{2003}", upright: true, sub: nil, sup: nil, limits: false))
             case "qquad":
@@ -231,28 +270,35 @@ enum MathParse {
                     default: return ("", "")
                     }
                 }()
-                let rows = try parseMatrix()
+                let rows = try parseMatrix(endEnv: env)
                 return .matrix(rows: rows, left: left, right: right)
             case "cases":
-                let rows = try parseMatrix()
+                let rows = try parseMatrix(endEnv: env)
                 return .cases(rows)
-            case "align", "aligned", "gather", "equation", "split":
-                let rows = try parseAlign()
+            case "align", "aligned", "gather", "equation", "split", "multline":
+                let rows = try parseAlign(endEnv: env)
                 return .align(rows)
+            case "array", "subarray":
+                skipSpace()
+                if i < chars.count, chars[i] == "{" {
+                    _ = try parseRawGroup()
+                }
+                let rows = try parseMatrix(endEnv: env)
+                return .matrix(rows: rows, left: "", right: "")
             case "diagram", "tikzcd":
-                return .diagram(try parseDiagram())
+                return .diagram(try parseDiagram(endEnv: env))
             default:
                 let body = try parseUntilEnd(env)
                 return .list(body)
             }
         }
 
-        mutating func parseMatrix() throws -> [[[Noad]]] {
+        mutating func parseMatrix(endEnv: String) throws -> [[[Noad]]] {
             var rows: [[[Noad]]] = []
             var row: [[Noad]] = []
             while i < chars.count {
                 skipSpace()
-                if startsEnd() { try consumeEnd(); break }
+                if startsEnd() { try consumeEnd(expected: endEnv); break }
                 let cell = try parseList(stop: nil)
                 row.append(cell)
                 skipSpace()
@@ -263,18 +309,18 @@ enum MathParse {
                     row = []
                     continue
                 }
-                if startsEnd() { try consumeEnd(); rows.append(row); return rows }
+                if startsEnd() { try consumeEnd(expected: endEnv); rows.append(row); return rows }
                 if i >= chars.count { break }
             }
             if !row.isEmpty { rows.append(row) }
             return rows
         }
 
-        mutating func parseAlign() throws -> [[[Noad]]] {
+        mutating func parseAlign(endEnv: String) throws -> [[[Noad]]] {
             var rows: [[[Noad]]] = []
             while i < chars.count {
                 skipSpace()
-                if startsEnd() { try consumeEnd(); break }
+                if startsEnd() { try consumeEnd(expected: endEnv); break }
                 var cols: [[Noad]] = []
                 while true {
                     cols.append(try parseList(stop: nil))
@@ -285,17 +331,17 @@ enum MathParse {
                 rows.append(cols)
                 skipSpace()
                 if peekRowBreak() { i += 2; continue }
-                if startsEnd() { try consumeEnd(); break }
+                if startsEnd() { try consumeEnd(expected: endEnv); break }
             }
             return rows
         }
 
-        mutating func parseDiagram() throws -> DiagramSpec {
+        mutating func parseDiagram(endEnv: String) throws -> DiagramSpec {
             var rows: [[DiagramCell]] = []
             var row: [DiagramCell] = []
             while i < chars.count {
                 skipSpace()
-                if startsEnd() { try consumeEnd(); break }
+                if startsEnd() { try consumeEnd(expected: endEnv); break }
                 var body: [Noad] = []
                 var arrows: [DiagramArrow] = []
                 while i < chars.count {
@@ -332,7 +378,7 @@ enum MathParse {
             var paths: [DiagramPath] = []
             while i < chars.count {
                 skipSpace()
-                if startsEnd() { try consumeEnd(); break }
+                if startsEnd() { try consumeEnd(expected: endEnv); break }
                 if peekCommand("draw") || peekCommand("path") {
                     paths.append(try parseDrawPath())
                     continue
@@ -461,10 +507,10 @@ enum MathParse {
         mutating func parseUntilEnd(_ env: String) throws -> [Noad] {
             var out: [Noad] = []
             while i < chars.count {
-                if startsEnd() { try consumeEnd(); break }
+                skipSpace()
+                if startsEnd() { try consumeEnd(expected: env); break }
                 out.append(try parseAtomOrCommand())
             }
-            _ = env
             return out
         }
 
@@ -573,9 +619,12 @@ enum MathParse {
             peek("\\end")
         }
 
-        mutating func consumeEnd() throws {
+        mutating func consumeEnd(expected: String) throws {
             _ = readCommandName()
-            _ = try parseRawGroup()
+            let name = try parseRawGroup()
+            guard name == expected else {
+                throw ParseError.message("\\end{\(name)} does not match \\begin{\(expected)}")
+            }
         }
     }
 }

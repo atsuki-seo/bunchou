@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "math_size_pt": 10.0,
+  "box_tolerance_pt": 1.5,
+  "cases": [
+    {
+      "id": "math-frac-inline",
+      "matrix_ids": [
+        "MX-F01",
+        "MX-S02"
+      ],
+      "tex": "math-frac-inline.tex",
+      "enabled": true,
+      "math_style": "text",
+      "math_source": "\\frac{1}{t}",
+      "metrics": {
+        "box_pt": {
+          "width": 5.5,
+          "height": 8.84,
+          "depth": 3.8
+        }
+      }
+    },
+    {
+      "id": "math-delimiter-frac",
+      "matrix_ids": [
+        "MX-D01",
+        "MX-S08"
+      ],
+      "tex": "math-delimiter-frac.tex",
+      "enabled": true,
+      "math_style": "text",
+      "math_source": "\\left(\\frac{a}{b}\\right)",
+      "metrics": {
+        "box_pt": {
+          "width": 15.54,
+          "height": 8.85,
+          "depth": 3.8
+        }
+      }
+    },
+    {
+      "id": "math-align-one-row",
+      "matrix_ids": [
+        "MX-E03",
+        "MX-S07"
+      ],
+      "tex": "math-align-one-row.tex",
+      "enabled": true,
+      "math_style": "display",
+      "math_source": "\\begin{aligned}a &= b + c\\end{aligned}",
+      "metrics": {
+        "box_pt": {
+          "width": 39.97,
+          "height": 5.75,
+          "depth": 3.75
+        },
+        "note": "Width aligns with LaTeX reference-bbox span (~39pt); vertical metrics use display textstyle cell ascenders."
+      }
+    },
+    {
+      "id": "math-paper-gamma",
+      "matrix_ids": [
+        "MX-L01",
+        "MX-F01",
+        "MX-O02"
+      ],
+      "tex": "math-paper-gamma.tex",
+      "enabled": true,
+      "math_style": "display",
+      "math_source": "\\gamma=\\frac{1}{t}\\ln\\frac{A}{x(t)}",
+      "metrics": {
+        "box_pt": {
+          "width": 56.3,
+          "height": 13.77,
+          "depth": 7.36
+        },
+        "note": "Display equation from examples/paper-sample.txt [@eq:gamma] body."
+      }
+    },
+    {
+      "id": "math-accent-hat",
+      "matrix_ids": [
+        "MX-N01"
+      ],
+      "tex": "math-accent-hat.tex",
+      "enabled": true,
+      "math_style": "text",
+      "math_source": "\\hat{x}",
+      "metrics": {
+        "box_pt": {
+          "width": 5.72,
+          "height": 16.98,
+          "depth": 0.5
+        }
+      }
+    },
+    {
+      "id": "math-paper-pmatrix",
+      "matrix_ids": [
+        "MX-E01"
+      ],
+      "tex": "math-paper-pmatrix.tex",
+      "enabled": true,
+      "math_style": "text",
+      "math_source": "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}",
+      "metrics": {
+        "box_pt": {
+          "width": 32.44,
+          "height": 14.35,
+          "depth": 9.25
+        },
+        "note": "Matrix block from examples/paper-sample.txt display math."
+      }
+    }
+  ]
+}

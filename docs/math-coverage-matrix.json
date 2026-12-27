@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "normative": "OpenType MATH; TeXbook Appendix G; amsmath user guide (environments)",
+  "reference_impl": "LuaLaTeX + unicode-math + amsmath (observation lane)",
+  "status_values": [
+    "未実装",
+    "実装済み",
+    "部分実装",
+    "意図的スキップ",
+    "進行中"
+  ],
+  "dependency_order": [
+    "parse_core",
+    "layout_core",
+    "spacing_style",
+    "environments",
+    "delimiters",
+    "operators_symbols",
+    "diagrams",
+    "macros_skip"
+  ],
+  "items": [
+    {
+      "id": "MX-F01",
+      "group": "layout_core",
+      "feature": "Inline and display fraction stacks (frac, dfrac, tfrac)",
+      "normative_ref": "MATH Fraction* constants; house-style M1",
+      "depends": [],
+      "status": "実装済み",
+      "test_id": "math-frac-inline",
+      "skip_reason": null
+    },
+    {
+      "id": "MX-R01",
+      "group": "layout_core",
+      "feature": "Square root surd without index",
+      "normative_ref": "MATH Radical* constants",
+      "depends": ["MX-F01"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-R02",
+      "group": "parse_core",
+      "feature": "nth root index on sqrt (optional bracket argument)",
+      "normative_ref": "TeXbook",
+      "depends": ["MX-R01"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-D01",
+      "group": "delimiters",
+      "feature": "left/right fenced expressions",
+      "normative_ref": "MATH delimiter variants",
+      "depends": ["MX-F01"],
+      "status": "実装済み",
+      "test_id": "math-delimiter-frac",
+      "skip_reason": null
+    },
+    {
+      "id": "MX-S08",
+      "group": "delimiters",
+      "feature": "Extensible delimiter growth with nested height",
+      "normative_ref": "MATH size variants",
+      "depends": ["MX-D01"],
+      "status": "実装済み",
+      "test_id": "math-delimiter-frac",
+      "skip_reason": null
+    },
+    {
+      "id": "MX-E01",
+      "group": "environments",
+      "feature": "Matrix environments pmatrix bmatrix vmatrix matrix",
+      "normative_ref": "amsmath",
+      "depends": ["MX-F01", "MX-D01"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-E02",
+      "group": "environments",
+      "feature": "cases environment two-column alignment",
+      "normative_ref": "amsmath; house-style J16",
+      "depends": ["MX-E01"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-E03",
+      "group": "environments",
+      "feature": "align aligned gather equation split parsed",
+      "normative_ref": "amsmath",
+      "depends": ["MX-E01"],
+      "status": "実装済み",
+      "test_id": "math-align-one-row",
+      "skip_reason": null
+    },
+    {
+      "id": "MX-S07",
+      "group": "environments",
+      "feature": "Column alignment at & in align rows",
+      "normative_ref": "amsmath",
+      "depends": ["MX-E03", "MX-S02"],
+      "status": "実装済み",
+      "test_id": "math-align-one-row",
+      "skip_reason": null
+    },
+    {
+      "id": "MX-Sc01",
+      "group": "layout_core",
+      "feature": "Superscript and subscript attachment",
+      "normative_ref": "MATH Superscript* Subscript*",
+      "depends": [],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-Sc02",
+      "group": "layout_core",
+      "feature": "Display limits on large operators (sum int lim)",
+      "normative_ref": "MATH limits",
+      "depends": ["MX-Sc01"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-S01",
+      "group": "spacing_style",
+      "feature": "MathStyle cramped pass for scripts and radicals",
+      "normative_ref": "TeXbook Ch.17",
+      "depends": ["MX-Sc01"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-S02",
+      "group": "spacing_style",
+      "feature": "Inter-atom mathGlue (ORD/BIN/REL/OP spacing)",
+      "normative_ref": "TeXbook Appendix G",
+      "depends": ["MX-S01"],
+      "status": "実装済み",
+      "test_id": "math-frac-inline",
+      "skip_reason": null
+    },
+    {
+      "id": "MX-S03",
+      "group": "spacing_style",
+      "feature": "displaystyle textstyle switches with following body",
+      "normative_ref": "TeXbook",
+      "depends": ["MX-S01"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-P01",
+      "group": "parse_core",
+      "feature": "Thin space and quad commands (, ; ! quad qquad)",
+      "normative_ref": "TeXbook",
+      "depends": [],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-S04",
+      "group": "parse_core",
+      "feature": "Unknown begin environment fallback (parseUntilEnd)",
+      "normative_ref": null,
+      "depends": [],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-S05",
+      "group": "parse_core",
+      "feature": "end environment boundary handling",
+      "normative_ref": null,
+      "depends": ["MX-S04"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-O01",
+      "group": "operators_symbols",
+      "feature": "Upright operator names (sin cos log lim)",
+      "normative_ref": "house-style S3 P2",
+      "depends": [],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-O02",
+      "group": "operators_symbols",
+      "feature": "mathrm operatorname mathbf mathit for units and symbols",
+      "normative_ref": "house-style P1 P2",
+      "depends": ["MX-O01"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-O03",
+      "group": "operators_symbols",
+      "feature": "Greek and symbol command table",
+      "normative_ref": "Unicode math",
+      "depends": [],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-L01",
+      "group": "layout_core",
+      "feature": "Display math placement (center vs indent 1zw)",
+      "normative_ref": "house-style J8; document-class",
+      "depends": [],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-DG01",
+      "group": "diagrams",
+      "feature": "diagram environment parse (cells and arrows)",
+      "normative_ref": "tikz-cd subset",
+      "depends": ["MX-O03"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-DG02",
+      "group": "diagrams",
+      "feature": "DiagramSpec to Picture IR paint path",
+      "normative_ref": "docs/tikz-scope.md commutative frontend",
+      "depends": ["MX-DG01"],
+      "status": "実装済み",
+      "test_id": null,
+      "skip_reason": null
+    },
+    {
+      "id": "MX-N01",
+      "group": "layout_core",
+      "feature": "Accents hat bar vec tilde",
+      "normative_ref": "MATH accents",
+      "depends": ["MX-Sc01"],
+      "status": "実装済み",
+      "test_id": "math-accent-hat",
+      "skip_reason": null
+    },
+    {
+      "id": "MX-N02",
+      "group": "environments",
+      "feature": "Equation tags and amsmath numbering",
+      "normative_ref": "amsmath",
+      "depends": ["MX-E03"],
+      "status": "意図的スキップ",
+      "test_id": null,
+      "skip_reason": "Goal B: Bunchou labels display math with {#eq:id}; amsmath \\tag and counter sync stay out of paper-sample closure."
+    },
+    {
+      "id": "MX-N03",
+      "group": "environments",
+      "feature": "array multline subarray environments",
+      "normative_ref": "amsmath",
+      "depends": ["MX-E03"],
+      "status": "実装済み",
+      "test_id": "math-paper-pmatrix",
+      "skip_reason": null
+    },
+    {
+      "id": "MX-SK01",
+      "group": "macros_skip",
+      "feature": "DeclareMathOperator and user-defined preamble math macros",
+      "normative_ref": null,
+      "depends": [],
+      "status": "意図的スキップ",
+      "test_id": null,
+      "skip_reason": "Product decision pending: finite builtin table vs full skip"
+    },
+    {
+      "id": "MX-SK02",
+      "group": "macros_skip",
+      "feature": "siunitx and unit package math",
+      "normative_ref": null,
+      "depends": [],
+      "status": "意図的スキップ",
+      "test_id": null,
+      "skip_reason": "Outside journal house-style closure unless manuscript requires"
+    }
+  ]
+}
