@@ -7,6 +7,69 @@ public enum BandReference: String, Sendable {
     case pageBottom
     case pageLeft
     case pageRight
+    case trimTop
+    case trimBottom
+    case trimLeft
+    case trimRight
+}
+
+public struct PageBoxSet: Sendable, Equatable {
+    public var mediaWidthPt: Double
+    public var mediaHeightPt: Double
+    public var trimWidthPt: Double
+    public var trimHeightPt: Double
+    public var bleedMM: Double
+
+    public init(
+        mediaWidthPt: Double,
+        mediaHeightPt: Double,
+        trimWidthPt: Double,
+        trimHeightPt: Double,
+        bleedMM: Double = 3
+    ) {
+        self.mediaWidthPt = mediaWidthPt
+        self.mediaHeightPt = mediaHeightPt
+        self.trimWidthPt = trimWidthPt
+        self.trimHeightPt = trimHeightPt
+        self.bleedMM = bleedMM
+    }
+
+    public var bleedPt: Double { bleedMM * Typesetter.mm }
+
+    public var pdfContentOffsetPt: Double { bleedPt }
+
+    public func pdfMediaBox() -> [Double] {
+        let b = bleedPt
+        return [0, 0, trimWidthPt + 2 * b, trimHeightPt + 2 * b]
+    }
+
+    public func pdfTrimBox() -> [Double] {
+        let b = bleedPt
+        return [b, b, b + trimWidthPt, b + trimHeightPt]
+    }
+
+    public func pdfBleedBox() -> [Double] {
+        pdfMediaBox()
+    }
+}
+
+public enum PageBoxSetResolve {
+    public static func resolve(bundle: StyleBundle, trimMode: String) -> PageBoxSet {
+        let trimPaper = trimMode == "final" ? bundle.finalTrim : bundle.submissionTrim
+        let trim = PaperSize.points(for: trimPaper)
+        return PageBoxSet(
+            mediaWidthPt: bundle.pageWidthPt,
+            mediaHeightPt: bundle.pageHeightPt,
+            trimWidthPt: trim.width,
+            trimHeightPt: trim.height,
+            bleedMM: 3
+        )
+    }
+
+    /// Submission keeps media-scale page-box anchors; final uses trim edges for `page*` references.
+    public static func useTrimAnchorsForPageReferences(trimMode: String) -> Bool {
+        trimMode == "final"
+    }
 }
 
 public enum PageBandSlot: String, Sendable, CaseIterable {
@@ -40,6 +103,7 @@ public enum FolioScope: String, Sendable {
 public enum BandSource: Sendable, Equatable {
     case manuscript
     case folio(scope: FolioScope, start: Int, format: FolioFormat)
+    case runningMark
     case none
 }
 
@@ -177,6 +241,8 @@ public struct PageBandFlushContext: Sendable {
     public var bodyFolioOrdinal: Int
     public var sheetFolioOrdinal: Int
     public var binding: PageBinding
+    /// Section mark at page shipout (TeX `\leftmark`-style: updated on `#` but visible from the next page).
+    public var runningMark: String
 }
 
 private struct BandInsetFile: Decodable {
@@ -289,16 +355,23 @@ enum PageStyleDecode {
             switch s.lowercased() {
             case "static": return .manuscript
             case "folio": return .folio(scope: .body, start: 1, format: .arabic)
+            case "runningmark": return .runningMark
             case "none": return BandSource.none
             default: return nil
             }
         case .object(let o):
-            guard o.kind?.lowercased() == "folio" else { return nil }
-            let scope = FolioScope(rawValue: o.scope ?? "body") ?? .body
-            let start = o.start ?? 1
-            let format = FolioFormat(rawValue: o.format ?? "arabic") ?? .arabic
-            guard format == .arabic else { return nil }
-            return .folio(scope: scope, start: start, format: format)
+            switch o.kind?.lowercased() {
+            case "folio":
+                let scope = FolioScope(rawValue: o.scope ?? "body") ?? .body
+                let start = o.start ?? 1
+                let format = FolioFormat(rawValue: o.format ?? "arabic") ?? .arabic
+                guard format == .arabic else { return nil }
+                return .folio(scope: scope, start: start, format: format)
+            case "runningmark":
+                return .runningMark
+            default:
+                return nil
+            }
         }
     }
 
@@ -351,8 +424,8 @@ enum PageBand {
     static func emit(
         geometry: PageBandGeometry,
         frame: KihonFrame,
-        mediaWidth: Double,
-        mediaHeight: Double,
+        pageBoxes: PageBoxSet,
+        trimIsFinal: Bool,
         bandLiterals: [PageBandLiteralKey: String],
         context: PageBandFlushContext,
         measurer: TextMeasuring,
@@ -378,8 +451,8 @@ enum PageBand {
                 text: text,
                 slot: slot,
                 frame: frame,
-                mediaWidth: mediaWidth,
-                mediaHeight: mediaHeight,
+                pageBoxes: pageBoxes,
+                trimIsFinal: trimIsFinal,
                 measurer: measurer,
                 into: &glyphs
             )
@@ -431,6 +504,9 @@ enum PageBand {
             guard ordinal > 0 else { return nil }
             let value = start + (ordinal - 1)
             return String(value)
+        case .runningMark:
+            let t = context.runningMark.trimmingCharacters(in: .whitespacesAndNewlines)
+            return t.isEmpty ? nil : t
         case .manuscript:
             if let master, let t = bandLiterals[PageBandLiteralKey(slot: slot, master: master)] { return t }
             if let t = bandLiterals[PageBandLiteralKey(slot: slot, master: .default)] { return t }
@@ -450,8 +526,8 @@ enum PageBand {
         text: String,
         slot: PageBandSlot,
         frame: KihonFrame,
-        mediaWidth: Double,
-        mediaHeight: Double,
+        pageBoxes: PageBoxSet,
+        trimIsFinal: Bool,
         measurer: TextMeasuring,
         into glyphs: inout [PlacedGlyph]
     ) {
@@ -464,7 +540,34 @@ enum PageBand {
             align: spec.align,
             role: spec.role
         )
-        placeLine(line, text: text, frame: frame, mediaWidth: mediaWidth, mediaHeight: mediaHeight, column: slotColumn(slot), measurer: measurer, into: &glyphs)
+        placeLine(
+            line,
+            text: text,
+            frame: frame,
+            pageBoxes: pageBoxes,
+            trimIsFinal: trimIsFinal,
+            column: slotColumn(slot),
+            measurer: measurer,
+            into: &glyphs
+        )
+    }
+
+    private static func pageReferenceSize(
+        reference: BandReference,
+        pageBoxes: PageBoxSet,
+        trimIsFinal: Bool
+    ) -> (width: Double, height: Double) {
+        switch reference {
+        case .trimTop, .trimBottom, .trimLeft, .trimRight:
+            return (pageBoxes.trimWidthPt, pageBoxes.trimHeightPt)
+        case .pageTop, .pageBottom, .pageLeft, .pageRight:
+            if trimIsFinal {
+                return (pageBoxes.trimWidthPt, pageBoxes.trimHeightPt)
+            }
+            return (pageBoxes.mediaWidthPt, pageBoxes.mediaHeightPt)
+        default:
+            return (pageBoxes.trimWidthPt, pageBoxes.trimHeightPt)
+        }
     }
 
     private static func slotColumn(_ slot: PageBandSlot) -> Int {
@@ -492,16 +595,18 @@ enum PageBand {
     private static func anchorY(
         reference: BandReference,
         frame: KihonFrame,
-        mediaHeight: Double,
+        pageBoxes: PageBoxSet,
+        trimIsFinal: Bool,
         offsetMM: Double
     ) -> Double {
+        let pageH = pageReferenceSize(reference: reference, pageBoxes: pageBoxes, trimIsFinal: trimIsFinal).height
         let anchorY: Double
         switch reference {
         case .marginTop: anchorY = frame.top
         case .marginBottom: anchorY = frame.bottom
-        case .pageTop: return mediaHeight - offsetMM * Typesetter.mm
-        case .pageBottom: return offsetMM * Typesetter.mm
-        case .pageLeft, .pageRight:
+        case .pageTop, .trimTop: return pageH - offsetMM * Typesetter.mm
+        case .pageBottom, .trimBottom: return offsetMM * Typesetter.mm
+        case .pageLeft, .pageRight, .trimLeft, .trimRight:
             anchorY = frame.top
         }
         return anchorY + offsetMM * Typesetter.mm
@@ -511,32 +616,34 @@ enum PageBand {
         _ spec: BandLineSpec,
         text: String,
         frame: KihonFrame,
-        mediaWidth: Double,
-        mediaHeight: Double,
+        pageBoxes: PageBoxSet,
+        trimIsFinal: Bool,
         column: Int?,
         measurer: TextMeasuring,
         into glyphs: inout [PlacedGlyph]
     ) {
         let inset = BandInset(leftMM: spec.insetLeftMM, rightMM: spec.insetRightMM)
-        let y = anchorY(reference: spec.reference, frame: frame, mediaHeight: mediaHeight, offsetMM: spec.offsetMM)
+        let pageSize = pageReferenceSize(reference: spec.reference, pageBoxes: pageBoxes, trimIsFinal: trimIsFinal)
+        let pageW = pageSize.width
+        let y = anchorY(reference: spec.reference, frame: frame, pageBoxes: pageBoxes, trimIsFinal: trimIsFinal, offsetMM: spec.offsetMM)
         let box = horizontalBox(frame: frame, inset: inset, column: column)
         let boxL = box.left
         let boxR = box.right
         let w = Typesetter.width(of: text, size: spec.fontSizePt, measurer: measurer, role: spec.role)
         var x = boxL
         switch spec.reference {
-        case .pageLeft:
-            x = mediaWidth * 0 + spec.offsetMM * Typesetter.mm
+        case .pageLeft, .trimLeft:
+            x = pageW * 0 + spec.offsetMM * Typesetter.mm
             switch spec.align {
             case .center: x = x + w / 2
             case .right: x = x + w
             default: break
             }
-        case .pageRight:
-            x = mediaWidth - spec.offsetMM * Typesetter.mm - w
+        case .pageRight, .trimRight:
+            x = pageW - spec.offsetMM * Typesetter.mm - w
             switch spec.align {
-            case .center: x = mediaWidth - spec.offsetMM * Typesetter.mm - w / 2
-            case .left: x = mediaWidth - spec.offsetMM * Typesetter.mm
+            case .center: x = pageW - spec.offsetMM * Typesetter.mm - w / 2
+            case .left: x = pageW - spec.offsetMM * Typesetter.mm
             default: break
             }
         default:

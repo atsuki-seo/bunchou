@@ -82,7 +82,7 @@ Add a class by dropping a new JSON file on a `--style-path` directory (or ship m
 | Omitted `style:` | UA default (`article` tokens); manuscript `style:` stays empty |
 | Unknown `style:` | Error at resolve |
 | Extra page styles | Geometry comes from the class record only |
-| Page bands | Six slots (`band-<slot>:` / `pageStyle.slots`); parity via `pageMasters`, folio via per-slot `source`; page-box anchors; bands ignore `trim`; kihon unchanged; no running heads. `docs/page-band-spec.md` |
+| Page bands | Six slots; `pageMasters`; per-slot `source` (`folio`, `runningMark`, …); media/trim page-box anchors; PDF page boxes; kihon unchanged. `docs/page-band-spec.md` |
 | Final trim | `contract.finalTrim` switches paper when `trim: final` |
 
 Japanese line-start prohibition and ruby stay in the layout engine, not in the class file.

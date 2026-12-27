@@ -50,6 +50,7 @@ band-top-left@verso: （同上）
 3. If merged slot `source` is `static`, paint the resolved literal when non-empty.
 4. If merged slot `source` is `folio`, paint the engine folio string (see below). Manuscript literals for that slot are ignored.
 5. If merged slot `source` is `none`, paint nothing.
+6. If merged slot `source` is `runningMark`, paint the engine running mark string (class only; see **Running mark**).
 
 Static literals: no interpolation or conditionals inside the string.
 
@@ -65,7 +66,7 @@ Static literals: no interpolation or conditionals inside the string.
 | `align` | `left` \| `center` \| `right` inside the slot’s horizontal span |
 | `inset` | `{ "leftMM", "rightMM" }` (optional `insetLeftMM` / `insetRightMM` aliases on load) |
 | `role` | Font role |
-| `source` | `static` (default) \| `folio` \| `none`, or `{ "kind": "folio", … }` — see **Folio** |
+| `source` | `static` (default) \| `folio` \| `runningMark` \| `none`, or `{ "kind": "folio" \| "runningMark", … }` — see **Folio** and **Running mark** |
 
 Horizontal extent: `*-left`, `*-center`, `*-right` partition the kihon span (after shared insets) into three columns. The slot name picks the column; `align` fine-tunes within that column.
 
@@ -82,18 +83,22 @@ Bands always paint **outside** kihon and never change `KihonFrame` layout.
 | `marginTop` | Kihon top edge (`frame.top`) |
 | `marginBottom` | Kihon bottom edge (`frame.bottom`) |
 
-**Media box** (`pageWidthPt` × `pageHeightPt` from the class / paper), origin bottom-left in the same coordinate system as typesetting.
+**Page box** edges come from `PageBoxSet` (class media size, contract trim sizes, default `3` mm bleed). Layout coordinates use the active **trim** size; PDF boxes are described under **PDF page boxes**.
 
 | `reference` | Anchor |
 | --- | --- |
-| `pageTop` | Media top edge |
-| `pageBottom` | Media bottom edge |
-| `pageLeft` | Media left edge |
-| `pageRight` | Media right edge |
+| `pageTop` | Media top when `trim: submission`; trim top when `trim: final` |
+| `pageBottom` | Media or trim bottom (same rule) |
+| `pageLeft` | Media or trim left |
+| `pageRight` | Media or trim right |
+| `trimTop` | Trim top always |
+| `trimBottom` | Trim bottom always |
+| `trimLeft` | Trim left always |
+| `trimRight` | Trim right always |
 
 `offsetMM` moves into the page from the anchored edge (positive = inward toward the sheet center). Page-box references exist so bands can sit in true top/bottom margin areas when kihon is not the desired vertical ruler; they still do not reserve band space inside kihon.
 
-**Not implemented:** crop box, bleed box, or trim-gated anchor sets tied to `trim:`.
+**Not implemented:** crop box as a separate PDF box or anchor id.
 
 ### Conditional page master
 
@@ -170,16 +175,52 @@ Displayed value: `start + (ordinal − 1)` where `ordinal` is 1-based within `sc
 
 Submission styles omit folio slots entirely ([acceptance.md](acceptance.md)); final/journal classes may enable folio on a slot such as `top-right` per [page-furniture-measure.md](page-furniture-measure.md).
 
+### Running mark
+
+Automatic **section running text** in a band slot (class only). Distinct from manuscript literals and from body theorem labels.
+
+```json
+"top-right": {
+  "source": "runningMark",
+  "fontSizePt": 9,
+  "reference": "marginTop",
+  "offsetMM": 4,
+  "align": "right"
+}
+```
+
+| `source` | Meaning |
+| --- | --- |
+| `runningMark` | Paint the current running mark at page shipout |
+
+`Typesetter` keeps `runningMarkLive` (updated on each level-1 `#`) and `runningMarkForShipout` (snapshot at each `flushPage`, TeX `\leftmark`-style one-page lag). Front matter pages ship an empty mark until the first body `#` has been seen.
+
+Spread parity: use `pageMasters.recto` / `verso` to place `runningMark` on `top-right` vs `top-left` (see `running-mark-twoside-test` fixture).
+
+**Legacy JSON:** `runningHead` / `runningHeadSource` stay **rejected**; use `source: runningMark` on slots.
+
+### PDF page boxes
+
+`PageBoxSet` on `LayoutResult`:
+
+| Field | Source |
+| --- | --- |
+| Media | Class `pageWidthPt` × `pageHeightPt` |
+| Trim | `contract.submissionTrim` or `contract.finalTrim` per `trim:` |
+| Bleed | Default `3` mm beyond trim (`bleedMM`) |
+
+`PDFWriter` emits `MediaBox`, `TrimBox`, and `BleedBox` per page. Trim content is laid out in trim coordinates; the content stream is offset by `bleedPt` so trim sits inside the expanded media. See [page-band-judgment.md](page-band-judgment.md) for anchor rules.
+
 ### What bands are not (scope)
 
 These stay **out of scope** for page-band work. The engine does not implement them; class JSON keys that encoded the retired furniture model remain **forbidden** on load.
 
 | Topic | Out of scope | Allowed alternative |
 | --- | --- | --- |
-| Running head | No automatic section titles, marks, or `runningHead` / `runningHeadSource` fields | Author types a fixed string in a slot literal (optionally per master) |
+| Legacy running head JSON | No `runningHead` / `runningHeadSource` top-level keys | `source: runningMark` on slots, or static literals |
 | Folio variants | No roman folios, no total-page (`of N`), no chapter resets, no legacy top-level `folio` key | `source.kind: folio` with `scope` / `start` / `format: arabic`, or static digits in a literal |
 | Dynamic metadata | No `metadataLines`, no trim gates, no `when` on band content | Static literals per master or folio slot |
-| Trim-dependent bands | Band text and band geometry ignore `trim:` | Paper size still follows `contract.finalTrim` |
+| Trim-blind page-box anchors | `page*` refs always use media on every trim mode | Use `trim:` / `trim*` refs per [page-band-judgment.md](page-band-judgment.md) |
 
 Theorem / equation **running labels** in the body (`CompositionStyle`) are unrelated to page bands.
 
@@ -191,5 +232,6 @@ Theorem / equation **running labels** in the body (`CompositionStyle`) are unrel
 | Six-slot grid + `pageStyle.slots` | This doc | Shipped |
 | Conditional `pageMasters` + manuscript `@master` keys (no parity slot ids) | This doc | Shipped |
 | Folio `source` on slots | This doc | Shipped |
-| Page-box `reference` values | This doc | Shipped |
-| Running head automation | Out of scope | Not planned |
+| Page-box `reference` values (media / trim) | This doc | Shipped |
+| `runningMark` `source` | This doc | Shipped |
+| `PageBoxSet` + PDF `TrimBox` / `BleedBox` | This doc | Shipped |

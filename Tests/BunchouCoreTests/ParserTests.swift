@@ -271,6 +271,38 @@ import Testing
     #expect(text.contains("受付"))
 }
 
+@Test func documentClassRejectsLegacyRunningHeadKeys() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let bad = """
+    {
+      "canonicalName": "legacy-running-head",
+      "paper": "A4",
+      "pageWidthPt": 595.28,
+      "pageHeightPt": 841.89,
+      "defaultColumns": 1,
+      "marginTopMM": 25,
+      "marginBottomMM": 25,
+      "marginLeftMM": 25,
+      "marginRightMM": 25,
+      "columnGapMM": 7,
+      "body": { "fontSize": 10.5, "lineHeight": 16.5, "captionSize": 9, "abstractSize": 9, "abstractLeading": 12, "referenceSize": 9 },
+      "frontMatter": "article",
+      "heading": "none",
+      "theoremNumbering": "sequential",
+      "displayMathIndented": false,
+      "referenceBracket": false,
+      "pageStyle": { "runningHead": "章", "slots": {} }
+    }
+    """
+    try bad.write(to: dir.appendingPathComponent("legacy-running.json"), atomically: true, encoding: .utf8)
+    StyleRegistry.extraStyleDirectories = [dir, StyleTestSupport.referenceStylesDirectory]
+    StyleRegistry.resetCaches()
+    defer { StyleTestSupport.useReferenceStylesheets() }
+    #expect(StyleRegistry.bundle(named: "legacy-running-head") == nil)
+}
+
 @Test func documentClassRejectsForbiddenPageStyleKeys() throws {
     let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

@@ -64,6 +64,12 @@ public struct LayoutResult: Sendable {
     public var columns: Int
     public var overfullBoxes: [OverfullBox] = []
     public var decisionsIndependentOfPDF: Bool = true
+    public var pageBoxes: PageBoxSet = PageBoxSet(
+        mediaWidthPt: 595.28,
+        mediaHeightPt: 841.89,
+        trimWidthPt: 595.28,
+        trimHeightPt: 841.89
+    )
 }
 
 public struct LayoutOptions: Sendable {
@@ -121,6 +127,8 @@ public enum Typesetter {
         let pageSize = PaperSize.points(for: setup.paper)
         let pageW = pageSize.width
         let pageH = pageSize.height
+        let pageBoxes = PageBoxSetResolve.resolve(bundle: bundle, trimMode: setup.trim)
+        let trimIsFinal = PageBoxSetResolve.useTrimAnchorsForPageReferences(trimMode: setup.trim)
         let left = setup.marginLeftMM * mm
         let right = pageW - setup.marginRightMM * mm
         let top = pageH - setup.marginTopMM * mm
@@ -151,6 +159,8 @@ public enum Typesetter {
         var bodyFolioOrdinal = 0
         var sheetFolioOrdinal = 0
         var bodyFlushCount = 0
+        var runningMarkLive = ""
+        var runningMarkForShipout = ""
 
         func flushPage() {
             flushedSheetPageIndex += 1
@@ -166,13 +176,14 @@ public enum Typesetter {
                 isFirstBodyFlush: isFirstBodyFlush,
                 bodyFolioOrdinal: bodyFolioOrdinal,
                 sheetFolioOrdinal: sheetFolioOrdinal,
-                binding: bundle.pageBands.binding
+                binding: bundle.pageBands.binding,
+                runningMark: runningMarkForShipout
             )
             PageBand.emit(
                 geometry: bundle.pageBands,
                 frame: kihon,
-                mediaWidth: pageW,
-                mediaHeight: pageH,
+                pageBoxes: pageBoxes,
+                trimIsFinal: trimIsFinal,
                 bandLiterals: ms.bandLiterals,
                 context: bandContext,
                 measurer: measurer,
@@ -184,6 +195,7 @@ public enum Typesetter {
             fills = []
             images = []
             spanFloor = nil
+            runningMarkForShipout = runningMarkLive
         }
 
         func registerEndnoteMark(_ id: String) {
@@ -339,6 +351,9 @@ public enum Typesetter {
                 default: break
                 }
                 place(label, x: hx, y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
+                if level == 1 {
+                    runningMarkLive = label
+                }
             case .paragraph(let inlines, let align):
                 var paraEndnotes: [String] = []
                 for inline in inlines {
@@ -692,7 +707,14 @@ public enum Typesetter {
 
         flushPage()
         if pages.isEmpty { pages.append(PlacedPage(glyphs: [], rules: [])) }
-        return LayoutResult(pages: pages, pageWidth: pageW, pageHeight: pageH, columns: cols, overfullBoxes: overfullBoxes)
+        return LayoutResult(
+            pages: pages,
+            pageWidth: pageW,
+            pageHeight: pageH,
+            columns: cols,
+            overfullBoxes: overfullBoxes,
+            pageBoxes: pageBoxes
+        )
     }
 
     static func splitMark(_ s: String) -> (String, String?) {

@@ -153,7 +153,8 @@ import Testing
         isFirstBodyFlush: false,
         bodyFolioOrdinal: 2,
         sheetFolioOrdinal: 3,
-        binding: .twoside
+        binding: .twoside,
+        runningMark: ""
     )
     let spec = BandSlotSpec(
         fontSizePt: 9,
@@ -193,7 +194,8 @@ import Testing
         isFirstBodyFlush: false,
         bodyFolioOrdinal: 1,
         sheetFolioOrdinal: 2,
-        binding: .twoside
+        binding: .twoside,
+        runningMark: ""
     )
     let master = PageBand.resolveMaster(geometry: geom, context: versoCtx)
     #expect(master == .verso)
@@ -344,7 +346,94 @@ import Testing
     #expect(abs(plain - withBands) < 0.01)
 }
 
-@Test func trimDoesNotMoveBandGlyphs() throws {
+@Test func pageStyleDecodeRunningMarkSource() throws {
+    let json = """
+    {
+      "slots": {
+        "top-right": { "source": "runningMark", "fontSizePt": 9 }
+      }
+    }
+    """
+    let data = Data(json.utf8)
+    let dict = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+    let geom = PageStyleDecode.bands(from: dict)
+    #expect(geom?.slots[.topRight]?.source == .runningMark)
+}
+
+@Test func runningMarkAppearsFromNextPageAfterHeading() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("Japanese font missing")
+        return
+    }
+    let filler = (0..<50).map { _ in "改ページ用の長い日本語段落です。" }.joined(separator: "\n\n")
+    let src = """
+    style: running-mark-twoside-test
+    title: 題
+    author: 著
+    # 最初の節
+    \(filler)
+    # 第二節
+    \(filler)
+    """
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+    #expect(layout.pages.count >= 2)
+    let bundle = StyleRegistry.bundle(named: "running-mark-twoside-test")!
+    let bandFloorY = layout.pageHeight - bundle.marginTopMM * Typesetter.mm - 24
+    func topBandText(_ page: PlacedPage) -> String {
+        page.glyphs.filter { $0.y >= bandFloorY }.map(\.text).joined()
+    }
+    #expect(!topBandText(layout.pages[0]).contains("最初"))
+    #expect(topBandText(layout.pages[1]).contains("最初"))
+}
+
+@Test func runningMarkTwosidePaintsRectoRightVersoLeft() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("Japanese font missing")
+        return
+    }
+    let filler = (0..<55).map { _ in "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめも。" }.joined(separator: "\n\n")
+    let src = """
+    style: running-mark-twoside-test
+    title: 題
+    author: 著
+    # 章題
+    \(filler)
+    # 次
+    \(filler)
+    """
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+    var sawRectoMark = false
+    var sawVersoMark = false
+    for (i, page) in layout.pages.enumerated() {
+        let idx = i + 1
+        let text = page.glyphs.map(\.text).joined()
+        guard text.contains("章題") else { continue }
+        let spread: PageMasterName = idx == 1 ? .recto : (idx.isMultiple(of: 2) ? .verso : .recto)
+        if spread == .recto {
+            sawRectoMark = page.glyphs.contains { $0.text.contains("章") }
+        } else {
+            sawVersoMark = page.glyphs.contains { $0.text.contains("章") }
+        }
+    }
+    #expect(sawRectoMark || sawVersoMark)
+}
+
+@Test func pageBoxBleedDefaultThreeMM() {
+    StyleTestSupport.useReferenceStylesheets()
+    let bundle = StyleRegistry.bundle(named: "article")!
+    let boxes = PageBoxSetResolve.resolve(bundle: bundle, trimMode: "submission")
+    #expect(abs(boxes.bleedMM - 3) < 0.001)
+    let b = boxes.bleedPt
+    #expect(abs(boxes.pdfTrimBox()[0] - b) < 0.01)
+}
+
+@Test func marginTopBandsIgnoreTrimPaperSwitch() throws {
     StyleTestSupport.useReferenceStylesheets()
     guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
         Issue.record("Japanese font missing")

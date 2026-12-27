@@ -102,9 +102,13 @@ public enum PDFWriter {
         var pageIds: [Int] = []
         var imageXObject: [String: (id: Int, w: Int, h: Int)] = [:]
         var formXObject: [String: Int] = [:]
+        let bleedOffset = layout.pageBoxes.pdfContentOffsetPt
         for page in layout.pages {
             var xobjects: [String] = []
             var content = ""
+            if bleedOffset > 0.0001 {
+                content += String(format: "q 1 0 0 1 %.2f %.2f cm\n", bleedOffset, bleedOffset)
+            }
             for (ii, im) in page.images.enumerated() {
                 if im.pdf {
                     if formXObject[im.path] == nil {
@@ -230,6 +234,9 @@ public enum PDFWriter {
                 let y2 = r.y2 ?? r.y
                 content += String(format: "%.2f w\n%.2f %.2f m %.2f %.2f l S\n", r.thickness, r.x1, r.y, r.x2, y2)
             }
+            if bleedOffset > 0.0001 {
+                content += "Q\n"
+            }
             let contentId = addStream(dict: "", data: Data(content.utf8))
             var fontDict = ""
             for (role, font) in embedded {
@@ -239,8 +246,16 @@ public enum PDFWriter {
             let shDict = shadingDict.isEmpty ? "" : "/Shading << \(shadingDict)>>"
             let patRes = patternDict.isEmpty ? "" : "/Pattern << \(patternDict)>>"
             let gsRes = extGStateDict.isEmpty ? "" : "/ExtGState << \(extGStateDict)>>"
+            let media = layout.pageBoxes.pdfMediaBox()
+            let trim = layout.pageBoxes.pdfTrimBox()
+            let bleed = layout.pageBoxes.pdfBleedBox()
+            let boxFields = """
+            /MediaBox [\(fmt(media[0])) \(fmt(media[1])) \(fmt(media[2])) \(fmt(media[3]))] \
+            /TrimBox [\(fmt(trim[0])) \(fmt(trim[1])) \(fmt(trim[2])) \(fmt(trim[3]))] \
+            /BleedBox [\(fmt(bleed[0])) \(fmt(bleed[1])) \(fmt(bleed[2])) \(fmt(bleed[3]))]
+            """
             let pageId = add("""
-            << /Type /Page /Parent 2 0 R /MediaBox [0 0 \(fmt(layout.pageWidth)) \(fmt(layout.pageHeight))] \
+            << /Type /Page /Parent 2 0 R \(boxFields) \
             /Resources << /Font << \(fontDict) >> \(xoDict) \(shDict) \(patRes) \(gsRes) >> /Contents \(contentId) 0 R >>
             """)
             pageIds.append(pageId)
