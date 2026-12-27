@@ -69,7 +69,7 @@ public enum PDFWriter {
             }
             let toUnicode = makeToUnicode(cidForScalar)
             let toUniId = addStream(dict: "", data: Data(toUnicode.utf8))
-            let tag = String(format: "F%05d", fontIndex)
+            let tag = subsetFontTag(fontIndex)
             fontIndex += 1
             let fontFileId: Int
             let subtype: String
@@ -82,7 +82,7 @@ public enum PDFWriter {
             }
             let wEntries = widthForCID.keys.sorted().map { "\($0) [\(widthForCID[$0]!)]" }.joined(separator: " ")
             let descriptorId = add("""
-            << /Type /FontDescriptor /FontName /\(tag)+\(role.rawValue) /Flags 4 \
+            << /Type /FontDescriptor /FontName /\(tag)+\(role.rawValue) /Flags 36 \
             /FontBBox [-200 -300 1200 1000] /ItalicAngle 0 /Ascent 880 /Descent -200 \
             /CapHeight 700 /StemV 80 /\(loaded.kind == "ttf" ? "FontFile2" : "FontFile3") \(fontFileId) 0 R >>
             """)
@@ -285,6 +285,18 @@ public enum PDFWriter {
     }
 
     static func fmt(_ v: Double) -> String { String(format: "%.2f", v) }
+
+    /// PDF subset tag: six uppercase letters + `+` + base name (poppler treats A–Z only).
+    static func subsetFontTag(_ index: Int) -> String {
+        let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+        var value = max(0, index - 1)
+        var chars: [Character] = []
+        for _ in 0 ..< 6 {
+            chars.append(alphabet[value % 26])
+            value /= 26
+        }
+        return String(chars.reversed())
+    }
 
     static func subsetFont(fontPath: String, scalars: [Unicode.Scalar], outFont: URL, outMap: URL) throws {
         let unicodes = scalars.map { String(format: "U+%04X", $0.value) }.joined(separator: ",")

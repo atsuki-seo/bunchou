@@ -14,5 +14,6 @@ Load them when typesetting:
 | `article-2col-tight` | Narrower two-column body, research front matter, final trim furniture |
 | `article-2col-compact` | Compact two-column body |
 | `letter` | US Letter paper and letter front matter |
+| `article-sugaku` | One-column Sugaku theorem style (reference profile) |
 
 Shipped with the engine: only `article` (see `Sources/BunchouCore/DocumentClasses/article.json`), which is also the UA default when `style:` is omitted.

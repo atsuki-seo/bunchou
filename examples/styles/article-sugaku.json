@@ -1,0 +1,63 @@
+{
+  "canonicalName": "article-sugaku",
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "defaultColumns": 1,
+  "marginTopMM": 25,
+  "marginBottomMM": 25,
+  "marginLeftMM": 25,
+  "marginRightMM": 25,
+  "columnGapMM": 7,
+  "body": {
+    "fontSize": 10.5,
+    "lineHeight": 16.5,
+    "captionSize": 9.45,
+    "abstractSize": 9.975,
+    "abstractLeading": 15.225,
+    "referenceSize": 9.45
+  },
+  "frontMatter": "article",
+  "composition": {
+    "heading": "sectionTheorem",
+    "theorem": "perSection",
+    "referenceList": "decimal",
+    "displayMath": "center"
+  },
+  "heading": "sectionTheorem",
+  "theoremNumbering": "perSection",
+  "displayMathIndented": false,
+  "referenceBracket": false,
+  "policy": {
+    "authorMayOverride": ["font-size", "line-height", "text-align"],
+    "submissionFolio": false,
+    "pageGeometry": "submission-trim-only"
+  },
+  "contract": {
+    "submissionTrim": "A4",
+    "finalTrim": "B5"
+  },
+  "measurement": {
+    "charsPerLineAtDefaultMargins": 43,
+    "referenceCharsPerLine": 45,
+    "profile": "sugaku-reference"
+  },
+  "notes": {
+    "endnote": {
+      "idPrefix": "+",
+      "markSymbol": "fullwidth-asterisk",
+      "placement": "document"
+    }
+  },
+  "pageStyle": {
+    "slots": {
+      "top-center": {
+        "fontSizePt": 8.5,
+        "reference": "marginTop",
+        "offsetMM": 4,
+        "align": "center",
+        "role": "jpSans"
+      }
+    }
+  }
+}

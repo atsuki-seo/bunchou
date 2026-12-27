@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "normative_matrix": "docs/house-style-matrix.json",
+  "normative_matrix_markdown": "docs/house-style-matrix.md",
+  "baseline_milestone": {
+    "id": "milestone-house-platform-lever",
+    "title": "Execution plan + ctl + matrix JSON",
+    "matrix_ids": ["UA1"],
+    "note": "Platform lever rows; F2 closes when pdffonts reports subset on CID fonts."
+  },
+  "verify_script_default": "./tools/verify_house_style_execution_plan.sh",
+  "product_goal": {
+    "decision": "platform",
+    "statement": "Japanese publishing platform closure via reference profiles and mechanical gates.",
+    "reference_profiles": [
+      "article-2col-tight",
+      "article-2col-compact",
+      "article",
+      "article-sugaku",
+      "article-2col"
+    ]
+  },
+  "permanent_skip_ids": ["UA1"],
+  "out_of_scope_ids": ["J5", "J17", "P3", "P4", "T2"],
+  "platform_closure_ids": [
+    "J1", "J2", "J3", "J4", "J6", "J7", "J8", "J9", "J10", "J11", "J12", "J13", "J14", "J15", "J16",
+    "T1", "T3", "T4", "T5", "T6", "T7", "T8", "T9",
+    "S1", "S2", "S3", "S4", "S5", "S6",
+    "P1", "P2",
+    "L1", "L2", "M1", "M2", "F1", "F2"
+  ],
+  "critical_path": ["H-lever", "P-core", "R-profiles", "E-pdf-subset", "M-measure", "X-math-gate", "D-docs"],
+  "dod_gates": [
+    "docs/house-style-matrix.json synced from markdown",
+    "verify_house_style_execution_plan.sh exit 0",
+    "swift test green",
+    "run_math_verify.sh exit 0",
+    "run_house_style_smoke.sh exit 0",
+    "platform_closure_ids each 適合 or listed permanent_skip with skip_reason"
+  ],
+  "exit_gates": [
+    { "id": "verify-plan", "cmd": ["./tools/verify_house_style_execution_plan.sh"] },
+    { "id": "swift-test", "cmd": ["swift", "test"] },
+    { "id": "math-platform", "cmd": ["./tools/run_math_verify.sh"] },
+    { "id": "reference-smoke", "cmd": ["./tools/run_house_style_smoke.sh"] }
+  ],
+  "phases": [
+    {
+      "id": "phase-H-lever",
+      "title": "Platform lever (matrix JSON + ctl + verify)",
+      "matrix_ids": ["UA1"],
+      "depends_on_phases": ["milestone-house-platform-lever"],
+      "execution_serial_order": 1,
+      "dod": "house_style_execution_ctl.sh status shows plan; verify script checks plan ⊆ matrix."
+    },
+    {
+      "id": "phase-P-core",
+      "title": "Core contract: style-path JSON only, no society branches in Swift",
+      "matrix_ids": ["J8", "J12", "L1", "L2"],
+      "depends_on_phases": ["phase-H-lever"],
+      "execution_serial_order": 2,
+      "dod": "Reference profiles express composition via document class JSON and FrontMatterLayouts."
+    },
+    {
+      "id": "phase-R-profiles",
+      "title": "Reference profiles including Sugaku class and taikai sample",
+      "matrix_ids": ["J1", "J2", "J3", "J4", "J6", "J9", "J10", "J11", "J13", "J14", "J15", "S1", "S2", "S3", "S4", "S6", "T1", "T3", "T4", "T9", "P1", "P2"],
+      "depends_on_phases": ["phase-P-core"],
+      "execution_serial_order": 3,
+      "dod": "Smoke manuscripts typeset from examples/styles; repr PDFs pass verify_paper where applicable."
+    },
+    {
+      "id": "phase-E-pdf",
+      "title": "PDF subsystem: subset flag and acceptance fonts",
+      "matrix_ids": ["F1", "F2", "T5", "T6", "T7", "T8"],
+      "depends_on_phases": ["phase-R-profiles"],
+      "execution_serial_order": 4,
+      "dod": "pdffonts sub yes for all embedded fonts; pdfinfo matches acceptance.md for taikai sample."
+    },
+    {
+      "id": "phase-M-measure",
+      "title": "measurement fields on reference class JSON",
+      "matrix_ids": ["J16", "M1", "M2"],
+      "depends_on_phases": ["phase-E-pdf"],
+      "execution_serial_order": 5,
+      "dod": "measure_house.py --layout passes against class JSON measurement probes."
+    },
+    {
+      "id": "phase-X-math",
+      "title": "Math platform gate (delegated)",
+      "matrix_ids": [],
+      "depends_on_phases": ["phase-M-measure"],
+      "execution_serial_order": 6,
+      "dod": "math_execution_ctl.sh exit-check and critical path MX rows 実装済み."
+    },
+    {
+      "id": "phase-D-docs",
+      "title": "Platform plan documentation",
+      "matrix_ids": [],
+      "depends_on_phases": ["phase-X-math"],
+      "execution_serial_order": 7,
+      "dod": "docs/house-style-platform-plan.md lists extension points and exit-check command."
+    }
+  ],
+  "explicitly_out_of_plan": ["J5", "J17", "P3", "P4", "T2", "UA1"]
+}
