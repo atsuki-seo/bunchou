@@ -11,9 +11,21 @@ public struct MathDraw: Sendable {
     public var y: Double
 }
 
+public enum MathFillPaint: Sendable, Equatable {
+    case solid
+    case shade(ShadePaintKind)
+    case fading(RGBColor, BuiltinFading)
+    case pattern(BuiltinPattern, RGBColor?)
+}
+
 public struct MathFillPoly: Sendable {
     public var points: [(x: Double, y: Double)]
-    public init(points: [(x: Double, y: Double)]) { self.points = points }
+    public var paint: MathFillPaint
+
+    public init(points: [(x: Double, y: Double)], paint: MathFillPaint = .solid) {
+        self.points = points
+        self.paint = paint
+    }
 }
 
 public struct MathBox: Sendable {
