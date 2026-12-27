@@ -121,6 +121,49 @@ import Testing
     #expect(ms.setup.style == "jp-journal-2col")
 }
 
+@Test func resolveRejectsUnknownStyle() {
+    let src = """
+    style: not-a-real-class
+    title: 例
+    本文
+    """
+    #expect(throws: ParseError.self) {
+        var ms = try Parser.parse(src)
+        try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    }
+}
+
+@Test func resolveLoadsSixthDocumentClassFromData() throws {
+    var ms = try Parser.parse("""
+    style: en-whitepaper-letter
+    title: Example
+    Body text.
+    """)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    #expect(ms.setup.style == "en-whitepaper-letter")
+    let bundle = try #require(StyleRegistry.bundle(named: ms.setup.style))
+    #expect(bundle.body.fontSize == 10.0)
+}
+
+@Test func documentClassDataMatchesJournalBodyTokens() throws {
+    let bundle = try #require(StyleRegistry.bundle(named: "jp-journal-2col"))
+    #expect(abs(bundle.body.fontSize - 9.574355267745954) < 1e-9)
+    #expect(abs(bundle.body.lineHeight - 14.881889763779528) < 1e-6)
+    #expect(abs((bundle.headingLevel1SizePt ?? 0) - 11.828037119) < 1e-9)
+}
+
+@Test func parseManuscriptTypeAndEnglishAffiliation() throws {
+    let ms = try Parser.parse("""
+    style: jp-journal-2col
+    manuscript-type: 研究論文
+    title: 題
+    affiliation-en: Example University
+    本文
+    """)
+    #expect(ms.title.manuscriptType == "研究論文")
+    #expect(ms.title.englishAffiliations == ["Example University"])
+}
+
 @Test func resolvePrefersManuscriptOverCLIAndConfig() throws {
     var ms = try Parser.parse("""
     style: jp-conference-2col

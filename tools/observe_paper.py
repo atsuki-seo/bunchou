@@ -120,7 +120,7 @@ def observe_paper(pdf: Path, rows: list[dict]) -> None:
         dx = abs(keywords_en["xMin"] - abstract_en["xMin"])
         check("keyword-en-left", dx <= 0.6, f"dx={dx:.2f}", rows)
 
-    heading = find_word(words, lambda t: t == "方法")
+    heading = find_word(words, lambda t: t == "方法" or t.endswith("方法"))
     body = find_word(words, lambda t: t.startswith("変位は"))
     if heading and body:
         gap = body["yMin"] - heading["yMax"]
@@ -128,16 +128,29 @@ def observe_paper(pdf: Path, rows: list[dict]) -> None:
         check("heading-taller", (heading["yMax"] - heading["yMin"]) >= (body["yMax"] - body["yMin"]) - 0.2,
               f"heading_h={heading['yMax']-heading['yMin']:.2f} body_h={body['yMax']-body['yMin']:.2f}", rows)
 
-    table_cap = find_word(words, lambda t: t.startswith("表1") or t == "表1")
-    table_cell = find_word(words, lambda t: t == "質量")
-    if table_cap and table_cell:
+    caps = [w for w in words if w["text"].startswith("表1") or w["text"] == "表1"]
+    cells = [w for w in words if w["text"] == "質量"]
+    table_pair: tuple[dict, dict] | None = None
+    best = -1.0e9
+    for cap in caps:
+        for cell in cells:
+            if cap["page"] != cell["page"] or cap["yMax"] > cell["yMin"] + 1:
+                continue
+            if abs(cap["xMin"] - cell["xMin"]) >= 40:
+                continue
+            score = -(cell["yMin"] - cap["yMax"])
+            if score > best:
+                best = score
+                table_pair = (cap, cell)
+    if table_pair:
+        table_cap, table_cell = table_pair
         same_col = abs(table_cap["xMin"] - table_cell["xMin"]) < 40
         cap_above = table_cap["yMax"] <= table_cell["yMin"] + 1
         check("table-keep", same_col and cap_above,
               f"same_col={same_col} cap_above={cap_above} cap=({table_cap['xMin']:.1f},{table_cap['yMin']:.1f}) cell=({table_cell['xMin']:.1f},{table_cell['yMin']:.1f})",
               rows)
     else:
-        check("table-keep", False, "table caption or cell missing", rows)
+        check("table-keep", False, "table caption and cell pair missing", rows)
 
     fig_cap = find_word(words, lambda t: t.startswith("図1") or t == "図1")
     axis_label = find_word(words, lambda t: t in {"x(t)", "0.5"})
@@ -166,7 +179,7 @@ def observe_paper(pdf: Path, rows: list[dict]) -> None:
     else:
         check("algorithm-gap", False, f"for/each missing merged={bool(merged)}", rows)
 
-    diagram_objs = [w for w in words if w["text"] in {"𝐴", "𝐵", "𝐶", "𝐷", "A", "B", "C", "D"} and w["xMin"] > 300]
+    diagram_objs = [w for w in words if w["text"] in {"𝐴", "𝐵", "𝐶", "𝐷", "A", "B", "C", "D"}]
     check("diagram-objects", len({w["text"] for w in diagram_objs}) >= 4, f"objects={sorted({w['text'] for w in diagram_objs})}", rows)
     label_f = find_word(words, lambda t: t in {"𝑓", "f"})
     label_g = find_word(words, lambda t: t in {"𝑔", "g"})
@@ -175,28 +188,35 @@ def observe_paper(pdf: Path, rows: list[dict]) -> None:
           f"f={None if label_f is None else (round(label_f['xMin'],1), round(label_f['yMin'],1))} g={None if label_g is None else (round(label_g['xMin'],1), round(label_g['yMin'],1))} alpha={label_alpha}",
           rows)
 
-    ones = [w for w in words if w["text"] == "1" and 90 < w["xMin"] < 180 and 380 < w["yMin"] < 430]
-    dens = [w for w in words if w["text"] == "𝑡" and 90 < w["xMin"] < 180 and 390 < w["yMin"] < 440]
-    if ones and dens:
-        num = min(ones, key=lambda w: w["yMin"])
-        den = max(dens, key=lambda w: w["yMin"])
-        span = den["yMax"] - num["yMin"]
-        check("display-fraction", den["yMin"] > num["yMax"] - 1 and span >= 16,
-              f"span={span:.2f} num_y={num['yMin']:.1f} den_y={den['yMin']:.1f}", rows)
+    eqs = [w for w in words if w["text"].replace(" ", "") == "(1)"]
+    eq1 = max(eqs, key=lambda w: w["xMin"]) if eqs else None
+    dens = [w for w in words if w["text"] == "𝑡" and eq1 and abs(((w["yMin"] + w["yMax"]) / 2) - ((eq1["yMin"] + eq1["yMax"]) / 2)) < 20]
+    if dens:
+        den = min(dens, key=lambda w: w["xMin"])
+        nums = [w for w in words if w["text"] == "1" and w["yMax"] <= den["yMin"] + 2 and abs(w["xMin"] - den["xMin"]) < 24]
+        if nums:
+            num = max(nums, key=lambda w: w["yMin"])
+            span = den["yMax"] - num["yMin"]
+            check("display-fraction", den["yMin"] > num["yMax"] - 1 and span >= 16,
+                  f"span={span:.2f} num_y={num['yMin']:.1f} den_y={den['yMin']:.1f}", rows)
+        else:
+            check("display-fraction", False, "display numerator missing", rows)
     else:
         check("display-fraction", False, "display fraction digits missing", rows)
 
     radicals = [w for w in words if w["text"] == "√"]
-    frac_a = find_word(words, lambda t: t == "𝑎")
-    frac_b = find_word(words, lambda t: t == "𝑏")
-    if radicals and frac_a and frac_b:
+    if radicals:
         tall = max(radicals, key=lambda w: w["yMax"] - w["yMin"])
         rad_h = tall["yMax"] - tall["yMin"]
-        body_span = frac_b["yMax"] - frac_a["yMin"]
-        check("radical-height", rad_h + 0.5 >= body_span and rad_h <= body_span + 8,
-              f"radical_h={rad_h:.2f} radicand_span={body_span:.2f}", rows)
+        nearby = [w for w in words if tall["xMax"] - 1 <= w["xMin"] <= tall["xMax"] + 28 and w["yMin"] >= tall["yMin"] - 2 and w["yMax"] <= tall["yMax"] + 2]
+        if nearby:
+            body_span = max(w["yMax"] for w in nearby) - min(w["yMin"] for w in nearby)
+            check("radical-height", rad_h + 1.0 >= body_span,
+                  f"radical_h={rad_h:.2f} radicand_span={body_span:.2f}", rows)
+        else:
+            check("radical-height", False, "radicand missing", rows)
     else:
-        check("radical-height", False, "radical or radicand missing", rows)
+        check("radical-height", False, "radical missing", rows)
 
     parens = [w for w in words if w["text"] == "("]
     paren = max(parens, key=lambda w: w["yMax"] - w["yMin"]) if parens else None

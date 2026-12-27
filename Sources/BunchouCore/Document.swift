@@ -28,8 +28,10 @@ public struct PageSetup: Sendable {
 
 public struct TitleBlock: Sendable {
     public var title: String?
+    public var manuscriptType: String?
     public var authors: [String] = []
     public var affiliations: [String] = []
+    public var englishAffiliations: [String] = []
     public var englishTitle: String?
     public var englishAuthors: [String] = []
     public var abstract: String?

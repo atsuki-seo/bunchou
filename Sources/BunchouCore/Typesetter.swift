@@ -107,7 +107,7 @@ public enum Typesetter {
         if ink >= lineH {
             throw ParseError.message("字面が行送り以上")
         }
-        let headingSize = body.fontSize * 1.15
+        let headingSize = bundle.headingLevel1SizePt ?? (body.fontSize * 1.15)
 
         var pages: [PlacedPage] = []
         var glyphs: [PlacedGlyph] = []
@@ -201,24 +201,29 @@ public enum Typesetter {
         var sugakuLem = 0
         var sugakuDef = 0
 
-        func placeCaption(_ caption: Caption, prefix: String, y: inout Double) {
+        func placeCaption(_ caption: Caption, prefix: String, y: inout Double, pinnedColumn: Int? = nil) {
             let size = body.captionSize
+            let column = pinnedColumn ?? col
             if !caption.japanese.isEmpty || !prefix.isEmpty {
-                if y - lineH < colBottom() { newColumn(); y = colY }
+                if y - lineH < colBottom() {
+                    if pinnedColumn == nil { newColumn(); y = colY } else { y = colBottom() + lineH }
+                }
                 y -= lineH
-                place(prefix, x: colLeft(col), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
+                place(prefix, x: colLeft(column), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
                 let items = buildItems(caption.japanese, size: size, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                 let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
-                placeLine(items, br, x: colLeft(col) + width(of: prefix, size: size, measurer: measurer), y: y, width: colW, size: size, measurer: measurer, into: &glyphs, rules: &rules)
+                placeLine(items, br, x: colLeft(column) + width(of: prefix, size: size, measurer: measurer), y: y, width: colW, size: size, measurer: measurer, into: &glyphs, rules: &rules)
             }
             if !caption.english.isEmpty {
-                if y - lineH < colBottom() { newColumn(); y = colY }
+                if y - lineH < colBottom() {
+                    if pinnedColumn == nil { newColumn(); y = colY } else { y = colBottom() + lineH }
+                }
                 y -= cols > 1 ? lineH : lineH * 0.9
                 let enPrefix = prefix.replacingOccurrences(of: "図", with: "Fig. ").replacingOccurrences(of: "表", with: "Table ")
-                place(enPrefix, x: colLeft(col), y: y, size: size * 0.95, measurer: measurer, role: .latinItalic, into: &glyphs)
+                place(enPrefix, x: colLeft(column), y: y, size: size * 0.95, measurer: measurer, role: .latinItalic, into: &glyphs)
                 let items = buildItems(caption.english, size: size * 0.95, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                 let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
-                placeLine(items, br, x: colLeft(col) + width(of: enPrefix, size: size * 0.95, measurer: measurer), y: y, width: colW, size: size * 0.95, measurer: measurer, into: &glyphs, rules: &rules)
+                placeLine(items, br, x: colLeft(column) + width(of: enPrefix, size: size * 0.95, measurer: measurer), y: y, width: colW, size: size * 0.95, measurer: measurer, into: &glyphs, rules: &rules)
             }
         }
 
@@ -346,15 +351,16 @@ public enum Typesetter {
                 colY -= 6
             case .table(let table):
                 tblNo += 1
-                let spanW = table.span ? (right - left) : colW
-                let spanX = table.span ? left : colLeft(col)
                 if table.span, cols > 1, col > 0 { newColumn() }
-                let tableGeo = TableLayout.prepareGeometry(table: table, width: spanW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
+                let tableGeo = TableLayout.prepareGeometry(table: table, width: table.span ? (right - left) : colW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
                 let tableH = tableGeo.contentHeight + 4
                 let capH = lineH * 2
                 if colY - (tableH + capH) < colBottom() { newColumn() }
+                let tableCol = col
+                let spanW = table.span ? (right - left) : colW
+                let spanX = table.span ? left : colLeft(tableCol)
                 var capY = colY
-                placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY)
+                placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY, pinnedColumn: tableCol)
                 colY = capY
                 ensure(tableH)
                 if table.span, cols > 1 { colY -= 4 }
@@ -877,6 +883,11 @@ public enum Typesetter {
 
     static func placeJournalFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, body: BodyTokens, measurer: TextMeasuring, fonts: FontSetMeasurer?, into glyphs: inout [PlacedGlyph]) -> Double {
         var y = startY
+        if let kind = title.manuscriptType, !kind.isEmpty {
+            y -= body.abstractLeading
+            place(kind, x: left, y: y, size: body.abstractSize, measurer: measurer, role: .jpSans, into: &glyphs)
+            y -= 4
+        }
         if let t = title.title {
             y -= options.titleSize
             let w = width(of: t, size: options.titleSize, measurer: measurer)
@@ -912,6 +923,11 @@ public enum Typesetter {
             y -= options.noteSize + 2
             placeAuthorRow(title.englishAuthors, y: y, size: options.noteSize + 1, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
             y -= 10
+        }
+        if !title.englishAffiliations.isEmpty {
+            y -= options.noteSize + 1
+            placeAuthorRow(title.englishAffiliations, y: y, size: options.noteSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
+            y -= 8
         }
         if let abs = title.abstractEn {
             y = placeWrapped("Abstract: " + abs, x: left + 16, width: right - left - 32, y: y, size: options.noteSize + 1, lineH: (options.noteSize + 1) * 1.35, measurer: measurer, into: &glyphs)

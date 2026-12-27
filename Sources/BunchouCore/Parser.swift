@@ -164,8 +164,10 @@ public enum Parser {
         case "margin-right": setup.marginRightMM = mmValue(value); flags.marginRight = true
         case "column-gap": setup.columnGapMM = mmValue(value); flags.columnGap = true
         case "title": title.title = value
+        case "manuscript-type": title.manuscriptType = value
         case "author": title.authors.append(value)
         case "affiliation": title.affiliations.append(value)
+        case "affiliation-en": title.englishAffiliations.append(value)
         case "title-en": title.englishTitle = value
         case "author-en": title.englishAuthors.append(value)
         case "abstract": title.abstract = value

@@ -18,7 +18,7 @@ public enum TheoremNumbering: Sendable {
     case perSection
 }
 
-public struct BodyTokens: Sendable {
+public struct BodyTokens: Sendable, Codable {
     public var fontSize: Double
     public var lineHeight: Double
     public var captionSize: Double
@@ -60,15 +60,13 @@ public struct StyleBundle: Sendable {
     public var theoremNumbering: TheoremNumbering
     public var displayMathIndented: Bool
     public var referenceBracket: Bool
+    public var headingLevel1SizePt: Double?
 }
 
 public enum StyleRegistry {
-    public static let legacyAliases: [String: String] = [
-        "journal": "jp-journal-2col",
-        "taikai": "jp-conference-2col",
-        "sugaku": "jp-math-article",
-        "jps": "jp-physics-article",
-    ]
+    private static let loaded = DocumentClassLoader.loadAll()
+
+    public static let legacyAliases: [String: String] = loaded.aliases
 
     public static func canonicalName(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
@@ -81,7 +79,16 @@ public enum StyleRegistry {
         bundles[canonicalName(raw)]
     }
 
-    public static let bundles: [String: StyleBundle] = [
+    public static let bundles: [String: StyleBundle] = loaded.bundles
+
+    static let legacyEmbeddedAliases: [String: String] = [
+        "journal": "jp-journal-2col",
+        "taikai": "jp-conference-2col",
+        "sugaku": "jp-math-article",
+        "jps": "jp-physics-article",
+    ]
+
+    static let legacyEmbeddedBundles: [String: StyleBundle] = [
         "jp-journal-2col": StyleBundle(
             canonicalName: "jp-journal-2col",
             paper: "A4",
@@ -105,7 +112,8 @@ public enum StyleRegistry {
             heading: .jpJournal,
             theoremNumbering: .sequential,
             displayMathIndented: true,
-            referenceBracket: true
+            referenceBracket: true,
+            headingLevel1SizePt: 11.828037119
         ),
         "jp-conference-2col": StyleBundle(
             canonicalName: "jp-conference-2col",
@@ -130,7 +138,8 @@ public enum StyleRegistry {
             heading: .none,
             theoremNumbering: .sequential,
             displayMathIndented: false,
-            referenceBracket: false
+            referenceBracket: false,
+            headingLevel1SizePt: nil
         ),
         "jp-math-article": StyleBundle(
             canonicalName: "jp-math-article",
@@ -155,7 +164,8 @@ public enum StyleRegistry {
             heading: .jpMath,
             theoremNumbering: .perSection,
             displayMathIndented: false,
-            referenceBracket: false
+            referenceBracket: false,
+            headingLevel1SizePt: nil
         ),
         "jp-physics-article": StyleBundle(
             canonicalName: "jp-physics-article",
@@ -180,7 +190,8 @@ public enum StyleRegistry {
             heading: .none,
             theoremNumbering: .sequential,
             displayMathIndented: false,
-            referenceBracket: false
+            referenceBracket: false,
+            headingLevel1SizePt: nil
         ),
         "letter-article": StyleBundle(
             canonicalName: "letter-article",
@@ -205,7 +216,8 @@ public enum StyleRegistry {
             heading: .decimalDot,
             theoremNumbering: .sequential,
             displayMathIndented: false,
-            referenceBracket: false
+            referenceBracket: false,
+            headingLevel1SizePt: nil
         ),
     ]
 }

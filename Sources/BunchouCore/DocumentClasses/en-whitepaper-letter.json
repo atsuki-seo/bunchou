@@ -1,0 +1,34 @@
+{
+  "canonicalName": "en-whitepaper-letter",
+  "legacyAliases": [],
+  "paper": "Letter",
+  "pageWidthPt": 612.0,
+  "pageHeightPt": 792.0,
+  "defaultColumns": 1,
+  "marginTopMM": 25.4,
+  "marginBottomMM": 25.4,
+  "marginLeftMM": 25.4,
+  "marginRightMM": 25.4,
+  "columnGapMM": 0,
+  "body": {
+    "fontSize": 10.0,
+    "lineHeight": 12.0,
+    "captionSize": 9.0,
+    "abstractSize": 10.0,
+    "abstractLeading": 12.0,
+    "referenceSize": 9.0
+  },
+  "frontMatter": "letter",
+  "heading": "decimalDot",
+  "theoremNumbering": "sequential",
+  "displayMathIndented": false,
+  "referenceBracket": false,
+  "contract": {
+    "referenceManuscript": "bitcoin.org/bitcoin.pdf",
+    "notes": "Sixth class for data-only registration smoke test; same tokens as letter-article."
+  },
+  "measurement": {
+    "charsPerLineAtDefaultMargins": 94,
+    "referenceSource": "bitcoin.org/bitcoin.pdf Latin body"
+  }
+}

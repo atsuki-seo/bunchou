@@ -1,0 +1,39 @@
+{
+  "canonicalName": "jp-physics-article",
+  "legacyAliases": ["jps"],
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "defaultColumns": 2,
+  "marginTopMM": 25,
+  "marginBottomMM": 25,
+  "marginLeftMM": 20,
+  "marginRightMM": 20,
+  "columnGapMM": 7,
+  "body": {
+    "fontSize": 9.0,
+    "lineHeight": 14.8,
+    "captionSize": 8.1,
+    "abstractSize": 8.55,
+    "abstractLeading": 12.4,
+    "referenceSize": 8.1
+  },
+  "frontMatter": "conference",
+  "heading": "none",
+  "theoremNumbering": "sequential",
+  "displayMathIndented": false,
+  "referenceBracket": false,
+  "policy": {
+    "authorMayOverride": ["font-size", "line-height"],
+    "sugakuJpsPageStyle": "body-metrics-only"
+  },
+  "contract": {
+    "submissionTrim": "A4 horizontal",
+    "printedPageGuide": "26 x 49 x 2 columns"
+  },
+  "measurement": {
+    "charsPerLineAtDefaultMargins": 25,
+    "referenceCharsPerLine": 26,
+    "referenceSource": "Butsuri 79(12) page 2"
+  }
+}

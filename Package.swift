@@ -23,7 +23,10 @@ let package = Package(
         ),
         .target(
             name: "BunchouCore",
-            dependencies: ["CFont"]
+            dependencies: ["CFont"],
+            resources: [
+                .copy("DocumentClasses"),
+            ]
         ),
         .target(
             name: "BunchouPDF",

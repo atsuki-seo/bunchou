@@ -9,6 +9,29 @@ import subprocess
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_document_classes() -> dict:
+    dc_dir = ROOT / "Sources" / "BunchouCore" / "DocumentClasses"
+    house: dict = {}
+    for path in sorted(dc_dir.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        name = data["canonicalName"]
+        body = data["body"]
+        entry = {
+            "size": round(body["fontSize"], 3),
+            "leading": round(body["lineHeight"], 3),
+            "chars": data.get("measurement", {}).get("charsPerLineAtDefaultMargins", 8),
+            "gap": round(body["lineHeight"] - body["fontSize"], 3),
+        }
+        if "letter" in name:
+            entry["latin"] = True
+        house[name] = dict(entry)
+        for alias in data.get("legacyAliases") or []:
+            house[alias] = dict(entry)
+    return house
+
 
 class BBoxParser(html.parser.HTMLParser):
     def __init__(self) -> None:
@@ -334,17 +357,7 @@ def median(xs: list[float]) -> float | None:
     return 0.5 * (ys[mid - 1] + ys[mid])
 
 
-HOUSE = {
-    "jp-journal-2col": {"size": 9.574, "leading": 14.882, "chars": 24, "gap": 5.308},
-    "jp-conference-2col": {"size": 10.500, "leading": 16.500, "chars": 22, "gap": 6.000},
-    "jp-math-article": {"size": 10.500, "leading": 16.500, "chars": 43, "gap": 6.000},
-    "jp-physics-article": {"size": 9.000, "leading": 14.800, "chars": 25, "gap": 5.800},
-    "letter-article": {"size": 10.0, "leading": 12.0, "chars": 94, "gap": 2.0, "latin": True},
-    "journal": {"size": 9.574, "leading": 14.882, "chars": 24, "gap": 5.308},
-    "taikai": {"size": 10.500, "leading": 16.500, "chars": 22, "gap": 6.000},
-    "sugaku": {"size": 10.500, "leading": 16.500, "chars": 43, "gap": 6.000},
-    "jps": {"size": 9.000, "leading": 14.800, "chars": 25, "gap": 5.800},
-}
+HOUSE = load_document_classes()
 
 
 def check_layout(pdf: Path, house: str, size: float | None = None, leading_expect: float | None = None) -> list[dict]:

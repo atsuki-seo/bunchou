@@ -1,0 +1,46 @@
+{
+  "canonicalName": "jp-journal-2col",
+  "legacyAliases": ["journal"],
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "defaultColumns": 2,
+  "marginTopMM": 30,
+  "marginBottomMM": 25,
+  "marginLeftMM": 20,
+  "marginRightMM": 20,
+  "columnGapMM": 7,
+  "body": {
+    "fontSize": 9.574355267745954,
+    "lineHeight": 14.881889763779528,
+    "captionSize": 8.101377534246575,
+    "abstractSize": 8.837866400996264,
+    "abstractLeading": 12.755905511811024,
+    "referenceSize": 8.837866400996264
+  },
+  "frontMatter": "journal",
+  "heading": "jpJournal",
+  "theoremNumbering": "sequential",
+  "displayMathIndented": true,
+  "referenceBracket": true,
+  "headingLevel1SizePt": 11.828037119,
+  "policy": {
+    "authorMayOverride": ["font-size", "line-height"],
+    "submissionFolio": false,
+    "submissionRunningHead": false,
+    "sugakuJpsPageStyle": "body-metrics-only",
+    "classFiles": "Sources/BunchouCore/DocumentClasses"
+  },
+  "contract": {
+    "submissionTrim": "A4",
+    "finalTrim": "B5",
+    "runningHead": "out_of_scope",
+    "folio": "out_of_scope",
+    "spanningTableTop": "out_of_scope"
+  },
+  "measurement": {
+    "charsPerLineAtDefaultMargins": 24,
+    "referenceCharsPerLine": 26,
+    "referenceSource": "jsample.pdf page 2"
+  }
+}

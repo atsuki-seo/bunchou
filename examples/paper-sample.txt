@@ -6,6 +6,7 @@ margin-bottom: 25mm
 margin-left: 20mm
 margin-right: 20mm
 column-gap: 7mm
+manuscript-type: 研究論文
 title: 減衰振動の測定
 author: 氏名†
 affiliation: 所属†

@@ -1,0 +1,40 @@
+{
+  "canonicalName": "jp-conference-2col",
+  "legacyAliases": ["taikai"],
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "defaultColumns": 2,
+  "marginTopMM": 30,
+  "marginBottomMM": 25,
+  "marginLeftMM": 20,
+  "marginRightMM": 20,
+  "columnGapMM": 7,
+  "body": {
+    "fontSize": 10.5,
+    "lineHeight": 16.5,
+    "captionSize": 9.45,
+    "abstractSize": 9.975,
+    "abstractLeading": 15.225,
+    "referenceSize": 9.45
+  },
+  "frontMatter": "conference",
+  "heading": "none",
+  "theoremNumbering": "sequential",
+  "displayMathIndented": false,
+  "referenceBracket": false,
+  "policy": {
+    "authorMayOverride": ["font-size", "line-height"],
+    "submissionFolio": false,
+    "submissionRunningHead": false
+  },
+  "contract": {
+    "submissionTrim": "A4",
+    "folio": "submission_forbidden",
+    "pageCountGuide": "two_pages"
+  },
+  "measurement": {
+    "charsPerLineAtDefaultMargins": 22,
+    "referenceSource": "ipsjguide.pdf body Tf 10.5 pt"
+  }
+}
