@@ -24,19 +24,18 @@ Reference stylesheets for regression manuscripts live in `examples/styles/` (not
 | `referenceBracket` | Legacy boolean mapped to `referenceList` preset when `composition` is omitted |
 | `headingLevel1SizePt` | Optional level-1 `#` size; else `1.15 × body.fontSize` |
 | `policy` | Documented author/runtime policy (not enforced by a separate engine) |
-| `contract` | Final trim paper name; furniture offsets live in `pageStyle` |
-| `pageStyle` | See `docs/page-furniture-measure.md`: `furniture`, `when`, `runningHeadSource`, `runningHead` / `folio`, optional `metadataLines` with `format` and `{field}` placeholders |
+| `contract` | Final trim paper name |
+| `pageStyle` | Optional `pageStyle.slots` (six ids), `pageMasters`, `binding`; manuscript `band-<slot>:` literals. `docs/page-band-spec.md`. Measure examples: `docs/page-furniture-measure.md` |
 | `notes` | `endnote` (`idPrefix`, `markSymbol`, `placement`), optional `warichu` delimiters, optional `figure` diagram wrap |
 | `measurement` | Expected probes for `measure_house.py --layout` |
 
 ### Front matter presets
 
-`frontMatter` names a JSON step list in `Sources/BunchouCore/FrontMatterLayouts/`. The engine runs those steps against title and article metadata keys only. Loader accepts legacy `journal` as `research-article`.
+`frontMatter` names a JSON step list in `Sources/BunchouCore/FrontMatterLayouts/`. The engine runs those steps against title-block keys only. Loader maps legacy `researchArticle`, `research-article`, `journal`, and `conference` to `article`.
 
 | Preset | Typical use |
 | --- | --- |
-| `researchArticle` / `research-article` | Narrow-body two-column research layouts |
-| `conference` | Two-column or one-column layouts with conference-style title blocks |
+| `article` | Research layouts with abstract, keywords, and English title block |
 | `letter` | Letter front matter |
 
 ### `heading`
@@ -66,7 +65,7 @@ After resolve, optional `font-size:` and `line-height:` (positive `pt`) override
 
 ### Manuscript front keys (all classes)
 
-`manuscript-type:`, `affiliation-en:`, `received-date:`, `accepted-date:`, `volume:`, `issue:`, and the existing title/author/abstract keys. See `examples/paper-sample.txt`.
+`manuscript-type:`, `affiliation-en:`, `band-<slot>:`, and the existing title/author/abstract keys. See `examples/paper-sample.txt`.
 
 ## Shipped class
 
@@ -83,8 +82,7 @@ Add a class by dropping a new JSON file on a `--style-path` directory (or ship m
 | Omitted `style:` | UA default (`article` tokens); manuscript `style:` stays empty |
 | Unknown `style:` | Error at resolve |
 | Extra page styles | Geometry comes from the class record only |
-| Submission folio / running head | Not emitted on `trim: submission` |
-| Final furniture | Defined per stylesheet record (see reference `article-2col-tight` in `examples/styles/`) |
+| Page bands | Six slots (`band-<slot>:` / `pageStyle.slots`); parity via `pageMasters`, folio via per-slot `source`; page-box anchors; bands ignore `trim`; kihon unchanged; no running heads. `docs/page-band-spec.md` |
 | Final trim | `contract.finalTrim` switches paper when `trim: final` |
 
 Japanese line-start prohibition and ruby stay in the layout engine, not in the class file.

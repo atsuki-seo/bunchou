@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import BunchouCore
 
@@ -240,14 +241,11 @@ import Testing
     #expect(!bundle.headingRules.levels.isEmpty)
     #expect(bundle.referenceListRules.entryPrefix.contains("["))
     #expect(bundle.displayMathRules.placement == .indentOneEm)
-    guard case .whenTrim(_, let furniture) = bundle.pageFurniture else {
-        Issue.record("article-2col-tight final furniture missing")
-        return
-    }
-    #expect(furniture.metadataLines.count == 2)
+    #expect(bundle.pageBands.slots[.topCenter] != nil)
+    #expect(bundle.pageBands.slots[.bottomLeft] != nil)
 }
 
-@Test func layoutEmitsJournalArticleMetadata() throws {
+@Test func layoutEmitsPageBandSlots() throws {
     StyleTestSupport.useReferenceStylesheets()
     guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
         Issue.record("Japanese font missing")
@@ -256,29 +254,53 @@ import Testing
     let src = """
     style: article-2col-tight
     trim: final
-    volume: 65
-    issue: 12
-    received-date: 2024年3月15日
-    accepted-date: 2024年8月1日
+    band-top-center: 情報処理学会論文誌 Vol.65 No.12
+    band-bottom-left: 受付 2024年3月15日　採録 2024年8月1日
     title: 題
     author: 著
     # 本文
   """
     var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
-    #expect(ms.articleMetadata.volume == "65")
+    #expect(ms.bandLiterals[PageBandLiteralKey(slot: .topCenter, master: nil)]?.contains("65") == true)
+    #expect(ms.bandLiterals[PageBandLiteralKey(slot: .bottomLeft, master: nil)]?.contains("受付") == true)
     #expect(ms.setup.trim == "final")
-    let bundle = try #require(StyleRegistry.bundle(named: ms.setup.style))
-    guard case .whenTrim(_, let furniture) = bundle.pageFurniture else {
-        Issue.record("missing furniture")
-        return
-    }
-    let banner = PageStyleDecode.formatMetadata(furniture.metadataLines[0].format, metadata: ms.articleMetadata)
-    #expect(banner?.contains("65") == true)
     let layout = try Typesetter.layout(ms, fonts: fonts)
     let text = layout.pages.flatMap(\.glyphs).map(\.text).joined()
     #expect(text.contains("Vol.65"))
     #expect(text.contains("受付"))
+}
+
+@Test func documentClassRejectsForbiddenPageStyleKeys() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let bad = """
+    {
+      "canonicalName": "forbidden-page-style",
+      "paper": "A4",
+      "pageWidthPt": 595.28,
+      "pageHeightPt": 841.89,
+      "defaultColumns": 1,
+      "marginTopMM": 25,
+      "marginBottomMM": 25,
+      "marginLeftMM": 25,
+      "marginRightMM": 25,
+      "columnGapMM": 7,
+      "body": { "fontSize": 10.5, "lineHeight": 16.5, "captionSize": 9, "abstractSize": 9, "abstractLeading": 12, "referenceSize": 9 },
+      "frontMatter": "article",
+      "heading": "none",
+      "theoremNumbering": "sequential",
+      "displayMathIndented": false,
+      "referenceBracket": false,
+      "pageStyle": { "metadataLines": [], "header": { "fontSizePt": 9, "offsetMM": 0 } }
+    }
+    """
+    try bad.write(to: dir.appendingPathComponent("forbidden.json"), atomically: true, encoding: .utf8)
+    StyleRegistry.extraStyleDirectories = [dir, StyleTestSupport.referenceStylesDirectory]
+    StyleRegistry.resetCaches()
+    defer { StyleTestSupport.useReferenceStylesheets() }
+    #expect(StyleRegistry.bundle(named: "forbidden-page-style") == nil)
 }
 
 @Test func parseManuscriptTypeAndEnglishAffiliation() throws {

@@ -47,11 +47,8 @@ public struct StyleBundle: Sendable {
     public var authorMayOverride: Set<String>
     public var submissionTrim: String
     public var finalTrim: String
-    public var submissionRunningHead: Bool
-    public var englishFootBand: Bool
-    public var pageFurniture: PageFurnitureMode
+    public var pageBands: PageBandGeometry
     public var notesPolicy: NotesPolicy
-    public var runningHeadSource: RunningHeadSource
 }
 
 public enum StyleRegistry {

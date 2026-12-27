@@ -5,7 +5,7 @@ public enum Parser {
         let lines = source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         var setup = PageSetup()
         var title = TitleBlock()
-        var articleMetadata = ArticleMetadata()
+        var bandLiterals: [PageBandLiteralKey: String] = [:]
         var blocks: [Block] = []
         var footnotes: [Footnote] = []
         var endnotes: [Endnote] = []
@@ -19,7 +19,7 @@ public enum Parser {
             let t = trim(lines[i])
             if t.isEmpty { i += 1; if title.title != nil || setup.columns != 1 { break } else { continue } }
             if let (k, v) = keyValue(t) {
-                try applyPreamble(k, v, setup: &setup, title: &title, metadata: &articleMetadata, flags: &preambleFlags, notesPolicy: &notesPolicy)
+                try applyPreamble(k, v, setup: &setup, title: &title, bandLiterals: &bandLiterals, flags: &preambleFlags, notesPolicy: &notesPolicy)
                 i += 1
                 continue
             }
@@ -182,7 +182,7 @@ public enum Parser {
         return Manuscript(
             setup: setup,
             title: title,
-            articleMetadata: articleMetadata,
+            bandLiterals: bandLiterals,
             blocks: blocks,
             footnotes: footnotes,
             endnotes: endnotes,
@@ -204,10 +204,14 @@ public enum Parser {
         _ value: String,
         setup: inout PageSetup,
         title: inout TitleBlock,
-        metadata: inout ArticleMetadata,
+        bandLiterals: inout [PageBandLiteralKey: String],
         flags: inout PreambleFlags,
         notesPolicy: inout NotesPolicy
     ) throws {
+        if key.hasPrefix("band-") {
+            try applyBandPreamble(key, value, bandLiterals: &bandLiterals)
+            return
+        }
         switch key {
         case "paper": setup.paper = value; flags.paper = true
         case "columns": setup.columns = Int(value) ?? 1; flags.columns = true
@@ -227,10 +231,10 @@ public enum Parser {
         case "abstract-en": title.abstractEn = value
         case "keywords": title.keywords = value
         case "keywords-en": title.keywordsEn = value
-        case "received-date": metadata.receivedDate = value
-        case "accepted-date": metadata.acceptedDate = value
-        case "volume": metadata.volume = value
-        case "issue": metadata.issue = value
+        case "header", "footer":
+            throw ParseError.message("header:/footer: は廃止。band-<slot>: を使う")
+        case "folio":
+            throw ParseError.message("folio は preamble では使えない")
         case "style":
             setup.style = value
             flags.style = true
@@ -266,6 +270,30 @@ public enum Parser {
             applyWarichuPreamble(key, value, notesPolicy: &notesPolicy, flags: &flags)
         default: break
         }
+    }
+
+    static func applyBandPreamble(
+        _ key: String,
+        _ value: String,
+        bandLiterals: inout [PageBandLiteralKey: String]
+    ) throws {
+        let rest = String(key.dropFirst("band-".count))
+        if let at = rest.firstIndex(of: "@") {
+            let slotPart = String(rest[..<at])
+            let masterPart = String(rest[rest.index(after: at)...])
+            guard let slot = PageBandSlot(rawValue: slotPart) else {
+                throw ParseError.message("未知の page band slot: \(slotPart)")
+            }
+            guard let master = PageMasterName(rawValue: masterPart) else {
+                throw ParseError.message("未知の page master: \(masterPart)")
+            }
+            bandLiterals[PageBandLiteralKey(slot: slot, master: master)] = value
+            return
+        }
+        guard let slot = PageBandSlot(rawValue: rest) else {
+            throw ParseError.message("未知の page band slot: \(rest)")
+        }
+        bandLiterals[PageBandLiteralKey(slot: slot, master: nil)] = value
     }
 
     static func applyWarichuPreamble(_ key: String, _ value: String, notesPolicy: inout NotesPolicy, flags: inout PreambleFlags) {

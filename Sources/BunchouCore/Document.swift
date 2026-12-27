@@ -41,15 +41,6 @@ public struct PageSetup: Sendable {
     public init() {}
 }
 
-public struct ArticleMetadata: Sendable {
-    public var receivedDate: String?
-    public var acceptedDate: String?
-    public var volume: String?
-    public var issue: String?
-
-    public init() {}
-}
-
 public struct TitleBlock: Sendable {
     public var title: String?
     public var manuscriptType: String?
@@ -164,7 +155,7 @@ public enum Block: Sendable {
 public struct Manuscript: Sendable {
     public var setup: PageSetup
     public var title: TitleBlock
-    public var articleMetadata: ArticleMetadata
+    public var bandLiterals: [PageBandLiteralKey: String]
     public var blocks: [Block]
     public var footnotes: [Footnote]
     public var endnotes: [Endnote]
@@ -179,7 +170,7 @@ public struct Manuscript: Sendable {
     public init(
         setup: PageSetup,
         title: TitleBlock,
-        articleMetadata: ArticleMetadata = ArticleMetadata(),
+        bandLiterals: [PageBandLiteralKey: String] = [:],
         blocks: [Block],
         footnotes: [Footnote],
         endnotes: [Endnote] = [],
@@ -188,7 +179,7 @@ public struct Manuscript: Sendable {
     ) {
         self.setup = setup
         self.title = title
-        self.articleMetadata = articleMetadata
+        self.bandLiterals = bandLiterals
         self.blocks = blocks
         self.footnotes = footnotes
         self.endnotes = endnotes

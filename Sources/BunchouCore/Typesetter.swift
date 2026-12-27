@@ -29,6 +29,7 @@ public struct PlacedRule: Sendable {
 
 public struct PlacedFill: Sendable {
     public var points: [(x: Double, y: Double)]
+    public var paint: MathFillPaint = .solid
 }
 
 public struct PlacedPage: Sendable {
@@ -142,39 +143,41 @@ public enum Typesetter {
         var images: [PlacedImage] = []
         let kihon = KihonFrame(left: left, right: right, top: top, bottom: bottom)
         var bodyLayoutStarted = false
-        var folioCounter = 0
-        var persistentRunningHead = ""
-        var headingMarksOnPage: [String] = []
         var documentEndnoteOrder: [String] = []
         var seenEndnotes: Set<String> = []
         let endnoteByID = Dictionary(uniqueKeysWithValues: ms.endnotes.map { ($0.id, $0) })
         var overfullBoxes: [OverfullBox] = []
-        var bodyPageOrdinal = 0
+        var flushedSheetPageIndex = 0
+        var bodyFolioOrdinal = 0
+        var sheetFolioOrdinal = 0
+        var bodyFlushCount = 0
 
         func flushPage() {
+            flushedSheetPageIndex += 1
+            sheetFolioOrdinal += 1
+            var isFirstBodyFlush = false
             if bodyLayoutStarted {
-                folioCounter += 1
-                let head: String = {
-                    switch bundle.runningHeadSource {
-                    case .persistentHeading: return persistentRunningHead
-                    case .headingMarkOnPage: return headingMarksOnPage.last ?? persistentRunningHead
-                    }
-                }()
-                let isFirstBody = bodyPageOrdinal == 0
-                PageFurniture.emit(
-                    mode: bundle.pageFurniture,
-                    trim: setup.trim,
-                    frame: kihon,
-                    runningHead: head.isEmpty ? nil : head,
-                    folio: folioCounter,
-                    metadata: ms.articleMetadata,
-                    isFirstBodyPage: isFirstBody,
-                    measurer: measurer,
-                    into: &glyphs
-                )
-                bodyPageOrdinal += 1
-                headingMarksOnPage = []
+                bodyFolioOrdinal += 1
+                isFirstBodyFlush = bodyFlushCount == 0
+                bodyFlushCount += 1
             }
+            let bandContext = PageBandFlushContext(
+                flushedSheetPageIndex: flushedSheetPageIndex,
+                isFirstBodyFlush: isFirstBodyFlush,
+                bodyFolioOrdinal: bodyFolioOrdinal,
+                sheetFolioOrdinal: sheetFolioOrdinal,
+                binding: bundle.pageBands.binding
+            )
+            PageBand.emit(
+                geometry: bundle.pageBands,
+                frame: kihon,
+                mediaWidth: pageW,
+                mediaHeight: pageH,
+                bandLiterals: ms.bandLiterals,
+                context: bandContext,
+                measurer: measurer,
+                into: &glyphs
+            )
             pages.append(PlacedPage(glyphs: glyphs, rules: rules, fills: fills, images: images))
             glyphs = []
             rules = []
@@ -218,7 +221,6 @@ public enum Typesetter {
             y = FrontMatterPlacer.place(
                 steps: bundle.frontMatterSteps,
                 title: ms.title,
-                metadata: ms.articleMetadata,
                 y: y,
                 left: left,
                 right: right,
@@ -234,14 +236,7 @@ public enum Typesetter {
         var col = 0
         var colY = bodyTop
         var spanFloor: Double? = nil
-        let noteReserve: Double = {
-            var h = 0.0
-            if bundle.englishFootBand, ms.title.englishTitle != nil || !ms.title.englishAuthors.isEmpty {
-                h += 10 + Double(1 + ms.title.englishAuthors.count) * 12
-            }
-            h += Double(ms.footnotes.count) * 12
-            return h
-        }()
+        let noteReserve: Double = Double(ms.footnotes.count) * 12
 
         func colLeft(_ c: Int) -> Double { left + Double(c) * (colW + gap) }
         func colBottom() -> Double { bottom + noteReserve + 8 }
@@ -344,8 +339,6 @@ public enum Typesetter {
                 default: break
                 }
                 place(label, x: hx, y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
-                persistentRunningHead = label
-                headingMarksOnPage.append(label)
             case .paragraph(let inlines, let align):
                 var paraEndnotes: [String] = []
                 for inline in inlines {
@@ -684,26 +677,12 @@ public enum Typesetter {
             }
         }
 
-        let noteY = bottom + 4
-        if bundle.englishFootBand, let et = ms.title.englishTitle {
-            let ruleY = noteY + Double(ms.title.englishAuthors.count + 1) * 12 + 6
-            rules.append(PlacedRule(x1: left, y: ruleY, x2: left + colW * 0.85))
-            var ny = ruleY - 12
-            place(et, x: left + 3.9 * mm, y: ny, size: options.noteSize, measurer: measurer, into: &glyphs)
-            for ea in ms.title.englishAuthors {
-                ny -= 12
-                place(ea, x: left + 3.9 * mm, y: ny, size: options.noteSize, measurer: measurer, into: &glyphs)
-            }
-        }
         if ms.notesPolicy.endnote.placement == .document, !documentEndnoteOrder.isEmpty {
             placeEndnotes(documentEndnoteOrder)
         }
 
         if !ms.footnotes.isEmpty {
-            var ny = (ms.title.englishTitle == nil ? bottom + 8 : bottom + 8)
-            if ms.title.englishTitle != nil {
-                ny = bottom + Double(ms.title.englishAuthors.count + 2) * 12 + 10
-            }
+            var ny = bottom + 8
             for fn in ms.footnotes.reversed() {
                 let text = inlinesPlain(fn.inlines)
                 place("\(fn.id) \(text)", x: colLeft(0), y: ny, size: options.noteSize, measurer: measurer, into: &glyphs)
@@ -1092,7 +1071,10 @@ public enum Typesetter {
 
     static func paintMath(_ box: MathBox, x: Double, y: Double, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule], fills: inout [PlacedFill]) {
         for fill in box.fills where fill.points.count >= 3 {
-            fills.append(PlacedFill(points: fill.points.map { (x: x + $0.x, y: y + $0.y) }))
+            fills.append(PlacedFill(
+                points: fill.points.map { (x: x + $0.x, y: y + $0.y) },
+                paint: fill.paint
+            ))
         }
         for d in box.draws {
             switch d.kind {
@@ -1198,7 +1180,7 @@ public enum Typesetter {
         return Manuscript(
             setup: ms.setup,
             title: ms.title,
-            articleMetadata: ms.articleMetadata,
+            bandLiterals: ms.bandLiterals,
             blocks: blocks,
             footnotes: ms.footnotes,
             endnotes: ms.endnotes,

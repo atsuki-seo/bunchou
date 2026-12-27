@@ -1,202 +1,329 @@
-public enum PageFurnitureMode: Sendable, Equatable {
-    case none
-    case whenTrim(FurnitureWhen, FinalPageFurniture)
+import Foundation
+
+public enum BandReference: String, Sendable {
+    case marginTop
+    case marginBottom
+    case pageTop
+    case pageBottom
+    case pageLeft
+    case pageRight
 }
 
-public enum FurnitureWhen: String, Sendable {
-    case submission
-    case final
-    case always
+public enum PageBandSlot: String, Sendable, CaseIterable {
+    case topLeft = "top-left"
+    case topCenter = "top-center"
+    case topRight = "top-right"
+    case bottomLeft = "bottom-left"
+    case bottomCenter = "bottom-center"
+    case bottomRight = "bottom-right"
 }
 
-public enum FurnitureReference: String, Sendable {
-    case kihonTop
-    case kihonBottom
-}
-
-public enum RunningHeadSource: String, Sendable {
-    case headingMarkOnPage
-    case persistentHeading
-}
-
-public enum MetadataPageFilter: String, Sendable {
-    case all
+public enum PageMasterName: String, Sendable, CaseIterable {
+    case `default`
     case first
-    case body
+    case odd
+    case even
+    case recto
+    case verso
 }
 
-public struct MetadataLineSpec: Sendable, Equatable {
-    public var fields: [String]
-    public var format: String
+public enum PageBinding: String, Sendable {
+    case oneside
+    case twoside
+}
+
+public enum FolioScope: String, Sendable {
+    case body
+    case sheet
+}
+
+public enum BandSource: Sendable, Equatable {
+    case manuscript
+    case folio(scope: FolioScope, start: Int, format: FolioFormat)
+    case none
+}
+
+public enum FolioFormat: String, Sendable {
+    case arabic
+}
+
+public struct BandInset: Sendable, Equatable {
+    public var leftMM: Double
+    public var rightMM: Double
+
+    public init(leftMM: Double = 0, rightMM: Double = 0) {
+        self.leftMM = leftMM
+        self.rightMM = rightMM
+    }
+}
+
+public struct BandLineSpec: Sendable, Equatable {
     public var fontSizePt: Double
-    public var reference: FurnitureReference
+    public var reference: BandReference
     public var offsetMM: Double
     public var insetLeftMM: Double
     public var insetRightMM: Double
     public var align: TextAlign
-    public var when: FurnitureWhen
-    public var page: MetadataPageFilter
     public var role: FontRole
 
     public init(
-        fields: [String],
-        format: String,
         fontSizePt: Double,
-        reference: FurnitureReference,
+        reference: BandReference,
         offsetMM: Double,
-        insetLeftMM: Double,
-        insetRightMM: Double,
-        align: TextAlign,
-        when: FurnitureWhen,
-        page: MetadataPageFilter,
-        role: FontRole
+        insetLeftMM: Double = 0,
+        insetRightMM: Double = 0,
+        align: TextAlign = .left,
+        role: FontRole = .jpSerif
     ) {
-        self.fields = fields
-        self.format = format
         self.fontSizePt = fontSizePt
         self.reference = reference
         self.offsetMM = offsetMM
         self.insetLeftMM = insetLeftMM
         self.insetRightMM = insetRightMM
         self.align = align
-        self.when = when
-        self.page = page
         self.role = role
     }
-}
 
-public struct FinalPageFurniture: Sendable, Equatable {
-    public var runningHead: FurnitureLineSpec?
-    public var folio: FurnitureLineSpec?
-    public var metadataLines: [MetadataLineSpec]
-
-    public init(runningHead: FurnitureLineSpec?, folio: FurnitureLineSpec?, metadataLines: [MetadataLineSpec] = []) {
-        self.runningHead = runningHead
-        self.folio = folio
-        self.metadataLines = metadataLines
+    var inset: BandInset {
+        BandInset(leftMM: insetLeftMM, rightMM: insetRightMM)
     }
 }
 
-public struct FurnitureLineSpec: Sendable, Equatable {
+public struct BandSlotSpec: Sendable, Equatable {
     public var fontSizePt: Double
-    public var reference: FurnitureReference
+    public var reference: BandReference
     public var offsetMM: Double
-    public var insetLeftMM: Double
-    public var insetRightMM: Double
+    public var inset: BandInset
     public var align: TextAlign
+    public var role: FontRole
+    public var source: BandSource
 
     public init(
         fontSizePt: Double,
-        reference: FurnitureReference,
+        reference: BandReference,
         offsetMM: Double,
-        insetLeftMM: Double,
-        insetRightMM: Double,
-        align: TextAlign
+        inset: BandInset = BandInset(),
+        align: TextAlign = .left,
+        role: FontRole = .jpSerif,
+        source: BandSource = .manuscript
     ) {
         self.fontSizePt = fontSizePt
         self.reference = reference
         self.offsetMM = offsetMM
-        self.insetLeftMM = insetLeftMM
-        self.insetRightMM = insetRightMM
+        self.inset = inset
         self.align = align
+        self.role = role
+        self.source = source
+    }
+
+    func merging(_ patch: BandSlotSpecPartial) -> BandSlotSpec {
+        BandSlotSpec(
+            fontSizePt: patch.fontSizePt ?? fontSizePt,
+            reference: patch.reference ?? reference,
+            offsetMM: patch.offsetMM ?? offsetMM,
+            inset: patch.inset ?? inset,
+            align: patch.align ?? align,
+            role: patch.role ?? role,
+            source: patch.source ?? source
+        )
+    }
+}
+
+public struct BandSlotSpecPartial: Sendable, Equatable {
+    var fontSizePt: Double?
+    var reference: BandReference?
+    var offsetMM: Double?
+    var inset: BandInset?
+    var align: TextAlign?
+    var role: FontRole?
+    var source: BandSource?
+}
+
+public struct PageMasterPatch: Sendable, Equatable {
+    public var slotPatches: [PageBandSlot: BandSlotSpecPartial]
+}
+
+public struct PageBandGeometry: Sendable, Equatable {
+    public var slots: [PageBandSlot: BandSlotSpec]
+    public var pageMasters: [PageMasterName: PageMasterPatch]
+    public var binding: PageBinding
+
+    public init(
+        slots: [PageBandSlot: BandSlotSpec] = [:],
+        pageMasters: [PageMasterName: PageMasterPatch] = [:],
+        binding: PageBinding = .oneside
+    ) {
+        self.slots = slots
+        self.pageMasters = pageMasters
+        self.binding = binding
+    }
+}
+
+public struct PageBandLiteralKey: Hashable, Sendable {
+    public var slot: PageBandSlot
+    public var master: PageMasterName?
+}
+
+public struct KihonFrame: Sendable {
+    public var left: Double
+    public var right: Double
+    public var top: Double
+    public var bottom: Double
+}
+
+public struct PageBandFlushContext: Sendable {
+    public var flushedSheetPageIndex: Int
+    public var isFirstBodyFlush: Bool
+    public var bodyFolioOrdinal: Int
+    public var sheetFolioOrdinal: Int
+    public var binding: PageBinding
+}
+
+private struct BandInsetFile: Decodable {
+    var leftMM: Double?
+    var rightMM: Double?
+}
+
+private struct BandSlotFile: Decodable {
+    var fontSizePt: Double?
+    var reference: String?
+    var offsetMM: Double?
+    var insetLeftMM: Double?
+    var insetRightMM: Double?
+    var inset: BandInsetFile?
+    var align: String?
+    var role: String?
+    var source: BandSourceFile?
+}
+
+private enum BandSourceFile: Decodable {
+    case string(String)
+    case object(FolioSourceFile)
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let s = try? container.decode(String.self) {
+            self = .string(s)
+            return
+        }
+        self = .object(try container.decode(FolioSourceFile.self))
+    }
+
+    struct FolioSourceFile: Decodable {
+        var kind: String?
+        var scope: String?
+        var start: Int?
+        var format: String?
     }
 }
 
 enum PageStyleDecode {
-    static func furniture(from file: PageStyleFile?) -> PageFurnitureMode {
-        guard let file else { return .none }
-        switch file.furniture ?? "none" {
-        case "finalRelative", "final":
-            let when = FurnitureWhen(rawValue: file.when ?? "final") ?? .final
-            return .whenTrim(when, FinalPageFurniture(
-                runningHead: decodeLine(file.runningHead, defaultSource: .headingMarkOnPage),
-                folio: decodeLine(file.folio, defaultSource: nil),
-                metadataLines: decodeMetadata(file.metadataLines)
-            ))
-        default:
-            return .none
-        }
-    }
+    private static let forbiddenPageStyleKeys: Set<String> = [
+        "furniture", "when", "runningHeadSource", "runningHead", "folio", "metadataLines",
+        "header", "footer",
+    ]
 
-    static func decodeMetadata(_ lines: [MetadataLineFile]?) -> [MetadataLineSpec] {
-        guard let lines else { return [] }
-        return lines.compactMap { line in
-            guard !line.format.isEmpty, !line.fields.isEmpty else { return nil }
-            let ref = FurnitureReference(rawValue: line.reference ?? "kihonTop") ?? .kihonTop
-            let when = FurnitureWhen(rawValue: line.when ?? "final") ?? .final
-            let page = MetadataPageFilter(rawValue: line.page ?? "all") ?? .all
-            return MetadataLineSpec(
-                fields: line.fields,
-                format: line.format,
-                fontSizePt: line.fontSizePt ?? 9,
-                reference: ref,
-                offsetMM: line.offsetMM ?? 0,
-                insetLeftMM: line.insetLeftMM ?? 0,
-                insetRightMM: line.insetRightMM ?? 0,
-                align: decodeAlign(line.align),
-                when: when,
-                page: page,
-                role: decodeFontRole(line.role)
-            )
-        }
-    }
+    static func bands(from value: Any?) -> PageBandGeometry? {
+        guard let value else { return PageBandGeometry() }
+        guard let dict = value as? [String: Any] else { return nil }
+        if dict.keys.contains(where: forbiddenPageStyleKeys.contains) { return nil }
+        let decoder = JSONDecoder()
 
-    static func decodeFontRole(_ raw: String?) -> FontRole {
-        switch raw?.lowercased() {
-        case "jpsans": return .jpSans
-        case "latinroman": return .latinRoman
-        case "latinbold": return .latinBold
-        case "mono": return .mono
-        default: return .jpSerif
-        }
-    }
-
-    static func formatMetadata(_ format: String, metadata: ArticleMetadata) -> String? {
-        var out = format
-        var used = false
-        let values: [(String, String?)] = [
-            ("receivedDate", metadata.receivedDate),
-            ("acceptedDate", metadata.acceptedDate),
-            ("volume", metadata.volume),
-            ("issue", metadata.issue),
-        ]
-        for (key, value) in values {
-            let token = "{\(key)}"
-            if out.contains(token) {
-                guard let value, !value.isEmpty else { return nil }
-                out = out.replacingOccurrences(of: token, with: value)
-                used = true
+        var slots: [PageBandSlot: BandSlotSpec] = [:]
+        if let rawSlots = dict["slots"] as? [String: Any] {
+            for (key, slotValue) in rawSlots {
+                guard let slot = PageBandSlot(rawValue: key) else { return nil }
+                guard JSONSerialization.isValidJSONObject(slotValue),
+                      let slotData = try? JSONSerialization.data(withJSONObject: slotValue),
+                      let slotFile = try? decoder.decode(BandSlotFile.self, from: slotData),
+                      let spec = decodeSlot(slotFile, slot: slot) else { return nil }
+                slots[slot] = spec
             }
         }
-        return used ? out : nil
+
+        var pageMasters: [PageMasterName: PageMasterPatch] = [:]
+        if let rawMasters = dict["pageMasters"] as? [String: Any] {
+            for (key, masterValue) in rawMasters {
+                guard let master = PageMasterName(rawValue: key) else { return nil }
+                guard let masterDict = masterValue as? [String: Any],
+                      let slotsDict = masterDict["slots"] as? [String: Any] else { return nil }
+                var patchSlots: [PageBandSlot: BandSlotSpecPartial] = [:]
+                for (slotKey, slotValue) in slotsDict {
+                    guard let slot = PageBandSlot(rawValue: slotKey) else { return nil }
+                    guard JSONSerialization.isValidJSONObject(slotValue),
+                          let slotData = try? JSONSerialization.data(withJSONObject: slotValue),
+                          let slotFile = try? decoder.decode(BandSlotFile.self, from: slotData),
+                          let partial = decodeSlotPartial(slotFile, slot: slot) else { return nil }
+                    patchSlots[slot] = partial
+                }
+                pageMasters[master] = PageMasterPatch(slotPatches: patchSlots)
+            }
+        }
+
+        let binding: PageBinding
+        if let raw = dict["binding"] as? String, let b = PageBinding(rawValue: raw) {
+            binding = b
+        } else {
+            binding = .oneside
+        }
+
+        return PageBandGeometry(slots: slots, pageMasters: pageMasters, binding: binding)
     }
 
-    private static func decodeLine(_ file: FurnitureLineFile?, defaultSource: RunningHeadSource?) -> FurnitureLineSpec? {
-        guard let file else { return nil }
-        let ref: FurnitureReference
-        if let raw = file.reference {
-            ref = FurnitureReference(rawValue: raw) ?? .kihonBottom
-        } else if let offsetBottom = file.offsetBottomMM {
-            ref = .kihonBottom
-            return FurnitureLineSpec(
-                fontSizePt: file.fontSizePt ?? 9,
-                reference: ref,
-                offsetMM: offsetBottom,
-                insetLeftMM: file.insetLeftMM ?? 0,
-                insetRightMM: file.insetRightMM ?? 0,
-                align: decodeAlign(file.align)
-            )
-        } else {
-            ref = file.offsetTopMM != nil ? .kihonTop : (defaultSource != nil ? .kihonTop : .kihonBottom)
+    static func defaultSlotSpec(for slot: PageBandSlot) -> BandSlotSpec {
+        let ref: BandReference = slot.rawValue.hasPrefix("top") ? .marginTop : .marginBottom
+        return BandSlotSpec(fontSizePt: 9, reference: ref, offsetMM: 0)
+    }
+
+    private static func decodeInset(_ file: BandSlotFile) -> BandInset {
+        if let inset = file.inset {
+            return BandInset(leftMM: inset.leftMM ?? 0, rightMM: inset.rightMM ?? 0)
         }
-        let offset = file.offsetMM ?? file.offsetTopMM ?? file.offsetBottomMM ?? 0
-        return FurnitureLineSpec(
-            fontSizePt: file.fontSizePt ?? 9,
+        return BandInset(leftMM: file.insetLeftMM ?? 0, rightMM: file.insetRightMM ?? 0)
+    }
+
+    private static func decodeSource(_ file: BandSlotFile) -> BandSource? {
+        guard let source = file.source else { return nil }
+        switch source {
+        case .string(let s):
+            switch s.lowercased() {
+            case "static": return .manuscript
+            case "folio": return .folio(scope: .body, start: 1, format: .arabic)
+            case "none": return BandSource.none
+            default: return nil
+            }
+        case .object(let o):
+            guard o.kind?.lowercased() == "folio" else { return nil }
+            let scope = FolioScope(rawValue: o.scope ?? "body") ?? .body
+            let start = o.start ?? 1
+            let format = FolioFormat(rawValue: o.format ?? "arabic") ?? .arabic
+            guard format == .arabic else { return nil }
+            return .folio(scope: scope, start: start, format: format)
+        }
+    }
+
+    private static func decodeSlot(_ file: BandSlotFile, slot: PageBandSlot) -> BandSlotSpec? {
+        guard let partial = decodeSlotPartial(file, slot: slot) else { return nil }
+        return defaultSlotSpec(for: slot).merging(partial)
+    }
+
+    private static func decodeSlotPartial(_ file: BandSlotFile, slot: PageBandSlot) -> BandSlotSpecPartial? {
+        let ref: BandReference?
+        if let raw = file.reference {
+            guard let parsed = BandReference(rawValue: raw) else { return nil }
+            ref = parsed
+        } else {
+            ref = nil
+        }
+        if file.source != nil, decodeSource(file) == nil { return nil }
+        return BandSlotSpecPartial(
+            fontSizePt: file.fontSizePt,
             reference: ref,
-            offsetMM: offset,
-            insetLeftMM: file.insetLeftMM ?? 0,
-            insetRightMM: file.insetRightMM ?? 0,
-            align: decodeAlign(file.align)
+            offsetMM: file.offsetMM,
+            inset: (file.inset != nil || file.insetLeftMM != nil || file.insetRightMM != nil) ? decodeInset(file) : nil,
+            align: file.align.map { decodeAlign($0) },
+            role: file.role.map { decodeFontRole($0) },
+            source: decodeSource(file)
         )
     }
 
@@ -209,125 +336,216 @@ enum PageStyleDecode {
         }
     }
 
-    static func decodeRunningHeadSource(_ raw: String?) -> RunningHeadSource {
-        RunningHeadSource(rawValue: raw ?? "") ?? .headingMarkOnPage
+    static func decodeFontRole(_ raw: String?) -> FontRole {
+        switch raw?.lowercased() {
+        case "jpsans": return .jpSans
+        case "latinroman": return .latinRoman
+        case "latinbold": return .latinBold
+        case "mono": return .mono
+        default: return .jpSerif
+        }
     }
 }
 
-struct MetadataLineFile: Decodable {
-    var fields: [String]
-    var format: String
-    var fontSizePt: Double?
-    var reference: String?
-    var offsetMM: Double?
-    var insetLeftMM: Double?
-    var insetRightMM: Double?
-    var align: String?
-    var when: String?
-    var page: String?
-    var role: String?
-}
-
-struct PageStyleFile: Decodable {
-    var furniture: String?
-    var when: String?
-    var runningHeadSource: String?
-    var runningHead: FurnitureLineFile?
-    var folio: FurnitureLineFile?
-    var metadataLines: [MetadataLineFile]?
-}
-
-struct FurnitureLineFile: Decodable {
-    var fontSizePt: Double?
-    var reference: String?
-    var offsetMM: Double?
-    var offsetTopMM: Double?
-    var offsetBottomMM: Double?
-    var insetLeftMM: Double?
-    var insetRightMM: Double?
-    var align: String?
-}
-
-public struct KihonFrame: Sendable {
-    public var left: Double
-    public var right: Double
-    public var top: Double
-    public var bottom: Double
-}
-
-enum PageFurniture {
+enum PageBand {
     static func emit(
-        mode: PageFurnitureMode,
-        trim: String,
+        geometry: PageBandGeometry,
         frame: KihonFrame,
-        runningHead: String?,
-        folio: Int,
-        metadata: ArticleMetadata,
-        isFirstBodyPage: Bool,
+        mediaWidth: Double,
+        mediaHeight: Double,
+        bandLiterals: [PageBandLiteralKey: String],
+        context: PageBandFlushContext,
         measurer: TextMeasuring,
         into glyphs: inout [PlacedGlyph]
     ) {
-        guard case .whenTrim(let defaultWhen, let spec) = mode else { return }
+        guard !geometry.slots.isEmpty || !geometry.pageMasters.isEmpty else { return }
 
-        if trimMatches(defaultWhen, trim: trim) {
-            if let rh = spec.runningHead, let text = runningHead, !text.isEmpty {
-                placeLine(rh, text: text, frame: frame, measurer: measurer, role: .jpSans, into: &glyphs)
-            }
-            if let fo = spec.folio {
-                placeLine(fo, text: "\(folio)", frame: frame, measurer: measurer, role: .latinRoman, into: &glyphs)
-            }
-        }
+        let master = resolveMaster(geometry: geometry, context: context)
+        let mergedSlots = mergeSlots(base: geometry.slots, master: master, geometry: geometry, context: context)
 
-        for meta in spec.metadataLines where trimMatches(meta.when, trim: trim) {
-            switch meta.page {
-            case .first where !isFirstBodyPage: continue
-            case .body where isFirstBodyPage: continue
-            default: break
-            }
-            guard let text = PageStyleDecode.formatMetadata(meta.format, metadata: metadata) else { continue }
-            let line = FurnitureLineSpec(
-                fontSizePt: meta.fontSizePt,
-                reference: meta.reference,
-                offsetMM: meta.offsetMM,
-                insetLeftMM: meta.insetLeftMM,
-                insetRightMM: meta.insetRightMM,
-                align: meta.align
+        for slot in PageBandSlot.allCases {
+            guard let spec = mergedSlots[slot] else { continue }
+            let text = resolveSlotText(
+                spec: spec,
+                slot: slot,
+                master: master,
+                bandLiterals: bandLiterals,
+                context: context
             )
-            placeLine(line, text: text, frame: frame, measurer: measurer, role: meta.role, into: &glyphs)
+            guard let text, !text.isEmpty else { continue }
+            placeSlot(
+                spec,
+                text: text,
+                slot: slot,
+                frame: frame,
+                mediaWidth: mediaWidth,
+                mediaHeight: mediaHeight,
+                measurer: measurer,
+                into: &glyphs
+            )
         }
     }
 
-    private static func trimMatches(_ when: FurnitureWhen, trim: String) -> Bool {
-        switch when {
-        case .always: return true
-        case .final: return trim == "final"
-        case .submission: return trim == "submission"
+    static func resolveMaster(geometry: PageBandGeometry, context: PageBandFlushContext) -> PageMasterName? {
+        let masters = geometry.pageMasters
+        if context.isFirstBodyFlush, masters[.first] != nil { return .first }
+        if geometry.binding == .twoside {
+            let spread: PageMasterName = context.flushedSheetPageIndex == 1 ? .recto : (context.flushedSheetPageIndex.isMultiple(of: 2) ? .verso : .recto)
+            if masters[spread] != nil { return spread }
         }
+        let parity: PageMasterName = context.flushedSheetPageIndex.isMultiple(of: 2) ? .even : .odd
+        if masters[parity] != nil { return parity }
+        if masters[.default] != nil { return .default }
+        return nil
+    }
+
+    private static func mergeSlots(
+        base: [PageBandSlot: BandSlotSpec],
+        master: PageMasterName?,
+        geometry: PageBandGeometry,
+        context: PageBandFlushContext
+    ) -> [PageBandSlot: BandSlotSpec] {
+        guard let master, let patch = geometry.pageMasters[master] else { return base }
+        var out = base
+        for (slot, partial) in patch.slotPatches {
+            let existing = out[slot] ?? PageStyleDecode.defaultSlotSpec(for: slot)
+            out[slot] = existing.merging(partial)
+        }
+        _ = context
+        return out
+    }
+
+    static func resolveSlotText(
+        spec: BandSlotSpec,
+        slot: PageBandSlot,
+        master: PageMasterName?,
+        bandLiterals: [PageBandLiteralKey: String],
+        context: PageBandFlushContext
+    ) -> String? {
+        switch spec.source {
+        case .none:
+            return nil
+        case .folio(let scope, let start, let format):
+            guard format == .arabic else { return nil }
+            let ordinal = scope == .body ? context.bodyFolioOrdinal : context.sheetFolioOrdinal
+            guard ordinal > 0 else { return nil }
+            let value = start + (ordinal - 1)
+            return String(value)
+        case .manuscript:
+            if let master, let t = bandLiterals[PageBandLiteralKey(slot: slot, master: master)] { return t }
+            if let t = bandLiterals[PageBandLiteralKey(slot: slot, master: .default)] { return t }
+            if let t = bandLiterals[PageBandLiteralKey(slot: slot, master: nil)] { return t }
+            return nil
+        }
+    }
+
+    static func formatFolio(scope: FolioScope, start: Int, context: PageBandFlushContext) -> String? {
+        let ordinal = scope == .body ? context.bodyFolioOrdinal : context.sheetFolioOrdinal
+        guard ordinal > 0 else { return nil }
+        return String(start + (ordinal - 1))
+    }
+
+    private static func placeSlot(
+        _ spec: BandSlotSpec,
+        text: String,
+        slot: PageBandSlot,
+        frame: KihonFrame,
+        mediaWidth: Double,
+        mediaHeight: Double,
+        measurer: TextMeasuring,
+        into glyphs: inout [PlacedGlyph]
+    ) {
+        let line = BandLineSpec(
+            fontSizePt: spec.fontSizePt,
+            reference: spec.reference,
+            offsetMM: spec.offsetMM,
+            insetLeftMM: spec.inset.leftMM,
+            insetRightMM: spec.inset.rightMM,
+            align: spec.align,
+            role: spec.role
+        )
+        placeLine(line, text: text, frame: frame, mediaWidth: mediaWidth, mediaHeight: mediaHeight, column: slotColumn(slot), measurer: measurer, into: &glyphs)
+    }
+
+    private static func slotColumn(_ slot: PageBandSlot) -> Int {
+        switch slot {
+        case .topLeft, .bottomLeft: return 0
+        case .topCenter, .bottomCenter: return 1
+        case .topRight, .bottomRight: return 2
+        }
+    }
+
+    private static func horizontalBox(
+        frame: KihonFrame,
+        inset: BandInset,
+        column: Int?
+    ) -> (left: Double, right: Double) {
+        let innerL = frame.left + inset.leftMM * Typesetter.mm
+        let innerR = frame.right - inset.rightMM * Typesetter.mm
+        guard let column else { return (innerL, innerR) }
+        let span = innerR - innerL
+        let third = span / 3
+        let left = innerL + third * Double(column)
+        return (left, left + third)
+    }
+
+    private static func anchorY(
+        reference: BandReference,
+        frame: KihonFrame,
+        mediaHeight: Double,
+        offsetMM: Double
+    ) -> Double {
+        let anchorY: Double
+        switch reference {
+        case .marginTop: anchorY = frame.top
+        case .marginBottom: anchorY = frame.bottom
+        case .pageTop: return mediaHeight - offsetMM * Typesetter.mm
+        case .pageBottom: return offsetMM * Typesetter.mm
+        case .pageLeft, .pageRight:
+            anchorY = frame.top
+        }
+        return anchorY + offsetMM * Typesetter.mm
     }
 
     private static func placeLine(
-        _ spec: FurnitureLineSpec,
+        _ spec: BandLineSpec,
         text: String,
         frame: KihonFrame,
+        mediaWidth: Double,
+        mediaHeight: Double,
+        column: Int?,
         measurer: TextMeasuring,
-        role: FontRole,
         into glyphs: inout [PlacedGlyph]
     ) {
-        let anchorY: Double
-        switch spec.reference {
-        case .kihonTop: anchorY = frame.top
-        case .kihonBottom: anchorY = frame.bottom
-        }
-        let y = anchorY + spec.offsetMM * Typesetter.mm
-        let boxL = frame.left + spec.insetLeftMM * Typesetter.mm
-        let boxR = frame.right - spec.insetRightMM * Typesetter.mm
-        let w = Typesetter.width(of: text, size: spec.fontSizePt, measurer: measurer, role: role)
+        let inset = BandInset(leftMM: spec.insetLeftMM, rightMM: spec.insetRightMM)
+        let y = anchorY(reference: spec.reference, frame: frame, mediaHeight: mediaHeight, offsetMM: spec.offsetMM)
+        let box = horizontalBox(frame: frame, inset: inset, column: column)
+        let boxL = box.left
+        let boxR = box.right
+        let w = Typesetter.width(of: text, size: spec.fontSizePt, measurer: measurer, role: spec.role)
         var x = boxL
-        switch spec.align {
-        case .center: x = boxL + max(0, (boxR - boxL - w) / 2)
-        case .right: x = boxR - w
-        default: break
+        switch spec.reference {
+        case .pageLeft:
+            x = mediaWidth * 0 + spec.offsetMM * Typesetter.mm
+            switch spec.align {
+            case .center: x = x + w / 2
+            case .right: x = x + w
+            default: break
+            }
+        case .pageRight:
+            x = mediaWidth - spec.offsetMM * Typesetter.mm - w
+            switch spec.align {
+            case .center: x = mediaWidth - spec.offsetMM * Typesetter.mm - w / 2
+            case .left: x = mediaWidth - spec.offsetMM * Typesetter.mm
+            default: break
+            }
+        default:
+            switch spec.align {
+            case .center: x = boxL + max(0, (boxR - boxL - w) / 2)
+            case .right: x = boxR - w
+            default: break
+            }
         }
-        Typesetter.place(text, x: x, y: y, size: spec.fontSizePt, measurer: measurer, role: role, into: &glyphs)
+        Typesetter.place(text, x: x, y: y, size: spec.fontSizePt, measurer: measurer, role: spec.role, into: &glyphs)
     }
 }

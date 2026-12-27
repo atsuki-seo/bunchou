@@ -17,7 +17,7 @@
     "abstractLeading": 12.755905511811024,
     "referenceSize": 8.837866400996264
   },
-  "frontMatter": "researchArticle",
+  "frontMatter": "article",
   "composition": {
     "heading": "decimalDot",
     "theorem": "sequential",
@@ -32,14 +32,11 @@
   "policy": {
     "authorMayOverride": ["font-size", "line-height", "text-align", "heading-font-size"],
     "submissionFolio": false,
-    "submissionRunningHead": false,
     "pageGeometry": "submission-trim-only"
   },
   "contract": {
     "submissionTrim": "A4",
     "finalTrim": "B5",
-    "runningHead": "out_of_scope",
-    "folio": "out_of_scope",
     "spanningTableTop": "out_of_scope"
   },
   "measurement": {
@@ -58,44 +55,21 @@
     }
   },
   "pageStyle": {
-    "furniture": "finalRelative",
-    "when": "final",
-    "runningHeadSource": "headingMarkOnPage",
-    "runningHead": {
-      "fontSizePt": 8.8710084,
-      "reference": "kihonTop",
-      "offsetMM": 9.5,
-      "align": "center"
-    },
-    "folio": {
-      "fontSizePt": 9.24872,
-      "reference": "kihonBottom",
-      "offsetMM": -13,
-      "align": "center"
-    },
-    "metadataLines": [
-      {
-        "fields": ["volume", "issue"],
-        "format": "情報処理学会論文誌 Vol.{volume} No.{issue}",
+    "slots": {
+      "top-center": {
         "fontSizePt": 8.8710084,
-        "reference": "kihonTop",
+        "reference": "marginTop",
         "offsetMM": 9.5,
         "align": "center",
-        "when": "final",
-        "page": "first",
         "role": "jpSans"
       },
-      {
-        "fields": ["receivedDate", "acceptedDate"],
-        "format": "受付 {receivedDate}　採録 {acceptedDate}",
+      "bottom-left": {
         "fontSizePt": 8.101377534246575,
-        "reference": "kihonBottom",
+        "reference": "marginBottom",
         "offsetMM": 2,
         "align": "left",
-        "when": "final",
-        "page": "first",
         "role": "jpSerif"
       }
-    ]
+    }
   }
 }

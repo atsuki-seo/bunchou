@@ -1,0 +1,40 @@
+{
+  "canonicalName": "folio-twoside-test",
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "defaultColumns": 1,
+  "marginTopMM": 30,
+  "marginBottomMM": 25,
+  "marginLeftMM": 20,
+  "marginRightMM": 20,
+  "columnGapMM": 7,
+  "body": {
+    "fontSize": 10.5,
+    "lineHeight": 16.5,
+    "captionSize": 9,
+    "abstractSize": 9,
+    "abstractLeading": 12,
+    "referenceSize": 9
+  },
+  "frontMatter": "article",
+  "heading": "none",
+  "theoremNumbering": "sequential",
+  "displayMathIndented": false,
+  "referenceBracket": false,
+  "pageStyle": {
+    "binding": "twoside",
+    "slots": {
+      "top-right": {
+        "source": { "kind": "folio", "scope": "body", "start": 1, "format": "arabic" },
+        "fontSizePt": 9,
+        "reference": "marginTop",
+        "offsetMM": 4,
+        "align": "right"
+      }
+    },
+    "pageMasters": {
+      "verso": { "slots": { "top-right": { "source": "none" } } }
+    }
+  }
+}

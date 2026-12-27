@@ -17,7 +17,7 @@
     "abstractLeading": 15.225,
     "referenceSize": 9.45
   },
-  "frontMatter": "conference",
+  "frontMatter": "article",
   "composition": {
     "heading": "sectionTheorem",
     "theorem": "perSection",
@@ -30,13 +30,11 @@
   "referenceBracket": false,
   "policy": {
     "authorMayOverride": ["font-size", "line-height", "text-align"],
-    "pageGeometry": "submission-trim-only",
-    "englishFootBand": true
+    "pageGeometry": "submission-trim-only"
   },
   "contract": {
     "submissionTrim": "A4",
-    "finalTrim": "B5",
-    "runningHead": "out_of_scope"
+    "finalTrim": "B5"
   },
   "measurement": {
     "charsPerLineAtDefaultMargins": 43,
@@ -50,20 +48,20 @@
     }
   },
   "pageStyle": {
-    "furniture": "finalRelative",
-    "when": "final",
-    "runningHeadSource": "headingMarkOnPage",
-    "runningHead": {
-      "fontSizePt": 8.5,
-      "reference": "kihonTop",
-      "offsetMM": 4,
-      "align": "center"
-    },
-    "folio": {
-      "fontSizePt": 9.24872,
-      "reference": "kihonTop",
-      "offsetMM": 2,
-      "align": "right"
+    "slots": {
+      "top-center": {
+        "fontSizePt": 8.5,
+        "reference": "marginTop",
+        "offsetMM": 4,
+        "align": "center"
+      },
+      "top-right": {
+        "fontSizePt": 9.24872,
+        "reference": "marginTop",
+        "offsetMM": 2,
+        "align": "right",
+        "role": "latinRoman"
+      }
     }
   }
 }

@@ -21,7 +21,6 @@ private struct DocumentClassFile: Decodable {
     var headingLevel1SizePt: Double?
     var policy: PolicyFile?
     var contract: ContractFile?
-    var pageStyle: PageStyleFile?
     var notes: NotesFile?
     var composition: CompositionFile?
 }
@@ -36,8 +35,6 @@ private struct CompositionFile: Decodable {
 private struct PolicyFile: Decodable {
     var authorMayOverride: [String]?
     var submissionFolio: Bool?
-    var submissionRunningHead: Bool?
-    var englishFootBand: Bool?
 }
 
 private struct ContractFile: Decodable {
@@ -58,6 +55,8 @@ public enum DocumentClassLoader {
             ).filter { $0.pathExtension == "json" }) ?? []
             for url in urls.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
                 guard let data = try? Data(contentsOf: url),
+                      let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let bands = PageStyleDecode.bands(from: root["pageStyle"]),
                       let file = try? JSONDecoder().decode(DocumentClassFile.self, from: data) else { continue }
                 let layoutName = file.frontMatterLayout ?? file.frontMatter
                 let steps = FrontMatterLayoutLoader.steps(named: layoutName)
@@ -88,11 +87,8 @@ public enum DocumentClassLoader {
                     authorMayOverride: Set(file.policy?.authorMayOverride ?? ["font-size", "line-height"]),
                     submissionTrim: file.contract?.submissionTrim ?? file.paper,
                     finalTrim: file.contract?.finalTrim ?? file.paper,
-                submissionRunningHead: file.policy?.submissionRunningHead ?? false,
-                englishFootBand: file.policy?.englishFootBand ?? false,
-                pageFurniture: PageStyleDecode.furniture(from: file.pageStyle),
-                    notesPolicy: NotesPolicyDecode.load(file.notes),
-                    runningHeadSource: PageStyleDecode.decodeRunningHeadSource(file.pageStyle?.runningHeadSource)
+                    pageBands: bands,
+                    notesPolicy: NotesPolicyDecode.load(file.notes)
                 )
                 bundles[file.canonicalName] = bundle
             }
