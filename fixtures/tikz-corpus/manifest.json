@@ -102,6 +102,17 @@
         "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 3.16, "max_y": 2.7 }
       },
       "picture_source": "\\matrix { A & B \\\\ C & D \\\\ };"
+    },
+    {
+      "id": "frontend-tikzcd-adapter",
+      "matrix_ids": ["TZ-M05"],
+      "tex": "frontend-tikzcd-adapter.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 3.16, "max_y": 2.7 }
+      },
+      "picture_source": "",
+      "math_source": "\\begin{diagram} A \\arrow{r} & B \\\\ C \\arrow{u} & D \\end{diagram}"
     }
   ]
 }

@@ -395,63 +395,22 @@ enum MathLayout {
     }
 
     static func layoutDiagram(_ spec: DiagramSpec, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
-        let cols = spec.rows.map(\.count).max() ?? 1
-        let cells: [[MathBox]] = spec.rows.map { row in
-            row.map { layout($0.body, style: .display, size: size, fonts: fonts, constants: constants) }
-        }
-        var colW = Array(repeating: size * 3.8, count: cols)
-        for row in cells {
-            for (c, cell) in row.enumerated() { colW[c] = max(colW[c], cell.width + size * 2.0) }
-        }
-        let rowH = size * 3.6
-        var draws: [MathDraw] = []
-        let rows = cells.count
-        for (r, row) in cells.enumerated() {
-            for (c, cell) in row.enumerated() {
-                let x = colW.prefix(c).reduce(0, +) + (colW[c] - cell.width) / 2
-                let y = Double(rows - 1 - r) * rowH
-                draws.append(contentsOf: cell.draws.map { MathDraw(kind: $0.kind, x: $0.x + x, y: $0.y + y) })
-                let arrows = spec.rows[r][c].arrows
-                for arrow in arrows {
-                    let x1 = colW.prefix(c).reduce(0, +) + colW[c] / 2
-                    let y1 = y
-                    var x2 = x1
-                    var y2 = y1
-                    switch arrow.direction {
-                    case "r": x2 = colW.prefix(c + 1).reduce(0, +) + (c + 1 < cols ? colW[c + 1] / 2 : colW[c] / 2)
-                    case "l": x2 = colW.prefix(max(c - 1, 0)).reduce(0, +) + colW[max(c - 1, 0)] / 2
-                    case "d": y2 = y - rowH
-                    case "u": y2 = y + rowH
-                    default: break
-                    }
-                    let shaft = shortenedArrow(x1: x1, y1: y1, x2: x2, y2: y2, pad: size * 0.9)
-                    draws.append(MathDraw(kind: .line(x2: shaft.ex, y2: shaft.ey, thickness: 0.6, dashed: arrow.dashed), x: shaft.sx, y: shaft.sy))
-                    draws.append(contentsOf: arrowHead(shaft: shaft, size: size, twoHeads: arrow.hook == "twoheads"))
-                    if !arrow.label.isEmpty {
-                        let lb = layout(arrow.label, style: .script, size: size, fonts: fonts, constants: constants)
-                        let mx = (shaft.sx + shaft.ex) / 2 - lb.width / 2 + (arrow.swap ? -size * 0.4 : size * 0.15)
-                        let my = (shaft.sy + shaft.ey) / 2 + (arrow.swap ? -size * 0.7 : size * 0.25)
-                        draws.append(contentsOf: lb.draws.map { MathDraw(kind: $0.kind, x: $0.x + mx, y: $0.y + my) })
-                    }
-                }
-            }
-        }
-        func centerOf(row: Int, col: Int) -> (Double, Double)? {
-            guard row >= 0, row < cells.count, col >= 0, col < cells[row].count else { return nil }
-            let x = colW.prefix(col).reduce(0, +) + colW[col] / 2
-            let y = Double(rows - 1 - row) * rowH
-            return (x, y)
-        }
-        for path in spec.paths {
-            guard let a = centerOf(row: path.fromRow, col: path.fromCol),
-                  let b = centerOf(row: path.toRow, col: path.toCol) else { continue }
-            let shaft = shortenedArrow(x1: a.0, y1: a.1, x2: b.0, y2: b.1, pad: size * 0.55)
-            draws.append(MathDraw(kind: .line(x2: shaft.ex, y2: shaft.ey, thickness: 0.6, dashed: path.dashed), x: shaft.sx, y: shaft.sy))
-            draws.append(contentsOf: arrowHead(shaft: shaft, size: size, twoHeads: false))
-        }
-        let width = colW.reduce(0, +)
-        let height = Double(max(rows - 1, 0)) * rowH + size
-        return MathBox(width: width, height: height, depth: size * 0.4, italic: 0, draws: draws)
+        _ = fonts
+        _ = constants
+        let scale = size / 10.0
+        let picture = DiagramAdapter.diagramSpecToPicture(spec)
+        let scoped = PicturePicture(body: [
+            .scope(ScopeSpec(transforms: [.scale(x: scale, y: scale)], children: picture.body)),
+        ])
+        let program = PictureLower.lower(scoped)
+        let painted = PicturePaint.mathBox(from: program, lineWidthPt: 0.6 * scale)
+        return MathBox(
+            width: painted.width,
+            height: painted.height,
+            depth: size * 0.4,
+            italic: 0,
+            draws: painted.draws
+        )
     }
 
     struct ArrowShaft {

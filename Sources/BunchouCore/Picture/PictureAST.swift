@@ -73,16 +73,19 @@ public struct PathSpec: Sendable, Equatable {
     public var segments: [PathSegment]
     public var arrowStart: ArrowTipKind?
     public var arrowEnd: ArrowTipKind?
+    public var dashed: Bool
     public init(
         action: PathAction = .draw,
         segments: [PathSegment],
         arrowStart: ArrowTipKind? = nil,
-        arrowEnd: ArrowTipKind? = nil
+        arrowEnd: ArrowTipKind? = nil,
+        dashed: Bool = false
     ) {
         self.action = action
         self.segments = segments
         self.arrowStart = arrowStart
         self.arrowEnd = arrowEnd
+        self.dashed = dashed
     }
 }
 

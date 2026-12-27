@@ -140,7 +140,7 @@ public enum PictureLower {
         }
         switch spec.action {
         case .draw, .fillDraw:
-            commands.append(.strokePolyline(strokePoly, lineWidth: lineWidth, dashed: false))
+            commands.append(.strokePolyline(strokePoly, lineWidth: lineWidth, dashed: spec.dashed))
         case .fill:
             commands.append(.fillPath(poly, fillRule: .nonzero))
         case .clip, .shade, .pattern:

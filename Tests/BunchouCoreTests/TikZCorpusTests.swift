@@ -6,7 +6,12 @@ final class TikZCorpusTests: XCTestCase {
         let repoRoot = corpusRoot()
         let manifest = try loadManifest(at: repoRoot)
         for caseDef in manifest.cases where caseDef.enabled {
-            let bbox = try PictureMeasure.bboxCentimeters(for: caseDef.pictureSource)
+            let bbox: DrawingBBox
+            if let math = caseDef.mathSource, !math.isEmpty {
+                bbox = try bboxFromMathDiagram(math)
+            } else {
+                bbox = try PictureMeasure.bboxCentimeters(for: caseDef.pictureSource)
+            }
             let expected = DrawingBBox(
                 minX: caseDef.metrics.bboxCm.minX,
                 minY: caseDef.metrics.bboxCm.minY,
@@ -28,6 +33,18 @@ final class TikZCorpusTests: XCTestCase {
         } else {
             XCTFail("expected path")
         }
+    }
+
+    private func bboxFromMathDiagram(_ source: String) throws -> DrawingBBox {
+        let nodes = try MathParse.parse(source)
+        guard let spec = nodes.compactMap({ node -> DiagramSpec? in
+            if case .diagram(let s) = node { return s }
+            return nil
+        }).first else {
+            throw NSError(domain: "TikZCorpusTests", code: 1)
+        }
+        let picture = DiagramAdapter.diagramSpecToPicture(spec)
+        return PictureLower.lower(picture).bbox
     }
 
     private func corpusRoot() -> URL {
@@ -53,12 +70,14 @@ final class TikZCorpusTests: XCTestCase {
     private struct CaseDef: Decodable {
         var id: String
         var pictureSource: String
+        var mathSource: String?
         var metrics: Metrics
         var enabled: Bool
 
         enum CodingKeys: String, CodingKey {
             case id
             case pictureSource = "picture_source"
+            case mathSource = "math_source"
             case metrics
             case enabled
         }

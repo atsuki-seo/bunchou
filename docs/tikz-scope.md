@@ -142,7 +142,7 @@ Syntax that looks like TeX (backslashes, braces) is allowed as **authoring sugar
 | Area | Status |
 |------|--------|
 | Raster figures | Shipped (`FigureBlock.path`) |
-| Commutative diagrams | Shipped subset via `DiagramSpec` + `MathLayout` (adapter stub → `PictureElement.matrix` in `DiagramAdapter`) |
+| Commutative diagrams | `DiagramSpec` → `DiagramAdapter` → Picture AST; `MathLayout.layoutDiagram` uses `PictureLower` / `PicturePaint` |
 | Picture AST + Drawing IR | **Started** (`Sources/BunchouCore/Picture/`); parse/lowers Cartesian `\draw` segment chains; flat `DrawingCommand` stream |
 | Coverage tracking | `docs/tikz-coverage-matrix.{md,json}`; corpus `fixtures/tikz-corpus/`; verify `tools/run_tikz_verify.sh` |
 | Figure `picture:` field | `FigureBlock.pictureSource` parsed; basic `\draw` polylines paint via `PicturePaint` → `paintMath` |
