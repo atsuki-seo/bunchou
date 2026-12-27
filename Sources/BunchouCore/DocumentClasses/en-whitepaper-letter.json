@@ -18,6 +18,12 @@
     "referenceSize": 9.0
   },
   "frontMatter": "letter",
+  "composition": {
+    "heading": "decimalDot",
+    "theorem": "sequential",
+    "referenceList": "decimal",
+    "displayMath": "center"
+  },
   "heading": "decimalDot",
   "theoremNumbering": "sequential",
   "displayMathIndented": false,

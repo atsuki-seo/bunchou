@@ -8,7 +8,7 @@ func err(_ s: String) {
 
 func usage() -> Never {
     err("""
-    使い方: bunchou 原稿.txt [-o 出力.pdf] [--style 名前] [--paper A4] [--columns 2]
+    使い方: bunchou 原稿.txt [-o 出力.pdf] [--style 名前] [--style-path ディレクトリ] [--paper A4] [--columns 2]
            [--margin-top 30mm] [--margin-bottom 25mm]
            [--margin-left 20mm] [--margin-right 20mm] [--column-gap 7mm]
            [--font フォント.otf]
@@ -24,6 +24,7 @@ var output = "output.pdf"
 var options = LayoutOptions()
 var fontPath = FontLocator.serifJP()
 var cliStyle: String?
+var stylePaths: [String] = []
 
 var i = 0
 while i < args.count {
@@ -36,6 +37,7 @@ while i < args.count {
     switch a {
     case "-o", "--output": output = next()
     case "--style": cliStyle = next()
+    case "--style-path": stylePaths.append(next())
     case "--paper": options.paper = next()
     case "--columns": options.columns = Int(next())
     case "--margin-top": options.marginTopMM = parseMM(next())
@@ -61,6 +63,10 @@ guard let set = FontLocator.defaultSet(japanese: fontPath) else {
 do {
     let source = try String(contentsOfFile: input, encoding: .utf8)
     var manuscript = try Parser.parse(source)
+    if !stylePaths.isEmpty {
+        StyleRegistry.extraStyleDirectories = stylePaths.map { URL(fileURLWithPath: $0, isDirectory: true) }
+        StyleRegistry.resetCaches()
+    }
     let configDefault = BunchouConfig.defaultStyle(manuscriptPath: input)
     try StyleResolution.resolve(&manuscript, cliStyle: cliStyle, configDefaultStyle: configDefault)
     guard let measurer = FontSetMeasurer(set: set) else {

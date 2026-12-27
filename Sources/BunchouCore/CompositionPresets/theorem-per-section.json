@@ -1,0 +1,8 @@
+{
+  "perSection": true,
+  "kinds": {
+    "theorem": { "runningLabel": "定理{section}.{n}　", "xrefLabel": "定理{section}.{n}" },
+    "lemma": { "runningLabel": "補題{section}.{n}　", "xrefLabel": "補題{section}.{n}" },
+    "definition": { "runningLabel": "定義{section}.{n}　", "xrefLabel": "定義{section}.{n}" }
+  }
+}

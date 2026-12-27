@@ -1,6 +1,6 @@
 # Document class specification
 
-Document classes are JSON files under `Sources/BunchouCore/DocumentClasses/`. `StyleRegistry` loads every `*.json` at build time. The manuscript names a class with `style:`.
+Document classes are JSON stylesheets under `Sources/BunchouCore/DocumentClasses/`. They are sample injections for societies, not hard-coded engine branches. `StyleRegistry` loads every `*.json` from that resource folder and from each `--style-path` directory (later paths override earlier ones). The manuscript names a class with `style:`.
 
 ## Record fields
 
@@ -12,27 +12,28 @@ Document classes are JSON files under `Sources/BunchouCore/DocumentClasses/`. `S
 | `defaultColumns` | Default `columns:` |
 | `margin*MM`, `columnGapMM` | Default margin keys |
 | `body` | Body, caption, abstract, reference sizes (pt) |
-| `frontMatter` | Title block placer (see below) |
-| `heading` | Section label scheme (see below) |
-| `theoremNumbering` | `sequential` or `perSection` |
-| `displayMathIndented` | Display math uses one em indent when true |
-| `referenceBracket` | `[n]` references when true, `n.` when false |
+| `frontMatter` / `frontMatterLayout` | Name of a layout preset under `FrontMatterLayouts/` (see below) |
+| `composition` | Preferred injection for heading, theorem, reference list, and display math presets (see below) |
+| `heading` | Legacy preset name for heading numbering (defaults to `CompositionPresets/heading-*.json`) |
+| `theoremNumbering` | Legacy preset name for theorem labels (`sequential` / `perSection`) |
+| `displayMathIndented` | Legacy boolean mapped to `displayMath` preset when `composition` is omitted |
+| `referenceBracket` | Legacy boolean mapped to `referenceList` preset when `composition` is omitted |
 | `headingLevel1SizePt` | Optional level-1 `#` size; else `1.15 × body.fontSize` |
 | `policy` | Documented author/runtime policy (not enforced by a separate engine) |
 | `contract` | Final trim paper name; furniture offsets live in `pageStyle` |
-| `pageStyle` | See `docs/page-furniture-measure.md`: `furniture`, `when`, `runningHeadSource`, `runningHead` / `folio` with `reference` (`kihonTop` / `kihonBottom`) and signed `offsetMM` |
+| `pageStyle` | See `docs/page-furniture-measure.md`: `furniture`, `when`, `runningHeadSource`, `runningHead` / `folio`, optional `metadataLines` with `format` and `{field}` placeholders |
 | `notes` | `endnote` (`idPrefix`, `markSymbol`, `placement`), optional `warichu` delimiters, optional `figure` diagram wrap |
 | `measurement` | Expected probes for `measure_house.py --layout` |
 
-### `frontMatter`
+### Front matter presets
 
-| Value | Title block |
+`frontMatter` names a JSON step list in `Sources/BunchouCore/FrontMatterLayouts/`. The engine runs those steps against title and article metadata keys only. Loader accepts legacy `journal` as `research-article`.
+
+| Preset | Typical sample class |
 | --- | --- |
-| `researchArticle` | Bilingual abstract, keywords, centered title |
-| `conference` | Conference-style title and English foot |
-| `letter` | Letter article front |
-
-Loader accepts legacy JSON value `journal` as `researchArticle`.
+| `researchArticle` / `research-article` | `jp-journal-2col` |
+| `conference` | `jp-conference-2col`, `jp-math-article` |
+| `letter` | `letter-article` |
 
 ### `heading`
 
@@ -44,13 +45,24 @@ Loader accepts legacy JSON value `journal` as `researchArticle`.
 
 Loader accepts legacy `jpJournal` → `decimalDot`, `jpMath` → `sectionTheorem`.
 
+### `composition`
+
+| Key | Preset file prefix | Examples |
+| --- | --- | --- |
+| `heading` | `heading-` | `decimalDot`, `sectionTheorem`, `none` |
+| `theorem` | `theorem-` | `sequential`, `perSection` |
+| `referenceList` | `reference-` | `bracket`, `decimal` |
+| `displayMath` | `display-math-` | `indentOneEm`, `center` |
+
+Preset JSON lives under `Sources/BunchouCore/CompositionPresets/`. Templates use `{section}`, `{subsection}`, `{title}`, `{n}`, `{appendixLetter}`.
+
 ### Author overrides
 
 After resolve, optional `font-size:` and `line-height:` (positive `pt`) override body size and leading. Hierarchy sizes stay class values.
 
 ### Manuscript front keys (all classes)
 
-`manuscript-type:`, `affiliation-en:`, and the existing title/author/abstract keys. See `examples/paper-sample.txt`.
+`manuscript-type:`, `affiliation-en:`, `received-date:`, `accepted-date:`, `volume:`, `issue:`, and the existing title/author/abstract keys. See `examples/paper-sample.txt`.
 
 ## Shipped classes
 

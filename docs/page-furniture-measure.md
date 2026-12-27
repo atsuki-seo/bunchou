@@ -17,6 +17,16 @@ Sources: `output/verify-proof/.../ipsj.cls` Japanese proof mode (`\headsep9.5mm`
 | Folio | `offsetMM` | `-13` (page number ≈ 12 mm from physical bottom with 25 mm kihon bottom margin) |
 | Folio | `align` | `center` |
 
+### Article metadata (`pageStyle.metadataLines`, `trim: final`, first body page)
+
+Sources: same `ipsj.cls` header band as running head (`\headsep9.5mm`, `HeadfontJ`); received/accepted in `\small` above footer page number (`\footskip` band).
+
+| Piece | `format` fields | `reference` | `offsetMM` | `fontSizePt` |
+| --- | --- | --- | --- | --- |
+| Journal banner | `volume`, `issue` | `kihonTop` | `9.5` (same as running head) | `12 × 0.7392507` ≈ 8.871 |
+| Received / accepted | `receivedDate`, `acceptedDate` | `kihonBottom` | `2` (inside kihon, above folio) | body `referenceSize` ≈ 8.101 |
+| Folio | — | `kihonBottom` | `-13` | `13 × 0.71144` ≈ 9.249 |
+
 ## Sugaku / `jp-math-article` (`trim: final`)
 
 Sources: `sugaku.cls` (`\headsep4mm`, `\footskip6mm`, `\nonbrefont` = `8.5\Jpt`, page number in `@oddhead` outer corner).

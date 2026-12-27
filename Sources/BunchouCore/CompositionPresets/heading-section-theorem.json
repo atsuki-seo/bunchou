@@ -1,0 +1,8 @@
+{
+  "levels": [
+    { "level": 1, "template": "{section} {title}", "appendixTemplate": "{appendixLetter} {title}" },
+    { "level": 2, "template": "{section}.{subsection} {title}", "appendixTemplate": "{appendixLetter}.{subsection} {title}" }
+  ],
+  "skipTitlePrefixes": ["謝辞", "付録", "参考文献"],
+  "honorManualPrefix": true
+}

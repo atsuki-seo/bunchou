@@ -18,6 +18,12 @@
     "referenceSize": 8.1
   },
   "frontMatter": "conference",
+  "composition": {
+    "heading": "none",
+    "theorem": "sequential",
+    "referenceList": "decimal",
+    "displayMath": "center"
+  },
   "heading": "none",
   "theoremNumbering": "sequential",
   "displayMathIndented": false,

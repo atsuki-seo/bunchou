@@ -18,13 +18,20 @@
     "referenceSize": 9.45
   },
   "frontMatter": "conference",
+  "composition": {
+    "heading": "sectionTheorem",
+    "theorem": "perSection",
+    "referenceList": "decimal",
+    "displayMath": "center"
+  },
   "heading": "sectionTheorem",
   "theoremNumbering": "perSection",
   "displayMathIndented": false,
   "referenceBracket": false,
   "policy": {
     "authorMayOverride": ["font-size", "line-height", "text-align"],
-    "pageGeometry": "submission-trim-only"
+    "pageGeometry": "submission-trim-only",
+    "englishFootBand": true
   },
   "contract": {
     "submissionTrim": "A4",

@@ -18,6 +18,12 @@
     "referenceSize": 8.837866400996264
   },
   "frontMatter": "researchArticle",
+  "composition": {
+    "heading": "decimalDot",
+    "theorem": "sequential",
+    "referenceList": "bracket",
+    "displayMath": "indentOneEm"
+  },
   "heading": "decimalDot",
   "theoremNumbering": "sequential",
   "displayMathIndented": true,
@@ -66,6 +72,30 @@
       "reference": "kihonBottom",
       "offsetMM": -13,
       "align": "center"
-    }
+    },
+    "metadataLines": [
+      {
+        "fields": ["volume", "issue"],
+        "format": "情報処理学会論文誌 Vol.{volume} No.{issue}",
+        "fontSizePt": 8.8710084,
+        "reference": "kihonTop",
+        "offsetMM": 9.5,
+        "align": "center",
+        "when": "final",
+        "page": "first",
+        "role": "jpSans"
+      },
+      {
+        "fields": ["receivedDate", "acceptedDate"],
+        "format": "受付 {receivedDate}　採録 {acceptedDate}",
+        "fontSizePt": 8.101377534246575,
+        "reference": "kihonBottom",
+        "offsetMM": 2,
+        "align": "left",
+        "when": "final",
+        "page": "first",
+        "role": "jpSerif"
+      }
+    ]
   }
 }

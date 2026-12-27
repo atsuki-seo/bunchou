@@ -1,22 +1,5 @@
 import Foundation
 
-public enum FrontMatterKind: Sendable {
-    case researchArticle
-    case conference
-    case letter
-}
-
-public enum HeadingNumbering: Sendable {
-    case none
-    case decimalDot
-    case sectionTheorem
-}
-
-public enum TheoremNumbering: Sendable {
-    case sequential
-    case perSection
-}
-
 public struct BodyTokens: Sendable, Codable {
     public var fontSize: Double
     public var lineHeight: Double
@@ -54,23 +37,37 @@ public struct StyleBundle: Sendable {
     public var marginRightMM: Double
     public var columnGapMM: Double
     public var body: BodyTokens
-    public var frontMatter: FrontMatterKind
-    public var heading: HeadingNumbering
-    public var theoremNumbering: TheoremNumbering
-    public var displayMathIndented: Bool
-    public var referenceBracket: Bool
+    public var frontMatterLayout: String
+    public var frontMatterSteps: [FrontMatterStep]
+    public var headingRules: HeadingRules
+    public var theoremRules: TheoremRules
+    public var displayMathRules: DisplayMathRules
+    public var referenceListRules: ReferenceListRules
     public var headingLevel1SizePt: Double?
     public var authorMayOverride: Set<String>
     public var submissionTrim: String
     public var finalTrim: String
     public var submissionRunningHead: Bool
+    public var englishFootBand: Bool
     public var pageFurniture: PageFurnitureMode
     public var notesPolicy: NotesPolicy
     public var runningHeadSource: RunningHeadSource
 }
 
 public enum StyleRegistry {
-    public static let bundles: [String: StyleBundle] = DocumentClassLoader.loadAll()
+    private nonisolated(unsafe) static var cachedBundles: [String: StyleBundle]?
+    public nonisolated(unsafe) static var extraStyleDirectories: [URL] = []
+
+    public static var bundles: [String: StyleBundle] {
+        if let cachedBundles { return cachedBundles }
+        let loaded = DocumentClassLoader.loadAll(extraDirectories: extraStyleDirectories)
+        cachedBundles = loaded
+        return loaded
+    }
+
+    public static func resetCaches() {
+        cachedBundles = nil
+    }
 
     public static func canonicalName(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
@@ -82,173 +79,6 @@ public enum StyleRegistry {
         bundles[canonicalName(raw)]
     }
 
-    static let legacyEmbeddedBundles: [String: StyleBundle] = [
-        "jp-journal-2col": StyleBundle(
-            canonicalName: "jp-journal-2col",
-            paper: "A4",
-            pageWidthPt: 595.28,
-            pageHeightPt: 841.89,
-            defaultColumns: 2,
-            marginTopMM: 30,
-            marginBottomMM: 25,
-            marginLeftMM: 20,
-            marginRightMM: 20,
-            columnGapMM: 7,
-            body: BodyTokens(
-                fontSize: 9.574355267745954,
-                lineHeight: 14.881889763779528,
-                captionSize: 8.101377534246575,
-                abstractSize: 8.837866400996264,
-                abstractLeading: 12.755905511811024,
-                referenceSize: 8.837866400996264
-            ),
-            frontMatter: .researchArticle,
-            heading: .decimalDot,
-            theoremNumbering: .sequential,
-            displayMathIndented: true,
-            referenceBracket: true,
-            headingLevel1SizePt: 11.828037119,
-            authorMayOverride: ["font-size", "line-height", "text-align", "heading-font-size"],
-            submissionTrim: "A4",
-            finalTrim: "B5",
-            submissionRunningHead: false,
-            pageFurniture: .whenTrim(.final, PageStyleDecode.journalFinalDefaults),
-            notesPolicy: NotesPolicyDecode.load(nil),
-            runningHeadSource: .headingMarkOnPage
-        ),
-        "jp-conference-2col": StyleBundle(
-            canonicalName: "jp-conference-2col",
-            paper: "A4",
-            pageWidthPt: 595.28,
-            pageHeightPt: 841.89,
-            defaultColumns: 2,
-            marginTopMM: 30,
-            marginBottomMM: 25,
-            marginLeftMM: 20,
-            marginRightMM: 20,
-            columnGapMM: 7,
-            body: BodyTokens(
-                fontSize: 10.5,
-                lineHeight: 16.5,
-                captionSize: 9.45,
-                abstractSize: 9.975,
-                abstractLeading: 15.225,
-                referenceSize: 9.45
-            ),
-            frontMatter: .conference,
-            heading: .none,
-            theoremNumbering: .sequential,
-            displayMathIndented: false,
-            referenceBracket: false,
-            headingLevel1SizePt: nil,
-            authorMayOverride: ["font-size", "line-height", "text-align"],
-            submissionTrim: "A4",
-            finalTrim: "A4",
-            submissionRunningHead: false,
-            pageFurniture: .none,
-            notesPolicy: .standard,
-            runningHeadSource: .headingMarkOnPage
-        ),
-        "jp-math-article": StyleBundle(
-            canonicalName: "jp-math-article",
-            paper: "A4",
-            pageWidthPt: 595.28,
-            pageHeightPt: 841.89,
-            defaultColumns: 1,
-            marginTopMM: 25,
-            marginBottomMM: 25,
-            marginLeftMM: 25,
-            marginRightMM: 25,
-            columnGapMM: 7,
-            body: BodyTokens(
-                fontSize: 10.5,
-                lineHeight: 16.5,
-                captionSize: 9.45,
-                abstractSize: 9.975,
-                abstractLeading: 15.225,
-                referenceSize: 9.45
-            ),
-            frontMatter: .conference,
-            heading: .sectionTheorem,
-            theoremNumbering: .perSection,
-            displayMathIndented: false,
-            referenceBracket: false,
-            headingLevel1SizePt: nil,
-            authorMayOverride: ["font-size", "line-height", "text-align"],
-            submissionTrim: "A4",
-            finalTrim: "B5",
-            submissionRunningHead: false,
-            pageFurniture: .whenTrim(.final, PageStyleDecode.mathFinalDefaults),
-            notesPolicy: .standard,
-            runningHeadSource: .headingMarkOnPage
-        ),
-        "jp-physics-article": StyleBundle(
-            canonicalName: "jp-physics-article",
-            paper: "A4",
-            pageWidthPt: 595.28,
-            pageHeightPt: 841.89,
-            defaultColumns: 2,
-            marginTopMM: 25,
-            marginBottomMM: 25,
-            marginLeftMM: 20,
-            marginRightMM: 20,
-            columnGapMM: 7,
-            body: BodyTokens(
-                fontSize: 9.0,
-                lineHeight: 14.8,
-                captionSize: 8.1,
-                abstractSize: 8.55,
-                abstractLeading: 12.4,
-                referenceSize: 8.1
-            ),
-            frontMatter: .conference,
-            heading: .none,
-            theoremNumbering: .sequential,
-            displayMathIndented: false,
-            referenceBracket: false,
-            headingLevel1SizePt: nil,
-            authorMayOverride: ["font-size", "line-height", "text-align"],
-            submissionTrim: "A4",
-            finalTrim: "A4",
-            submissionRunningHead: false,
-            pageFurniture: .none,
-            notesPolicy: .standard,
-            runningHeadSource: .headingMarkOnPage
-        ),
-        "letter-article": StyleBundle(
-            canonicalName: "letter-article",
-            paper: "Letter",
-            pageWidthPt: 612.0,
-            pageHeightPt: 792.0,
-            defaultColumns: 1,
-            marginTopMM: 25.4,
-            marginBottomMM: 25.4,
-            marginLeftMM: 25.4,
-            marginRightMM: 25.4,
-            columnGapMM: 0,
-            body: BodyTokens(
-                fontSize: 10.0,
-                lineHeight: 12.0,
-                captionSize: 9.0,
-                abstractSize: 10.0,
-                abstractLeading: 12.0,
-                referenceSize: 9.0
-            ),
-            frontMatter: .letter,
-            heading: .decimalDot,
-            theoremNumbering: .sequential,
-            displayMathIndented: false,
-            referenceBracket: false,
-            headingLevel1SizePt: nil,
-            authorMayOverride: ["font-size", "line-height", "text-align"],
-            submissionTrim: "Letter",
-            finalTrim: "Letter",
-            submissionRunningHead: false,
-            pageFurniture: .none,
-            notesPolicy: .standard,
-            runningHeadSource: .headingMarkOnPage
-        ),
-    ]
 }
 
 public enum BunchouConfig {

@@ -1,0 +1,14 @@
+[
+  { "kind": "plain", "field": "manuscriptType", "align": "left", "sizeToken": "abstractSize", "leadingToken": "abstractLeading", "role": "jpSans" },
+  { "kind": "plain", "field": "title", "align": "center", "sizeToken": "layout.titleSize", "gapAfterPt": 12, "role": "jpSans" },
+  { "kind": "authorRow", "field": "authors", "sizeToken": "layout.authorSize", "gapAfterPt": 8 },
+  { "kind": "authorRow", "field": "affiliations", "sizeToken": "layout.authorSize", "sizeScale": 0.95, "gapAfterPt": 10 },
+  { "kind": "wrapped", "field": "abstract", "prefix": "概要：", "indentMM": 16, "sizeToken": "abstractSize", "leadingToken": "abstractLeading", "gapAfterPt": 6 },
+  { "kind": "plain", "field": "keywords", "prefix": "キーワード：", "align": "left", "indentMM": 16, "sizeToken": "abstractSize", "leadingToken": "abstractLeading", "gapAfterPt": 16, "role": "jpSans" },
+  { "kind": "plain", "field": "englishTitle", "align": "center", "sizeToken": "layout.authorSize", "sizeAdjustPt": 2, "gapAfterPt": 10, "role": "latinBold" },
+  { "kind": "authorRow", "field": "englishAuthors", "sizeToken": "layout.noteSize", "sizeAdjustPt": 1, "gapAfterPt": 10 },
+  { "kind": "authorRow", "field": "englishAffiliations", "sizeToken": "layout.noteSize", "gapAfterPt": 8 },
+  { "kind": "wrapped", "field": "abstractEn", "prefix": "Abstract: ", "indentMM": 16, "sizeToken": "layout.noteSize", "sizeAdjustPt": 1, "leadingScale": 1.35, "gapAfterPt": 6, "role": "latinRoman" },
+  { "kind": "plain", "field": "keywordsEn", "prefix": "Keywords: ", "align": "left", "indentMM": 16, "sizeToken": "layout.noteSize", "sizeAdjustPt": 1, "gapAfterPt": 16, "role": "latinRoman" },
+  { "kind": "gap", "gapAfterPt": 8 }
+]

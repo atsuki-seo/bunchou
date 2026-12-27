@@ -206,10 +206,53 @@ import Testing
 }
 
 @Test func documentClassDataMatchesJournalBodyTokens() throws {
+    StyleRegistry.resetCaches()
     let bundle = try #require(StyleRegistry.bundle(named: "jp-journal-2col"))
     #expect(abs(bundle.body.fontSize - 9.574355267745954) < 1e-9)
     #expect(abs(bundle.body.lineHeight - 14.881889763779528) < 1e-6)
     #expect(abs((bundle.headingLevel1SizePt ?? 0) - 11.828037119) < 1e-9)
+    #expect(!bundle.headingRules.levels.isEmpty)
+    #expect(bundle.referenceListRules.entryPrefix.contains("["))
+    #expect(bundle.displayMathRules.placement == .indentOneEm)
+    guard case .whenTrim(_, let furniture) = bundle.pageFurniture else {
+        Issue.record("journal final furniture missing")
+        return
+    }
+    #expect(furniture.metadataLines.count == 2)
+}
+
+@Test func layoutEmitsJournalArticleMetadata() throws {
+    StyleRegistry.resetCaches()
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("Japanese font missing")
+        return
+    }
+    let src = """
+    style: jp-journal-2col
+    trim: final
+    volume: 65
+    issue: 12
+    received-date: 2024年3月15日
+    accepted-date: 2024年8月1日
+    title: 題
+    author: 著
+    # 本文
+  """
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    #expect(ms.articleMetadata.volume == "65")
+    #expect(ms.setup.trim == "final")
+    let bundle = try #require(StyleRegistry.bundle(named: ms.setup.style))
+    guard case .whenTrim(_, let furniture) = bundle.pageFurniture else {
+        Issue.record("missing furniture")
+        return
+    }
+    let banner = PageStyleDecode.formatMetadata(furniture.metadataLines[0].format, metadata: ms.articleMetadata)
+    #expect(banner?.contains("65") == true)
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+    let text = layout.pages.flatMap(\.glyphs).map(\.text).joined()
+    #expect(text.contains("Vol.65"))
+    #expect(text.contains("受付"))
 }
 
 @Test func parseManuscriptTypeAndEnglishAffiliation() throws {

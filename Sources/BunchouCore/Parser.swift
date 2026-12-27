@@ -5,6 +5,7 @@ public enum Parser {
         let lines = source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         var setup = PageSetup()
         var title = TitleBlock()
+        var articleMetadata = ArticleMetadata()
         var blocks: [Block] = []
         var footnotes: [Footnote] = []
         var endnotes: [Endnote] = []
@@ -18,7 +19,7 @@ public enum Parser {
             let t = trim(lines[i])
             if t.isEmpty { i += 1; if title.title != nil || setup.columns != 1 { break } else { continue } }
             if let (k, v) = keyValue(t) {
-                try applyPreamble(k, v, setup: &setup, title: &title, flags: &preambleFlags, notesPolicy: &notesPolicy)
+                try applyPreamble(k, v, setup: &setup, title: &title, metadata: &articleMetadata, flags: &preambleFlags, notesPolicy: &notesPolicy)
                 i += 1
                 continue
             }
@@ -181,6 +182,7 @@ public enum Parser {
         return Manuscript(
             setup: setup,
             title: title,
+            articleMetadata: articleMetadata,
             blocks: blocks,
             footnotes: footnotes,
             endnotes: endnotes,
@@ -202,6 +204,7 @@ public enum Parser {
         _ value: String,
         setup: inout PageSetup,
         title: inout TitleBlock,
+        metadata: inout ArticleMetadata,
         flags: inout PreambleFlags,
         notesPolicy: inout NotesPolicy
     ) throws {
@@ -224,6 +227,10 @@ public enum Parser {
         case "abstract-en": title.abstractEn = value
         case "keywords": title.keywords = value
         case "keywords-en": title.keywordsEn = value
+        case "received-date": metadata.receivedDate = value
+        case "accepted-date": metadata.acceptedDate = value
+        case "volume": metadata.volume = value
+        case "issue": metadata.issue = value
         case "style":
             setup.style = value
             flags.style = true

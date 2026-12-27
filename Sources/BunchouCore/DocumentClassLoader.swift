@@ -13,6 +13,7 @@ private struct DocumentClassFile: Decodable {
     var columnGapMM: Double
     var body: BodyTokens
     var frontMatter: String
+    var frontMatterLayout: String?
     var heading: String
     var theoremNumbering: String
     var displayMathIndented: Bool
@@ -22,12 +23,21 @@ private struct DocumentClassFile: Decodable {
     var contract: ContractFile?
     var pageStyle: PageStyleFile?
     var notes: NotesFile?
+    var composition: CompositionFile?
+}
+
+private struct CompositionFile: Decodable {
+    var heading: String?
+    var theorem: String?
+    var referenceList: String?
+    var displayMath: String?
 }
 
 private struct PolicyFile: Decodable {
     var authorMayOverride: [String]?
     var submissionFolio: Bool?
     var submissionRunningHead: Bool?
+    var englishFootBand: Bool?
 }
 
 private struct ContractFile: Decodable {
@@ -36,45 +46,57 @@ private struct ContractFile: Decodable {
 }
 
 public enum DocumentClassLoader {
-    public static func loadAll() -> [String: StyleBundle] {
-        guard let dir = bundleClassesDirectory() else { return fallbackEmbedded() }
+    public static func loadAll(extraDirectories: [URL] = []) -> [String: StyleBundle] {
         var bundles: [String: StyleBundle] = [:]
-        let urls = (try? FileManager.default.contentsOfDirectory(
-            at: dir,
-            includingPropertiesForKeys: nil
-        ).filter { $0.pathExtension == "json" }) ?? []
-        for url in urls.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-            guard let data = try? Data(contentsOf: url),
-                  let file = try? JSONDecoder().decode(DocumentClassFile.self, from: data) else { continue }
-            let bundle = StyleBundle(
-                canonicalName: file.canonicalName,
-                paper: file.paper,
-                pageWidthPt: file.pageWidthPt,
-                pageHeightPt: file.pageHeightPt,
-                defaultColumns: file.defaultColumns,
-                marginTopMM: file.marginTopMM,
-                marginBottomMM: file.marginBottomMM,
-                marginLeftMM: file.marginLeftMM,
-                marginRightMM: file.marginRightMM,
-                columnGapMM: file.columnGapMM,
-                body: file.body,
-                frontMatter: decodeFrontMatter(file.frontMatter),
-                heading: decodeHeading(file.heading),
-                theoremNumbering: decodeTheoremNumbering(file.theoremNumbering),
-                displayMathIndented: file.displayMathIndented,
-                referenceBracket: file.referenceBracket,
-                headingLevel1SizePt: file.headingLevel1SizePt,
-                authorMayOverride: Set(file.policy?.authorMayOverride ?? ["font-size", "line-height"]),
-                submissionTrim: file.contract?.submissionTrim ?? file.paper,
-                finalTrim: file.contract?.finalTrim ?? file.paper,
+        var dirs: [URL] = []
+        if let dir = bundleClassesDirectory() { dirs.append(dir) }
+        dirs.append(contentsOf: extraDirectories)
+        for dir in dirs {
+            let urls = (try? FileManager.default.contentsOfDirectory(
+                at: dir,
+                includingPropertiesForKeys: nil
+            ).filter { $0.pathExtension == "json" }) ?? []
+            for url in urls.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+                guard let data = try? Data(contentsOf: url),
+                      let file = try? JSONDecoder().decode(DocumentClassFile.self, from: data) else { continue }
+                let layoutName = file.frontMatterLayout ?? file.frontMatter
+                let steps = FrontMatterLayoutLoader.steps(named: layoutName)
+                let comp = file.composition
+                let headingPreset = comp?.heading ?? file.heading
+                let theoremPreset = comp?.theorem ?? file.theoremNumbering
+                let referencePreset = comp?.referenceList ?? (file.referenceBracket ? "bracket" : "decimal")
+                let displayPreset = comp?.displayMath ?? (file.displayMathIndented ? "indentOneEm" : "center")
+                let bundle = StyleBundle(
+                    canonicalName: file.canonicalName,
+                    paper: file.paper,
+                    pageWidthPt: file.pageWidthPt,
+                    pageHeightPt: file.pageHeightPt,
+                    defaultColumns: file.defaultColumns,
+                    marginTopMM: file.marginTopMM,
+                    marginBottomMM: file.marginBottomMM,
+                    marginLeftMM: file.marginLeftMM,
+                    marginRightMM: file.marginRightMM,
+                    columnGapMM: file.columnGapMM,
+                    body: file.body,
+                    frontMatterLayout: layoutName,
+                    frontMatterSteps: steps,
+                    headingRules: CompositionPresets.heading(named: headingPreset),
+                    theoremRules: CompositionPresets.theorem(named: theoremPreset),
+                    displayMathRules: CompositionPresets.displayMath(named: displayPreset),
+                    referenceListRules: CompositionPresets.referenceList(named: referencePreset),
+                    headingLevel1SizePt: file.headingLevel1SizePt,
+                    authorMayOverride: Set(file.policy?.authorMayOverride ?? ["font-size", "line-height"]),
+                    submissionTrim: file.contract?.submissionTrim ?? file.paper,
+                    finalTrim: file.contract?.finalTrim ?? file.paper,
                 submissionRunningHead: file.policy?.submissionRunningHead ?? false,
+                englishFootBand: file.policy?.englishFootBand ?? false,
                 pageFurniture: PageStyleDecode.furniture(from: file.pageStyle),
-                notesPolicy: NotesPolicyDecode.load(file.notes),
-                runningHeadSource: PageStyleDecode.decodeRunningHeadSource(file.pageStyle?.runningHeadSource)
-            )
-            bundles[file.canonicalName] = bundle
+                    notesPolicy: NotesPolicyDecode.load(file.notes),
+                    runningHeadSource: PageStyleDecode.decodeRunningHeadSource(file.pageStyle?.runningHeadSource)
+                )
+                bundles[file.canonicalName] = bundle
+            }
         }
-        if bundles.isEmpty { return fallbackEmbedded() }
         return bundles
     }
 
@@ -86,27 +108,4 @@ public enum DocumentClassLoader {
         #endif
     }
 
-    private static func decodeFrontMatter(_ raw: String) -> FrontMatterKind {
-        switch raw {
-        case "researchArticle", "journal": return .researchArticle
-        case "letter": return .letter
-        default: return .conference
-        }
-    }
-
-    private static func decodeHeading(_ raw: String) -> HeadingNumbering {
-        switch raw {
-        case "decimalDot", "jpJournal": return .decimalDot
-        case "sectionTheorem", "jpMath": return .sectionTheorem
-        default: return .none
-        }
-    }
-
-    private static func decodeTheoremNumbering(_ raw: String) -> TheoremNumbering {
-        raw == "perSection" ? .perSection : .sequential
-    }
-
-    private static func fallbackEmbedded() -> [String: StyleBundle] {
-        StyleRegistry.legacyEmbeddedBundles
-    }
 }

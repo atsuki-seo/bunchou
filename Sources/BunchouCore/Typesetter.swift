@@ -33,11 +33,30 @@ public struct PlacedPage: Sendable {
     public var images: [PlacedImage] = []
 }
 
+public struct OverfullBox: Sendable {
+    public var pageIndex: Int
+    public var x: Double
+    public var y: Double
+    public var width: Double
+    public var measureMax: Double
+    public var kind: String
+
+    public init(pageIndex: Int, x: Double, y: Double, width: Double, measureMax: Double, kind: String) {
+        self.pageIndex = pageIndex
+        self.x = x
+        self.y = y
+        self.width = width
+        self.measureMax = measureMax
+        self.kind = kind
+    }
+}
+
 public struct LayoutResult: Sendable {
     public var pages: [PlacedPage]
     public var pageWidth: Double
     public var pageHeight: Double
     public var columns: Int
+    public var overfullBoxes: [OverfullBox] = []
     public var decisionsIndependentOfPDF: Bool = true
 }
 
@@ -60,6 +79,7 @@ public struct LayoutOptions: Sendable {
 
 public enum Typesetter {
     public static let mm = 72.0 / 25.4
+    static let listingOverfullSlopPt = 0.5
 
     public static func layout(_ ms: Manuscript, measurer: TextMeasuring, options: LayoutOptions = LayoutOptions()) throws -> LayoutResult {
         if let fonts = measurer as? FontSetMeasurer {
@@ -121,6 +141,8 @@ public enum Typesetter {
         var documentEndnoteOrder: [String] = []
         var seenEndnotes: Set<String> = []
         let endnoteByID = Dictionary(uniqueKeysWithValues: ms.endnotes.map { ($0.id, $0) })
+        var overfullBoxes: [OverfullBox] = []
+        var bodyPageOrdinal = 0
 
         func flushPage() {
             if bodyLayoutStarted {
@@ -131,15 +153,19 @@ public enum Typesetter {
                     case .headingMarkOnPage: return headingMarksOnPage.last ?? persistentRunningHead
                     }
                 }()
+                let isFirstBody = bodyPageOrdinal == 0
                 PageFurniture.emit(
                     mode: bundle.pageFurniture,
                     trim: setup.trim,
                     frame: kihon,
                     runningHead: head.isEmpty ? nil : head,
                     folio: folioCounter,
+                    metadata: ms.articleMetadata,
+                    isFirstBodyPage: isFirstBody,
                     measurer: measurer,
                     into: &glyphs
                 )
+                bodyPageOrdinal += 1
                 headingMarksOnPage = []
             }
             pages.append(PlacedPage(glyphs: glyphs, rules: rules, images: images))
@@ -180,13 +206,19 @@ public enum Typesetter {
 
         var y = top
         let constants = MathTableLoader.load(fontPath: fonts?.measurer(.math).path ?? FontLocator.defaultSet()?.path(.math) ?? "")
-        switch bundle.frontMatter {
-        case .researchArticle:
-            y = placeResearchArticleFront(ms.title, y: y, left: left, right: right, options: options, body: body, measurer: measurer, fonts: fonts, into: &glyphs)
-        case .conference:
-            y = placeTaikaiFront(ms.title, y: y, left: left, right: right, options: options, measurer: measurer, into: &glyphs)
-        case .letter:
-            y = placeLetterFront(ms.title, y: y, left: left, right: right, options: options, body: body, measurer: measurer, into: &glyphs)
+        if !bundle.frontMatterSteps.isEmpty {
+            y = FrontMatterPlacer.place(
+                steps: bundle.frontMatterSteps,
+                title: ms.title,
+                metadata: ms.articleMetadata,
+                y: y,
+                left: left,
+                right: right,
+                options: options,
+                body: body,
+                measurer: measurer,
+                into: &glyphs
+            )
         }
 
         let bodyTop = y
@@ -196,7 +228,7 @@ public enum Typesetter {
         var spanFloor: Double? = nil
         let noteReserve: Double = {
             var h = 0.0
-            if bundle.frontMatter == .conference, ms.title.englishTitle != nil || !ms.title.englishAuthors.isEmpty {
+            if bundle.englishFootBand, ms.title.englishTitle != nil || !ms.title.englishAuthors.isEmpty {
                 h += 10 + Double(1 + ms.title.englishAuthors.count) * 12
             }
             h += Double(ms.footnotes.count) * 12
@@ -292,8 +324,8 @@ public enum Typesetter {
                 let need = headingVerticalReserve(headingSize: size, lineH: lineH)
                 if colY - need < colBottom() + lineH { newColumn() }
                 takeGrid(need)
-                let label = numberedHeading(text, level: level, numbering: bundle.heading, inAppendix: inAppendix, secNo: &secNo, subNo: &subNo, appNo: &appNo)
-                if bundle.theoremNumbering == .perSection, level == 1, !inAppendix {
+                let label = bundle.headingRules.format(text, level: level, inAppendix: inAppendix, section: &secNo, subsection: &subNo, appendix: &appNo)
+                if bundle.theoremRules.perSection, level == 1, !inAppendix {
                     sectionThm = 0; sectionLem = 0; sectionDef = 0
                 }
                 let labelW = width(of: label, size: size, measurer: measurer)
@@ -418,7 +450,12 @@ public enum Typesetter {
                 let need = max(lineH * 1.6, box.height + box.depth + 10)
                 ensure(need)
                 colY -= box.height + 6
-                let indent = bundle.displayMathIndented ? fontSize : max(0, (colW - box.width) / 2)
+                let indent: Double = {
+                    switch bundle.displayMathRules.placement {
+                    case .indentOneEm: return fontSize
+                    case .center: return max(0, (colW - box.width) / 2)
+                    }
+                }()
                 let x = colLeft(col) + indent
                 paintMath(box, x: x, y: colY, into: &glyphs, rules: &rules)
                 if dm.label != nil || true {
@@ -433,7 +470,7 @@ public enum Typesetter {
                 place("参考文献", x: colLeft(col), y: colY, size: body.fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
                 colY -= 4
                 for (idx, ref) in refs.enumerated() {
-                    let label = bundle.referenceBracket ? "[\(idx + 1)] " : "\(idx + 1). "
+                    let label = bundle.referenceListRules.prefix(for: idx + 1)
                     let items = buildItems(ref, size: body.referenceSize, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                     let solved = Breaker.solve(items, lineWidth: colW - fontSize * 2)
                     let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
@@ -501,28 +538,18 @@ public enum Typesetter {
             case .theorem(let kind, let body, _):
                 if kind != .proof { thmNo += 1 }
                 let head: String = {
-                    if bundle.theoremNumbering == .perSection, kind != .proof {
-                        let n: Int
+                    if kind == .proof { return "証明　" }
+                    let n: Int
+                    if bundle.theoremRules.perSection {
                         switch kind {
                         case .theorem: sectionThm += 1; n = sectionThm
                         case .lemma: sectionLem += 1; n = sectionLem
                         case .definition: sectionDef += 1; n = sectionDef
                         case .proof: n = 0
                         }
-                        let sec = max(secNo, 1)
-                        switch kind {
-                        case .theorem: return "定理\(sec).\(n)　"
-                        case .lemma: return "補題\(sec).\(n)　"
-                        case .definition: return "定義\(sec).\(n)　"
-                        case .proof: return "証明　"
-                        }
+                        return bundle.theoremRules.runningLabel(kind: kind, section: secNo, index: n)
                     }
-                    switch kind {
-                    case .theorem: return "定理\(thmNo)　"
-                    case .lemma: return "補題\(thmNo)　"
-                    case .definition: return "定義\(thmNo)　"
-                    case .proof: return "証明　"
-                    }
+                    return bundle.theoremRules.runningLabel(kind: kind, section: secNo, index: thmNo)
                 }()
                 ensure(lineH * 2)
                 colY -= 4
@@ -568,12 +595,25 @@ public enum Typesetter {
                     colY -= lh
                     let spans = listing.highlight ? Highlight.spans(line, lang: listing.lang) : [Highlight.Span(text: line, color: nil)]
                     var x = colLeft(col)
+                    let lineStart = x
                     for span in spans {
                         for s in span.text.unicodeScalars {
                             let adv = fonts?.advance(of: s, size: mono, role: .mono) ?? measurer.advance(of: s, size: mono)
                             glyphs.append(PlacedGlyph(text: String(s), x: x, y: colY, size: mono, ruby: false, role: .mono, color: span.color))
                             x += adv
                         }
+                    }
+                    let lineWidth = x - lineStart
+                    let measureMax = colLeft(col) + colW
+                    if lineWidth > colW + listingOverfullSlopPt {
+                        overfullBoxes.append(OverfullBox(
+                            pageIndex: pages.count,
+                            x: lineStart,
+                            y: colY,
+                            width: lineWidth,
+                            measureMax: measureMax,
+                            kind: "listing"
+                        ))
                     }
                 }
                 colY -= 6
@@ -616,7 +656,7 @@ public enum Typesetter {
         }
 
         let noteY = bottom + 4
-        if bundle.frontMatter == .conference, let et = ms.title.englishTitle {
+        if bundle.englishFootBand, let et = ms.title.englishTitle {
             let ruleY = noteY + Double(ms.title.englishAuthors.count + 1) * 12 + 6
             rules.append(PlacedRule(x1: left, y: ruleY, x2: left + colW * 0.85))
             var ny = ruleY - 12
@@ -644,7 +684,7 @@ public enum Typesetter {
 
         flushPage()
         if pages.isEmpty { pages.append(PlacedPage(glyphs: [], rules: [])) }
-        return LayoutResult(pages: pages, pageWidth: pageW, pageHeight: pageH, columns: cols)
+        return LayoutResult(pages: pages, pageWidth: pageW, pageHeight: pageH, columns: cols, overfullBoxes: overfullBoxes)
     }
 
     static func splitMark(_ s: String) -> (String, String?) {
@@ -1034,123 +1074,14 @@ public enum Typesetter {
         }
     }
 
-    static func placeTaikaiFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph]) -> Double {
-        var y = startY
-        if let t = title.title {
-            let size = options.titleSize
-            let w = width(of: t, size: size, measurer: measurer)
-            let x = left + max(0, (right - left - w) / 2)
-            y -= size
-            place(t, x: x, y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
-            y -= 10
-        }
-        if !title.authors.isEmpty {
-            y -= options.authorSize + 4
-            placeAuthorRow(title.authors, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-        }
-        if !title.affiliations.isEmpty {
-            y -= options.authorSize + 4
-            placeAuthorRow(title.affiliations, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-        }
-        if title.title != nil || !title.authors.isEmpty {
-            y -= 55
-        }
-        return y
-    }
-
-    static func placeLetterFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, body: BodyTokens, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph]) -> Double {
-        var y = startY
-        if let t = title.title {
-            let size = options.titleSize
-            let w = width(of: t, size: size, measurer: measurer)
-            y -= size
-            place(t, x: left + max(0, (right - left - w) / 2), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
-            y -= 14
-        }
-        if !title.authors.isEmpty {
-            y -= options.authorSize
-            placeAuthorRow(title.authors, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-            y -= 12
-        }
-        if let abs = title.abstract {
-            y = placeWrapped(abs, x: left, width: right - left, y: y, size: body.fontSize, lineH: body.lineHeight, measurer: measurer, into: &glyphs)
-            y -= 10
-        }
-        if title.title != nil || !title.authors.isEmpty || title.abstract != nil {
-            y -= 20
-        }
-        return y
-    }
-
-    static func placeResearchArticleFront(_ title: TitleBlock, y startY: Double, left: Double, right: Double, options: LayoutOptions, body: BodyTokens, measurer: TextMeasuring, fonts: FontSetMeasurer?, into glyphs: inout [PlacedGlyph]) -> Double {
-        var y = startY
-        if let kind = title.manuscriptType, !kind.isEmpty {
-            y -= body.abstractLeading
-            place(kind, x: left, y: y, size: body.abstractSize, measurer: measurer, role: .jpSans, into: &glyphs)
-            y -= 4
-        }
-        if let t = title.title {
-            y -= options.titleSize
-            let w = width(of: t, size: options.titleSize, measurer: measurer)
-            place(t, x: left + max(0, (right - left - w) / 2), y: y, size: options.titleSize, measurer: measurer, role: .jpSans, into: &glyphs)
-            y -= 12
-        }
-        if !title.authors.isEmpty {
-            y -= options.authorSize
-            placeAuthorRow(title.authors, y: y, size: options.authorSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-            y -= 8
-        }
-        if !title.affiliations.isEmpty {
-            y -= options.authorSize
-            placeAuthorRow(title.affiliations, y: y, size: options.authorSize * 0.95, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-            y -= 10
-        }
-        if let abs = title.abstract {
-            y = placeWrapped("概要：" + abs, x: left + 16, width: right - left - 32, y: y, size: body.abstractSize, lineH: body.abstractLeading, measurer: measurer, into: &glyphs)
-            y -= 6
-        }
-        if let kw = title.keywords {
-            y -= body.abstractLeading
-            place("キーワード：" + kw, x: left + 16, y: y, size: body.abstractSize, measurer: measurer, into: &glyphs)
-            y -= 16
-        }
-        if let t = title.englishTitle {
-            y -= options.authorSize + 2
-            let w = width(of: t, size: options.authorSize + 2, measurer: measurer)
-            place(t, x: left + max(0, (right - left - w) / 2), y: y, size: options.authorSize + 2, measurer: measurer, role: .latinBold, into: &glyphs)
-            y -= 10
-        }
-        if !title.englishAuthors.isEmpty {
-            y -= options.noteSize + 2
-            placeAuthorRow(title.englishAuthors, y: y, size: options.noteSize + 1, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-            y -= 10
-        }
-        if !title.englishAffiliations.isEmpty {
-            y -= options.noteSize + 1
-            placeAuthorRow(title.englishAffiliations, y: y, size: options.noteSize, markSize: options.markSize, left: left, right: right, measurer: measurer, into: &glyphs)
-            y -= 8
-        }
-        if let abs = title.abstractEn {
-            y = placeWrapped("Abstract: " + abs, x: left + 16, width: right - left - 32, y: y, size: options.noteSize + 1, lineH: (options.noteSize + 1) * 1.35, measurer: measurer, into: &glyphs)
-            y -= 6
-        }
-        if let kw = title.keywordsEn {
-            y -= options.noteSize + 1
-            place("Keywords: " + kw, x: left + 16, y: y, size: options.noteSize + 1, measurer: measurer, role: .latinRoman, into: &glyphs)
-            y -= 16
-        }
-        _ = fonts
-        return y - 8
-    }
-
-    static func placeWrapped(_ text: String, x: Double, width: Double, y startY: Double, size: Double, lineH: Double, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph]) -> Double {
+    static func placeWrapped(_ text: String, x: Double, width: Double, y startY: Double, size: Double, lineH: Double, measurer: TextMeasuring, role: FontRole = .jpSerif, into glyphs: inout [PlacedGlyph]) -> Double {
         var y = startY
         var line = ""
         var lineW = 0.0
         func flush() {
             if line.isEmpty { return }
             y -= lineH
-            place(line, x: x, y: y, size: size, measurer: measurer, into: &glyphs)
+            place(line, x: x, y: y, size: size, measurer: measurer, role: role, into: &glyphs)
             line = ""
             lineW = 0
         }
@@ -1168,61 +1099,13 @@ public enum Typesetter {
         ch.unicodeScalars.reduce(0) { $0 + measurer.advance(of: $1, size: size) }
     }
 
-    static func numberedHeading(_ text: String, level: Int, numbering: HeadingNumbering, inAppendix: Bool, secNo: inout Int, subNo: inout Int, appNo: inout Int) -> String {
-        if text.hasPrefix("謝辞") || text.hasPrefix("付録") || text.hasPrefix("参考文献") { return text }
-        if text.first?.isNumber == true || text.hasPrefix("A") { return text }
-        switch numbering {
-        case .none:
-            return text
-        case .decimalDot:
-            if inAppendix {
-                if level == 1 {
-                    appNo += 1
-                    subNo = 0
-                    let letter = String(UnicodeScalar(64 + min(appNo, 26))!)
-                    return "\(letter). \(text)"
-                }
-                subNo += 1
-                let letter = String(UnicodeScalar(64 + min(max(appNo, 1), 26))!)
-                return "\(letter).\(subNo) \(text)"
-            }
-            if level == 1 {
-                secNo += 1
-                subNo = 0
-                return "\(secNo). \(text)"
-            }
-            if secNo == 0 { secNo = 1 }
-            subNo += 1
-            return "\(secNo).\(subNo) \(text)"
-        case .sectionTheorem:
-            if inAppendix {
-                if level == 1 {
-                    appNo += 1
-                    subNo = 0
-                    let letter = String(UnicodeScalar(64 + min(appNo, 26))!)
-                    return "\(letter) \(text)"
-                }
-                subNo += 1
-                let letter = String(UnicodeScalar(64 + min(max(appNo, 1), 26))!)
-                return "\(letter).\(subNo) \(text)"
-            }
-            if level == 1 {
-                secNo += 1
-                subNo = 0
-                return "\(secNo) \(text)"
-            }
-            if secNo == 0 { secNo = 1 }
-            subNo += 1
-            return "\(secNo).\(subNo) \(text)"
-        }
-    }
-
     static func resolveRefs(_ ms: Manuscript) -> Manuscript {
         var map: [String: String] = [:]
         var eq = 0, fig = 0, tbl = 0, alg = 0, thm = 0
         var sec = 0
         var sectionThm = 0, sectionLem = 0, sectionDef = 0
-        let perSection = StyleRegistry.bundle(named: ms.setup.style)?.theoremNumbering == .perSection
+        let theoremRules = StyleRegistry.bundle(named: ms.setup.style)?.theoremRules
+        let perSection = theoremRules?.perSection == true
         var blocks = ms.blocks
         for block in blocks {
             switch block {
@@ -1246,7 +1129,7 @@ public enum Typesetter {
                 if kind != .proof {
                     thm += 1
                     if let label {
-                        if perSection {
+                        if perSection, let rules = theoremRules {
                             let n: Int
                             switch kind {
                             case .theorem: sectionThm += 1; n = sectionThm
@@ -1254,10 +1137,9 @@ public enum Typesetter {
                             case .definition: sectionDef += 1; n = sectionDef
                             case .proof: n = 0
                             }
-                            let name = kind == .lemma ? "補題" : (kind == .definition ? "定義" : "定理")
-                            map[label] = "\(name)\(max(sec, 1)).\(n)"
-                        } else {
-                            map[label] = kind == .lemma ? "補題\(thm)" : (kind == .definition ? "定義\(thm)" : "定理\(thm)")
+                            map[label] = rules.xrefLabel(kind: kind, section: sec, index: n)
+                        } else if let rules = theoremRules {
+                            map[label] = rules.xrefLabel(kind: kind, section: sec, index: thm)
                         }
                     }
                 }
@@ -1281,7 +1163,16 @@ public enum Typesetter {
             default: return block
             }
         }
-        return Manuscript(setup: ms.setup, title: ms.title, blocks: blocks, footnotes: ms.footnotes, endnotes: ms.endnotes, notesPolicy: ms.notesPolicy)
+        return Manuscript(
+            setup: ms.setup,
+            title: ms.title,
+            articleMetadata: ms.articleMetadata,
+            blocks: blocks,
+            footnotes: ms.footnotes,
+            endnotes: ms.endnotes,
+            notesPolicy: ms.notesPolicy,
+            preambleFlags: ms.preambleFlags
+        )
     }
 }
 

@@ -1,0 +1,6 @@
+[
+  { "kind": "plain", "field": "title", "align": "center", "sizeToken": "layout.titleSize", "gapAfterPt": 14, "role": "jpSans" },
+  { "kind": "authorRow", "field": "authors", "sizeToken": "layout.authorSize", "gapAfterPt": 12 },
+  { "kind": "wrapped", "field": "abstract", "indentMM": 0, "sizeToken": "body.fontSize", "leadingToken": "body.lineHeight", "gapAfterPt": 10 },
+  { "kind": "gap", "gapAfterPt": 20 }
+]

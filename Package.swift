@@ -26,6 +26,8 @@ let package = Package(
             dependencies: ["CFont"],
             resources: [
                 .copy("DocumentClasses"),
+                .copy("FrontMatterLayouts"),
+                .copy("CompositionPresets"),
             ]
         ),
         .target(

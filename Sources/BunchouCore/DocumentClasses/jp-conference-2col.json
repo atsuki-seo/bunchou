@@ -18,6 +18,12 @@
     "referenceSize": 9.45
   },
   "frontMatter": "conference",
+  "composition": {
+    "heading": "none",
+    "theorem": "sequential",
+    "referenceList": "decimal",
+    "displayMath": "center"
+  },
   "heading": "none",
   "theoremNumbering": "sequential",
   "displayMathIndented": false,
@@ -25,7 +31,8 @@
   "policy": {
     "authorMayOverride": ["font-size", "line-height", "text-align"],
     "submissionFolio": false,
-    "submissionRunningHead": false
+    "submissionRunningHead": false,
+    "englishFootBand": true
   },
   "contract": {
     "submissionTrim": "A4",
