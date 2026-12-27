@@ -1,0 +1,71 @@
+# Developing Bunchou
+
+This note is for people changing the engine. End-user setup and a single typesetting example stay in [README.md](README.md).
+
+## Layout and PDF
+
+Layout decisions live in **BunchouCore**. PDF writing lives in **BunchouPDF**. The layout stage does not depend on PDF output.
+
+Swift targets and products are declared in [Package.swift](Package.swift).
+
+## Document classes
+
+The engine ships one bundled class, `article`, as JSON under [Sources/BunchouCore/DocumentClasses/](Sources/BunchouCore/DocumentClasses/) (`article.json`). It is also the UA default when a manuscript omits `style:`.
+
+Additional classes are JSON files on a `--style-path` directory. Reference sheets for regression manuscripts are in [examples/styles/](examples/styles/) and are **not** linked into the binary.
+
+The canonical description of record fields, composition presets, `pageStyle`, and manuscript keys is [docs/document-class-spec.md](docs/document-class-spec.md).
+
+## Verification
+
+After layout or PDF changes, rebuild and exercise the paper sample:
+
+```bash
+swift build -c release
+.build/release/bunchou examples/paper-sample.txt --style-path examples/styles -o output/paper-sample.pdf
+python3 tools/verify_paper.py output/paper-sample.pdf
+python3 tools/observe_paper.py
+```
+
+`verify_paper.py` checks text extraction and font embedding on the sample PDF. `observe_paper.py` records layout probes used in [docs/paper-observation.md](docs/paper-observation.md).
+
+A second regression manuscript and tighter column furniture:
+
+```bash
+.build/release/bunchou examples/case-c.txt --style-path examples/styles -o output/case-c.pdf
+```
+
+Fill manuscripts and layout probes:
+
+```bash
+python3 tools/gen_layout_fill.py --all
+.build/release/bunchou examples/layout-fill-article-2col-tight.txt -o /tmp/fill.pdf
+python3 tools/measure_house.py --layout article-2col-tight /tmp/fill.pdf
+python3 tools/measure_house.py output/paper-sample.pdf
+```
+
+Expectations for `measure_house.py --layout` come from the `measurement` field in each class JSON. See [docs/document-class-measure.md](docs/document-class-measure.md).
+
+The Cursor skill [.cursor/skills/verify-bunchou/SKILL.md](.cursor/skills/verify-bunchou/SKILL.md) spells out feature-level proofs agents should run.
+
+## Measurement and design docs
+
+These files record probes, sources, and judgments. Start from the spec, then open the measure doc for the subsystem you touch.
+
+| Topic | Spec / contract | Measurements | Other |
+| --- | --- | --- | --- |
+| Document class JSON | [document-class-spec.md](docs/document-class-spec.md) | [document-class-measure.md](docs/document-class-measure.md) | [document-class-prototypes.md](docs/document-class-prototypes.md), [document-class-remaining.md](docs/document-class-remaining.md) |
+| Page furniture (`pageStyle`) | [page-furniture-measure.md](docs/page-furniture-measure.md) | (same) | [override-contract.md](docs/override-contract.md), [override-measure.md](docs/override-measure.md), [override-judgment.md](docs/override-judgment.md), [override-prototypes.md](docs/override-prototypes.md), [override-remaining.md](docs/override-remaining.md), [override-sources.md](docs/override-sources.md) |
+| Kihon hanmen | — | [kihon-hanmen-measure.md](docs/kihon-hanmen-measure.md) | [kihon-hanmen-judgment.md](docs/kihon-hanmen-judgment.md), [kihon-hanmen-prototypes.md](docs/kihon-hanmen-prototypes.md), [kihon-hanmen-sources.md](docs/kihon-hanmen-sources.md) |
+| House style tokens | [house-style-matrix.md](docs/house-style-matrix.md) | — | [house-style-prototypes.md](docs/house-style-prototypes.md), [house-style-remaining.md](docs/house-style-remaining.md), [house-style-sources.md](docs/house-style-sources.md) |
+| Paper sample | — | [paper-observation.md](docs/paper-observation.md) | [paper-judgment.md](docs/paper-judgment.md) |
+| Tables | [table-design.md](docs/table-design.md) | [table-standard-matrix.md](docs/table-standard-matrix.md) | — |
+| TikZ / diagrams | [tikz-scope.md](docs/tikz-scope.md) | [tikz-coverage-matrix.md](docs/tikz-coverage-matrix.md) | [tikz-prototypes.md](docs/tikz-prototypes.md) |
+| Letter class | — | [letter-measure.md](docs/letter-measure.md) | — |
+| Style migration | — | — | [style-migration-experiments.md](docs/style-migration-experiments.md) |
+
+Project-wide sources and acceptance criteria: [docs/sources.md](docs/sources.md), [docs/acceptance.md](docs/acceptance.md), [docs/judgment.md](docs/judgment.md), [docs/experiments.md](docs/experiments.md).
+
+## Scope (current)
+
+Horizontal setting only: ruby, emphasis dots, headings, footnotes, configurable endnotes and warichu (class `notes` in JSON, preamble overrides), tables (including row splits with repeated header rows), structured title blocks, figures (image paths or `diagram:` / `source:` MathDraw), noad mathematics, listings, algorithms, commutative diagrams with optional `\draw` / `\node` overlays, references, and per-class `pageStyle`. Furniture defaults are measured from legacy TeX classes ([page-furniture-measure.md](docs/page-furniture-measure.md)).
