@@ -275,7 +275,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--paper", default=str(ROOT / "output/paper-sample.pdf"))
     ap.add_argument("--case-c", default=str(ROOT / "output/case-c.pdf"))
-    ap.add_argument("--conference-sample", default=str(ROOT / "output/jp-conference-2col-sample.pdf"))
+    ap.add_argument("--conference-sample", default=str(ROOT / "output/conference-2col-sample.pdf"))
     ap.add_argument("--render-dir", default=str(ROOT / "output/observe"))
     ap.add_argument("--json", default="")
     args = ap.parse_args()
@@ -294,7 +294,7 @@ def main() -> int:
         render(case_c, render_dir, "case-c")
         observe_case_c(case_c, rows)
     if conference.exists():
-        render(conference, render_dir, "jp-conference-2col-sample")
+        render(conference, render_dir, "conference-2col-sample")
         observe_conference_sample(conference, rows)
 
     failed = [r for r in rows if not r["ok"]]

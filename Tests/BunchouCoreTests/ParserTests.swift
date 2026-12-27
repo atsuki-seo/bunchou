@@ -3,7 +3,7 @@ import Testing
 
 @Test func parseTextAlignBeforeParagraph() throws {
     let src = """
-    style: jp-conference-2col
+    style: conference-2col
     title: t
     text-align: center
     中央
@@ -19,7 +19,7 @@ import Testing
 
 @Test func parseAlignFence() throws {
     let src = """
-    style: jp-journal-2col
+    style: journal-2col
     title: t
     abstract: a
     ::: align
@@ -38,7 +38,7 @@ import Testing
 
 @Test func headingFontSizeJournalOnly() throws {
     let src = """
-    style: jp-journal-2col
+    style: journal-2col
     title: t
     heading-font-size: 14pt
     # 見出し
@@ -50,7 +50,7 @@ import Testing
 
 @Test func rejectHeadingFontSizeOnConference() throws {
     var ms = try Parser.parse("""
-    style: jp-conference-2col
+    style: conference-2col
     title: t
     heading-font-size: 14pt
     本文
@@ -62,7 +62,7 @@ import Testing
 
 @Test func trimFinalUsesB5Paper() throws {
     var ms = try Parser.parse("""
-    style: jp-journal-2col
+    style: journal-2col
     title: t
     abstract: a
     trim: final
@@ -74,7 +74,7 @@ import Testing
 
 @Test func parseTableFence() throws {
     let src = """
-    style: jp-journal-2col
+    style: journal-2col
     title: t
     abstract: a
     ::: table
@@ -157,28 +157,37 @@ import Testing
 
 @Test func parseFontSizeAndLineHeight() throws {
     let src = """
-    style: jp-journal-2col
+    style: journal-2col
     font-size: 10.5pt
     line-height: 18pt
     title: 例
     本文
     """
     let ms = try Parser.parse(src)
-    #expect(ms.setup.style == "jp-journal-2col")
+    #expect(ms.setup.style == "journal-2col")
     #expect(ms.setup.fontSize == 10.5)
     #expect(ms.setup.lineHeight == 18)
 }
 
-@Test func resolveRequiresStyle() {
+@Test func resolveAppliesUADefaultWhenStyleOmitted() throws {
     let src = """
     title: 例
     abstract: 概要
     本文
     """
-    #expect(throws: ParseError.self) {
-        var ms = try Parser.parse(src)
-        try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
-    }
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    #expect(ms.setup.style.isEmpty)
+    #expect(ms.setup.paper == "A4")
+    #expect(ms.setup.columns == 1)
+    #expect(ms.setup.marginTopMM == 25)
+    #expect(ms.setup.marginBottomMM == 25)
+    #expect(ms.setup.marginLeftMM == 25)
+    #expect(ms.setup.marginRightMM == 25)
+    #expect(ms.setup.columnGapMM == 7)
+    let ua = try #require(StyleRegistry.bundle(named: StyleRegistry.userAgentDefaultStyleName))
+    #expect(ua.body.fontSize == 10.5)
+    #expect(ua.body.lineHeight == 16.5)
 }
 
 @Test func resolveRejectsUnknownStyle() {
@@ -193,21 +202,32 @@ import Testing
     }
 }
 
-@Test func resolveLoadsSixthDocumentClassFromData() throws {
+@Test func resolveLoadsMathArticleSampleStylesheet() throws {
+    StyleRegistry.resetCaches()
     var ms = try Parser.parse("""
-    style: en-whitepaper-letter
-    title: Example
-    Body text.
+    style: math-article
+    title: 例
+    本文
     """)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
-    #expect(ms.setup.style == "en-whitepaper-letter")
+    #expect(ms.setup.style == "math-article")
     let bundle = try #require(StyleRegistry.bundle(named: ms.setup.style))
-    #expect(bundle.body.fontSize == 10.0)
+    #expect(bundle.body.fontSize == 10.5)
+    #expect(bundle.theoremRules.perSection == true)
+}
+
+@Test func userAgentDefaultMatchesMathArticleStylesheet() throws {
+    StyleRegistry.resetCaches()
+    let ua = try #require(StyleRegistry.resolvedBundle(for: ""))
+    let sample = try #require(StyleRegistry.bundle(named: "math-article"))
+    #expect(ua.canonicalName == sample.canonicalName)
+    #expect(ua.body.fontSize == sample.body.fontSize)
+    #expect(ua.marginTopMM == sample.marginTopMM)
 }
 
 @Test func documentClassDataMatchesJournalBodyTokens() throws {
     StyleRegistry.resetCaches()
-    let bundle = try #require(StyleRegistry.bundle(named: "jp-journal-2col"))
+    let bundle = try #require(StyleRegistry.bundle(named: "journal-2col"))
     #expect(abs(bundle.body.fontSize - 9.574355267745954) < 1e-9)
     #expect(abs(bundle.body.lineHeight - 14.881889763779528) < 1e-6)
     #expect(abs((bundle.headingLevel1SizePt ?? 0) - 11.828037119) < 1e-9)
@@ -228,7 +248,7 @@ import Testing
         return
     }
     let src = """
-    style: jp-journal-2col
+    style: journal-2col
     trim: final
     volume: 65
     issue: 12
@@ -257,7 +277,7 @@ import Testing
 
 @Test func parseManuscriptTypeAndEnglishAffiliation() throws {
     let ms = try Parser.parse("""
-    style: jp-journal-2col
+    style: journal-2col
     manuscript-type: 研究論文
     title: 題
     affiliation-en: Example University
@@ -269,12 +289,12 @@ import Testing
 
 @Test func resolvePrefersManuscriptOverCLIAndConfig() throws {
     var ms = try Parser.parse("""
-    style: jp-conference-2col
+    style: conference-2col
     title: 例
     本文
     """)
-    try StyleResolution.resolve(&ms, cliStyle: "letter-article", configDefaultStyle: "jp-journal-2col")
-    #expect(ms.setup.style == "jp-conference-2col")
+    try StyleResolution.resolve(&ms, cliStyle: "letter-article", configDefaultStyle: "journal-2col")
+    #expect(ms.setup.style == "conference-2col")
 }
 
 @Test func parseRejectsInvalidFontSizeAndLineHeight() {
@@ -292,7 +312,7 @@ import Testing
     ]
     for key in bad {
         let src = """
-        style: jp-journal-2col
+        style: journal-2col
         \(key)
         title: 例
         本文
@@ -314,7 +334,7 @@ import Testing
         return ms
     }
     let collide = try resolved("""
-    style: jp-journal-2col
+    style: journal-2col
     font-size: 13.8pt
     title: 例
     あいうえお
@@ -323,14 +343,14 @@ import Testing
         _ = try Typesetter.layout(collide, fonts: fonts)
     }
     let tight = try resolved("""
-    style: jp-journal-2col
+    style: journal-2col
     font-size: 13.5pt
     title: 例
     あいうえお
     """)
     _ = try Typesetter.layout(tight, fonts: fonts)
     let shortLead = try resolved("""
-    style: jp-journal-2col
+    style: journal-2col
     line-height: 10pt
     title: 例
     あいうえお
@@ -339,7 +359,7 @@ import Testing
         _ = try Typesetter.layout(shortLead, fonts: fonts)
     }
     let okLead = try resolved("""
-    style: jp-journal-2col
+    style: journal-2col
     line-height: 10.4pt
     title: 例
     あいうえお
@@ -349,7 +369,7 @@ import Testing
 
 @Test func parseAcknowledgmentAndAppendix() throws {
     let src = """
-    style: jp-journal-2col
+    style: journal-2col
     title: 例
     abstract: 概要
     # 方法

@@ -1,5 +1,5 @@
 paper: A4
-style: jp-conference-2col
+style: conference-2col
 columns: 2
 margin-top: 30mm
 margin-bottom: 25mm

@@ -49,7 +49,7 @@ Layer: font.
 Layer: Japanese line breaking.
 
 - `examples/case-c.txt` still sets ruby `しめん` above the base line. Measured ruby y=220.4–226.1, base y=225.4–236.8.
-- `examples/jp-conference-2col-sample.txt` still sets the national-convention title.
+- `examples/conference-2col-sample.txt` still sets the national-convention title.
 - After the font assignment fix, both pages have CID 0 count 0.
 
 ## Remeasurement after the repair

@@ -79,6 +79,16 @@ public enum StyleRegistry {
         bundles[canonicalName(raw)]
     }
 
+    public static let userAgentDefaultStyleName = "math-article"
+
+    public static func resolvedBundle(for manuscriptStyle: String) -> StyleBundle? {
+        let trimmed = manuscriptStyle.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty {
+            return bundle(named: userAgentDefaultStyleName)
+        }
+        return bundle(named: trimmed)
+    }
+
 }
 
 public enum BunchouConfig {
@@ -123,12 +133,21 @@ public enum StyleResolution {
         } else if let cfg = configDefaultStyle?.trimmingCharacters(in: .whitespaces), !cfg.isEmpty {
             chosen = cfg
         } else {
-            throw ParseError.message("style がない")
+            chosen = ""
         }
-        guard let bundle = StyleRegistry.bundle(named: chosen) else {
-            throw ParseError.message("未知の style: \(chosen)")
+        let bundle: StyleBundle
+        if chosen.isEmpty {
+            guard let ua = StyleRegistry.resolvedBundle(for: "") else {
+                throw ParseError.message("style がない")
+            }
+            bundle = ua
+        } else {
+            guard let named = StyleRegistry.bundle(named: chosen) else {
+                throw ParseError.message("未知の style: \(chosen)")
+            }
+            bundle = named
+            ms.setup.style = bundle.canonicalName
         }
-        ms.setup.style = bundle.canonicalName
         let f = ms.preambleFlags
         if !f.paper { ms.setup.paper = bundle.paper }
         if !f.columns { ms.setup.columns = bundle.defaultColumns }

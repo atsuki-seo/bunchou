@@ -1,5 +1,5 @@
 paper: A4
-style: jp-physics-article
+style: physics-article
 columns: 2
 margin-top: 25mm
 margin-bottom: 25mm

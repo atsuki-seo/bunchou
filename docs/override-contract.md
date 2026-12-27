@@ -10,13 +10,13 @@ The goal is a PDF whose body size and leading come from `style:` unless the manu
 ## Agreed premises
 
 - Authors set character size and leading with manuscript keys. The CLI gains no size or leading flags.
-- `style:` is required. An omitted style is not inferred from an abstract or keywords.
+- Omitted `style:` uses the UA default (`math-article` tokens). The manuscript record keeps an empty `style:` until the author sets one.
 - *Sugaku* and the JPS journal stay body-metric and numbering rules. They are not independent page styles.
 - Journal submission stays A4. Final print trim is out of scope.
 
 ## Adopted override rules
 
-- `style: jp-journal-2col` keeps body 9.574 pt on 14.882 pt. `style: jp-physics-article` keeps 9.0 pt on 14.80 pt. `style: jp-math-article` and `style: jp-conference-2col` keep 10.5 pt on 16.5 pt.
+- `style: journal-2col` keeps body 9.574 pt on 14.882 pt. `style: physics-article` keeps 9.0 pt on 14.80 pt. `style: math-article` and `style: conference-2col` keep 10.5 pt on 16.5 pt.
 - `font-size` replaces the body em square. `line-height` replaces body leading.
 - A size-only override keeps the society leading. A leading-only override keeps the society body size.
 - A leading override also moves line take and the two-column baseline grid to the new leading.

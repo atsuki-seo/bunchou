@@ -8,32 +8,32 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
 
 PROFILES = {
-    "jp-journal-2col": {
-        "style": "jp-journal-2col",
+    "journal-2col": {
+        "style": "journal-2col",
         "paper": "A4",
         "columns": 2,
         "margins": (30, 25, 20, 20, 7),
     },
-    "jp-journal-2col-textwidth": {
-        "style": "jp-journal-2col",
+    "journal-2col-textwidth": {
+        "style": "journal-2col",
         "paper": "A4",
         "columns": 2,
         "margins": (30, 25, 16.5, 16.5, 8),
     },
-    "jp-conference-2col": {
-        "style": "jp-conference-2col",
+    "conference-2col": {
+        "style": "conference-2col",
         "paper": "A4",
         "columns": 2,
         "margins": (30, 25, 20, 20, 7),
     },
-    "jp-math-article": {
-        "style": "jp-math-article",
+    "math-article": {
+        "style": "math-article",
         "paper": "A4",
         "columns": 1,
         "margins": (25, 25, 25, 25, 7),
     },
-    "jp-physics-article": {
-        "style": "jp-physics-article",
+    "physics-article": {
+        "style": "physics-article",
         "paper": "A4",
         "columns": 2,
         "margins": (25, 25, 20, 20, 7),

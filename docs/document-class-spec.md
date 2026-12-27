@@ -1,6 +1,6 @@
 # Document class specification
 
-Document classes are JSON stylesheets under `Sources/BunchouCore/DocumentClasses/`. They are sample injections for societies, not hard-coded engine branches. `StyleRegistry` loads every `*.json` from that resource folder and from each `--style-path` directory (later paths override earlier ones). The manuscript names a class with `style:`.
+Document classes are JSON stylesheets under `Sources/BunchouCore/DocumentClasses/`. They are locale-neutral sample injections for societies, not hard-coded engine branches. `StyleRegistry` loads every `*.json` from that resource folder and from each `--style-path` directory (later paths override earlier ones). The manuscript may name a class with `style:`; when it is omitted and neither `--style` nor `bunchou.toml` supplies one, the engine applies the UA default geometry and composition tokens of `math-article` without setting `style:` on the manuscript record. Unknown names still error at resolve.
 
 ## Record fields
 
@@ -31,8 +31,8 @@ Document classes are JSON stylesheets under `Sources/BunchouCore/DocumentClasses
 
 | Preset | Typical sample class |
 | --- | --- |
-| `researchArticle` / `research-article` | `jp-journal-2col` |
-| `conference` | `jp-conference-2col`, `jp-math-article` |
+| `researchArticle` / `research-article` | `journal-2col` |
+| `conference` | `conference-2col`, `math-article` |
 | `letter` | `letter-article` |
 
 ### `heading`
@@ -68,23 +68,23 @@ After resolve, optional `font-size:` and `line-height:` (positive `pt`) override
 
 | `style:` | Columns | Body (pt / pt leading) | Notes |
 | --- | --- | --- | --- |
-| `jp-journal-2col` | 2 | 9.574 / 14.882 | `researchArticle`, bracket refs, indented display math |
-| `jp-conference-2col` | 2 | 10.5 / 16.5 | `conference`, no heading numbers |
-| `jp-math-article` | 1 | 10.5 / 16.5 | `sectionTheorem`, per-section theorems |
-| `jp-physics-article` | 2 | 9.0 / 14.8 | Compact two-column body |
+| `journal-2col` | 2 | 9.574 / 14.882 | `researchArticle`, bracket refs, indented display math |
+| `conference-2col` | 2 | 10.5 / 16.5 | `conference`, no heading numbers |
+| `math-article` | 1 | 10.5 / 16.5 | `sectionTheorem`, per-section theorems |
+| `physics-article` | 2 | 9.0 / 14.8 | Compact two-column body |
 | `letter-article` | 1 | 10.0 / 12.0 | US Letter, `letter` front |
-| `en-whitepaper-letter` | 1 | 10.0 / 12.0 | Smoke class, same tokens as `letter-article` |
 
-Add a class by dropping a new JSON file and rebuilding.
+Add a class by dropping a new JSON file and rebuilding. The shipped `math-article` record is also the UA default when `style:` is omitted.
 
 ## Closed policies
 
 | Topic | Choice |
 | --- | --- |
+| Omitted `style:` | UA default (`math-article` tokens); manuscript `style:` stays empty |
 | Unknown `style:` | Error at resolve |
 | Extra page styles | Geometry comes from the class record only |
 | Submission folio / running head | Not emitted on `trim: submission` |
-| Final furniture | `jp-journal-2col` and `jp-math-article` on `trim: final` only; `jp-conference-2col` never |
+| Final furniture | `journal-2col` and `math-article` on `trim: final` only; `conference-2col` never |
 | Final trim | `contract.finalTrim` switches paper when `trim: final` |
 
 Japanese line-start prohibition and ruby stay in the layout engine, not in the class file.

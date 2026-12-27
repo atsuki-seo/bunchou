@@ -2,7 +2,7 @@
 
 Offsets are relative to the basic text frame (kihon): margin box edges in the Typesetter, not the page edge.
 
-## IPSJ journal (`jp-journal-2col`, `trim: final`)
+## IPSJ journal (`journal-2col`, `trim: final`)
 
 Sources: `output/verify-proof/.../ipsj.cls` Japanese proof mode (`\headsep9.5mm`, `\footskip11.7mm`), `HeadfontJ` = `12\JQ`, `botnomble` = `13\Q`. `\JQ=0.7392507pt`, `\Q=0.71144pt`.
 
@@ -27,7 +27,7 @@ Sources: same `ipsj.cls` header band as running head (`\headsep9.5mm`, `Headfont
 | Received / accepted | `receivedDate`, `acceptedDate` | `kihonBottom` | `2` (inside kihon, above folio) | body `referenceSize` ≈ 8.101 |
 | Folio | — | `kihonBottom` | `-13` | `13 × 0.71144` ≈ 9.249 |
 
-## Sugaku / `jp-math-article` (`trim: final`)
+## Sugaku / `math-article` (`trim: final`)
 
 Sources: `sugaku.cls` (`\headsep4mm`, `\footskip6mm`, `\nonbrefont` = `8.5\Jpt`, page number in `@oddhead` outer corner).
 

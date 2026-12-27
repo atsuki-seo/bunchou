@@ -1,5 +1,5 @@
 paper: A4
-style: jp-math-article
+style: math-article
 columns: 1
 margin-top: 25mm
 margin-bottom: 25mm

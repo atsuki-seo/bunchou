@@ -1,7 +1,0 @@
-style: en-whitepaper-letter
-title: Bitcoin: A Peer-to-Peer Electronic Cash System
-author: Satoshi Nakamoto
-
-# Introduction
-
-Commerce on the Internet has come to rely almost exclusively on financial institutions serving as trusted third parties to process electronic payments.

@@ -24,25 +24,26 @@ private func preambleWithoutStyle(rng: inout UInt64) -> String {
     }
 }
 
-@Test func formalResolveRejectsMissingStyle() {
+@Test func formalResolveAppliesUADefaultWhenStyleOmitted() throws {
     var rng: UInt64 = 0xB0B0
     for _ in 0..<300 {
         let src = preambleWithoutStyle(rng: &rng)
-        #expect(throws: ParseError.self) {
-            var ms = try Parser.parse(src)
-            try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
-        }
+        var ms = try Parser.parse(src)
+        try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+        #expect(ms.setup.style.isEmpty)
+        #expect(ms.setup.columns == 1)
+        #expect(ms.setup.marginTopMM == 25)
     }
 }
 
 @Test func formalResolveAcceptsMinimalJournalWithStyle() throws {
     let src = """
-    style: jp-journal-2col
+    style: journal-2col
     title: 例
     abstract: 概要
     本文
     """
     var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
-    #expect(ms.setup.style == "jp-journal-2col")
+    #expect(ms.setup.style == "journal-2col")
 }

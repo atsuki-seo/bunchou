@@ -1,5 +1,5 @@
 paper: A4
-style: jp-conference-2col
+style: conference-2col
 columns: 2
 margin-top: 30mm
 margin-bottom: 25mm
@@ -11,8 +11,14 @@ author: 氏　名†
 author: 氏　名‡
 affiliation: 所　属†
 affiliation: 所　属‡
-title-en: 「タイトル」英文による記述
-author-en: †「講演者・所属」英文による記述
-author-en: ‡「講演者・所属」英文による記述
+title-en: Two-Column Conference Paper Format (Title)
+author-en: † Name, Affiliation
+author-en: ‡ Name, Affiliation
 
-本文
+# 方法
+
+本文では横組と行頭禁則を確認する。式は $E=mc^{2}$ と書く。
+
+$$
+E=mc^{2}
+$$

@@ -31,4 +31,4 @@ Each feature file has H1, one summary paragraph, then H2 sections: `Sub-features
 
 - [Journal paper sample](./paper-journal-sample.md) — `examples/paper-sample.txt` through `verify_paper.py` and paper observe checks.
 - [National convention case C](./case-c-ruby-table.md) — `examples/case-c.txt` ruby, table caption, kenten.
-- [Missing style rejection](./style-required.md) — CLI rejects manuscripts without `style:`.
+- [Omitted style UA default](./style-ua-default.md) — CLI typesets without `style:` using the `math-article` UA default.

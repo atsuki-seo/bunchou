@@ -4,8 +4,8 @@ The goal is a PDF whose society defaults come from `style:`, and whose body size
 
 ## Adopted
 
-- `style:` is required. An omitted style throws `style がない`.
-- `style: jp-journal-2col` keeps 9.574 pt on 14.882 pt. `style: jp-physics-article` keeps 9.0 pt on 14.80 pt. `style: jp-math-article` and `style: jp-conference-2col` keep 10.5 pt on 16.5 pt.
+- Omitted `style:` resolves to the UA default. Unknown names still throw at resolve.
+- `style: journal-2col` keeps 9.574 pt on 14.882 pt. `style: physics-article` keeps 9.0 pt on 14.80 pt. `style: math-article` and `style: conference-2col` keep 10.5 pt on 16.5 pt.
 - `font-size` and `line-height` override body size and leading. No CLI flags were added.
 - A size-only override keeps society leading. A leading override moves line take and the two-column grid.
 - Heading, caption, abstract, and references keep society sizes.
@@ -22,8 +22,8 @@ Before the fix, size and leading override checks failed, and the parser test did
 
 ## Regression
 
-Rebuilt `examples/jp-conference-2col-sample.txt` and `examples/case-c.txt`. `tools/observe_paper.py` passed 27 of 27. Line-start prohibition, ruby, emphasis dots, and the taikai title remain. `swift test` passed 13 tests.
+Rebuilt `examples/conference-2col-sample.txt` and `examples/case-c.txt`. `tools/observe_paper.py` passed 27 of 27. Line-start prohibition, ruby, emphasis dots, and the taikai title remain. `swift test` passed 13 tests.
 
 ## Pass
 
-Default journal, taikai, *Sugaku*, and `style: jp-physics-article` keep the previous body metrics. Override PDFs use the written size and leading. Added tests pass. Existing Japanese PDFs keep the observed features.
+Default journal, taikai, *Sugaku*, and `style: physics-article` keep the previous body metrics. Override PDFs use the written size and leading. Added tests pass. Existing Japanese PDFs keep the observed features.

@@ -97,8 +97,9 @@ public enum Typesetter {
 
     static func layout(_ ms: Manuscript, fonts: FontSetMeasurer?, fallback measurer: TextMeasuring, options: LayoutOptions) throws -> LayoutResult {
         let numbered = resolveRefs(ms)
-        guard let bundle = StyleRegistry.bundle(named: numbered.setup.style) else {
-            throw ParseError.message("未知の style: \(numbered.setup.style)")
+        guard let bundle = StyleRegistry.resolvedBundle(for: numbered.setup.style) else {
+            let label = numbered.setup.style.trimmingCharacters(in: .whitespaces)
+            throw ParseError.message(label.isEmpty ? "style がない" : "未知の style: \(label)")
         }
         let body = bundle.body
         var setup = numbered.setup
@@ -1104,7 +1105,7 @@ public enum Typesetter {
         var eq = 0, fig = 0, tbl = 0, alg = 0, thm = 0
         var sec = 0
         var sectionThm = 0, sectionLem = 0, sectionDef = 0
-        let theoremRules = StyleRegistry.bundle(named: ms.setup.style)?.theoremRules
+        let theoremRules = StyleRegistry.resolvedBundle(for: ms.setup.style)?.theoremRules
         let perSection = theoremRules?.perSection == true
         var blocks = ms.blocks
         for block in blocks {
