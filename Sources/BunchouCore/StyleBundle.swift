@@ -64,6 +64,9 @@ public struct StyleBundle: Sendable {
     public var submissionTrim: String
     public var finalTrim: String
     public var submissionRunningHead: Bool
+    public var pageFurniture: PageFurnitureMode
+    public var notesPolicy: NotesPolicy
+    public var runningHeadSource: RunningHeadSource
 }
 
 public enum StyleRegistry {
@@ -108,7 +111,10 @@ public enum StyleRegistry {
             authorMayOverride: ["font-size", "line-height", "text-align", "heading-font-size"],
             submissionTrim: "A4",
             finalTrim: "B5",
-            submissionRunningHead: false
+            submissionRunningHead: false,
+            pageFurniture: .whenTrim(.final, PageStyleDecode.journalFinalDefaults),
+            notesPolicy: NotesPolicyDecode.load(nil),
+            runningHeadSource: .headingMarkOnPage
         ),
         "jp-conference-2col": StyleBundle(
             canonicalName: "jp-conference-2col",
@@ -138,7 +144,10 @@ public enum StyleRegistry {
             authorMayOverride: ["font-size", "line-height", "text-align"],
             submissionTrim: "A4",
             finalTrim: "A4",
-            submissionRunningHead: false
+            submissionRunningHead: false,
+            pageFurniture: .none,
+            notesPolicy: .standard,
+            runningHeadSource: .headingMarkOnPage
         ),
         "jp-math-article": StyleBundle(
             canonicalName: "jp-math-article",
@@ -167,8 +176,11 @@ public enum StyleRegistry {
             headingLevel1SizePt: nil,
             authorMayOverride: ["font-size", "line-height", "text-align"],
             submissionTrim: "A4",
-            finalTrim: "A4",
-            submissionRunningHead: false
+            finalTrim: "B5",
+            submissionRunningHead: false,
+            pageFurniture: .whenTrim(.final, PageStyleDecode.mathFinalDefaults),
+            notesPolicy: .standard,
+            runningHeadSource: .headingMarkOnPage
         ),
         "jp-physics-article": StyleBundle(
             canonicalName: "jp-physics-article",
@@ -198,7 +210,10 @@ public enum StyleRegistry {
             authorMayOverride: ["font-size", "line-height", "text-align"],
             submissionTrim: "A4",
             finalTrim: "A4",
-            submissionRunningHead: false
+            submissionRunningHead: false,
+            pageFurniture: .none,
+            notesPolicy: .standard,
+            runningHeadSource: .headingMarkOnPage
         ),
         "letter-article": StyleBundle(
             canonicalName: "letter-article",
@@ -228,7 +243,10 @@ public enum StyleRegistry {
             authorMayOverride: ["font-size", "line-height", "text-align"],
             submissionTrim: "Letter",
             finalTrim: "Letter",
-            submissionRunningHead: false
+            submissionRunningHead: false,
+            pageFurniture: .none,
+            notesPolicy: .standard,
+            runningHeadSource: .headingMarkOnPage
         ),
     ]
 }
@@ -290,11 +308,22 @@ public enum StyleResolution {
         if !f.marginRight { ms.setup.marginRightMM = bundle.marginRightMM }
         if !f.columnGap { ms.setup.columnGapMM = bundle.columnGapMM }
         try validateOverrides(ms, bundle: bundle)
+        ms.notesPolicy = mergeNotesPolicy(bundle: bundle.notesPolicy, manuscript: ms)
         if ms.setup.trim == "final", !f.paper {
             ms.setup.paper = bundle.finalTrim
         } else if !f.paper {
             ms.setup.paper = bundle.submissionTrim
         }
+    }
+
+    static func mergeNotesPolicy(bundle: NotesPolicy, manuscript: Manuscript) -> NotesPolicy {
+        var out = bundle
+        let f = manuscript.preambleFlags
+        if f.endnoteIdPrefix { out.endnote.idPrefix = manuscript.notesPolicy.endnote.idPrefix }
+        if f.endnoteMarkSymbol { out.endnote.markSymbol = manuscript.notesPolicy.endnote.markSymbol }
+        if f.endnotePlacement { out.endnote.placement = manuscript.notesPolicy.endnote.placement }
+        if f.warichuDelimiters { out.warichu = manuscript.notesPolicy.warichu }
+        return out
     }
 
     static func validateOverrides(_ ms: Manuscript, bundle: StyleBundle) throws {

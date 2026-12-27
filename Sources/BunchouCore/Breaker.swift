@@ -36,6 +36,8 @@ public struct GlyphRun: Sendable {
     public var role: FontRole = .jpSerif
     public var color: (Double, Double, Double)? = nil
     public var math: MathBox? = nil
+    public var warichuUpper: String? = nil
+    public var warichuLower: String? = nil
 }
 
 public struct LineBreak: Sendable {

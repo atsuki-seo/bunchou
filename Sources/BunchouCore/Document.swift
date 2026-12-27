@@ -8,6 +8,10 @@ public struct PreambleFlags: Sendable {
     public var marginRight = false
     public var columnGap = false
     public var trim = false
+    public var endnotePlacement = false
+    public var endnoteIdPrefix = false
+    public var endnoteMarkSymbol = false
+    public var warichuDelimiters = false
 
     public init() {}
 }
@@ -60,6 +64,8 @@ public enum Inline: Sendable {
     case ruby(base: String, ruby: String, kind: RubyKind)
     case kenten(String)
     case noteMark(String)
+    case endnoteMark(String)
+    case warichu(upper: String, lower: String)
     case math(String)
     case citation(String)
     case xref(String)
@@ -72,6 +78,16 @@ public enum RubyKind: Sendable {
 public struct Footnote: Sendable {
     public var id: String
     public var inlines: [Inline]
+}
+
+public struct Endnote: Sendable {
+    public var id: String
+    public var inlines: [Inline]
+}
+
+public enum EndnotePlacement: String, Sendable {
+    case paragraph
+    case document
 }
 
 public struct Caption: Sendable {
@@ -99,6 +115,7 @@ public struct AlgorithmBlock: Sendable {
 
 public struct FigureBlock: Sendable {
     public var path: String
+    public var diagramSource: String?
     public var caption: Caption
     public var label: String?
     public var span: Bool
@@ -111,6 +128,7 @@ public struct TableBlock: Sendable {
     public var label: String?
     public var rules: TableRulesStyle
     public var span: Bool
+    public var headerRows: Int
 }
 
 public struct DisplayMath: Sendable {
@@ -138,13 +156,30 @@ public struct Manuscript: Sendable {
     public var title: TitleBlock
     public var blocks: [Block]
     public var footnotes: [Footnote]
+    public var endnotes: [Endnote]
+    public var notesPolicy: NotesPolicy
     public var preambleFlags: PreambleFlags
 
-    public init(setup: PageSetup, title: TitleBlock, blocks: [Block], footnotes: [Footnote], preambleFlags: PreambleFlags = PreambleFlags()) {
+    public var endnotePlacement: EndnotePlacement {
+        get { notesPolicy.endnote.placement }
+        set { notesPolicy.endnote.placement = newValue }
+    }
+
+    public init(
+        setup: PageSetup,
+        title: TitleBlock,
+        blocks: [Block],
+        footnotes: [Footnote],
+        endnotes: [Endnote] = [],
+        notesPolicy: NotesPolicy = .standard,
+        preambleFlags: PreambleFlags = PreambleFlags()
+    ) {
         self.setup = setup
         self.title = title
         self.blocks = blocks
         self.footnotes = footnotes
+        self.endnotes = endnotes
+        self.notesPolicy = notesPolicy
         self.preambleFlags = preambleFlags
     }
 }

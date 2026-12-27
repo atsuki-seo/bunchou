@@ -47,6 +47,15 @@ enum MathStyle: Sendable {
 
 struct DiagramSpec: Sendable {
     var rows: [[DiagramCell]]
+    var paths: [DiagramPath]
+}
+
+struct DiagramPath: Sendable {
+    var fromRow: Int
+    var fromCol: Int
+    var toRow: Int
+    var toCol: Int
+    var dashed: Bool
 }
 
 struct DiagramCell: Sendable {
@@ -320,7 +329,74 @@ enum MathParse {
                 }
             }
             if !row.isEmpty { rows.append(row) }
-            return DiagramSpec(rows: rows)
+            var paths: [DiagramPath] = []
+            while i < chars.count {
+                skipSpace()
+                if startsEnd() { try consumeEnd(); break }
+                if peekCommand("draw") || peekCommand("path") {
+                    paths.append(try parseDrawPath())
+                    continue
+                }
+                if peekCommand("node") {
+                    try parseDiagramNode(into: &rows)
+                    continue
+                }
+                break
+            }
+            return DiagramSpec(rows: rows, paths: paths)
+        }
+
+        mutating func parseDrawPath() throws -> DiagramPath {
+            _ = readCommandName()
+            skipSpace()
+            let from = try parseGridCoord()
+            skipSpace()
+            if i + 1 < chars.count, chars[i] == "-", chars[i + 1] == "-" { i += 2 }
+            skipSpace()
+            let to = try parseGridCoord()
+            var dashed = false
+            skipSpace()
+            while i < chars.count, chars[i] != ";" && !startsEnd() {
+                if remainingHas("dashed") { dashed = true }
+                i += 1
+            }
+            if i < chars.count, chars[i] == ";" { i += 1 }
+            return DiagramPath(fromRow: from.0, fromCol: from.1, toRow: to.0, toCol: to.1, dashed: dashed)
+        }
+
+        mutating func parseGridCoord() throws -> (Int, Int) {
+            guard i < chars.count, chars[i] == "(" else { throw ParseError.message("座標がない") }
+            i += 1
+            var raw = ""
+            while i < chars.count, chars[i] != ")" { raw.append(chars[i]); i += 1 }
+            if i < chars.count { i += 1 }
+            let parts = raw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            let r = Int(parts.first ?? "0") ?? 0
+            let c = Int(parts.dropFirst().first ?? "0") ?? 0
+            return (r, c)
+        }
+
+        func remainingHas(_ needle: String) -> Bool {
+            let tail = String(chars[i...])
+            return tail.contains(needle)
+        }
+
+        mutating func parseDiagramNode(into rows: inout [[DiagramCell]]) throws {
+            _ = readCommandName()
+            skipSpace()
+            if peekCommand("at") {
+                _ = readCommandName()
+                skipSpace()
+                let (r, c) = try parseGridCoord()
+                skipSpace()
+                guard i < chars.count, chars[i] == "{" else { throw ParseError.message("node の本体がない") }
+                i += 1
+                let body = try parseList(stop: "}")
+                if i < chars.count, chars[i] == "}" { i += 1 }
+                while rows.count <= r { rows.append([]) }
+                while rows[r].count <= c { rows[r].append(DiagramCell(body: [], arrows: [])) }
+                rows[r][c] = DiagramCell(body: body, arrows: rows[r][c].arrows)
+            }
         }
 
         mutating func parseArrow() throws -> DiagramArrow {

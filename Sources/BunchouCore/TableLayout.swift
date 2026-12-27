@@ -120,6 +120,11 @@ enum TableLayout {
         return Geometry(colCount: colCount, specs: specs, colWidths: colWidths, rowPlans: rowPlans, cellSize: cellSize, pad: pad)
     }
 
+    static func height(of geometry: Geometry, rows rowRange: Range<Int>) -> Double {
+        guard !rowRange.isEmpty else { return 0 }
+        return rowRange.reduce(0.0) { $0 + geometry.rowPlans[$1].height }
+    }
+
     static func place(
         table: TableBlock,
         geometry: Geometry,
@@ -128,29 +133,55 @@ enum TableLayout {
         lineH: Double,
         measurer: TextMeasuring,
         glyphs: inout [PlacedGlyph],
-        rules: inout [PlacedRule]
+        rules: inout [PlacedRule],
+        rows rowRange: Range<Int>? = nil,
+        repeatHeaderFrom geometryForHeader: Geometry? = nil,
+        headerRows: Int = 0
     ) {
         let geo = geometry
         var colX: [Double] = [x]
         for w in geo.colWidths { colX.append(colX.last! + w) }
         let tableTop = yTop
         var rowBottoms: [Double] = []
-        for plan in geo.rowPlans {
-            let rowTop = yTop
-            yTop -= plan.height
-            rowBottoms.append(yTop)
-            for entry in plan.entries {
-                let align = entry.cell.align ?? geo.specs[entry.col].align
-                var ly = rowTop - geo.pad - geo.cellSize
-                for br in entry.breaks {
-                    let natural = lineNatural(items: entry.items, br: br)
-                    let lx = alignedX(base: colX[entry.col] + geo.pad, natural: natural, width: entry.wrapW, align: align)
-                    Typesetter.placeLine(entry.items, br, x: lx, y: ly, width: entry.wrapW, size: geo.cellSize, measurer: measurer, into: &glyphs, rules: &rules)
-                    ly -= lineH
-                }
+        let range = rowRange ?? 0..<geo.rowPlans.count
+        let headerGeo = geometryForHeader ?? geo
+        let hRows = min(headerRows, headerGeo.rowPlans.count)
+        if let start = rowRange?.lowerBound, start > 0, hRows > 0 {
+            for plan in headerGeo.rowPlans.prefix(hRows) {
+                placeRowPlan(plan, geo: geo, colX: colX, yTop: &yTop, rowBottoms: &rowBottoms, lineH: lineH, measurer: measurer, glyphs: &glyphs, rules: &rules)
             }
         }
+        for idx in range {
+            let plan = geo.rowPlans[idx]
+            placeRowPlan(plan, geo: geo, colX: colX, yTop: &yTop, rowBottoms: &rowBottoms, lineH: lineH, measurer: measurer, glyphs: &glyphs, rules: &rules)
+        }
         drawRules(style: table.rules, colX: colX, rowBottoms: rowBottoms, tableTop: tableTop, tableBottom: yTop, rules: &rules)
+    }
+
+    static func placeRowPlan(
+        _ plan: RowPlan,
+        geo: Geometry,
+        colX: [Double],
+        yTop: inout Double,
+        rowBottoms: inout [Double],
+        lineH: Double,
+        measurer: TextMeasuring,
+        glyphs: inout [PlacedGlyph],
+        rules: inout [PlacedRule]
+    ) {
+        let rowTop = yTop
+        yTop -= plan.height
+        rowBottoms.append(yTop)
+        for entry in plan.entries {
+            let align = entry.cell.align ?? geo.specs[entry.col].align
+            var ly = rowTop - geo.pad - geo.cellSize
+            for br in entry.breaks {
+                let natural = lineNatural(items: entry.items, br: br)
+                let lx = alignedX(base: colX[entry.col] + geo.pad, natural: natural, width: entry.wrapW, align: align)
+                Typesetter.placeLine(entry.items, br, x: lx, y: ly, width: entry.wrapW, size: geo.cellSize, measurer: measurer, into: &glyphs, rules: &rules)
+                ly -= lineH
+            }
+        }
     }
 
     static func lineNatural(items: [BoxItem], br: LineBreak) -> Double {

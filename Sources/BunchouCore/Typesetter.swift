@@ -113,13 +113,69 @@ public enum Typesetter {
         var glyphs: [PlacedGlyph] = []
         var rules: [PlacedRule] = []
         var images: [PlacedImage] = []
+        let kihon = KihonFrame(left: left, right: right, top: top, bottom: bottom)
+        var bodyLayoutStarted = false
+        var folioCounter = 0
+        var persistentRunningHead = ""
+        var headingMarksOnPage: [String] = []
+        var documentEndnoteOrder: [String] = []
+        var seenEndnotes: Set<String> = []
+        let endnoteByID = Dictionary(uniqueKeysWithValues: ms.endnotes.map { ($0.id, $0) })
 
         func flushPage() {
+            if bodyLayoutStarted {
+                folioCounter += 1
+                let head: String = {
+                    switch bundle.runningHeadSource {
+                    case .persistentHeading: return persistentRunningHead
+                    case .headingMarkOnPage: return headingMarksOnPage.last ?? persistentRunningHead
+                    }
+                }()
+                PageFurniture.emit(
+                    mode: bundle.pageFurniture,
+                    trim: setup.trim,
+                    frame: kihon,
+                    runningHead: head.isEmpty ? nil : head,
+                    folio: folioCounter,
+                    measurer: measurer,
+                    into: &glyphs
+                )
+                headingMarksOnPage = []
+            }
             pages.append(PlacedPage(glyphs: glyphs, rules: rules, images: images))
             glyphs = []
             rules = []
             images = []
             spanFloor = nil
+        }
+
+        func registerEndnoteMark(_ id: String) {
+            if seenEndnotes.insert(id).inserted {
+                documentEndnoteOrder.append(id)
+            }
+        }
+
+        func placeEndnotes(_ ids: [String]) {
+            guard !ids.isEmpty else { return }
+            let size = body.referenceSize
+            colY -= 4
+            for id in ids {
+                guard let note = endnoteByID[id] else { continue }
+                let prefix = ms.notesPolicy.endnote.markDisplay(id: id) + "　"
+                let prefixW = width(of: prefix, size: size, measurer: measurer)
+                let items = buildItems(note.inlines, size: size, measurer: measurer, fonts: fonts, constants: constants, indent: false, notesPolicy: ms.notesPolicy)
+                let solved = Breaker.solve(items, lineWidth: colW - prefixW)
+                let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
+                for (bi, br) in breaks.enumerated() {
+                    ensure(lineH)
+                    colY -= lineH
+                    if bi == 0 {
+                        place(prefix, x: colLeft(col), y: colY, size: size, measurer: measurer, into: &glyphs)
+                    }
+                    placeLine(items, br, x: colLeft(col) + prefixW, y: colY, width: colW - prefixW, size: size, measurer: measurer, into: &glyphs, rules: &rules)
+                }
+            }
+            colY -= 4
         }
 
         var y = top
@@ -134,6 +190,7 @@ public enum Typesetter {
         }
 
         let bodyTop = y
+        bodyLayoutStarted = true
         var col = 0
         var colY = bodyTop
         var spanFloor: Double? = nil
@@ -247,8 +304,17 @@ public enum Typesetter {
                 default: break
                 }
                 place(label, x: hx, y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
+                persistentRunningHead = label
+                headingMarksOnPage.append(label)
             case .paragraph(let inlines, let align):
-                let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true)
+                var paraEndnotes: [String] = []
+                for inline in inlines {
+                    if case .endnoteMark(let id) = inline {
+                        registerEndnoteMark(id)
+                        paraEndnotes.append(id)
+                    }
+                }
+                let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true, notesPolicy: ms.notesPolicy)
                 let solved = Breaker.solve(items, lineWidth: colW)
                 let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
                 for br in breaks {
@@ -268,16 +334,40 @@ public enum Typesetter {
                     placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, align: align, measurer: measurer, into: &glyphs, rules: &rules)
                 }
                 if cols <= 1 { colY -= 2 }
+                if ms.notesPolicy.endnote.placement == .paragraph, !paraEndnotes.isEmpty {
+                    var seen = Set<String>()
+                    let ordered = paraEndnotes.filter { seen.insert($0).inserted }
+                    placeEndnotes(ordered)
+                }
             case .columnBreak:
                 newColumn()
             case .figure(let fig):
                 figNo += 1
+                let spanW = fig.span ? (right - left) : colW
+                let capH = lineH * 2
+                if let diagram = fig.diagramSource, !diagram.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let fonts {
+                    let figPol = ms.notesPolicy.figure
+                    let env = figPol.diagramEnvironment
+                    let wrapped = "\\begin{\(env)}\n\(diagram)\n\\end{\(env)}"
+                    let src = diagram.contains("\\begin{\(env)}") ? diagram : (figPol.wrapBareSource ? wrapped : diagram)
+                    let box = MathLayout.box(src, style: .display, size: fontSize, fonts: fonts, constants: constants)
+                    let need = max(lineH, box.height + box.depth + 10) + capH + 8
+                    if colY - need < colBottom() { newColumn() }
+                    ensure(min(need, colY - colBottom()))
+                    colY -= box.height + 6
+                    let fx = colLeft(col) + max(0, (spanW - box.width) / 2)
+                    paintMath(box, x: fx, y: colY, into: &glyphs, rules: &rules)
+                    colY -= box.depth + 8
+                    var capY = colY
+                    placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
+                    colY = capY - 8
+                    snapGrid()
+                    break
+                }
                 let px = ImageMetrics.pixels(of: fig.path)
                 let aspect = px.map { Double($0.height) / Double(max($0.width, 1)) } ?? 0.5
-                let spanW = fig.span ? (right - left) : colW
                 var figW = spanW
                 var figH = spanW * aspect
-                let capH = lineH * 2
                 if fig.span, cols > 1 {
                     let pageTop = pages.isEmpty && ms.title.title != nil ? bodyTop : top
                     if col != 0 || colY < pageTop - 1 {
@@ -359,19 +449,52 @@ public enum Typesetter {
             case .table(let table):
                 tblNo += 1
                 if table.span, cols > 1, col > 0 { newColumn() }
-                let tableGeo = TableLayout.prepareGeometry(table: table, width: table.span ? (right - left) : colW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
-                let tableH = tableGeo.contentHeight + 4
-                let capH = lineH * 2
-                if colY - (tableH + capH) < colBottom() { newColumn() }
-                let tableCol = col
                 let spanW = table.span ? (right - left) : colW
-                let spanX = table.span ? left : colLeft(tableCol)
+                let spanX = table.span ? left : colLeft(col)
+                let tableGeo = TableLayout.prepareGeometry(table: table, width: spanW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
+                let tableCol = col
                 var capY = colY
                 placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY, pinnedColumn: tableCol)
                 colY = capY
-                ensure(tableH)
-                if table.span, cols > 1 { colY -= 4 }
-                TableLayout.place(table: table, geometry: tableGeo, x: spanX, yTop: &colY, lineH: lineH, measurer: measurer, glyphs: &glyphs, rules: &rules)
+                let headerRows = min(table.headerRows, tableGeo.rowPlans.count)
+                var row = 0
+                let totalRows = tableGeo.rowPlans.count
+                var firstSlice = true
+                while row < totalRows {
+                    var sliceEnd = row
+                    var sliceH = 0.0
+                    let repeatHeader = !firstSlice && headerRows > 0
+                    let headerExtra = repeatHeader ? TableLayout.height(of: tableGeo, rows: 0..<headerRows) : 0
+                    while sliceEnd < totalRows {
+                        let next = TableLayout.height(of: tableGeo, rows: sliceEnd..<(sliceEnd + 1))
+                        if sliceH > 0, colY - (sliceH + headerExtra + next + 4) < colBottom() { break }
+                        if sliceH == 0, colY - (headerExtra + next + 4) < colBottom() { break }
+                        sliceH += next
+                        sliceEnd += 1
+                    }
+                    if sliceEnd == row {
+                        newColumn()
+                        continue
+                    }
+                    if sliceH > 0 { ensure(sliceH + headerExtra + 4) }
+                    if table.span, cols > 1, firstSlice { colY -= 4 }
+                    TableLayout.place(
+                        table: table,
+                        geometry: tableGeo,
+                        x: spanX,
+                        yTop: &colY,
+                        lineH: lineH,
+                        measurer: measurer,
+                        glyphs: &glyphs,
+                        rules: &rules,
+                        rows: row..<sliceEnd,
+                        repeatHeaderFrom: repeatHeader ? tableGeo : nil,
+                        headerRows: repeatHeader ? headerRows : 0
+                    )
+                    row = sliceEnd
+                    firstSlice = false
+                    if row < totalRows { newColumn() }
+                }
                 if table.span, cols > 1 { spanFloor = colY }
                 colY -= 6
                 snapGrid()
@@ -503,6 +626,10 @@ public enum Typesetter {
                 place(ea, x: left + 3.9 * mm, y: ny, size: options.noteSize, measurer: measurer, into: &glyphs)
             }
         }
+        if ms.notesPolicy.endnote.placement == .document, !documentEndnoteOrder.isEmpty {
+            placeEndnotes(documentEndnoteOrder)
+        }
+
         if !ms.footnotes.isEmpty {
             var ny = (ms.title.englishTitle == nil ? bottom + 8 : bottom + 8)
             if ms.title.englishTitle != nil {
@@ -579,6 +706,8 @@ public enum Typesetter {
             case .ruby(let b, let r, _): return b + "《" + r.replacingOccurrences(of: "|", with: "") + "》"
             case .kenten(let t): return t
             case .noteMark(let id): return id
+            case .endnoteMark(let id): return "＊" + id
+            case .warichu(let u, let l): return "〔\(u)｜\(l)〕"
             case .math(let s): return s
             case .citation(let id): return "[" + id + "]"
             case .xref(let id): return id
@@ -590,7 +719,15 @@ public enum Typesetter {
         buildItems(inlines, size: size, measurer: measurer, fonts: measurer as? FontSetMeasurer, constants: MathTableLoader.fallback(), indent: indent)
     }
 
-    static func buildItems(_ inlines: [Inline], size: Double, measurer: TextMeasuring, fonts: FontSetMeasurer?, constants: MathConstants, indent: Bool) -> [BoxItem] {
+    static func buildItems(
+        _ inlines: [Inline],
+        size: Double,
+        measurer: TextMeasuring,
+        fonts: FontSetMeasurer?,
+        constants: MathConstants,
+        indent: Bool,
+        notesPolicy: NotesPolicy = .standard
+    ) -> [BoxItem] {
         var items: [BoxItem] = []
         if indent {
             items.append(BoxItem(kind: .box, width: size, glyph: GlyphRun(text: "", size: size, offsetEm: 0, ruby: nil, rubySize: 0, rubySpan: 0, kenten: false, note: false, rise: 0)))
@@ -716,6 +853,28 @@ public enum Typesetter {
                 for s in id.unicodeScalars {
                     addScalar(s, ruby: nil, kenten: false, note: true, rubySize: size * 0.6)
                 }
+            case .endnoteMark(let id):
+                items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
+                for s in notesPolicy.endnote.markDisplay(id: id).unicodeScalars {
+                    addScalar(s, ruby: nil, kenten: false, note: true, rubySize: size * 0.6)
+                }
+            case .warichu(let upper, let lower):
+                items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
+                let rowSize = size * 0.48
+                let colCount = max(upper.count, lower.count, 1)
+                var boxW = 0.0
+                for c in 0..<colCount {
+                    let u = c < upper.count ? upper[upper.index(upper.startIndex, offsetBy: c)] : " "
+                    let l = c < lower.count ? lower[lower.index(lower.startIndex, offsetBy: c)] : " "
+                    let uw = measurer.advance(of: u.unicodeScalars.first ?? " ", size: rowSize)
+                    let lw = measurer.advance(of: l.unicodeScalars.first ?? " ", size: rowSize)
+                    boxW += max(uw, lw)
+                }
+                var glyph = GlyphRun(text: " ", size: size, offsetEm: 0, ruby: nil, rubySize: 0, rubySpan: 0, kenten: false, note: false, rise: 0)
+                glyph.warichuUpper = upper
+                glyph.warichuLower = lower
+                items.append(BoxItem(kind: .box, width: max(boxW, size * 0.5), glyph: glyph, height: size * 0.52, depth: size * 0.48))
+                prevClass = .ideograph
             case .math(let src):
                 items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
                 if let fonts {
@@ -799,6 +958,29 @@ public enum Typesetter {
                 cx += g
             } else if it.kind == .box, let g = it.glyph, g.math != nil {
                 paintMath(g.math!, x: cx, y: y, into: &glyphs, rules: &rules)
+                cx += it.width
+            } else if it.kind == .box, let g = it.glyph, g.warichuUpper != nil || g.warichuLower != nil {
+                let upper = g.warichuUpper ?? ""
+                let lower = g.warichuLower ?? ""
+                let rowSize = size * 0.48
+                let colCount = max(upper.count, lower.count, 1)
+                var ux = cx
+                for c in 0..<colCount {
+                    var colW = size * 0.25
+                    if c < upper.count {
+                        let ch = String(upper[upper.index(upper.startIndex, offsetBy: c)])
+                        let uw = measurer.advance(of: ch.unicodeScalars.first ?? " ", size: rowSize)
+                        colW = max(colW, uw)
+                        glyphs.append(PlacedGlyph(text: ch, x: ux, y: y + size * 0.48, size: rowSize, ruby: false, role: .jpSerif))
+                    }
+                    if c < lower.count {
+                        let ch = String(lower[lower.index(lower.startIndex, offsetBy: c)])
+                        let lw = measurer.advance(of: ch.unicodeScalars.first ?? " ", size: rowSize)
+                        colW = max(colW, lw)
+                        glyphs.append(PlacedGlyph(text: ch, x: ux, y: y + size * 0.02, size: rowSize, ruby: false, role: .jpSerif))
+                    }
+                    ux += colW
+                }
                 cx += it.width
             } else if it.kind == .box, let g = it.glyph, !g.text.isEmpty {
                 let gx = cx + g.offsetEm * size
@@ -1099,7 +1281,7 @@ public enum Typesetter {
             default: return block
             }
         }
-        return Manuscript(setup: ms.setup, title: ms.title, blocks: blocks, footnotes: ms.footnotes)
+        return Manuscript(setup: ms.setup, title: ms.title, blocks: blocks, footnotes: ms.footnotes, endnotes: ms.endnotes, notesPolicy: ms.notesPolicy)
     }
 }
 

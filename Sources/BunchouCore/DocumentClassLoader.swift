@@ -20,6 +20,8 @@ private struct DocumentClassFile: Decodable {
     var headingLevel1SizePt: Double?
     var policy: PolicyFile?
     var contract: ContractFile?
+    var pageStyle: PageStyleFile?
+    var notes: NotesFile?
 }
 
 private struct PolicyFile: Decodable {
@@ -65,7 +67,10 @@ public enum DocumentClassLoader {
                 authorMayOverride: Set(file.policy?.authorMayOverride ?? ["font-size", "line-height"]),
                 submissionTrim: file.contract?.submissionTrim ?? file.paper,
                 finalTrim: file.contract?.finalTrim ?? file.paper,
-                submissionRunningHead: file.policy?.submissionRunningHead ?? false
+                submissionRunningHead: file.policy?.submissionRunningHead ?? false,
+                pageFurniture: PageStyleDecode.furniture(from: file.pageStyle),
+                notesPolicy: NotesPolicyDecode.load(file.notes),
+                runningHeadSource: PageStyleDecode.decodeRunningHeadSource(file.pageStyle?.runningHeadSource)
             )
             bundles[file.canonicalName] = bundle
         }

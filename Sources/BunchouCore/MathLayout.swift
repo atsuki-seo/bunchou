@@ -436,7 +436,19 @@ enum MathLayout {
                 }
             }
         }
-        _ = cells
+        func centerOf(row: Int, col: Int) -> (Double, Double)? {
+            guard row >= 0, row < cells.count, col >= 0, col < cells[row].count else { return nil }
+            let x = colW.prefix(col).reduce(0, +) + colW[col] / 2
+            let y = Double(rows - 1 - row) * rowH
+            return (x, y)
+        }
+        for path in spec.paths {
+            guard let a = centerOf(row: path.fromRow, col: path.fromCol),
+                  let b = centerOf(row: path.toRow, col: path.toCol) else { continue }
+            let shaft = shortenedArrow(x1: a.0, y1: a.1, x2: b.0, y2: b.1, pad: size * 0.55)
+            draws.append(MathDraw(kind: .line(x2: shaft.ex, y2: shaft.ey, thickness: 0.6, dashed: path.dashed), x: shaft.sx, y: shaft.sy))
+            draws.append(contentsOf: arrowHead(shaft: shaft, size: size, twoHeads: false))
+        }
         let width = colW.reduce(0, +)
         let height = Double(max(rows - 1, 0)) * rowH + size
         return MathBox(width: width, height: height, depth: size * 0.4, italic: 0, draws: draws)

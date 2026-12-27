@@ -19,7 +19,9 @@ Document classes are JSON files under `Sources/BunchouCore/DocumentClasses/`. `S
 | `referenceBracket` | `[n]` references when true, `n.` when false |
 | `headingLevel1SizePt` | Optional level-1 `#` size; else `1.15 × body.fontSize` |
 | `policy` | Documented author/runtime policy (not enforced by a separate engine) |
-| `contract` | Page furniture and final trim not typeset yet |
+| `contract` | Final trim paper name; furniture offsets live in `pageStyle` |
+| `pageStyle` | See `docs/page-furniture-measure.md`: `furniture`, `when`, `runningHeadSource`, `runningHead` / `folio` with `reference` (`kihonTop` / `kihonBottom`) and signed `offsetMM` |
+| `notes` | `endnote` (`idPrefix`, `markSymbol`, `placement`), optional `warichu` delimiters, optional `figure` diagram wrap |
 | `measurement` | Expected probes for `measure_house.py --layout` |
 
 ### `frontMatter`
@@ -69,7 +71,8 @@ Add a class by dropping a new JSON file and rebuilding.
 | --- | --- |
 | Unknown `style:` | Error at resolve |
 | Extra page styles | Geometry comes from the class record only |
-| Submission folio / running head | Not emitted (`policy.submissionFolio` false) |
-| Final trim | `contract.finalTrim` only |
+| Submission folio / running head | Not emitted on `trim: submission` |
+| Final furniture | `jp-journal-2col` and `jp-math-article` on `trim: final` only; `jp-conference-2col` never |
+| Final trim | `contract.finalTrim` switches paper when `trim: final` |
 
 Japanese line-start prohibition and ruby stay in the layout engine, not in the class file.

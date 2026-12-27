@@ -34,5 +34,29 @@
   "measurement": {
     "charsPerLineAtDefaultMargins": 43,
     "referenceCharsPerLine": 45
+  },
+  "notes": {
+    "endnote": {
+      "idPrefix": "+",
+      "markSymbol": "fullwidth-asterisk",
+      "placement": "document"
+    }
+  },
+  "pageStyle": {
+    "furniture": "finalRelative",
+    "when": "final",
+    "runningHeadSource": "headingMarkOnPage",
+    "runningHead": {
+      "fontSizePt": 8.5,
+      "reference": "kihonTop",
+      "offsetMM": 4,
+      "align": "center"
+    },
+    "folio": {
+      "fontSizePt": 9.24872,
+      "reference": "kihonTop",
+      "offsetMM": 2,
+      "align": "right"
+    }
   }
 }

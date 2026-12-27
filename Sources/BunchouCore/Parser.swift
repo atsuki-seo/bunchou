@@ -7,6 +7,8 @@ public enum Parser {
         var title = TitleBlock()
         var blocks: [Block] = []
         var footnotes: [Footnote] = []
+        var endnotes: [Endnote] = []
+        var notesPolicy = NotesPolicy.standard
         var preambleFlags = PreambleFlags()
         var i = 0
 
@@ -16,7 +18,7 @@ public enum Parser {
             let t = trim(lines[i])
             if t.isEmpty { i += 1; if title.title != nil || setup.columns != 1 { break } else { continue } }
             if let (k, v) = keyValue(t) {
-                try applyPreamble(k, v, setup: &setup, title: &title, flags: &preambleFlags)
+                try applyPreamble(k, v, setup: &setup, title: &title, flags: &preambleFlags, notesPolicy: &notesPolicy)
                 i += 1
                 continue
             }
@@ -31,7 +33,7 @@ public enum Parser {
             if para.isEmpty { return }
             let text = para.joined()
             para.removeAll()
-            blocks.append(.paragraph(try parseInlines(text), align: align))
+            blocks.append(.paragraph(try parseInlines(text, notesPolicy: notesPolicy), align: align))
         }
 
         while i < lines.count {
@@ -58,7 +60,12 @@ public enum Parser {
                 pendingAlign = nil
                 let id = String(t[t.index(t.startIndex, offsetBy: 2)..<close])
                 let body = String(t[t.index(close, offsetBy: 2)...]).trimmingCharacters(in: .whitespaces)
-                footnotes.append(Footnote(id: id, inlines: try parseInlines(body)))
+                if notesPolicy.endnote.isEndnoteDefinition(id: id) {
+                    let real = notesPolicy.endnote.endnoteID(fromDefinition: id)
+                    endnotes.append(Endnote(id: real, inlines: try parseInlines(body, notesPolicy: notesPolicy)))
+                } else {
+                    footnotes.append(Footnote(id: id, inlines: try parseInlines(body, notesPolicy: notesPolicy)))
+                }
                 i += 1
                 continue
             }
@@ -171,7 +178,15 @@ public enum Parser {
             i += 1
         }
         try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-        return Manuscript(setup: setup, title: title, blocks: blocks, footnotes: footnotes, preambleFlags: preambleFlags)
+        return Manuscript(
+            setup: setup,
+            title: title,
+            blocks: blocks,
+            footnotes: footnotes,
+            endnotes: endnotes,
+            notesPolicy: notesPolicy,
+            preambleFlags: preambleFlags
+        )
     }
 
     static func keyValue(_ line: String) -> (String, String)? {
@@ -182,7 +197,14 @@ public enum Parser {
         return (key, value)
     }
 
-    static func applyPreamble(_ key: String, _ value: String, setup: inout PageSetup, title: inout TitleBlock, flags: inout PreambleFlags) throws {
+    static func applyPreamble(
+        _ key: String,
+        _ value: String,
+        setup: inout PageSetup,
+        title: inout TitleBlock,
+        flags: inout PreambleFlags,
+        notesPolicy: inout NotesPolicy
+    ) throws {
         switch key {
         case "paper": setup.paper = value; flags.paper = true
         case "columns": setup.columns = Int(value) ?? 1; flags.columns = true
@@ -202,7 +224,12 @@ public enum Parser {
         case "abstract-en": title.abstractEn = value
         case "keywords": title.keywords = value
         case "keywords-en": title.keywordsEn = value
-        case "style": setup.style = value; flags.style = true
+        case "style":
+            setup.style = value
+            flags.style = true
+            if let bundle = StyleRegistry.bundle(named: value) {
+                notesPolicy = bundle.notesPolicy
+            }
         case "font-size": setup.fontSize = try ptValue(value, key: key)
         case "line-height": setup.lineHeight = try ptValue(value, key: key)
         case "text-align", "align":
@@ -216,8 +243,32 @@ public enum Parser {
             }
             setup.trim = t
             flags.trim = true
+        case "endnote-placement":
+            guard let p = EndnotePlacement(rawValue: value.trimmingCharacters(in: .whitespaces).lowercased()) else {
+                throw ParseError.message("endnote-placement は paragraph か document")
+            }
+            notesPolicy.endnote.placement = p
+            flags.endnotePlacement = true
+        case "endnote-id-prefix":
+            notesPolicy.endnote.idPrefix = value
+            flags.endnoteIdPrefix = true
+        case "endnote-mark-symbol":
+            notesPolicy.endnote.markSymbol = value
+            flags.endnoteMarkSymbol = true
+        case "warichu-open", "warichu-separator", "warichu-close":
+            applyWarichuPreamble(key, value, notesPolicy: &notesPolicy, flags: &flags)
         default: break
         }
+    }
+
+    static func applyWarichuPreamble(_ key: String, _ value: String, notesPolicy: inout NotesPolicy, flags: inout PreambleFlags) {
+        switch key {
+        case "warichu-open": notesPolicy.warichu.open = value
+        case "warichu-separator": notesPolicy.warichu.separator = value
+        case "warichu-close": notesPolicy.warichu.close = value
+        default: break
+        }
+        flags.warichuDelimiters = true
     }
 
     enum BlockDirective {
@@ -347,12 +398,19 @@ public enum Parser {
         )
         switch kind {
         case "figure":
-            return .figure(FigureBlock(path: fields["path"] ?? "", caption: cap, label: fields["id"] ?? fields["label"], span: fields["span"] == "true" || fields["columns"] == "2"))
+            return .figure(FigureBlock(
+                path: fields["path"] ?? "",
+                diagramSource: fields["diagram"] ?? fields["source"],
+                caption: cap,
+                label: fields["id"] ?? fields["label"],
+                span: fields["span"] == "true" || fields["columns"] == "2"
+            ))
         case "table":
             let specs = parseColumnsField(fields["columns"]) ?? alignSpecs
             let rules = TableRulesStyle(rawValue: fields["rules"] ?? "rows") ?? .rows
             let span = fields["span"] == "true"
-            return .table(TableBlock(columnSpecs: specs, rows: tableRows, caption: cap, label: fields["id"] ?? fields["label"], rules: rules, span: span))
+            let headerRows = max(0, Int(fields["header-rows"] ?? "1") ?? 1)
+            return .table(TableBlock(columnSpecs: specs, rows: tableRows, caption: cap, label: fields["id"] ?? fields["label"], rules: rules, span: span, headerRows: headerRows))
         case "theorem":
             return .theorem(kind: .theorem, body: try parseInlines(rest.joined(separator: " ")), label: fields["id"])
         case "lemma":
@@ -371,7 +429,14 @@ public enum Parser {
         }
     }
 
-    public static func parseInlines(_ text: String) throws -> [Inline] {
+    static func matchesDelimiter(at i: Int, chars: [Character], delimiter: String) -> Bool {
+        let d = Array(delimiter)
+        guard i + d.count <= chars.count else { return false }
+        for (j, c) in d.enumerated() where chars[i + j] != c { return false }
+        return !d.isEmpty
+    }
+
+    public static func parseInlines(_ text: String, notesPolicy: NotesPolicy = .standard) throws -> [Inline] {
         var out: [Inline] = []
         var buf = ""
         let chars = Array(text)
@@ -430,7 +495,34 @@ public enum Parser {
                 while i < chars.count, chars[i] != "]" { id.append(chars[i]); i += 1 }
                 if i >= chars.count { throw ParseError.message("合印の閉じがない") }
                 i += 1
-                out.append(.noteMark(id))
+                if notesPolicy.endnote.isEndnoteDefinition(id: id) {
+                    out.append(.endnoteMark(notesPolicy.endnote.endnoteID(fromDefinition: id)))
+                } else {
+                    out.append(.noteMark(id))
+                }
+                continue
+            }
+            if matchesDelimiter(at: i, chars: chars, delimiter: notesPolicy.warichu.open) {
+                flush()
+                i += notesPolicy.warichu.open.count
+                var upper = ""
+                while i < chars.count, !matchesDelimiter(at: i, chars: chars, delimiter: notesPolicy.warichu.separator) &&
+                        !matchesDelimiter(at: i, chars: chars, delimiter: notesPolicy.warichu.close) {
+                    upper.append(chars[i]); i += 1
+                }
+                guard matchesDelimiter(at: i, chars: chars, delimiter: notesPolicy.warichu.separator) else {
+                    throw ParseError.message("割注は \(notesPolicy.warichu.open)上\(notesPolicy.warichu.separator)下\(notesPolicy.warichu.close) の形")
+                }
+                i += notesPolicy.warichu.separator.count
+                var lower = ""
+                while i < chars.count, !matchesDelimiter(at: i, chars: chars, delimiter: notesPolicy.warichu.close) {
+                    lower.append(chars[i]); i += 1
+                }
+                guard matchesDelimiter(at: i, chars: chars, delimiter: notesPolicy.warichu.close) else {
+                    throw ParseError.message("割注の閉じがない")
+                }
+                i += notesPolicy.warichu.close.count
+                out.append(.warichu(upper: upper, lower: lower))
                 continue
             }
             if chars[i] == "｜" {
@@ -496,7 +588,7 @@ public enum Parser {
             rows.append(try parseTableRow(t))
             start += 1
         }
-        let block = TableBlock(columnSpecs: alignSpecs, rows: rows, caption: Caption(japanese: [], english: []), label: nil, rules: .rows, span: false)
+        let block = TableBlock(columnSpecs: alignSpecs, rows: rows, caption: Caption(japanese: [], english: []), label: nil, rules: .rows, span: false, headerRows: 1)
         return .table(block)
     }
 

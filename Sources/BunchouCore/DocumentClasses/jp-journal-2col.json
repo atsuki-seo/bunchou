@@ -39,5 +39,33 @@
   "measurement": {
     "charsPerLineAtDefaultMargins": 24,
     "referenceCharsPerLine": 26
+  },
+  "notes": {
+    "endnote": {
+      "idPrefix": "+",
+      "markSymbol": "fullwidth-asterisk",
+      "placement": "paragraph"
+    },
+    "figure": {
+      "diagramEnvironment": "diagram",
+      "wrapBareSource": true
+    }
+  },
+  "pageStyle": {
+    "furniture": "finalRelative",
+    "when": "final",
+    "runningHeadSource": "headingMarkOnPage",
+    "runningHead": {
+      "fontSizePt": 8.8710084,
+      "reference": "kihonTop",
+      "offsetMM": 9.5,
+      "align": "center"
+    },
+    "folio": {
+      "fontSizePt": 9.24872,
+      "reference": "kihonBottom",
+      "offsetMM": -13,
+      "align": "center"
+    }
   }
 }

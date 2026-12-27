@@ -34,5 +34,15 @@
   },
   "measurement": {
     "charsPerLineAtDefaultMargins": 22
+  },
+  "notes": {
+    "endnote": {
+      "idPrefix": "+",
+      "markSymbol": "fullwidth-asterisk",
+      "placement": "paragraph"
+    }
+  },
+  "pageStyle": {
+    "furniture": "none"
   }
 }
