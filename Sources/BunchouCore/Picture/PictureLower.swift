@@ -95,6 +95,23 @@ public enum PictureLower {
                     poly.append(target)
                 }
                 current = target
+            case .rectangle(let coord):
+                let opposite = transform.apply(resolve(coord))
+                let base = current ?? PointCM(x: 0, y: 0)
+                if current == nil { poly = [base] }
+                let minX = min(base.x, opposite.x)
+                let maxX = max(base.x, opposite.x)
+                let minY = min(base.y, opposite.y)
+                let maxY = max(base.y, opposite.y)
+                let corners = [
+                    PointCM(x: minX, y: minY),
+                    PointCM(x: maxX, y: minY),
+                    PointCM(x: maxX, y: maxY),
+                    PointCM(x: minX, y: maxY),
+                ]
+                poly.append(contentsOf: corners)
+                poly.append(corners[0])
+                current = corners[0]
             case .close:
                 if let first = poly.first, poly.count >= 2 {
                     poly.append(first)
@@ -145,7 +162,9 @@ public enum PictureLower {
         case .draw, .fillDraw:
             commands.append(.strokePolyline(strokePoly, lineWidth: lineWidth, dashed: spec.dashed))
         case .fill:
-            commands.append(.fillPath(poly, fillRule: .nonzero))
+            var fillPoly = poly
+            if let first = fillPoly.first, fillPoly.last != first { fillPoly.append(first) }
+            commands.append(.fillPath(fillPoly, fillRule: .nonzero))
         case .clip, .shade, .pattern:
             break
         }

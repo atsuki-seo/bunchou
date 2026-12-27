@@ -134,6 +134,7 @@ enum TableLayout {
         measurer: TextMeasuring,
         glyphs: inout [PlacedGlyph],
         rules: inout [PlacedRule],
+        fills: inout [PlacedFill],
         rows rowRange: Range<Int>? = nil,
         repeatHeaderFrom geometryForHeader: Geometry? = nil,
         headerRows: Int = 0
@@ -148,12 +149,12 @@ enum TableLayout {
         let hRows = min(headerRows, headerGeo.rowPlans.count)
         if let start = rowRange?.lowerBound, start > 0, hRows > 0 {
             for plan in headerGeo.rowPlans.prefix(hRows) {
-                placeRowPlan(plan, geo: geo, colX: colX, yTop: &yTop, rowBottoms: &rowBottoms, lineH: lineH, measurer: measurer, glyphs: &glyphs, rules: &rules)
+                placeRowPlan(plan, geo: geo, colX: colX, yTop: &yTop, rowBottoms: &rowBottoms, lineH: lineH, measurer: measurer, glyphs: &glyphs, rules: &rules, fills: &fills)
             }
         }
         for idx in range {
             let plan = geo.rowPlans[idx]
-            placeRowPlan(plan, geo: geo, colX: colX, yTop: &yTop, rowBottoms: &rowBottoms, lineH: lineH, measurer: measurer, glyphs: &glyphs, rules: &rules)
+            placeRowPlan(plan, geo: geo, colX: colX, yTop: &yTop, rowBottoms: &rowBottoms, lineH: lineH, measurer: measurer, glyphs: &glyphs, rules: &rules, fills: &fills)
         }
         drawRules(style: table.rules, colX: colX, rowBottoms: rowBottoms, tableTop: tableTop, tableBottom: yTop, rules: &rules)
     }
@@ -167,7 +168,8 @@ enum TableLayout {
         lineH: Double,
         measurer: TextMeasuring,
         glyphs: inout [PlacedGlyph],
-        rules: inout [PlacedRule]
+        rules: inout [PlacedRule],
+        fills: inout [PlacedFill]
     ) {
         let rowTop = yTop
         yTop -= plan.height
@@ -178,7 +180,7 @@ enum TableLayout {
             for br in entry.breaks {
                 let natural = lineNatural(items: entry.items, br: br)
                 let lx = alignedX(base: colX[entry.col] + geo.pad, natural: natural, width: entry.wrapW, align: align)
-                Typesetter.placeLine(entry.items, br, x: lx, y: ly, width: entry.wrapW, size: geo.cellSize, measurer: measurer, into: &glyphs, rules: &rules)
+                Typesetter.placeLine(entry.items, br, x: lx, y: ly, width: entry.wrapW, size: geo.cellSize, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
                 ly -= lineH
             }
         }

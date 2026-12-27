@@ -168,6 +168,16 @@ public enum PDFWriter {
                 content += String(format: "1 0 0 1 %.2f %.2f Tm\n<%04X> Tj\n", g.x, g.y, cid)
             }
             content += "ET\n0 Tr\n0 0 0 RG\n"
+            for fill in page.fills where fill.points.count >= 3 {
+                content += "0 0 0 rg\n"
+                let p0 = fill.points[0]
+                content += String(format: "%.2f %.2f m\n", p0.x, p0.y)
+                for p in fill.points.dropFirst() {
+                    content += String(format: "%.2f %.2f l\n", p.x, p.y)
+                }
+                content += "h f\n"
+            }
+            content += "0 0 0 RG\n"
             for r in page.rules {
                 if r.dashed { content += "[1.5 1.2] 0 d\n" } else { content += "[] 0 d\n" }
                 let y2 = r.y2 ?? r.y

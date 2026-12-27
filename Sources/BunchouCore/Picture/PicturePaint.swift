@@ -3,6 +3,7 @@ import Foundation
 public enum PicturePaint {
     public static func mathBox(from program: DrawingProgram, lineWidthPt: Double = 0.6) -> MathBox {
         var draws: [MathDraw] = []
+        var fillPolys: [MathFillPoly] = []
         var minX = 0.0, minY = 0.0, maxX = 0.0, maxY = 0.0
         if !program.bbox.minX.isInfinite {
             minX = program.bbox.minX
@@ -61,12 +62,16 @@ public enum PicturePaint {
                     x: left,
                     y: baseline
                 ))
-            case .pushTransform, .popTransform, .pushClip, .popClip, .fillPath:
+            case .fillPath(let pts, _):
+                guard pts.count >= 3 else { break }
+                let mapped = pts.map { (x: xPt($0.x), y: yPt($0.y)) }
+                fillPolys.append(MathFillPoly(points: mapped))
+            case .pushTransform, .popTransform, .pushClip, .popClip:
                 break
             }
         }
         let width = max((maxX - minX) * cmToPt, 1)
         let height = max((maxY - minY) * cmToPt, 1)
-        return MathBox(width: width, height: height, depth: 0, italic: 0, draws: draws)
+        return MathBox(width: width, height: height, depth: 0, italic: 0, draws: draws, fills: fillPolys)
     }
 }

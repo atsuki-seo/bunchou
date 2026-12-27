@@ -11,12 +11,18 @@ public struct MathDraw: Sendable {
     public var y: Double
 }
 
+public struct MathFillPoly: Sendable {
+    public var points: [(x: Double, y: Double)]
+    public init(points: [(x: Double, y: Double)]) { self.points = points }
+}
+
 public struct MathBox: Sendable {
     public var width: Double
     public var height: Double
     public var depth: Double
     public var italic: Double
     public var draws: [MathDraw]
+    public var fills: [MathFillPoly]
 }
 
 struct MathConstants {
@@ -188,7 +194,7 @@ enum MathLayout {
         let italic = atom.upright ? 0 : constants.italicCorrection(atom.text, size: size)
         let height = size * 0.7
         let depth = atom.text.contains(where: { "gjpqyγημρψφ".contains($0) }) ? size * 0.2 : size * 0.05
-        return MathBox(width: width, height: height, depth: depth, italic: italic, draws: draws)
+        return MathBox(width: width, height: height, depth: depth, italic: italic, draws: draws, fills: [])
     }
 
     static func attachScripts(_ nucleus: MathBox, sub: [Noad]?, sup: [Noad]?, style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -221,7 +227,7 @@ enum MathLayout {
         } else {
             width += constants.c("SpaceAfterScript", size: size * style.sizeFactor) * 0.3
         }
-        return MathBox(width: width, height: height, depth: depth, italic: 0, draws: draws)
+        return MathBox(width: width, height: height, depth: depth, italic: 0, draws: draws, fills: [])
     }
 
     static func attachLimits(_ nucleus: MathBox, sub: [Noad]?, sup: [Noad]?, style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -248,7 +254,7 @@ enum MathLayout {
             depth = -y + sb.depth
         }
         draws = recenterNucleus(draws, nucleusDrawCount: nucleus.draws.count, nucleusWidth: nucleus.width, boxWidth: width)
-        return MathBox(width: width, height: height, depth: depth, italic: 0, draws: draws)
+        return MathBox(width: width, height: height, depth: depth, italic: 0, draws: draws, fills: [])
     }
 
     static func recenterNucleus(_ draws: [MathDraw], nucleusDrawCount: Int, nucleusWidth: Double, boxWidth: Double) -> [MathDraw] {
@@ -278,7 +284,7 @@ enum MathLayout {
         draws.append(contentsOf: db.draws.map { MathDraw(kind: $0.kind, x: $0.x + dx, y: $0.y - denShift) })
         let height = numShift + nb.height
         let depth = denShift + db.depth
-        return MathBox(width: width, height: height, depth: depth, italic: 0, draws: draws)
+        return MathBox(width: width, height: height, depth: depth, italic: 0, draws: draws, fills: [])
     }
 
     static func layoutRadical(_ inner: [Noad], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -298,7 +304,7 @@ enum MathLayout {
         draws.append(MathDraw(kind: .rule(width: body.width + size * 0.1, thickness: rule), x: bodyX, y: ruleY))
         let height = max(sb.height, ruleY + rule + extra)
         let depth = max(sb.depth, body.depth)
-        return MathBox(width: bodyX + body.width + size * 0.1, height: height, depth: depth, italic: 0, draws: draws)
+        return MathBox(width: bodyX + body.width + size * 0.1, height: height, depth: depth, italic: 0, draws: draws, fills: [])
     }
 
     static func layoutFenced(left: String, body: MathBox, right: String, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -319,7 +325,7 @@ enum MathLayout {
             draws.append(contentsOf: rb.draws.map { MathDraw(kind: $0.kind, x: $0.x + x, y: $0.y + y) })
             x += rb.width
         }
-        return MathBox(width: x, height: max(body.height, delimSize * 0.7), depth: max(body.depth, delimSize * 0.3), italic: 0, draws: draws)
+        return MathBox(width: x, height: max(body.height, delimSize * 0.7), depth: max(body.depth, delimSize * 0.3), italic: 0, draws: draws, fills: [])
     }
 
     static func layoutMatrix(_ rows: [[[Noad]]], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -354,7 +360,7 @@ enum MathLayout {
             }
         }
         let width = colW.reduce(0, +) + gapX * Double(max(cols - 1, 0))
-        return MathBox(width: width, height: totalH / 2 + size * 0.2, depth: totalH / 2, italic: 0, draws: draws)
+        return MathBox(width: width, height: totalH / 2 + size * 0.2, depth: totalH / 2, italic: 0, draws: draws, fills: [])
     }
 
     static func layoutCases(_ rows: [[[Noad]]], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -387,7 +393,7 @@ enum MathLayout {
             }
         }
         let width = colW.reduce(0, +) + gapX * Double(max(cols - 1, 0))
-        return MathBox(width: width, height: totalH / 2 + size * 0.2, depth: totalH / 2, italic: 0, draws: draws)
+        return MathBox(width: width, height: totalH / 2 + size * 0.2, depth: totalH / 2, italic: 0, draws: draws, fills: [])
     }
 
     static func layoutAlign(_ rows: [[[Noad]]], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
@@ -409,7 +415,8 @@ enum MathLayout {
             height: painted.height,
             depth: size * 0.4,
             italic: 0,
-            draws: painted.draws
+            draws: painted.draws,
+            fills: painted.fills
         )
     }
 
@@ -466,7 +473,7 @@ enum MathLayout {
             depth = max(depth, box.depth)
             italic = box.italic
         }
-        return MathBox(width: x, height: max(height, size * 0.4), depth: depth, italic: italic, draws: draws)
+        return MathBox(width: x, height: max(height, size * 0.4), depth: depth, italic: italic, draws: draws, fills: [])
     }
 
     static func mathGlue(_ a: MathClass, _ b: MathClass, size: Double) -> Double {

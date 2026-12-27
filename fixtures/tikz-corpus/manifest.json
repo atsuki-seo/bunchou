@@ -123,6 +123,16 @@
         "bbox_cm": { "min_x": 1, "min_y": 0, "max_x": 2, "max_y": 1 }
       },
       "picture_source": "\\foreach \\x in {1,2} { \\draw (\\x,0) -- (\\x,1); };"
+    },
+    {
+      "id": "path-fill-rectangle",
+      "matrix_ids": ["TZ-P05", "TZ-P09"],
+      "tex": "path-fill-rectangle.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 2, "max_y": 1 }
+      },
+      "picture_source": "\\fill (0,0) rectangle (2,1);"
     }
   ]
 }

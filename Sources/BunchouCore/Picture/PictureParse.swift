@@ -407,6 +407,11 @@ public enum PictureParse {
                 i += "cycle".count
                 return .close
             }
+            if peek("rectangle") {
+                i += "rectangle".count
+                skipSpace()
+                return .rectangle(try parseCoordinate())
+            }
             let coord = try parseCoordinate()
             return .move(coord)
         }

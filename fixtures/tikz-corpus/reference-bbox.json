@@ -119,6 +119,16 @@
         "max_y": 1.0583333333333333
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/foreach-simple-list.pdf"
+    },
+    {
+      "id": "path-fill-rectangle",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-fill-rectangle.pdf"
     }
   ],
   "tolerance_pt": 1.0

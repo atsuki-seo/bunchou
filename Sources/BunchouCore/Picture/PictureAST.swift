@@ -44,6 +44,7 @@ public enum PathSegment: Sendable, Equatable {
     case horizontal(Double, unit: LengthUnit)
     case vertical(Double, unit: LengthUnit)
     case orthoCorner(Coordinate, OrthoCornerKind)
+    case rectangle(Coordinate)
     case close
 }
 

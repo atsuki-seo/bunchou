@@ -27,9 +27,14 @@ public struct PlacedRule: Sendable {
     public var dashed: Bool = false
 }
 
+public struct PlacedFill: Sendable {
+    public var points: [(x: Double, y: Double)]
+}
+
 public struct PlacedPage: Sendable {
     public var glyphs: [PlacedGlyph]
     public var rules: [PlacedRule]
+    public var fills: [PlacedFill] = []
     public var images: [PlacedImage] = []
 }
 
@@ -133,6 +138,7 @@ public enum Typesetter {
         var pages: [PlacedPage] = []
         var glyphs: [PlacedGlyph] = []
         var rules: [PlacedRule] = []
+        var fills: [PlacedFill] = []
         var images: [PlacedImage] = []
         let kihon = KihonFrame(left: left, right: right, top: top, bottom: bottom)
         var bodyLayoutStarted = false
@@ -169,9 +175,10 @@ public enum Typesetter {
                 bodyPageOrdinal += 1
                 headingMarksOnPage = []
             }
-            pages.append(PlacedPage(glyphs: glyphs, rules: rules, images: images))
+            pages.append(PlacedPage(glyphs: glyphs, rules: rules, fills: fills, images: images))
             glyphs = []
             rules = []
+            fills = []
             images = []
             spanFloor = nil
         }
@@ -199,7 +206,7 @@ public enum Typesetter {
                     if bi == 0 {
                         place(prefix, x: colLeft(col), y: colY, size: size, measurer: measurer, into: &glyphs)
                     }
-                    placeLine(items, br, x: colLeft(col) + prefixW, y: colY, width: colW - prefixW, size: size, measurer: measurer, into: &glyphs, rules: &rules)
+                    placeLine(items, br, x: colLeft(col) + prefixW, y: colY, width: colW - prefixW, size: size, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
                 }
             }
             colY -= 4
@@ -302,7 +309,7 @@ public enum Typesetter {
                 place(prefix, x: colLeft(column), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
                 let items = buildItems(caption.japanese, size: size, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                 let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
-                placeLine(items, br, x: colLeft(column) + width(of: prefix, size: size, measurer: measurer), y: y, width: colW, size: size, measurer: measurer, into: &glyphs, rules: &rules)
+                placeLine(items, br, x: colLeft(column) + width(of: prefix, size: size, measurer: measurer), y: y, width: colW, size: size, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
             }
             if !caption.english.isEmpty {
                 if y - lineH < colBottom() {
@@ -313,7 +320,7 @@ public enum Typesetter {
                 place(enPrefix, x: colLeft(column), y: y, size: size * 0.95, measurer: measurer, role: .latinItalic, into: &glyphs)
                 let items = buildItems(caption.english, size: size * 0.95, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                 let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
-                placeLine(items, br, x: colLeft(column) + width(of: enPrefix, size: size * 0.95, measurer: measurer), y: y, width: colW, size: size * 0.95, measurer: measurer, into: &glyphs, rules: &rules)
+                placeLine(items, br, x: colLeft(column) + width(of: enPrefix, size: size * 0.95, measurer: measurer), y: y, width: colW, size: size * 0.95, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
             }
         }
 
@@ -364,7 +371,7 @@ public enum Typesetter {
                         ensure(need)
                         colY -= need
                     }
-                    placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, align: align, measurer: measurer, into: &glyphs, rules: &rules)
+                    placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, align: align, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
                 }
                 if cols <= 1 { colY -= 2 }
                 if ms.notesPolicy.endnote.placement == .paragraph, !paraEndnotes.isEmpty {
@@ -389,7 +396,7 @@ public enum Typesetter {
                         ensure(min(need, colY - colBottom()))
                         colY -= box.height + 6
                         let fx = colLeft(col) + max(0, (spanW - box.width) / 2)
-                        paintMath(box, x: fx, y: colY, into: &glyphs, rules: &rules)
+                        paintMath(box, x: fx, y: colY, into: &glyphs, rules: &rules, fills: &fills)
                         colY -= box.depth + 8
                         var capY = colY
                         placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
@@ -409,7 +416,7 @@ public enum Typesetter {
                     ensure(min(need, colY - colBottom()))
                     colY -= box.height + 6
                     let fx = colLeft(col) + max(0, (spanW - box.width) / 2)
-                    paintMath(box, x: fx, y: colY, into: &glyphs, rules: &rules)
+                    paintMath(box, x: fx, y: colY, into: &glyphs, rules: &rules, fills: &fills)
                     colY -= box.depth + 8
                     var capY = colY
                     placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
@@ -466,7 +473,7 @@ public enum Typesetter {
                 if let fonts {
                     box = MathLayout.box(dm.source, style: .display, size: fontSize, fonts: fonts, constants: constants)
                 } else {
-                    box = MathBox(width: 0, height: fontSize, depth: 0, italic: 0, draws: [])
+                    box = MathBox(width: 0, height: fontSize, depth: 0, italic: 0, draws: [], fills: [])
                 }
                 let need = max(lineH * 1.6, box.height + box.depth + 10)
                 ensure(need)
@@ -478,7 +485,7 @@ public enum Typesetter {
                     }
                 }()
                 let x = colLeft(col) + indent
-                paintMath(box, x: x, y: colY, into: &glyphs, rules: &rules)
+                paintMath(box, x: x, y: colY, into: &glyphs, rules: &rules, fills: &fills)
                 if dm.label != nil || true {
                     let num = "(\(eqNo))"
                     place(num, x: colLeft(col) + colW - width(of: num, size: fontSize, measurer: measurer), y: colY, size: fontSize, measurer: measurer, role: .latinRoman, into: &glyphs)
@@ -500,7 +507,7 @@ public enum Typesetter {
                         if bi == 0 {
                             place(label, x: colLeft(col), y: colY, size: body.referenceSize, measurer: measurer, into: &glyphs)
                         }
-                        placeLine(items, br, x: colLeft(col) + fontSize * 2, y: colY, width: colW - fontSize * 2, size: body.referenceSize, measurer: measurer, into: &glyphs, rules: &rules)
+                        placeLine(items, br, x: colLeft(col) + fontSize * 2, y: colY, width: colW - fontSize * 2, size: body.referenceSize, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
                     }
                 }
                 colY -= 6
@@ -545,6 +552,7 @@ public enum Typesetter {
                         measurer: measurer,
                         glyphs: &glyphs,
                         rules: &rules,
+                        fills: &fills,
                         rows: row..<sliceEnd,
                         repeatHeaderFrom: repeatHeader ? tableGeo : nil,
                         headerRows: repeatHeader ? headerRows : 0
@@ -582,7 +590,7 @@ public enum Typesetter {
                 let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
                 for br in breaks {
                     if cols > 1 { takeGrid(lineH) } else { ensure(lineH); colY -= lineH }
-                    placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules)
+                    placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
                 }
                 colY -= 6
             case .acknowledgment(let paras):
@@ -594,7 +602,7 @@ public enum Typesetter {
                     let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
                     for br in breaks {
                         takeGrid(lineH)
-                        placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules)
+                        placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
                     }
                 }
                 colY -= 6
@@ -989,7 +997,7 @@ public enum Typesetter {
         return Double(rows) * lineH
     }
 
-    static func placeLine(_ items: [BoxItem], _ br: LineBreak, x: Double, y: Double, width: Double, size: Double, align: TextAlign = .justify, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule]) {
+    static func placeLine(_ items: [BoxItem], _ br: LineBreak, x: Double, y: Double, width: Double, size: Double, align: TextAlign = .justify, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule], fills: inout [PlacedFill]) {
         guard br.end >= br.start, br.start < items.count else { return }
         var natural = 0.0
         var stretch = 0.0
@@ -1018,7 +1026,7 @@ public enum Typesetter {
                 if ratio >= 0 { g += ratio * it.stretch } else { g += ratio * it.shrink }
                 cx += g
             } else if it.kind == .box, let g = it.glyph, g.math != nil {
-                paintMath(g.math!, x: cx, y: y, into: &glyphs, rules: &rules)
+                paintMath(g.math!, x: cx, y: y, into: &glyphs, rules: &rules, fills: &fills)
                 cx += it.width
             } else if it.kind == .box, let g = it.glyph, g.warichuUpper != nil || g.warichuLower != nil {
                 let upper = g.warichuUpper ?? ""
@@ -1082,7 +1090,10 @@ public enum Typesetter {
         }
     }
 
-    static func paintMath(_ box: MathBox, x: Double, y: Double, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule]) {
+    static func paintMath(_ box: MathBox, x: Double, y: Double, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule], fills: inout [PlacedFill]) {
+        for fill in box.fills where fill.points.count >= 3 {
+            fills.append(PlacedFill(points: fill.points.map { (x: x + $0.x, y: y + $0.y) }))
+        }
         for d in box.draws {
             switch d.kind {
             case .glyph(let text, let role, let size):
