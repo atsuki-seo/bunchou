@@ -100,12 +100,47 @@ public enum PictureLower {
             }
         }
         guard poly.count >= 2 else { return }
-        for p in poly {
+        let lineWidth = 0.04
+        var strokePoly = poly
+        var start = poly[poly.count - 2]
+        var end = poly[poly.count - 1]
+        if let tip = spec.arrowEnd {
+            let pad = PictureArrow.tipPadCm(tip)
+            let shaft = PictureArrow.shorten(x1: start.x, y1: start.y, x2: end.x, y2: end.y, padCm: pad)
+            strokePoly[strokePoly.count - 1] = PointCM(x: shaft.ex, y: shaft.ey)
+            end = PointCM(x: shaft.ex, y: shaft.ey)
+            commands.append(.arrowHead(
+                at: poly[poly.count - 1],
+                direction: PointCM(x: shaft.ux, y: shaft.uy),
+                kind: tip,
+                lineWidth: lineWidth
+            ))
+            for p in PictureArrow.headPoints(tip: poly[poly.count - 1], shaft: shaft, kind: tip, sizeCm: pad) {
+                bbox.include(x: p.x, y: p.y)
+            }
+        }
+        if let tip = spec.arrowStart {
+            let a = strokePoly[0]
+            let b = strokePoly[1]
+            let pad = PictureArrow.tipPadCm(tip)
+            let shaft = PictureArrow.shorten(x1: b.x, y1: b.y, x2: a.x, y2: a.y, padCm: pad)
+            strokePoly[0] = PointCM(x: shaft.ex, y: shaft.ey)
+            commands.append(.arrowHead(
+                at: a,
+                direction: PointCM(x: -shaft.ux, y: -shaft.uy),
+                kind: tip,
+                lineWidth: lineWidth
+            ))
+            for p in PictureArrow.headPoints(tip: a, shaft: shaft, kind: tip, sizeCm: pad) {
+                bbox.include(x: p.x, y: p.y)
+            }
+        }
+        for p in strokePoly {
             bbox.include(x: p.x, y: p.y)
         }
         switch spec.action {
         case .draw, .fillDraw:
-            commands.append(.strokePolyline(poly, lineWidth: 0.4, dashed: false))
+            commands.append(.strokePolyline(strokePoly, lineWidth: lineWidth, dashed: false))
         case .fill:
             commands.append(.fillPath(poly, fillRule: .nonzero))
         case .clip, .shade, .pattern:

@@ -61,12 +61,28 @@ public enum PathAction: Sendable, Equatable {
     case pattern
 }
 
+public enum ArrowTipKind: String, Sendable, Equatable {
+    case `default`
+    case stealth
+    case latex
+    case triangle
+}
+
 public struct PathSpec: Sendable, Equatable {
     public var action: PathAction
     public var segments: [PathSegment]
-    public init(action: PathAction = .draw, segments: [PathSegment]) {
+    public var arrowStart: ArrowTipKind?
+    public var arrowEnd: ArrowTipKind?
+    public init(
+        action: PathAction = .draw,
+        segments: [PathSegment],
+        arrowStart: ArrowTipKind? = nil,
+        arrowEnd: ArrowTipKind? = nil
+    ) {
         self.action = action
         self.segments = segments
+        self.arrowStart = arrowStart
+        self.arrowEnd = arrowEnd
     }
 }
 

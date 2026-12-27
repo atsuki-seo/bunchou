@@ -29,6 +29,27 @@ public enum PicturePaint {
                         y: yPt(a.y)
                     ))
                 }
+            case .arrowHead(let at, let dir, let kind, let lw):
+                let shaft = PictureArrow.Shaft(
+                    sx: at.x - dir.x,
+                    sy: at.y - dir.y,
+                    ex: at.x,
+                    ey: at.y,
+                    ux: dir.x,
+                    uy: dir.y
+                )
+                let pad = PictureArrow.tipPadCm(kind)
+                let pts = PictureArrow.headPoints(tip: at, shaft: shaft, kind: kind, sizeCm: pad)
+                let w = max(lw * cmToPt, lineWidthPt)
+                for i in 1..<pts.count {
+                    let a = pts[i - 1]
+                    let b = pts[i]
+                    draws.append(MathDraw(
+                        kind: .line(x2: xPt(b.x), y2: yPt(b.y), thickness: w, dashed: false),
+                        x: xPt(a.x),
+                        y: yPt(a.y)
+                    ))
+                }
             case .textNode(let at, let text, let widthCm, let heightCm):
                 guard !text.isEmpty else { continue }
                 let sizePt = heightCm * cmToPt * 0.85

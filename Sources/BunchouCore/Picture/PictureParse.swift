@@ -191,7 +191,7 @@ public enum PictureParse {
         mutating func parseDrawPath(action: PathAction) throws -> PathSpec {
             if action == .draw { try consumeCommand("draw") }
             else if action == .fill { try consumeCommand("fill") }
-            _ = try parseOptionalBracketOptions()
+            let pathOpts = try parsePathBracketOptions()
             var segments: [PathSegment] = []
             while i < chars.count {
                 skipSpace()
@@ -200,7 +200,80 @@ public enum PictureParse {
                 if chars[i] == "\\" { break }
                 segments.append(try parsePathSegment())
             }
-            return PathSpec(action: action, segments: segments)
+            return PathSpec(
+                action: action,
+                segments: segments,
+                arrowStart: pathOpts.arrowStart,
+                arrowEnd: pathOpts.arrowEnd
+            )
+        }
+
+        struct PathDrawOptions {
+            var arrowStart: ArrowTipKind?
+            var arrowEnd: ArrowTipKind?
+        }
+
+        mutating func parsePathBracketOptions() throws -> PathDrawOptions {
+            skipSpace()
+            guard i < chars.count, chars[i] == "[" else { return PathDrawOptions() }
+            i += 1
+            var opts = PathDrawOptions()
+            while i < chars.count, chars[i] != "]" {
+                skipSpace()
+                if peek("<->") {
+                    i += 3
+                    opts.arrowStart = opts.arrowStart ?? .default
+                    opts.arrowEnd = opts.arrowEnd ?? .default
+                    continue
+                }
+                if peek("->") {
+                    i += 2
+                    opts.arrowEnd = opts.arrowEnd ?? .default
+                    continue
+                }
+                if peek("<-") {
+                    i += 2
+                    opts.arrowStart = opts.arrowStart ?? .default
+                    continue
+                }
+                if let pair = parseArrowTipPair() {
+                    if let start = pair.0 { opts.arrowStart = start }
+                    if let end = pair.1 { opts.arrowEnd = end }
+                    continue
+                }
+                skipSpace()
+                if i < chars.count, chars[i] == "," { i += 1 }
+            }
+            if i < chars.count, chars[i] == "]" { i += 1 }
+            skipSpace()
+            return opts
+        }
+
+        mutating func parseArrowTipPair() -> (ArrowTipKind?, ArrowTipKind?)? {
+            let start = i
+            var token = ""
+            while i < chars.count, chars[i].isLetter || chars[i] == "-" { i += 1 }
+            token = String(chars[start..<i])
+            guard !token.isEmpty, token.contains("-") else {
+                i = start
+                return nil
+            }
+            let parts = token.split(separator: "-", omittingEmptySubsequences: false).map(String.init)
+            guard parts.count == 2 else {
+                i = start
+                return nil
+            }
+            return (arrowTipName(parts[0]), arrowTipName(parts[1]))
+        }
+
+        func arrowTipName(_ raw: String) -> ArrowTipKind? {
+            if raw.isEmpty { return nil }
+            switch raw {
+            case "stealth": return .stealth
+            case "latex": return .latex
+            case "Triangle", "triangle": return .triangle
+            default: return .default
+            }
         }
 
         mutating func parsePathSegment() throws -> PathSegment {

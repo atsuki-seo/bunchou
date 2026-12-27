@@ -72,6 +72,26 @@
         "bbox_cm": { "min_x": 0.81, "min_y": 0.775, "max_x": 1.19, "max_y": 1.225 }
       },
       "picture_source": "\\node at (1,1) {A};"
+    },
+    {
+      "id": "path-arrow-tips-basic",
+      "matrix_ids": ["TZ-P16", "TZ-A01"],
+      "tex": "path-arrow-tips-basic.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": -0.12, "max_x": 2, "max_y": 0.12 }
+      },
+      "picture_source": "\\draw[->] (0,0) -- (2,0);"
+    },
+    {
+      "id": "tips-latex-stealth",
+      "matrix_ids": ["TZ-A01", "TZ-A02"],
+      "tex": "tips-latex-stealth.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": -0.19, "max_x": 2, "max_y": 1.13 }
+      },
+      "picture_source": "\\draw[stealth-stealth] (0,1) -- (2,1);\n\\draw[latex-latex] (0,0) -- (2,0);"
     }
   ]
 }

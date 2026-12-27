@@ -79,6 +79,7 @@ public enum DrawingCommand: Sendable, Equatable {
     case pushClip
     case popClip
     case strokePolyline([PointCM], lineWidth: Double, dashed: Bool)
+    case arrowHead(at: PointCM, direction: PointCM, kind: ArrowTipKind, lineWidth: Double)
     case fillPath([PointCM], fillRule: FillRule)
     case textNode(at: PointCM, text: String, widthCm: Double, heightCm: Double)
 }

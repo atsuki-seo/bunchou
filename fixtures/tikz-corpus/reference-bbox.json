@@ -69,6 +69,26 @@
         "max_y": 0.3880555555555556
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/node-basic-at.pdf"
+    },
+    {
+      "id": "path-arrow-tips-basic",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 0.07055555555555555
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-arrow-tips-basic.pdf"
+    },
+    {
+      "id": "tips-latex-stealth",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 2.046111111111111,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/tips-latex-stealth.pdf"
     }
   ],
   "tolerance_pt": 1.0
