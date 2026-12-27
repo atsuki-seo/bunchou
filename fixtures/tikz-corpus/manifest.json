@@ -92,6 +92,16 @@
         "bbox_cm": { "min_x": 0, "min_y": -0.19, "max_x": 2, "max_y": 1.13 }
       },
       "picture_source": "\\draw[stealth-stealth] (0,1) -- (2,1);\n\\draw[latex-latex] (0,0) -- (2,0);"
+    },
+    {
+      "id": "matrix-of-nodes",
+      "matrix_ids": ["TZ-M01"],
+      "tex": "matrix-of-nodes.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": { "min_x": 0, "min_y": 0, "max_x": 3.16, "max_y": 2.7 }
+      },
+      "picture_source": "\\matrix { A & B \\\\ C & D \\\\ };"
     }
   ]
 }

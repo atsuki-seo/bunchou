@@ -89,6 +89,16 @@
         "max_y": 1.0583333333333333
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/tips-latex-stealth.pdf"
+    },
+    {
+      "id": "matrix-of-nodes",
+      "bbox_cm": {
+        "min_x": 0.24694444444444447,
+        "min_y": 0.24694444444444447,
+        "max_x": 1.0230555555555556,
+        "max_y": 1.0230555555555556
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/matrix-of-nodes.pdf"
     }
   ],
   "tolerance_pt": 1.0

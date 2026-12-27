@@ -57,7 +57,7 @@
     {"id": "TZ-T02", "group": "transforms", "feature": "rotate and transform shape", "manual": "TikZ §12", "test_id": "xfm-rotate-shape", "depends": ["TZ-T01"], "status": "実装済み", "skip_reason": null},
     {"id": "TZ-T03", "group": "transforms", "feature": "Scoped transform stacks", "manual": "TikZ §12", "test_id": "xfm-scope-shift", "depends": ["TZ-T01"], "status": "実装済み", "skip_reason": null},
     {"id": "TZ-T04", "group": "transforms", "feature": "\\tikzset / inherited styles on transforms", "manual": "TikZ §12", "test_id": "xfm-tikzset-inherit", "depends": ["TZ-T03"], "status": "未実装", "skip_reason": null},
-    {"id": "TZ-M01", "group": "matrix_tree_graph", "feature": "matrix of nodes layout", "manual": "TikZ §20", "test_id": "matrix-of-nodes", "depends": ["TZ-N01"], "status": "未実装", "skip_reason": null},
+    {"id": "TZ-M01", "group": "matrix_tree_graph", "feature": "matrix of nodes layout", "manual": "TikZ §20", "test_id": "matrix-of-nodes", "depends": ["TZ-N01"], "status": "実装済み", "skip_reason": null},
     {"id": "TZ-M02", "group": "matrix_tree_graph", "feature": "Matrix spacing and cell anchors", "manual": "TikZ §20", "test_id": "matrix-spacing-anchor", "depends": ["TZ-M01"], "status": "未実装", "skip_reason": null},
     {"id": "TZ-M03", "group": "matrix_tree_graph", "feature": "Child / tree growth", "manual": "trees library", "test_id": "tree-child-growth", "depends": ["TZ-N01", "TZ-LIB-trees"], "status": "未実装", "skip_reason": null},
     {"id": "TZ-M04", "group": "matrix_tree_graph", "feature": "graph syntax nodes and edges", "manual": "graphs library", "test_id": "graph-decl-edges", "depends": ["TZ-N01", "TZ-LIB-graphs"], "status": "未実装", "skip_reason": null},

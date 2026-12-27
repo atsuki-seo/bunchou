@@ -38,8 +38,8 @@ public enum PictureLower {
                 let metrics = PictureNodeMetrics.box(for: text)
                 PictureNodeMetrics.includeNodeBBox(at: center, text: text, into: &bbox)
                 commands.append(.textNode(at: center, text: text, widthCm: metrics.width, heightCm: metrics.height))
-            case .matrix:
-                break
+            case .matrix(let matrix):
+                PictureMatrix.lower(matrix, transform: transform, into: &commands, bbox: &bbox)
             }
         }
     }

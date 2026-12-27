@@ -43,6 +43,9 @@ public enum PictureParse {
             if peekCommand("coordinate") {
                 return try parseNode(coordinate: true)
             }
+            if peekCommand("matrix") {
+                return try parseMatrix()
+            }
             if peekCommand("draw") || peekCommand("path") {
                 return try .path(parseDrawPath(action: .draw))
             }
@@ -75,6 +78,41 @@ public enum PictureParse {
                 children.append(try parseElement())
             }
             throw PictureParseError.unexpected("unclosed scope")
+        }
+
+        mutating func parseMatrix() throws -> PictureElement {
+            try consumeCommand("matrix")
+            _ = try parseOptionalBracketOptions()
+            let body = try parseBraceGroup()
+            let rows = splitMatrixRows(body).map { row in
+                row.split(separator: "&", omittingEmptySubsequences: false)
+                    .map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }
+            }.filter { !$0.isEmpty }
+            skipSpace()
+            if i < chars.count, chars[i] == ";" { i += 1 }
+            skipSpace()
+            return .matrix(MatrixOfNodesSpec(rows: rows))
+        }
+
+        func splitMatrixRows(_ body: String) -> [String] {
+            var rows: [String] = []
+            var row = ""
+            let cs = Array(body)
+            var j = 0
+            while j < cs.count {
+                if cs[j] == "\\", j + 1 < cs.count, cs[j + 1] == "\\" {
+                    rows.append(row)
+                    row = ""
+                    j += 2
+                    continue
+                }
+                row.append(cs[j])
+                j += 1
+            }
+            if !row.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                rows.append(row)
+            }
+            return rows
         }
 
         mutating func parseNode(coordinate: Bool) throws -> PictureElement {
