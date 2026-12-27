@@ -24,7 +24,7 @@
   "referenceBracket": true,
   "headingLevel1SizePt": 11.828037119,
   "policy": {
-    "authorMayOverride": ["font-size", "line-height"],
+    "authorMayOverride": ["font-size", "line-height", "text-align", "heading-font-size"],
     "submissionFolio": false,
     "submissionRunningHead": false,
     "pageGeometry": "submission-trim-only"

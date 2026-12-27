@@ -18,6 +18,19 @@ private struct DocumentClassFile: Decodable {
     var displayMathIndented: Bool
     var referenceBracket: Bool
     var headingLevel1SizePt: Double?
+    var policy: PolicyFile?
+    var contract: ContractFile?
+}
+
+private struct PolicyFile: Decodable {
+    var authorMayOverride: [String]?
+    var submissionFolio: Bool?
+    var submissionRunningHead: Bool?
+}
+
+private struct ContractFile: Decodable {
+    var submissionTrim: String?
+    var finalTrim: String?
 }
 
 public enum DocumentClassLoader {
@@ -48,7 +61,11 @@ public enum DocumentClassLoader {
                 theoremNumbering: decodeTheoremNumbering(file.theoremNumbering),
                 displayMathIndented: file.displayMathIndented,
                 referenceBracket: file.referenceBracket,
-                headingLevel1SizePt: file.headingLevel1SizePt
+                headingLevel1SizePt: file.headingLevel1SizePt,
+                authorMayOverride: Set(file.policy?.authorMayOverride ?? ["font-size", "line-height"]),
+                submissionTrim: file.contract?.submissionTrim ?? file.paper,
+                finalTrim: file.contract?.finalTrim ?? file.paper,
+                submissionRunningHead: file.policy?.submissionRunningHead ?? false
             )
             bundles[file.canonicalName] = bundle
         }

@@ -1,6 +1,77 @@
 import Testing
 @testable import BunchouCore
 
+@Test func parseTextAlignBeforeParagraph() throws {
+    let src = """
+    style: jp-conference-2col
+    title: t
+    text-align: center
+    中央
+    """
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    guard case .paragraph(_, let align)? = ms.blocks.first else {
+        Issue.record("expected paragraph")
+        return
+    }
+    #expect(align == .center)
+}
+
+@Test func parseAlignFence() throws {
+    let src = """
+    style: jp-journal-2col
+    title: t
+    abstract: a
+    ::: align
+    text-align: right
+    右寄せ
+    :::
+    """
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    guard case .paragraph(_, let align)? = ms.blocks.first else {
+        Issue.record("expected paragraph")
+        return
+    }
+    #expect(align == .right)
+}
+
+@Test func headingFontSizeJournalOnly() throws {
+    let src = """
+    style: jp-journal-2col
+    title: t
+    heading-font-size: 14pt
+    # 見出し
+    """
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    #expect(ms.setup.headingFontSizePt == 14)
+}
+
+@Test func rejectHeadingFontSizeOnConference() throws {
+    var ms = try Parser.parse("""
+    style: jp-conference-2col
+    title: t
+    heading-font-size: 14pt
+    本文
+    """)
+    #expect(throws: ParseError.self) {
+        try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    }
+}
+
+@Test func trimFinalUsesB5Paper() throws {
+    var ms = try Parser.parse("""
+    style: jp-journal-2col
+    title: t
+    abstract: a
+    trim: final
+    本文
+    """)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    #expect(ms.setup.paper.lowercased() == "b5")
+}
+
 @Test func parseTableFence() throws {
     let src = """
     style: jp-journal-2col

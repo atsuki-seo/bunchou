@@ -107,7 +107,7 @@ public enum Typesetter {
         if ink >= lineH {
             throw ParseError.message("字面が行送り以上")
         }
-        let headingSize = bundle.headingLevel1SizePt ?? (body.fontSize * 1.15)
+        let defaultHeadingSize = bundle.headingLevel1SizePt ?? (body.fontSize * 1.15)
 
         var pages: [PlacedPage] = []
         var glyphs: [PlacedGlyph] = []
@@ -230,17 +230,24 @@ public enum Typesetter {
         for block in ms.blocks {
             snapGrid()
             switch block {
-            case .heading(let level, let text):
-                let need = lineH * 2
+            case .heading(let level, let text, let hAlign, let hFontPt):
+                let size = level == 1 ? (hFontPt ?? setup.headingFontSizePt ?? defaultHeadingSize) : body.fontSize
+                let need = headingVerticalReserve(headingSize: size, lineH: lineH)
                 if colY - need < colBottom() + lineH { newColumn() }
-                takeGrid(lineH * 2)
-                let size = level == 1 ? headingSize : body.fontSize
+                takeGrid(need)
                 let label = numberedHeading(text, level: level, numbering: bundle.heading, inAppendix: inAppendix, secNo: &secNo, subNo: &subNo, appNo: &appNo)
                 if bundle.theoremNumbering == .perSection, level == 1, !inAppendix {
                     sectionThm = 0; sectionLem = 0; sectionDef = 0
                 }
-                place(label, x: colLeft(col), y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
-            case .paragraph(let inlines):
+                let labelW = width(of: label, size: size, measurer: measurer)
+                var hx = colLeft(col)
+                switch hAlign {
+                case .center: hx = colLeft(col) + max(0, (colW - labelW) / 2)
+                case .right: hx = colLeft(col) + colW - labelW
+                default: break
+                }
+                place(label, x: hx, y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
+            case .paragraph(let inlines, let align):
                 let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true)
                 let solved = Breaker.solve(items, lineWidth: colW)
                 let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
@@ -258,7 +265,7 @@ public enum Typesetter {
                         ensure(need)
                         colY -= need
                     }
-                    placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules)
+                    placeLine(items, br, x: colLeft(col), y: colY, width: colW, size: fontSize, align: align, measurer: measurer, into: &glyphs, rules: &rules)
                 }
                 if cols <= 1 { colY -= 2 }
             case .columnBreak:
@@ -424,7 +431,7 @@ public enum Typesetter {
                 inAppendix = true
                 appNo = 0
                 takeGrid(lineH * 2)
-                place("付録", x: colLeft(col), y: colY, size: headingSize, measurer: measurer, role: .jpSans, into: &glyphs)
+                place("付録", x: colLeft(col), y: colY, size: defaultHeadingSize, measurer: measurer, role: .jpSans, into: &glyphs)
             case .listing(let listing):
                 if !listing.caption.japanese.isEmpty || !listing.caption.english.isEmpty {
                     var capY = colY
@@ -757,7 +764,12 @@ public enum Typesetter {
         glyphs.append(PlacedGlyph(text: "》", x: ix, y: y, size: copySize, ruby: true, invisible: true))
     }
 
-    static func placeLine(_ items: [BoxItem], _ br: LineBreak, x: Double, y: Double, width: Double, size: Double, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule]) {
+    static func headingVerticalReserve(headingSize: Double, lineH: Double) -> Double {
+        let rows = max(2, Int((headingSize / lineH).rounded(.up)) + 1)
+        return Double(rows) * lineH
+    }
+
+    static func placeLine(_ items: [BoxItem], _ br: LineBreak, x: Double, y: Double, width: Double, size: Double, align: TextAlign = .justify, measurer: TextMeasuring, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule]) {
         guard br.end >= br.start, br.start < items.count else { return }
         var natural = 0.0
         var stretch = 0.0
@@ -769,9 +781,16 @@ public enum Typesetter {
             shrink += items[i].shrink
         }
         var ratio = 0.0
-        if natural < width, stretch > 0 { ratio = (width - natural) / stretch }
-        if natural > width, shrink > 0 { ratio = (width - natural) / shrink }
+        if align == .justify {
+            if natural < width, stretch > 0 { ratio = (width - natural) / stretch }
+            if natural > width, shrink > 0 { ratio = (width - natural) / shrink }
+        }
         var cx = x
+        if align == .center {
+            cx = x + max(0, (width - natural) / 2)
+        } else if align == .right {
+            cx = x + max(0, width - natural)
+        }
         for i in br.start...end {
             let it = items[i]
             if it.kind == .glue {
@@ -1025,7 +1044,7 @@ public enum Typesetter {
         var blocks = ms.blocks
         for block in blocks {
             switch block {
-            case .heading(let level, _):
+            case .heading(let level, _, _, _):
                 if level == 1 {
                     sec += 1
                     sectionThm = 0; sectionLem = 0; sectionDef = 0
@@ -1074,7 +1093,7 @@ public enum Typesetter {
         }
         blocks = blocks.map { block in
             switch block {
-            case .paragraph(let i): return .paragraph(rewrite(i))
+            case .paragraph(let i, let align): return .paragraph(rewrite(i), align: align)
             case .theorem(let k, let b, let l): return .theorem(kind: k, body: rewrite(b), label: l)
             case .acknowledgment(let paras): return .acknowledgment(paras.map(rewrite))
             default: return block

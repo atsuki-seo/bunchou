@@ -23,7 +23,7 @@
   "displayMathIndented": false,
   "referenceBracket": false,
   "policy": {
-    "authorMayOverride": ["font-size", "line-height"],
+    "authorMayOverride": ["font-size", "line-height", "text-align"],
     "pageGeometry": "submission-trim-only"
   },
   "contract": {

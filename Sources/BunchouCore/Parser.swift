@@ -24,23 +24,38 @@ public enum Parser {
         }
 
         var para: [String] = []
-        func flushPara() throws {
+        var pendingAlign: TextAlign? = nil
+        var pendingHeadingFontPt: Double? = nil
+
+        func flushPara(align: TextAlign) throws {
             if para.isEmpty { return }
             let text = para.joined()
             para.removeAll()
-            blocks.append(.paragraph(try parseInlines(text)))
+            blocks.append(.paragraph(try parseInlines(text), align: align))
         }
 
         while i < lines.count {
             let raw = lines[i]
             let t = trim(raw)
             if t.isEmpty {
-                try flushPara()
+                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
+                pendingAlign = nil
+                i += 1
+                continue
+            }
+            if let (k, v) = keyValue(t), let directive = try blockDirective(k, v) {
+                switch directive {
+                case .textAlign(let a):
+                    pendingAlign = a
+                case .headingFontSize(let pt):
+                    pendingHeadingFontPt = pt
+                }
                 i += 1
                 continue
             }
             if t.hasPrefix("[^"), let close = t.firstIndex(of: "]"), t[t.index(after: close)...].hasPrefix(":") {
-                try flushPara()
+                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
+                pendingAlign = nil
                 let id = String(t[t.index(t.startIndex, offsetBy: 2)..<close])
                 let body = String(t[t.index(close, offsetBy: 2)...]).trimmingCharacters(in: .whitespaces)
                 footnotes.append(Footnote(id: id, inlines: try parseInlines(body)))
@@ -48,7 +63,8 @@ public enum Parser {
                 continue
             }
             if t.hasPrefix("$$") {
-                try flushPara()
+                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
+                pendingAlign = nil
                 var src = String(t.dropFirst(2))
                 i += 1
                 if src.contains("$$") {
@@ -74,7 +90,8 @@ public enum Parser {
                 continue
             }
             if t.hasPrefix(":::") {
-                try flushPara()
+                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
+                pendingAlign = nil
                 let kind = String(t.dropFirst(3)).trimmingCharacters(in: .whitespaces)
                 i += 1
                 var body: [String] = []
@@ -83,11 +100,12 @@ public enum Parser {
                     i += 1
                 }
                 if i < lines.count { i += 1 }
-                blocks.append(try parseFence(kind: kind, body: body))
+                blocks.append(contentsOf: try parseFenceBlocks(kind: kind, body: body, defaultAlign: setup.defaultTextAlign))
                 continue
             }
             if t == "## 謝辞" || t == "# 謝辞" {
-                try flushPara()
+                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
+                pendingAlign = nil
                 i += 1
                 var paras: [[Inline]] = []
                 while i < lines.count {
@@ -101,13 +119,15 @@ public enum Parser {
                 continue
             }
             if t == "## 付録" || t == "# 付録" {
-                try flushPara()
+                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
+                pendingAlign = nil
                 blocks.append(.appendix)
                 i += 1
                 continue
             }
             if t == "## 参考文献" || t == "# 参考文献" {
-                try flushPara()
+                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
+                pendingAlign = nil
                 i += 1
                 var refs: [[Inline]] = []
                 while i < lines.count {
@@ -122,19 +142,27 @@ public enum Parser {
                 continue
             }
             if t.hasPrefix("## ") {
-                try flushPara()
-                blocks.append(.heading(level: 2, text: String(t.dropFirst(3))))
+                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
+                let hAlign = pendingAlign ?? .left
+                pendingAlign = nil
+                pendingHeadingFontPt = nil
+                blocks.append(.heading(level: 2, text: String(t.dropFirst(3)), align: hAlign, fontSizePt: nil))
                 i += 1
                 continue
             }
             if t.hasPrefix("# ") {
-                try flushPara()
-                blocks.append(.heading(level: 1, text: String(t.dropFirst(2))))
+                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
+                let hAlign = pendingAlign ?? .left
+                let hFont = pendingHeadingFontPt ?? setup.headingFontSizePt
+                pendingAlign = nil
+                pendingHeadingFontPt = nil
+                blocks.append(.heading(level: 1, text: String(t.dropFirst(2)), align: hAlign, fontSizePt: hFont))
                 i += 1
                 continue
             }
             if t.hasPrefix("|") {
-                try flushPara()
+                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
+                pendingAlign = nil
                 let parsed = try readPipeTable(lines: lines, start: &i)
                 blocks.append(parsed)
                 continue
@@ -142,7 +170,7 @@ public enum Parser {
             para.append(raw)
             i += 1
         }
-        try flushPara()
+        try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
         return Manuscript(setup: setup, title: title, blocks: blocks, footnotes: footnotes, preambleFlags: preambleFlags)
     }
 
@@ -177,7 +205,45 @@ public enum Parser {
         case "style": setup.style = value; flags.style = true
         case "font-size": setup.fontSize = try ptValue(value, key: key)
         case "line-height": setup.lineHeight = try ptValue(value, key: key)
+        case "text-align", "align":
+            setup.defaultTextAlign = try parseTextAlignValue(value, key: key)
+        case "heading-font-size":
+            setup.headingFontSizePt = try ptValue(value, key: key)
+        case "trim":
+            let t = value.trimmingCharacters(in: .whitespaces).lowercased()
+            guard t == "submission" || t == "final" else {
+                throw ParseError.message("trim は submission か final")
+            }
+            setup.trim = t
+            flags.trim = true
         default: break
+        }
+    }
+
+    enum BlockDirective {
+        case textAlign(TextAlign)
+        case headingFontSize(Double)
+    }
+
+    static func blockDirective(_ key: String, _ value: String) throws -> BlockDirective? {
+        switch key {
+        case "text-align", "align":
+            return .textAlign(try parseTextAlignValue(value, key: key))
+        case "heading-font-size":
+            return .headingFontSize(try ptValue(value, key: key))
+        default:
+            return nil
+        }
+    }
+
+    static func parseTextAlignValue(_ value: String, key: String) throws -> TextAlign {
+        switch value.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "justify", "justified": return .justify
+        case "left": return .left
+        case "center", "centre", "middle": return .center
+        case "right": return .right
+        default:
+            throw ParseError.message("\(key) は justify / left / center / right")
         }
     }
 
@@ -203,7 +269,55 @@ public enum Parser {
         return String(t[t.index(t.startIndex, offsetBy: 2)..<end])
     }
 
-    static func parseFence(kind: String, body: [String]) throws -> Block {
+    static func parseFenceBlocks(kind: String, body: [String], defaultAlign: TextAlign) throws -> [Block] {
+        if kind == "align" {
+            return try parseAlignFence(body: body, defaultAlign: defaultAlign)
+        }
+        return [try parseFence(kind: kind, body: body, defaultAlign: defaultAlign)]
+    }
+
+    static func parseAlignFence(body: [String], defaultAlign: TextAlign) throws -> [Block] {
+        var fields: [String: String] = [:]
+        var rest: [String] = []
+        for line in body {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            if let (k, v) = keyValue(t) {
+                fields[k] = v
+                continue
+            }
+            rest.append(line)
+        }
+        let align = try parseTextAlignValue(fields["text-align"] ?? fields["align"] ?? "justify", key: "text-align")
+        var blocks: [Block] = []
+        var buf: [String] = []
+        func flush() throws {
+            if buf.isEmpty { return }
+            let text = buf.joined()
+            buf.removeAll()
+            blocks.append(.paragraph(try parseInlines(text), align: align))
+        }
+        for line in rest {
+            if line.trimmingCharacters(in: .whitespaces).isEmpty {
+                try flush()
+                continue
+            }
+            if line.trimmingCharacters(in: .whitespaces).hasPrefix("# ") {
+                try flush()
+                blocks.append(.heading(level: 1, text: String(line.dropFirst(2)).trimmingCharacters(in: .whitespaces), align: .left, fontSizePt: nil))
+                continue
+            }
+            if line.trimmingCharacters(in: .whitespaces).hasPrefix("## ") {
+                try flush()
+                blocks.append(.heading(level: 2, text: String(line.dropFirst(3)).trimmingCharacters(in: .whitespaces), align: .left, fontSizePt: nil))
+                continue
+            }
+            buf.append(line)
+        }
+        try flush()
+        return blocks
+    }
+
+    static func parseFence(kind: String, body: [String], defaultAlign: TextAlign = .justify) throws -> Block {
         var fields: [String: String] = [:]
         var rest: [String] = []
         var inTable = false
@@ -253,7 +367,7 @@ public enum Parser {
         case "algorithm":
             return .algorithm(AlgorithmBlock(caption: cap, input: fields["input"] ?? "", output: fields["output"] ?? "", lines: rest))
         default:
-            return .paragraph(try parseInlines(rest.joined()))
+            return .paragraph(try parseInlines(rest.joined()), align: defaultAlign)
         }
     }
 

@@ -60,6 +60,10 @@ public struct StyleBundle: Sendable {
     public var displayMathIndented: Bool
     public var referenceBracket: Bool
     public var headingLevel1SizePt: Double?
+    public var authorMayOverride: Set<String>
+    public var submissionTrim: String
+    public var finalTrim: String
+    public var submissionRunningHead: Bool
 }
 
 public enum StyleRegistry {
@@ -100,7 +104,11 @@ public enum StyleRegistry {
             theoremNumbering: .sequential,
             displayMathIndented: true,
             referenceBracket: true,
-            headingLevel1SizePt: 11.828037119
+            headingLevel1SizePt: 11.828037119,
+            authorMayOverride: ["font-size", "line-height", "text-align", "heading-font-size"],
+            submissionTrim: "A4",
+            finalTrim: "B5",
+            submissionRunningHead: false
         ),
         "jp-conference-2col": StyleBundle(
             canonicalName: "jp-conference-2col",
@@ -126,7 +134,11 @@ public enum StyleRegistry {
             theoremNumbering: .sequential,
             displayMathIndented: false,
             referenceBracket: false,
-            headingLevel1SizePt: nil
+            headingLevel1SizePt: nil,
+            authorMayOverride: ["font-size", "line-height", "text-align"],
+            submissionTrim: "A4",
+            finalTrim: "A4",
+            submissionRunningHead: false
         ),
         "jp-math-article": StyleBundle(
             canonicalName: "jp-math-article",
@@ -152,7 +164,11 @@ public enum StyleRegistry {
             theoremNumbering: .perSection,
             displayMathIndented: false,
             referenceBracket: false,
-            headingLevel1SizePt: nil
+            headingLevel1SizePt: nil,
+            authorMayOverride: ["font-size", "line-height", "text-align"],
+            submissionTrim: "A4",
+            finalTrim: "A4",
+            submissionRunningHead: false
         ),
         "jp-physics-article": StyleBundle(
             canonicalName: "jp-physics-article",
@@ -178,7 +194,11 @@ public enum StyleRegistry {
             theoremNumbering: .sequential,
             displayMathIndented: false,
             referenceBracket: false,
-            headingLevel1SizePt: nil
+            headingLevel1SizePt: nil,
+            authorMayOverride: ["font-size", "line-height", "text-align"],
+            submissionTrim: "A4",
+            finalTrim: "A4",
+            submissionRunningHead: false
         ),
         "letter-article": StyleBundle(
             canonicalName: "letter-article",
@@ -204,7 +224,11 @@ public enum StyleRegistry {
             theoremNumbering: .sequential,
             displayMathIndented: false,
             referenceBracket: false,
-            headingLevel1SizePt: nil
+            headingLevel1SizePt: nil,
+            authorMayOverride: ["font-size", "line-height", "text-align"],
+            submissionTrim: "Letter",
+            finalTrim: "Letter",
+            submissionRunningHead: false
         ),
     ]
 }
@@ -265,14 +289,58 @@ public enum StyleResolution {
         if !f.marginLeft { ms.setup.marginLeftMM = bundle.marginLeftMM }
         if !f.marginRight { ms.setup.marginRightMM = bundle.marginRightMM }
         if !f.columnGap { ms.setup.columnGapMM = bundle.columnGapMM }
+        try validateOverrides(ms, bundle: bundle)
+        if ms.setup.trim == "final", !f.paper {
+            ms.setup.paper = bundle.finalTrim
+        } else if !f.paper {
+            ms.setup.paper = bundle.submissionTrim
+        }
+    }
+
+    static func validateOverrides(_ ms: Manuscript, bundle: StyleBundle) throws {
+        let allowed = bundle.authorMayOverride
+        if ms.setup.fontSize != nil, !allowed.contains("font-size") {
+            throw ParseError.message("この style では font-size は使えない")
+        }
+        if ms.setup.lineHeight != nil, !allowed.contains("line-height") {
+            throw ParseError.message("この style では line-height は使えない")
+        }
+        if ms.setup.defaultTextAlign != .justify, !allowed.contains("text-align") {
+            throw ParseError.message("この style では text-align は使えない")
+        }
+        if ms.setup.headingFontSizePt != nil, !allowed.contains("heading-font-size") {
+            throw ParseError.message("この style では heading-font-size は使えない")
+        }
+        for block in ms.blocks {
+            switch block {
+            case .paragraph(_, let align):
+                if align != .justify, !allowed.contains("text-align") {
+                    throw ParseError.message("この style では text-align は使えない")
+                }
+            case .heading(let level, _, let align, let size):
+                if align != .left, !allowed.contains("text-align") {
+                    throw ParseError.message("この style では text-align は使えない")
+                }
+                if level == 1, size != nil, !allowed.contains("heading-font-size") {
+                    throw ParseError.message("この style では heading-font-size は使えない")
+                }
+                if level != 1, size != nil {
+                    throw ParseError.message("heading-font-size は 1 段見出しだけ")
+                }
+            default:
+                break
+            }
+        }
     }
 }
 
 public enum PaperSize {
     public static func points(for paper: String) -> (width: Double, height: Double) {
         switch paper.lowercased() {
-        case "letter", "us-letter":
+        case "letter", "us-letter", "us letter":
             return (612.0, 792.0)
+        case "b5", "jis-b5":
+            return (515.91, 728.50)
         default:
             return (595.28, 841.89)
         }

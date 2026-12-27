@@ -7,8 +7,16 @@ public struct PreambleFlags: Sendable {
     public var marginLeft = false
     public var marginRight = false
     public var columnGap = false
+    public var trim = false
 
     public init() {}
+}
+
+public enum TextAlign: String, Sendable {
+    case justify
+    case left
+    case center
+    case right
 }
 
 public struct PageSetup: Sendable {
@@ -22,6 +30,9 @@ public struct PageSetup: Sendable {
     public var style: String = ""
     public var fontSize: Double? = nil
     public var lineHeight: Double? = nil
+    public var defaultTextAlign: TextAlign = .justify
+    public var headingFontSizePt: Double? = nil
+    public var trim: String = "submission"
 
     public init() {}
 }
@@ -108,8 +119,8 @@ public struct DisplayMath: Sendable {
 }
 
 public enum Block: Sendable {
-    case heading(level: Int, text: String)
-    case paragraph([Inline])
+    case heading(level: Int, text: String, align: TextAlign, fontSizePt: Double?)
+    case paragraph([Inline], align: TextAlign)
     case table(TableBlock)
     case columnBreak
     case figure(FigureBlock)
