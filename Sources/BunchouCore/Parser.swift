@@ -138,12 +138,8 @@ public enum Parser {
             }
             if t.hasPrefix("|") {
                 try flushPara()
-                var rows: [[[Inline]]] = []
-                while i < lines.count, trim(lines[i]).hasPrefix("|") {
-                    rows.append(try parseTableRow(trim(lines[i])))
-                    i += 1
-                }
-                blocks.append(.table(TableBlock(rows: rows, caption: Caption(japanese: [], english: []), label: nil)))
+                let parsed = try readPipeTable(lines: lines, start: &i)
+                blocks.append(parsed)
                 continue
             }
             para.append(raw)
@@ -212,10 +208,16 @@ public enum Parser {
         var fields: [String: String] = [:]
         var rest: [String] = []
         var inTable = false
-        var tableRows: [[[Inline]]] = []
+        var tableRows: [[TableCell]] = []
+        var alignSpecs: [TableColumnSpec]? = nil
         for line in body {
             let t = line.trimmingCharacters(in: .whitespaces)
             if t.hasPrefix("|") {
+                if isTableAlignSeparator(t) {
+                    alignSpecs = parseAlignSeparator(t)
+                    inTable = true
+                    continue
+                }
                 inTable = true
                 tableRows.append(try parseTableRow(t))
                 continue
@@ -234,7 +236,10 @@ public enum Parser {
         case "figure":
             return .figure(FigureBlock(path: fields["path"] ?? "", caption: cap, label: fields["id"] ?? fields["label"], span: fields["span"] == "true" || fields["columns"] == "2"))
         case "table":
-            return .table(TableBlock(rows: tableRows, caption: cap, label: fields["id"] ?? fields["label"]))
+            let specs = parseColumnsField(fields["columns"]) ?? alignSpecs
+            let rules = TableRulesStyle(rawValue: fields["rules"] ?? "rows") ?? .rows
+            let span = fields["span"] == "true"
+            return .table(TableBlock(columnSpecs: specs, rows: tableRows, caption: cap, label: fields["id"] ?? fields["label"], rules: rules, span: span))
         case "theorem":
             return .theorem(kind: .theorem, body: try parseInlines(rest.joined(separator: " ")), label: fields["id"])
         case "lemma":
@@ -364,7 +369,25 @@ public enum Parser {
         return (0x4E00...0x9FFF).contains(v) || (0x3400...0x4DBF).contains(v) || v == 0x3005
     }
 
-    static func parseTableRow(_ line: String) throws -> [[Inline]] {
+    static func readPipeTable(lines: [String], start: inout Int) throws -> Block {
+        func trim(_ s: String) -> String { s.trimmingCharacters(in: .whitespaces) }
+        var rows: [[TableCell]] = []
+        var alignSpecs: [TableColumnSpec]? = nil
+        while start < lines.count, trim(lines[start]).hasPrefix("|") {
+            let t = trim(lines[start])
+            if isTableAlignSeparator(t) {
+                alignSpecs = parseAlignSeparator(t)
+                start += 1
+                continue
+            }
+            rows.append(try parseTableRow(t))
+            start += 1
+        }
+        let block = TableBlock(columnSpecs: alignSpecs, rows: rows, caption: Caption(japanese: [], english: []), label: nil, rules: .rows, span: false)
+        return .table(block)
+    }
+
+    static func splitTableCells(_ line: String) -> [String] {
         var cells: [String] = []
         var cur = ""
         var escaped = false
@@ -384,9 +407,86 @@ public enum Parser {
             cur.append(c)
             i += 1
         }
-        if !cur.trimmingCharacters(in: .whitespaces).isEmpty {
+        if !cur.isEmpty || !cells.isEmpty {
             cells.append(cur.trimmingCharacters(in: .whitespaces))
         }
-        return try cells.map { try parseInlines($0) }
+        return cells
+    }
+
+    static func isTableAlignSeparator(_ line: String) -> Bool {
+        let cells = splitTableCells(line)
+        guard !cells.isEmpty else { return false }
+        return cells.allSatisfy { part in
+            let s = part.replacingOccurrences(of: " ", with: "")
+            guard s.contains("-") else { return false }
+            return s.allSatisfy { $0 == "-" || $0 == ":" }
+        }
+    }
+
+    static func parseAlignSeparator(_ line: String) -> [TableColumnSpec] {
+        splitTableCells(line).map { part in
+            let s = part.replacingOccurrences(of: " ", with: "")
+            let align: TableHAlign
+            if s.hasPrefix(":"), s.hasSuffix(":") { align = .center }
+            else if s.hasSuffix(":") { align = .right }
+            else { align = .left }
+            return TableColumnSpec(align: align, width: .auto)
+        }
+    }
+
+    static func parseColumnsField(_ raw: String?) -> [TableColumnSpec]? {
+        guard let raw, !raw.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        return raw.split(separator: ",").map { parseColumnToken(String($0).trimmingCharacters(in: .whitespaces)) }
+    }
+
+    static func parseColumnToken(_ token: String) -> TableColumnSpec {
+        let t = token.lowercased()
+        if t == "l" || t == "left" { return TableColumnSpec(align: .left, width: .auto) }
+        if t == "c" || t == "center" || t == "centre" { return TableColumnSpec(align: .center, width: .auto) }
+        if t == "r" || t == "right" { return TableColumnSpec(align: .right, width: .auto) }
+        if t == "*" || t == "flex" { return TableColumnSpec(align: .left, width: .auto) }
+        if let width = parseTableMeasure(t) {
+            return TableColumnSpec(align: .left, width: .fixedPt(width))
+        }
+        return TableColumnSpec(align: .left, width: .auto)
+    }
+
+    static func parseTableMeasure(_ token: String) -> Double? {
+        if token.hasSuffix("mm"), let v = Double(token.dropLast(2)) { return v * 72.0 / 25.4 }
+        if token.hasSuffix("cm"), let v = Double(token.dropLast(2)) { return v * 10 * 72.0 / 25.4 }
+        if token.hasSuffix("pt"), let v = Double(token.dropLast(2)) { return v }
+        return nil
+    }
+
+    static func parseTableCellContent(_ raw: String) throws -> TableCell {
+        var text = raw.trimmingCharacters(in: .whitespaces)
+        var colspan = 1
+        var rowspan = 1
+        while text.hasPrefix(">") {
+            var j = text.index(after: text.startIndex)
+            var digits = ""
+            while j < text.endIndex, text[j].isNumber {
+                digits.append(text[j])
+                j = text.index(after: j)
+            }
+            if let n = Int(digits), n > 1 { colspan = n }
+            text = String(text[j...]).trimmingCharacters(in: .whitespaces)
+        }
+        while text.hasPrefix("^") {
+            var j = text.index(after: text.startIndex)
+            var digits = ""
+            while j < text.endIndex, text[j].isNumber {
+                digits.append(text[j])
+                j = text.index(after: j)
+            }
+            if let n = Int(digits), n > 1 { rowspan = n }
+            text = String(text[j...]).trimmingCharacters(in: .whitespaces)
+        }
+        let inlines = try parseInlines(text)
+        return TableCell(inlines: inlines, colspan: colspan, rowspan: rowspan)
+    }
+
+    static func parseTableRow(_ line: String) throws -> [TableCell] {
+        try splitTableCells(line).map { try parseTableCellContent($0) }
     }
 }

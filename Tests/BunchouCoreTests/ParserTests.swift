@@ -1,6 +1,30 @@
 import Testing
 @testable import BunchouCore
 
+@Test func parseTableFence() throws {
+    let src = """
+    style: journal
+    title: t
+    abstract: a
+    ::: table
+    columns: l, c, r
+    rules: all
+    span: true
+    | >2 結合 | 右 |
+    | a | b |
+    :::
+    """
+    let ms = try Parser.parse(src)
+    guard case .table(let t)? = ms.blocks.first else {
+        Issue.record("expected table block")
+        return
+    }
+    #expect(t.span)
+    #expect(t.rules == .all)
+    #expect(t.columnSpecs?.count == 3)
+    #expect(t.rows[0][0].colspan == 2)
+}
+
 @Test func parseCaseC() throws {
     let src = try String(contentsOfFile: "examples/case-c.txt", encoding: .utf8)
     let ms = try Parser.parse(src)

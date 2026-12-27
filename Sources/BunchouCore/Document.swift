@@ -79,9 +79,12 @@ public struct FigureBlock: Sendable {
 }
 
 public struct TableBlock: Sendable {
-    public var rows: [[[Inline]]]
+    public var columnSpecs: [TableColumnSpec]?
+    public var rows: [[TableCell]]
     public var caption: Caption
     public var label: String?
+    public var rules: TableRulesStyle
+    public var span: Bool
 }
 
 public struct DisplayMath: Sendable {

@@ -1,0 +1,30 @@
+paper: A4
+style: journal
+columns: 2
+margin-top: 30mm
+margin-bottom: 25mm
+margin-left: 20mm
+margin-right: 20mm
+title: 表機能の確認
+author: 文庁
+abstract: tabular / Word 標準に近い表の smoke test。
+
+# 揃え・折り返し・罫・結合
+
+::: table
+columns: l, c, r, 28mm
+rules: all
+caption: 列指定と結合
+| 左 | 中央 | 右 | 折り返し列の長いテキスト |
+| >2 2列結合 | 右 | 短い |
+| ^2 縦 | a | b | 末列 |
+| c | d | 末列2 |
+:::
+
+::: table
+span: true
+rules: frame
+caption: 段抜き表
+| 全幅 | 表 |
+| 列1 | 列2 |
+:::

@@ -381,26 +381,20 @@ public enum Typesetter {
                 colY -= 6
             case .table(let table):
                 tblNo += 1
-                let rows = table.rows
-                let rowH = lineH
-                let tableH = Double(rows.count) * rowH + 4
+                let spanW = table.span ? (right - left) : colW
+                let spanX = table.span ? left : colLeft(col)
+                if table.span, cols > 1, col > 0 { newColumn() }
+                let tableGeo = TableLayout.prepareGeometry(table: table, width: spanW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
+                let tableH = tableGeo.contentHeight + 4
                 let capH = lineH * 2
                 if colY - (tableH + capH) < colBottom() { newColumn() }
                 var capY = colY
                 placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY)
                 colY = capY
                 ensure(tableH)
-                let colCount = rows.map(\.count).max() ?? 1
-                let cellW = colW / Double(max(colCount, 1))
-                for row in rows {
-                    if cols > 1 { takeGrid(rowH) } else { colY -= rowH }
-                    for (ci, cell) in row.enumerated() {
-                        let items = buildItems(cell, size: fontSize * 0.95, measurer: measurer, fonts: fonts, constants: constants, indent: false)
-                        let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
-                        placeLine(items, br, x: colLeft(col) + Double(ci) * cellW, y: colY, width: cellW, size: fontSize * 0.95, measurer: measurer, into: &glyphs, rules: &rules)
-                    }
-                    rules.append(PlacedRule(x1: colLeft(col), y: colY - 2, x2: colLeft(col) + colW))
-                }
+                if table.span, cols > 1 { colY -= 4 }
+                TableLayout.place(table: table, geometry: tableGeo, x: spanX, yTop: &colY, lineH: lineH, measurer: measurer, glyphs: &glyphs, rules: &rules)
+                if table.span, cols > 1 { spanFloor = colY }
                 colY -= 6
                 snapGrid()
             case .theorem(let kind, let body, _):
