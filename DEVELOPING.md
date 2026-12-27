@@ -4,7 +4,7 @@ This note is for people changing the engine. End-user setup and a single typeset
 
 ## Repository image on GitHub
 
-The README uses [docs/bunchou-icon.png](docs/bunchou-icon.png). To use the same asset as the repository **social preview** (Open Graph image when the repo URL is shared), open the repo on GitHub, go to **Settings** → **General**, scroll to **Social preview**, choose **Edit**, upload `docs/bunchou-icon.png`, and save. GitHub accepts various aspect ratios; a square icon is fine. Updating the preview is optional and does not require a commit. The **About** gear on the repository home page only sets description, links, and topics, not this image.
+The README uses [docs/bunchou-icon.png](docs/bunchou-icon.png) (transparent PNG). For the repository **social preview** (Open Graph image when the repo URL is shared), upload [docs/bunchou-icon-social.png](docs/bunchou-icon-social.png) so link cards keep a clean white field. Open the repo on GitHub, go to **Settings** → **General**, scroll to **Social preview**, choose **Edit**, upload that file from your checkout, and save. Re-upload after every icon change. The **About** gear on the repository home page only sets description, links, and topics, not this image.
 
 ## Layout and PDF
 
