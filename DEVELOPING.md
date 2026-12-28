@@ -56,6 +56,8 @@ Expectations for `measure_house.py --layout` come from the `measurement` field i
 
 The Cursor skill [.cursor/skills/verify-bunchou/SKILL.md](.cursor/skills/verify-bunchou/SKILL.md) spells out feature-level proofs agents should run.
 
+For product scope and what platform closure officially promises (four-layer system boundary, no code changes), attach [.cursor/skills/bunchou-system-boundary/SKILL.md](.cursor/skills/bunchou-system-boundary/SKILL.md) explicitly. It does not auto-load.
+
 ## Measurement and design docs
 
 These files record probes, sources, and judgments. Start from the spec, then open the measure doc for the subsystem you touch.
