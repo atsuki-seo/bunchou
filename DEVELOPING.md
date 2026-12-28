@@ -1,6 +1,6 @@
 # Developing Bunchou
 
-This note is for people changing the engine. End-user setup and a single typesetting example stay in [README.md](README.md).
+This note is for people changing the engine. End-user setup, the quick-start command, and the examples index live in [README.md](README.md) and [examples/README.md](examples/README.md).
 
 ## Repository image on GitHub
 

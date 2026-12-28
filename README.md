@@ -16,13 +16,15 @@ Place `NotoSerifJP-Regular.otf` and `NotoSansJP-Regular.otf` in `fonts/`, or pas
 swift build -c release
 ```
 
-## Example
+## Examples
+
+Quick start:
 
 ```bash
 .build/release/bunchou examples/paper-sample.bch --style-path examples/styles -o output/paper-sample.pdf
 ```
 
-Manuscript syntax, optional `style:` resolution, and document-class JSON are defined in [docs/document-class-spec.md](docs/document-class-spec.md). Reference stylesheets for regression samples live in [examples/styles/](examples/styles/) ([README](examples/styles/README.md)).
+Task-oriented manuscripts, matching document classes, typeset commands, and optional verification steps are indexed in [examples/README.md](examples/README.md). Manuscript syntax and document-class JSON are defined in [docs/document-class-spec.md](docs/document-class-spec.md).
 
 ## Developing
 

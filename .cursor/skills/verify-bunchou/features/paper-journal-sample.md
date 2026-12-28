@@ -4,13 +4,13 @@ Typeset the README paper example and show that the PDF contains bilingual front 
 
 ## Sub-features
 
-- `paper-typeset` builds `examples/paper-sample.txt` to PDF.
+- `paper-typeset` builds `examples/paper-sample.bch` to PDF.
 - `paper-content` passes `tools/verify_paper.py` checks.
 - `paper-geometry` passes `observe_paper.py` checks for the paper PDF (fraction height, diagrams, tables).
 
 ## How to get to it (user POV)
 
-- Run Bunchou on the sample manuscript: `bunchou examples/paper-sample.txt -o output/paper-sample.pdf` (README quickstart).
+- Run Bunchou on the sample manuscript: `bunchou examples/paper-sample.bch --style-path examples/styles -o output/paper-sample.pdf` (README quick start).
 
 ## Driving it with bunchou-verify-ctl
 
@@ -19,7 +19,7 @@ Preconditions:
 - `doctor` passes.
 - `RUN_ID` set; `SCRATCH=/tmp/bunchou-verify-$RUN_ID`, `PROOF=$(bunchou-verify-ctl proof-dir "$RUN_ID")`.
 
-- **Typeset.** `bunchou-verify-ctl typeset examples/paper-sample.txt "$SCRATCH/paper-sample.pdf"`. Exit `0`; PDF exists.
+- **Typeset.** `bunchou-verify-ctl typeset examples/paper-sample.bch "$SCRATCH/paper-sample.pdf"`. Exit `0`; PDF exists.
 - **Content checks.** `bunchou-verify-ctl verify-paper "$SCRATCH/paper-sample.pdf"`. Every line starts with `PASS`; exit `0`.
 - **Geometry checks.** `mkdir -p "$PROOF/observe-png"` then `bunchou-verify-ctl observe --json "$PROOF/observe-paper.json" "$SCRATCH/paper-sample.pdf" "$SCRATCH/no-case-c.pdf" "$PROOF/observe-png"` with a nonexistent case-c path so only paper observe runs. Exit `0`; `failed 0 / N` in stdout.
 - **Proof.** `cp "$SCRATCH/paper-sample.pdf" "$PROOF/"`; save verify stdout to `$PROOF/verify-paper.log`.

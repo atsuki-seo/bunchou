@@ -5,7 +5,7 @@ These JSON files are **not** bundled into the `bunchou` binary. They are example
 Load them when typesetting:
 
 ```bash
-.build/release/bunchou examples/case-c.txt --style-path examples/styles -o output/case-c.pdf
+.build/release/bunchou examples/case-c.bch --style-path examples/styles -o output/case-c.pdf
 ```
 
 | `style:` | Role |
