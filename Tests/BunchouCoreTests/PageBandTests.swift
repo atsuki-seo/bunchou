@@ -160,6 +160,7 @@ import Testing
         isFirstBodyFlush: false,
         bodyFolioOrdinal: 2,
         sheetFolioOrdinal: 3,
+        folioStreamOrdinals: ["body": 2],
         binding: .twoside,
         runningMark: ""
     )
@@ -167,13 +168,14 @@ import Testing
         fontSizePt: 9,
         reference: .marginTop,
         offsetMM: 0,
-        source: .folio(scope: .body, start: 1, format: .arabic)
+        source: .folio(scope: .body, start: 1, format: .arabic, streamId: "body")
     )
     let text = PageBand.resolveSlotText(
         spec: spec,
         slot: .topRight,
         master: nil,
         bandLiterals: [:],
+        interpolation: BandLiteralInterpolationContext(title: TitleBlock()),
         context: ctx
     )
     #expect(text == "2")
@@ -186,7 +188,7 @@ import Testing
                 fontSizePt: 9,
                 reference: .marginTop,
                 offsetMM: 0,
-                source: .folio(scope: .body, start: 1, format: .arabic)
+                source: .folio(scope: .body, start: 1, format: .arabic, streamId: "body")
             ),
         ],
         pageMasters: [
@@ -194,13 +196,15 @@ import Testing
                 .topRight: BandSlotSpecPartial(source: BandSource.none),
             ]),
         ],
-        binding: .twoside
+        binding: .twoside,
+        folioStreamRegistry: ["body": .body]
     )
     let versoCtx = PageBandFlushContext(
         flushedSheetPageIndex: 2,
         isFirstBodyFlush: false,
         bodyFolioOrdinal: 1,
         sheetFolioOrdinal: 2,
+        folioStreamOrdinals: ["body": 1],
         binding: .twoside,
         runningMark: ""
     )
@@ -216,6 +220,7 @@ import Testing
         slot: .topRight,
         master: .verso,
         bandLiterals: [:],
+        interpolation: BandLiteralInterpolationContext(title: TitleBlock()),
         context: versoCtx
     )
     #expect(text == nil)
@@ -522,6 +527,144 @@ import Testing
     )
     #expect(abs(layout.pageWidth - boxes.trimWidthPt) < 0.01)
     #expect(abs(layout.pageHeight - boxes.trimHeightPt) < 0.01)
+}
+
+@Test func parseRejectsUnknownBandPlaceholder() {
+    #expect(throws: ParseError.self) {
+        try Parser.parse(StyleTestSupport.v2Manuscript(
+            title: "題",
+            extraFrontMatter: ["band-top-center: Vol.{bogus}"],
+            abstract: nil,
+            body: "本文"
+        ))
+    }
+}
+
+@Test func bandLiteralInterpolatesVolumeAndReceived() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("Japanese font missing")
+        return
+    }
+    let src = StyleTestSupport.v2Manuscript(
+        profile: "article-2col-tight",
+        title: "題",
+        extraFrontMatter: [
+            "trim: final",
+            "volume: \"70\"",
+            "issue: \"3\"",
+            "received: 2020年1月1日",
+            "band-top-center: 誌 Vol.{volume} No.{issue}",
+            "band-bottom-left: 受付 {received}",
+            "authors:",
+            "  - name: 著",
+        ],
+        abstract: nil,
+        body: "= 本文\n"
+    )
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+    let text = layout.pages.flatMap(\.glyphs).map(\.text).joined()
+    #expect(text.contains("Vol.70"))
+    #expect(text.contains("No.3"))
+    #expect(text.contains("2020年1月1日"))
+}
+
+@Test func folioRomanFormatsOnSheetStream() {
+    let ctx = PageBandFlushContext(
+        flushedSheetPageIndex: 1,
+        isFirstBodyFlush: false,
+        bodyFolioOrdinal: 0,
+        sheetFolioOrdinal: 2,
+        folioStreamOrdinals: ["front": 2],
+        binding: .oneside,
+        runningMark: ""
+    )
+    let spec = BandSlotSpec(
+        fontSizePt: 9,
+        reference: .marginBottom,
+        offsetMM: 0,
+        source: .folio(scope: .sheet, start: 1, format: .roman, streamId: "front")
+    )
+    let text = PageBand.resolveSlotText(
+        spec: spec,
+        slot: .bottomCenter,
+        master: nil,
+        bandLiterals: [:],
+        interpolation: BandLiteralInterpolationContext(title: TitleBlock()),
+        context: ctx
+    )
+    #expect(text == "ii")
+}
+
+@Test func runningTitleFixedMarkAppearsAfterFirstPage() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("Japanese font missing")
+        return
+    }
+    let filler = (0..<45).map { _ in "長い段落で改ページを発生させる日本語テキスト。" }.joined(separator: "\n\n")
+    let src = StyleTestSupport.v2Manuscript(
+        profile: "running-mark-twoside-test",
+        title: "題",
+        extraFrontMatter: [
+            "running-title: 固定ランニング",
+            "authors:",
+            "  - name: 著",
+        ],
+        abstract: nil,
+        body: """
+        = 見出しは無視される
+
+        \(filler)
+        """
+    )
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+    #expect(layout.pages.count >= 2)
+    let page1 = layout.pages[0].glyphs.map(\.text).joined()
+    let page2 = layout.pages[1].glyphs.map(\.text).joined()
+    #expect(!page1.contains("固定"))
+    #expect(page2.contains("固定ランニング"))
+}
+
+@Test func submissionProfileHasNoFolioSources() {
+    StyleTestSupport.useReferenceStylesheets()
+    let bundle = StyleRegistry.bundle(named: "article-2col-tight")!
+    let hasFolio = bundle.pageBands.slots.values.contains {
+        if case .folio = $0.source { return true }
+        return false
+    }
+    #expect(!hasFolio)
+    #expect(bundle.pageBands.folioStreamRegistry.isEmpty)
+}
+
+@Test func journalProfileSmokeRomanArabicRunningTitleAndPlaceholders() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("Japanese font missing")
+        return
+    }
+    let path = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .appendingPathComponent("examples/article-2col-tight-journal-smoke.bch")
+    let src = try String(contentsOf: path, encoding: .utf8)
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+    #expect(layout.pages.count >= 2)
+    let all = layout.pages.map { $0.glyphs.map(\.text).joined() }
+    #expect(all.joined().contains("Vol.65"))
+    #expect(all.joined().contains("2024年3月15日"))
+    #expect(all.contains { $0.contains("ii") || $0.contains("i") })
+    #expect(all.dropFirst().contains { $0.contains("1") })
+    if layout.pages.count >= 2 {
+        #expect(layout.pages[1].glyphs.map(\.text).joined().contains("減衰振動"))
+    }
 }
 
 @Test func marginTopBandsIgnoreTrimPaperSwitch() throws {

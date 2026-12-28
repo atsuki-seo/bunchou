@@ -168,24 +168,50 @@ public enum Typesetter {
         var flushedSheetPageIndex = 0
         var bodyFolioOrdinal = 0
         var sheetFolioOrdinal = 0
+        var folioStreamOrdinals: [String: Int] = [:]
         var bodyFlushCount = 0
         var runningMarkLive = ""
         var runningMarkForShipout = ""
+        let fixedRunningMark: String? = {
+            guard let raw = ms.title.runningTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
+            return raw
+        }()
+        if let fixedRunningMark {
+            runningMarkLive = fixedRunningMark
+        }
+        let bandInterpolation = BandLiteralInterpolationContext(title: ms.title)
+        let folioRegistry = bundle.pageBands.folioStreamRegistry
 
         func flushPage() {
             flushedSheetPageIndex += 1
-            sheetFolioOrdinal += 1
             var isFirstBodyFlush = false
-            if bodyLayoutStarted {
-                bodyFolioOrdinal += 1
-                isFirstBodyFlush = bodyFlushCount == 0
-                bodyFlushCount += 1
+            if folioRegistry.isEmpty {
+                sheetFolioOrdinal += 1
+                if bodyLayoutStarted {
+                    bodyFolioOrdinal += 1
+                    isFirstBodyFlush = bodyFlushCount == 0
+                    bodyFlushCount += 1
+                }
+            } else {
+                for (streamId, scope) in folioRegistry {
+                    let counts = scope == .sheet || (scope == .body && bodyLayoutStarted)
+                    if counts {
+                        folioStreamOrdinals[streamId, default: 0] += 1
+                    }
+                }
+                sheetFolioOrdinal = folioStreamOrdinals[FolioScope.sheet.rawValue] ?? sheetFolioOrdinal
+                if bodyLayoutStarted {
+                    bodyFolioOrdinal = folioStreamOrdinals[FolioScope.body.rawValue] ?? bodyFolioOrdinal
+                    isFirstBodyFlush = bodyFlushCount == 0
+                    bodyFlushCount += 1
+                }
             }
             let bandContext = PageBandFlushContext(
                 flushedSheetPageIndex: flushedSheetPageIndex,
                 isFirstBodyFlush: isFirstBodyFlush,
                 bodyFolioOrdinal: bodyFolioOrdinal,
                 sheetFolioOrdinal: sheetFolioOrdinal,
+                folioStreamOrdinals: folioStreamOrdinals,
                 binding: bundle.pageBands.binding,
                 runningMark: runningMarkForShipout
             )
@@ -195,6 +221,7 @@ public enum Typesetter {
                 pageBoxes: pageBoxes,
                 trimIsFinal: trimIsFinal,
                 bandLiterals: ms.bandLiterals,
+                interpolation: bandInterpolation,
                 context: bandContext,
                 measurer: measurer,
                 into: &glyphs
@@ -254,7 +281,6 @@ public enum Typesetter {
         }
 
         let bodyTop = y
-        bodyLayoutStarted = true
         var col = 0
         var colY = bodyTop
         var spanFloor: Double? = nil
@@ -342,6 +368,9 @@ public enum Typesetter {
         }
 
         for block in ms.blocks {
+            if !bodyLayoutStarted {
+                bodyLayoutStarted = true
+            }
             snapGrid()
             switch block {
             case .heading(let level, let text, let hAlign, let hFontPt):
@@ -361,7 +390,7 @@ public enum Typesetter {
                 default: break
                 }
                 place(label, x: hx, y: colY, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
-                if level == 1 {
+                if level == 1, fixedRunningMark == nil {
                     runningMarkLive = label
                 }
             case .paragraph(let inlines, let align):

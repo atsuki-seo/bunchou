@@ -52,7 +52,7 @@ band-top-left@verso: （同上）
 5. If merged slot `source` is `none`, paint nothing.
 6. If merged slot `source` is `runningMark`, paint the engine running mark string (class only; see **Running mark**).
 
-Static literals: no interpolation or conditionals inside the string.
+**Interpolated literals** may use `{token}` placeholders (closed catalog, see **Band literal placeholders**). No conditionals inside the string.
 
 ### Class JSON — slot geometry
 
@@ -146,7 +146,7 @@ Engine-driven **page number text** in a band slot. Distinct from body theorem la
 
 ```json
 "top-right": {
-  "source": { "kind": "folio", "scope": "body", "start": 1, "format": "arabic" },
+  "source": { "kind": "folio", "scope": "body", "streamId": "body", "start": 1, "format": "arabic" },
   "fontSizePt": 8.5,
   "reference": "marginTop",
   "offsetMM": 4,
@@ -163,11 +163,16 @@ Engine-driven **page number text** in a band slot. Distinct from body theorem la
 
 | Folio field | Meaning |
 | --- | --- |
-| `scope` | `body` → number only pages flushed at or after body layout start; `sheet` → every flushed page including front matter |
-| `start` | Integer shown on the first page that counts (default `1`) |
-| `format` | `arabic` decimal string only in the first shipped folio subset |
+| `scope` | `body` → count only pages flushed after the first body block begins; `sheet` → every flushed page |
+| `streamId` | Counter stream name (default: same string as `scope`). Multiple slots may share one stream; each stream advances independently per `scope` |
+| `start` | Integer shown on the first page that counts for that stream (default `1`) |
+| `format` | `arabic` (decimal) or `roman` (lowercase Roman) |
 
-Displayed value: `start + (ordinal − 1)` where `ordinal` is 1-based within `scope` over flushed pages. **Not in the first folio subset:** roman numerals, “page M of N”, reset on chapter, or front-matter roman + body arabic dual streams.
+Displayed value: `start + (ordinal − 1)` where `ordinal` is 1-based for that `streamId` on counting pages. Counters advance on every counting page even when a master sets `source: none` on a folio slot (slot blank, counter still advances).
+
+**Deferred (not implemented):** “page M of N” (total page count is unknown at single-pass `flushPage` shipout). Chapter folio reset on level-1 `#` is out of scope for this extension set.
+
+Dual-stream example: `streamId: "front"` with `scope: sheet` and `format: roman` alongside `streamId: "body"` with `scope: body` and `format: arabic` (reference profile `article-2col-tight-journal`).
 
 `Typesetter` already tracks a body page ordinal at `flushPage`; implementation passes the resolved folio value into `PageBand.emit` after master merge. Folio advances on every counting page even when a master sets `source: none` on that slot (the slot is blank, the counter still advances unless spec later adds `suppressCount`; default: counter always advances for counting pages).
 
@@ -193,7 +198,27 @@ Automatic **section running text** in a band slot (class only). Distinct from ma
 | --- | --- |
 | `runningMark` | Paint the current running mark at page shipout |
 
-`Typesetter` keeps `runningMarkLive` (updated on each level-1 `#`) and `runningMarkForShipout` (snapshot at each `flushPage`, TeX `\leftmark`-style one-page lag). Front matter pages ship an empty mark until the first body `#` has been seen.
+Manuscript **`running-title:`** (V2 YAML): when non-empty after trim, that string is the running-mark source and level-1 `#` labels do not replace it. When omitted or empty, behaviour is unchanged (`runningMarkLive` updates on each level-1 `#`).
+
+`Typesetter` keeps `runningMarkLive` and `runningMarkForShipout` (snapshot at each `flushPage`, TeX `\leftmark`-style one-page lag). Front matter pages ship an empty mark until the first body `#` has been seen (or until `running-title` is set at layout start).
+
+### Band literal placeholders
+
+Manuscript `band-<slot>:` / `band-<slot>@<master>:` values may reference title-block keys:
+
+| Placeholder | YAML key |
+| --- | --- |
+| `{title}` | `title:` |
+| `{volume}` | `volume:` |
+| `{issue}` | `issue:` |
+| `{received}` | `received:` |
+| `{accepted}` | `accepted:` |
+
+Unknown `{token}` names are a **parse error**. Missing key values substitute as empty at layout time.
+
+### Slot visibility
+
+Conditional band visibility uses **`pageMasters` only** (e.g. folio on recto via `pageMasters.verso` `source: none`). Profile-level `when` / `metadataLines` gates are not reintroduced.
 
 Spread parity: use `pageMasters.recto` / `verso` to place `runningMark` on `top-right` vs `top-left` (see `running-mark-twoside-test` fixture).
 
@@ -227,7 +252,9 @@ These stay **out of scope** for page-band work. The engine does not implement th
 | Topic | Out of scope | Allowed alternative |
 | --- | --- | --- |
 | Legacy running head JSON | No `runningHead` / `runningHeadSource` top-level keys | `source: runningMark` on slots, or static literals |
-| Folio variants | No roman folios, no total-page (`of N`), no chapter resets, no legacy top-level `folio` key | `source.kind: folio` with `scope` / `start` / `format: arabic`, or static digits in a literal |
+| Folio «M of N» | Not implemented (deferred; single-pass shipout) | `scope` / `streamId` / `format` per **Folio** |
+| Chapter folio reset | Not implemented | Independent `streamId` streams |
+| Legacy top-level `folio` key | Rejected on load | Per-slot `source.kind: folio` |
 | Dynamic metadata | No `metadataLines`, no trim gates, no `when` on band content | Static literals per master or folio slot |
 | Trim-blind page-box anchors | `page*` refs always use media on every trim mode | Use `trim:` / `trim*` refs per [page-band-judgment.md](page-band-judgment.md) |
 
@@ -240,7 +267,9 @@ Theorem / equation **running labels** in the body (`CompositionStyle`) are unrel
 | Legacy `header:` / `footer:` | Retired | Removed |
 | Six-slot grid + `pageStyle.slots` | This doc | Shipped |
 | Conditional `pageMasters` + manuscript `@master` keys (no parity slot ids) | This doc | Shipped |
-| Folio `source` on slots | This doc | Shipped |
+| Folio `source` on slots (`arabic` / `roman`, `streamId`) | This doc | Shipped |
+| Band literal `{placeholder}` interpolation | This doc | Shipped |
+| Manuscript `running-title:` | This doc | Shipped |
 | Page-box `reference` values (media / trim) | This doc | Shipped |
 | `runningMark` `source` | This doc | Shipped |
 | `PageBoxSet` + PDF `TrimBox` / `BleedBox` | This doc | Shipped |

@@ -1,0 +1,114 @@
+{
+  "canonicalName": "article-2col-tight-journal",
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "defaultColumns": 2,
+  "marginTopMM": 30,
+  "marginBottomMM": 25,
+  "marginLeftMM": 20,
+  "marginRightMM": 20,
+  "columnGapMM": 7,
+  "body": {
+    "fontSize": 9.574355267745954,
+    "lineHeight": 14.881889763779528,
+    "captionSize": 8.101377534246575,
+    "abstractSize": 8.837866400996264,
+    "abstractLeading": 12.755905511811024,
+    "referenceSize": 8.837866400996264
+  },
+  "frontMatter": "article",
+  "composition": {
+    "heading": "decimalDot",
+    "theorem": "sequential",
+    "referenceList": "bracket",
+    "displayMath": "indentOneEm"
+  },
+  "heading": "decimalDot",
+  "theoremNumbering": "sequential",
+  "displayMathIndented": true,
+  "referenceBracket": true,
+  "headingLevel1SizePt": 11.828037119,
+  "policy": {
+    "authorMayOverride": ["font-size", "line-height", "text-align", "heading-font-size"],
+    "submissionFolio": false,
+    "pageGeometry": "submission-trim-only"
+  },
+  "contract": {
+    "submissionTrim": "A4",
+    "finalTrim": "B5",
+    "spanningTableTop": "out_of_scope"
+  },
+  "measurement": {
+    "charsPerLineAtDefaultMargins": 24,
+    "referenceCharsPerLine": 26
+  },
+  "notes": {
+    "endnote": {
+      "idPrefix": "+",
+      "markSymbol": "fullwidth-asterisk",
+      "placement": "paragraph"
+    },
+    "figure": {
+      "diagramEnvironment": "diagram",
+      "wrapBareSource": true
+    }
+  },
+  "authoring": {
+    "sectionAliases": {
+      "謝辞": "acknowledgments",
+      "参考文献": "references",
+      "付録": "appendix"
+    }
+  },
+  "pageStyle": {
+    "binding": "twoside",
+    "slots": {
+      "top-center": {
+        "fontSizePt": 8.8710084,
+        "reference": "marginTop",
+        "offsetMM": 9.5,
+        "align": "center",
+        "role": "jpSans"
+      },
+      "bottom-left": {
+        "fontSizePt": 8.101377534246575,
+        "reference": "marginBottom",
+        "offsetMM": 2,
+        "align": "left",
+        "role": "jpSerif"
+      },
+      "bottom-center": {
+        "source": { "kind": "folio", "scope": "sheet", "streamId": "front", "start": 1, "format": "roman" },
+        "fontSizePt": 8.5,
+        "reference": "marginBottom",
+        "offsetMM": 2,
+        "align": "center",
+        "role": "latinRoman"
+      },
+      "top-right": {
+        "source": { "kind": "folio", "scope": "body", "streamId": "body", "start": 1, "format": "arabic" },
+        "fontSizePt": 8.8710084,
+        "reference": "marginTop",
+        "offsetMM": 9.5,
+        "align": "right",
+        "role": "latinRoman"
+      },
+      "top-left": {
+        "source": "runningMark",
+        "fontSizePt": 8.8710084,
+        "reference": "marginTop",
+        "offsetMM": 9.5,
+        "align": "left",
+        "role": "jpSans"
+      }
+    },
+    "pageMasters": {
+      "verso": {
+        "slots": {
+          "top-right": { "source": "none" }
+        }
+      }
+    }
+  }
+}

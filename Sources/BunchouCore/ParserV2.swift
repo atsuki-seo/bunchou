@@ -98,6 +98,11 @@ enum ParserV2 {
         if let v = stringScalar(root["abstract"]) { title.abstract = v }
         if let v = stringScalar(root["abstract-en"]) { title.abstractEn = v }
         if let v = stringScalar(root["affiliation-en"]) { title.englishAffiliations.append(v) }
+        if let v = stringScalar(root["running-title"]) { title.runningTitle = v }
+        if let v = stringScalar(root["volume"]) { title.volume = v }
+        if let v = stringScalar(root["issue"]) { title.issue = v }
+        if let v = stringScalar(root["received"]) { title.received = v }
+        if let v = stringScalar(root["accepted"]) { title.accepted = v }
         title.keywords = keywordsString(root["keywords"])
         title.keywordsEn = keywordsString(root["keywords-en"])
         if let authors = root["authors"] as? [[String: Any]] {

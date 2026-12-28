@@ -102,13 +102,84 @@ public enum FolioScope: String, Sendable {
 
 public enum BandSource: Sendable, Equatable {
     case manuscript
-    case folio(scope: FolioScope, start: Int, format: FolioFormat)
+    case folio(scope: FolioScope, start: Int, format: FolioFormat, streamId: String)
     case runningMark
     case none
 }
 
 public enum FolioFormat: String, Sendable {
     case arabic
+    case roman
+}
+
+public struct BandLiteralInterpolationContext: Sendable {
+    public var title: String?
+    public var volume: String?
+    public var issue: String?
+    public var received: String?
+    public var accepted: String?
+
+    public init(title block: TitleBlock) {
+        title = block.title
+        volume = block.volume
+        issue = block.issue
+        received = block.received
+        accepted = block.accepted
+    }
+
+    func resolve(_ literal: String) -> String {
+        var out = ""
+        var i = literal.startIndex
+        while i < literal.endIndex {
+            if literal[i] == "{", let close = literal[i...].firstIndex(of: "}") {
+                let tokenStart = literal.index(after: i)
+                let token = String(literal[tokenStart..<close])
+                out += value(for: token) ?? ""
+                i = literal.index(after: close)
+            } else {
+                out.append(literal[i])
+                i = literal.index(after: i)
+            }
+        }
+        return out
+    }
+
+    private func value(for token: String) -> String? {
+        switch token {
+        case "title": return title
+        case "volume": return volume
+        case "issue": return issue
+        case "received": return received
+        case "accepted": return accepted
+        default: return nil
+        }
+    }
+}
+
+public enum BandLiteralInterpolation {
+    private static let allowedTokens: Set<String> = ["title", "volume", "issue", "received", "accepted"]
+
+    public static func validateTemplates(in literal: String) throws {
+        var i = literal.startIndex
+        while i < literal.endIndex {
+            guard literal[i] == "{" else {
+                i = literal.index(after: i)
+                continue
+            }
+            guard let close = literal[i...].firstIndex(of: "}") else {
+                throw ParseError.message("band リテラルの `{` に対応する `}` がありません")
+            }
+            let tokenStart = literal.index(after: i)
+            let token = String(literal[tokenStart..<close])
+            if token.isEmpty {
+                throw ParseError.message("band リテラルの空プレースホルダ `{}` は使えません")
+            }
+            if !allowedTokens.contains(token) {
+                throw ParseError.message("未知の band プレースホルダ: {\(token)}")
+            }
+            i = literal.index(after: close)
+        }
+    }
 }
 
 public struct BandInset: Sendable, Equatable {
@@ -211,15 +282,19 @@ public struct PageBandGeometry: Sendable, Equatable {
     public var slots: [PageBandSlot: BandSlotSpec]
     public var pageMasters: [PageMasterName: PageMasterPatch]
     public var binding: PageBinding
+    /// Distinct folio `streamId` → counting scope (from all slot and master-patch sources).
+    public var folioStreamRegistry: [String: FolioScope]
 
     public init(
         slots: [PageBandSlot: BandSlotSpec] = [:],
         pageMasters: [PageMasterName: PageMasterPatch] = [:],
-        binding: PageBinding = .oneside
+        binding: PageBinding = .oneside,
+        folioStreamRegistry: [String: FolioScope] = [:]
     ) {
         self.slots = slots
         self.pageMasters = pageMasters
         self.binding = binding
+        self.folioStreamRegistry = folioStreamRegistry
     }
 }
 
@@ -240,6 +315,7 @@ public struct PageBandFlushContext: Sendable {
     public var isFirstBodyFlush: Bool
     public var bodyFolioOrdinal: Int
     public var sheetFolioOrdinal: Int
+    public var folioStreamOrdinals: [String: Int]
     public var binding: PageBinding
     /// Section mark at page shipout (TeX `\leftmark`-style: updated on `#` but visible from the next page).
     public var runningMark: String
@@ -280,6 +356,7 @@ private enum BandSourceFile: Decodable {
         var scope: String?
         var start: Int?
         var format: String?
+        var streamId: String?
     }
 }
 
@@ -333,7 +410,33 @@ enum PageStyleDecode {
             binding = .oneside
         }
 
-        return PageBandGeometry(slots: slots, pageMasters: pageMasters, binding: binding)
+        guard let folioStreamRegistry = collectFolioStreamRegistry(slots: slots, pageMasters: pageMasters) else { return nil }
+        return PageBandGeometry(
+            slots: slots,
+            pageMasters: pageMasters,
+            binding: binding,
+            folioStreamRegistry: folioStreamRegistry
+        )
+    }
+
+    static func collectFolioStreamRegistry(
+        slots: [PageBandSlot: BandSlotSpec],
+        pageMasters: [PageMasterName: PageMasterPatch]
+    ) -> [String: FolioScope]? {
+        var registry: [String: FolioScope] = [:]
+        func register(_ source: BandSource) -> Bool {
+            guard case .folio(let scope, _, _, let streamId) = source else { return true }
+            if let existing = registry[streamId], existing != scope { return false }
+            registry[streamId] = scope
+            return true
+        }
+        for spec in slots.values where !register(spec.source) { return nil }
+        for patch in pageMasters.values {
+            for partial in patch.slotPatches.values {
+                if let source = partial.source, !register(source) { return nil }
+            }
+        }
+        return registry
     }
 
     static func defaultSlotSpec(for slot: PageBandSlot) -> BandSlotSpec {
@@ -354,7 +457,7 @@ enum PageStyleDecode {
         case .string(let s):
             switch s.lowercased() {
             case "static": return .manuscript
-            case "folio": return .folio(scope: .body, start: 1, format: .arabic)
+            case "folio": return .folio(scope: .body, start: 1, format: .arabic, streamId: FolioScope.body.rawValue)
             case "runningmark": return .runningMark
             case "none": return BandSource.none
             default: return nil
@@ -364,9 +467,9 @@ enum PageStyleDecode {
             case "folio":
                 let scope = FolioScope(rawValue: o.scope ?? "body") ?? .body
                 let start = o.start ?? 1
-                let format = FolioFormat(rawValue: o.format ?? "arabic") ?? .arabic
-                guard format == .arabic else { return nil }
-                return .folio(scope: scope, start: start, format: format)
+                guard let format = FolioFormat(rawValue: o.format ?? "arabic") else { return nil }
+                let streamId = o.streamId ?? scope.rawValue
+                return .folio(scope: scope, start: start, format: format, streamId: streamId)
             case "runningmark":
                 return .runningMark
             default:
@@ -427,6 +530,7 @@ enum PageBand {
         pageBoxes: PageBoxSet,
         trimIsFinal: Bool,
         bandLiterals: [PageBandLiteralKey: String],
+        interpolation: BandLiteralInterpolationContext,
         context: PageBandFlushContext,
         measurer: TextMeasuring,
         into glyphs: inout [PlacedGlyph]
@@ -443,6 +547,7 @@ enum PageBand {
                 slot: slot,
                 master: master,
                 bandLiterals: bandLiterals,
+                interpolation: interpolation,
                 context: context
             )
             guard let text, !text.isEmpty else { continue }
@@ -493,32 +598,60 @@ enum PageBand {
         slot: PageBandSlot,
         master: PageMasterName?,
         bandLiterals: [PageBandLiteralKey: String],
+        interpolation: BandLiteralInterpolationContext,
         context: PageBandFlushContext
     ) -> String? {
         switch spec.source {
         case .none:
             return nil
-        case .folio(let scope, let start, let format):
-            guard format == .arabic else { return nil }
-            let ordinal = scope == .body ? context.bodyFolioOrdinal : context.sheetFolioOrdinal
+        case .folio(_, let start, let format, let streamId):
+            let ordinal = context.folioStreamOrdinals[streamId] ?? 0
             guard ordinal > 0 else { return nil }
             let value = start + (ordinal - 1)
-            return String(value)
+            return formatFolioValue(value, format: format)
         case .runningMark:
             let t = context.runningMark.trimmingCharacters(in: .whitespacesAndNewlines)
             return t.isEmpty ? nil : t
         case .manuscript:
-            if let master, let t = bandLiterals[PageBandLiteralKey(slot: slot, master: master)] { return t }
-            if let t = bandLiterals[PageBandLiteralKey(slot: slot, master: .default)] { return t }
-            if let t = bandLiterals[PageBandLiteralKey(slot: slot, master: nil)] { return t }
-            return nil
+            let raw: String?
+            if let master, let t = bandLiterals[PageBandLiteralKey(slot: slot, master: master)] { raw = t }
+            else if let t = bandLiterals[PageBandLiteralKey(slot: slot, master: .default)] { raw = t }
+            else if let t = bandLiterals[PageBandLiteralKey(slot: slot, master: nil)] { raw = t }
+            else { raw = nil }
+            guard let raw else { return nil }
+            return interpolation.resolve(raw)
         }
     }
 
-    static func formatFolio(scope: FolioScope, start: Int, context: PageBandFlushContext) -> String? {
-        let ordinal = scope == .body ? context.bodyFolioOrdinal : context.sheetFolioOrdinal
+    static func formatFolioValue(_ value: Int, format: FolioFormat) -> String {
+        switch format {
+        case .arabic: return String(value)
+        case .roman: return folioRoman(value)
+        }
+    }
+
+    static func formatFolio(scope: FolioScope, start: Int, streamId: String, format: FolioFormat, context: PageBandFlushContext) -> String? {
+        let ordinal = context.folioStreamOrdinals[streamId] ?? (scope == .body ? context.bodyFolioOrdinal : context.sheetFolioOrdinal)
         guard ordinal > 0 else { return nil }
-        return String(start + (ordinal - 1))
+        return formatFolioValue(start + (ordinal - 1), format: format)
+    }
+
+    private static func folioRoman(_ value: Int) -> String {
+        guard value > 0 else { return "" }
+        let pairs: [(Int, String)] = [
+            (1000, "m"), (900, "cm"), (500, "d"), (400, "cd"),
+            (100, "c"), (90, "xc"), (50, "l"), (40, "xl"),
+            (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i"),
+        ]
+        var n = value
+        var out = ""
+        for (amount, numeral) in pairs {
+            while n >= amount {
+                out += numeral
+                n -= amount
+            }
+        }
+        return out
     }
 
     private static func placeSlot(

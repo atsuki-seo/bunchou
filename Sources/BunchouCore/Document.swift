@@ -57,6 +57,12 @@ public struct TitleBlock: Sendable {
     public var abstractEn: String?
     public var keywords: String?
     public var keywordsEn: String?
+    /// When non-empty, replaces level-1 `#` as the running-mark source (`running-title:`).
+    public var runningTitle: String?
+    public var volume: String?
+    public var issue: String?
+    public var received: String?
+    public var accepted: String?
 
     public var hasAbstractBlock: Bool {
         abstract != nil || abstractEn != nil || keywords != nil || keywordsEn != nil

@@ -65,7 +65,7 @@ After resolve, optional `font-size:` and `line-height:` (positive `pt`) override
 
 ### Manuscript front keys (all classes)
 
-`manuscript-type:`, `affiliation-en:`, `band-<slot>:`, and the existing title/author/abstract keys. See `examples/paper-sample.txt`.
+`manuscript-type:`, `affiliation-en:`, `band-<slot>:`, `band-<slot>@<master>:`, `running-title:`, `volume:`, `issue:`, `received:`, `accepted:`, and the existing title/author/abstract keys. Band literals may interpolate `{title}`, `{volume}`, `{issue}`, `{received}`, `{accepted}` (see `docs/page-band-spec.md`). Reference repr manuscripts live under `examples/`.
 
 ## Shipped class
 

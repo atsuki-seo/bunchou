@@ -108,12 +108,14 @@ public enum Parser {
             guard let master = PageMasterName(rawValue: masterPart) else {
                 throw ParseError.message("未知の page master: \(masterPart)")
             }
+            try BandLiteralInterpolation.validateTemplates(in: value)
             bandLiterals[PageBandLiteralKey(slot: slot, master: master)] = value
             return
         }
         guard let slot = PageBandSlot(rawValue: rest) else {
             throw ParseError.message("未知の page band slot: \(rest)")
         }
+        try BandLiteralInterpolation.validateTemplates(in: value)
         bandLiterals[PageBandLiteralKey(slot: slot, master: nil)] = value
     }
 

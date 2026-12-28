@@ -11,7 +11,8 @@ Load them when typesetting:
 | `style:` | Role |
 | --- | --- |
 | `article-2col` | Two-column sample with the same body metrics as shipped `article` |
-| `article-2col-tight` | Narrower two-column body, research front matter, final trim furniture |
+| `article-2col-tight` | Narrower two-column body, research front matter, submission-style bands (no folio) |
+| `article-2col-tight-journal` | Same metrics as tight; twoside folio streams (roman sheet / arabic body), `runningMark`, journal smoke in `examples/article-2col-tight-journal-smoke.bch` |
 | `article-2col-compact` | Compact two-column body |
 | `letter` | US Letter paper and letter front matter |
 | `article-sugaku` | One-column Sugaku theorem style (reference profile) |
