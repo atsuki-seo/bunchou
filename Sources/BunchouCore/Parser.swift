@@ -2,193 +2,10 @@ import Foundation
 
 public enum Parser {
     public static func parse(_ source: String) throws -> Manuscript {
-        let lines = source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
-        var setup = PageSetup()
-        var title = TitleBlock()
-        var bandLiterals: [PageBandLiteralKey: String] = [:]
-        var blocks: [Block] = []
-        var footnotes: [Footnote] = []
-        var endnotes: [Endnote] = []
-        var notesPolicy = NotesPolicy.standard
-        var preambleFlags = PreambleFlags()
-        var i = 0
-
-        func trim(_ s: String) -> String { s.trimmingCharacters(in: .whitespaces) }
-
-        while i < lines.count {
-            let t = trim(lines[i])
-            if t.isEmpty { i += 1; if title.title != nil || setup.columns != 1 { break } else { continue } }
-            if let (k, v) = keyValue(t) {
-                try applyPreamble(k, v, setup: &setup, title: &title, bandLiterals: &bandLiterals, flags: &preambleFlags, notesPolicy: &notesPolicy)
-                i += 1
-                continue
-            }
-            break
+        guard source.hasPrefix("---") else {
+            throw ParseError.message("原稿は v2（先頭 --- の YAML front matter）のみ")
         }
-
-        var para: [String] = []
-        var pendingAlign: TextAlign? = nil
-        var pendingHeadingFontPt: Double? = nil
-
-        func flushPara(align: TextAlign) throws {
-            if para.isEmpty { return }
-            let text = para.joined()
-            para.removeAll()
-            blocks.append(.paragraph(try parseInlines(text, notesPolicy: notesPolicy), align: align))
-        }
-
-        while i < lines.count {
-            let raw = lines[i]
-            let t = trim(raw)
-            if t.isEmpty {
-                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-                pendingAlign = nil
-                i += 1
-                continue
-            }
-            if let (k, v) = keyValue(t), let directive = try blockDirective(k, v) {
-                switch directive {
-                case .textAlign(let a):
-                    pendingAlign = a
-                case .headingFontSize(let pt):
-                    pendingHeadingFontPt = pt
-                }
-                i += 1
-                continue
-            }
-            if t.hasPrefix("[^"), let close = t.firstIndex(of: "]"), t[t.index(after: close)...].hasPrefix(":") {
-                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-                pendingAlign = nil
-                let id = String(t[t.index(t.startIndex, offsetBy: 2)..<close])
-                let body = String(t[t.index(close, offsetBy: 2)...]).trimmingCharacters(in: .whitespaces)
-                if notesPolicy.endnote.isEndnoteDefinition(id: id) {
-                    let real = notesPolicy.endnote.endnoteID(fromDefinition: id)
-                    endnotes.append(Endnote(id: real, inlines: try parseInlines(body, notesPolicy: notesPolicy)))
-                } else {
-                    footnotes.append(Footnote(id: id, inlines: try parseInlines(body, notesPolicy: notesPolicy)))
-                }
-                i += 1
-                continue
-            }
-            if t.hasPrefix("$$") {
-                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-                pendingAlign = nil
-                var src = String(t.dropFirst(2))
-                i += 1
-                if src.contains("$$") {
-                    let parts = src.components(separatedBy: "$$")
-                    src = parts[0]
-                    let rest = parts.count > 1 ? parts[1] : ""
-                    blocks.append(.displayMath(DisplayMath(source: src.trimmingCharacters(in: .whitespacesAndNewlines), label: label(in: rest))))
-                    continue
-                }
-                var buf = src
-                while i < lines.count {
-                    let lt = lines[i]
-                    if let r = lt.range(of: "$$") {
-                        buf += "\n" + String(lt[..<r.lowerBound])
-                        let rest = String(lt[r.upperBound...])
-                        i += 1
-                        blocks.append(.displayMath(DisplayMath(source: buf.trimmingCharacters(in: .whitespacesAndNewlines), label: label(in: rest))))
-                        break
-                    }
-                    buf += "\n" + lt
-                    i += 1
-                }
-                continue
-            }
-            if t.hasPrefix(":::") {
-                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-                pendingAlign = nil
-                let kind = String(t.dropFirst(3)).trimmingCharacters(in: .whitespaces)
-                i += 1
-                var body: [String] = []
-                while i < lines.count, trim(lines[i]) != ":::" {
-                    body.append(lines[i])
-                    i += 1
-                }
-                if i < lines.count { i += 1 }
-                blocks.append(contentsOf: try parseFenceBlocks(kind: kind, body: body, defaultAlign: setup.defaultTextAlign))
-                continue
-            }
-            if t == "## 謝辞" || t == "# 謝辞" {
-                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-                pendingAlign = nil
-                i += 1
-                var paras: [[Inline]] = []
-                while i < lines.count {
-                    let rt = trim(lines[i])
-                    if rt.isEmpty { i += 1; if !paras.isEmpty { break } else { continue } }
-                    if rt.hasPrefix("#") || rt.hasPrefix(":::") || rt.hasPrefix("$$") { break }
-                    paras.append(try parseInlines(rt))
-                    i += 1
-                }
-                blocks.append(.acknowledgment(paras))
-                continue
-            }
-            if t == "## 付録" || t == "# 付録" {
-                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-                pendingAlign = nil
-                blocks.append(.appendix)
-                i += 1
-                continue
-            }
-            if t == "## 参考文献" || t == "# 参考文献" {
-                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-                pendingAlign = nil
-                i += 1
-                var refs: [[Inline]] = []
-                while i < lines.count {
-                    let rt = trim(lines[i])
-                    if rt.isEmpty { i += 1; if !refs.isEmpty { break } else { continue } }
-                    if rt.hasPrefix("#") || rt.hasPrefix(":::") || rt.hasPrefix("$$") { break }
-                    let body = rt.replacingOccurrences(of: #"^\d+[\.．]\s*"#, with: "", options: .regularExpression)
-                    refs.append(try parseInlines(body))
-                    i += 1
-                }
-                blocks.append(.references(refs))
-                continue
-            }
-            if t.hasPrefix("## ") {
-                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-                let hAlign = pendingAlign ?? .left
-                pendingAlign = nil
-                pendingHeadingFontPt = nil
-                blocks.append(.heading(level: 2, text: String(t.dropFirst(3)), align: hAlign, fontSizePt: nil))
-                i += 1
-                continue
-            }
-            if t.hasPrefix("# ") {
-                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-                let hAlign = pendingAlign ?? .left
-                let hFont = pendingHeadingFontPt ?? setup.headingFontSizePt
-                pendingAlign = nil
-                pendingHeadingFontPt = nil
-                blocks.append(.heading(level: 1, text: String(t.dropFirst(2)), align: hAlign, fontSizePt: hFont))
-                i += 1
-                continue
-            }
-            if t.hasPrefix("|") {
-                try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-                pendingAlign = nil
-                let parsed = try readPipeTable(lines: lines, start: &i)
-                blocks.append(parsed)
-                continue
-            }
-            para.append(raw)
-            i += 1
-        }
-        try flushPara(align: pendingAlign ?? setup.defaultTextAlign)
-        return Manuscript(
-            setup: setup,
-            title: title,
-            bandLiterals: bandLiterals,
-            blocks: blocks,
-            footnotes: footnotes,
-            endnotes: endnotes,
-            notesPolicy: notesPolicy,
-            preambleFlags: preambleFlags
-        )
+        return try ParserV2.parse(source)
     }
 
     static func keyValue(_ line: String) -> (String, String)? {
@@ -391,14 +208,15 @@ public enum Parser {
                 try flush()
                 continue
             }
-            if line.trimmingCharacters(in: .whitespaces).hasPrefix("# ") {
+            let lt = line.trimmingCharacters(in: .whitespaces)
+            if lt.hasPrefix("= ") && !lt.hasPrefix("== ") {
                 try flush()
-                blocks.append(.heading(level: 1, text: String(line.dropFirst(2)).trimmingCharacters(in: .whitespaces), align: .left, fontSizePt: nil))
+                blocks.append(.heading(level: 1, text: String(lt.dropFirst(2)), align: .left, fontSizePt: nil))
                 continue
             }
-            if line.trimmingCharacters(in: .whitespaces).hasPrefix("## ") {
+            if lt.hasPrefix("== ") {
                 try flush()
-                blocks.append(.heading(level: 2, text: String(line.dropFirst(3)).trimmingCharacters(in: .whitespaces), align: .left, fontSizePt: nil))
+                blocks.append(.heading(level: 2, text: String(lt.dropFirst(3)), align: .left, fontSizePt: nil))
                 continue
             }
             buf.append(line)
@@ -407,8 +225,13 @@ public enum Parser {
         return blocks
     }
 
-    static func parseFence(kind: String, body: [String], defaultAlign: TextAlign = .justify) throws -> Block {
-        var fields: [String: String] = [:]
+    static func parseFence(
+        kind: String,
+        body: [String],
+        defaultAlign: TextAlign = .justify,
+        presetFields: [String: String] = [:]
+    ) throws -> Block {
+        var fields = presetFields
         var rest: [String] = []
         var inTable = false
         var tableRows: [[TableCell]] = []
@@ -504,6 +327,19 @@ public enum Parser {
                 while i < chars.count, chars[i] != "$" { math.append(chars[i]); i += 1 }
                 if i >= chars.count { throw ParseError.message("数式の閉じがない") }
                 i += 1
+                out.append(.math(math))
+                continue
+            }
+            if chars[i] == "\\", i + 1 < chars.count, chars[i + 1] == "(" {
+                flush()
+                i += 2
+                var math = ""
+                while i + 1 < chars.count, !(chars[i] == "\\" && chars[i + 1] == ")") {
+                    math.append(chars[i])
+                    i += 1
+                }
+                if i + 1 >= chars.count { throw ParseError.message("数式の閉じ \\) がない") }
+                i += 2
                 out.append(.math(math))
                 continue
             }

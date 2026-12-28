@@ -36,6 +36,13 @@
     "submissionTrim": "A4 horizontal",
     "printedPageGuide": "26 x 49 x 2 columns"
   },
+  "authoring": {
+    "sectionAliases": {
+      "謝辞": "acknowledgments",
+      "参考文献": "references",
+      "付録": "appendix"
+    }
+  },
   "measurement": {
     "charsPerLineAtDefaultMargins": 25,
     "referenceCharsPerLine": 26

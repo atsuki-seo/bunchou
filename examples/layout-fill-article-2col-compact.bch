@@ -1,14 +1,10 @@
-paper: A4
-style: article-2col-compact
-columns: 2
-margin-top: 25mm
-margin-bottom: 25mm
-margin-left: 20mm
-margin-right: 20mm
-column-gap: 7mm
+---
+profile: article-2col-compact
 title: 版面測定
 abstract: あいうえおかきくけこ．
-# 見出し一
+---
+
+= 見出し一
 
 あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほ
 あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほ

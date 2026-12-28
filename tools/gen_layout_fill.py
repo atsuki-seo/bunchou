@@ -54,18 +54,13 @@ def body_lines(n_lines: int, chars: int) -> str:
 
 
 def render(name: str, profile: dict, lines: int = 80, chars: int = 30) -> str:
-    top, bottom, left, right, gap = profile["margins"]
-    return f"""paper: {profile['paper']}
-style: {profile['style']}
-columns: {profile['columns']}
-margin-top: {top}mm
-margin-bottom: {bottom}mm
-margin-left: {left}mm
-margin-right: {right}mm
-column-gap: {gap}mm
+    return f"""---
+profile: {profile['style']}
 title: 版面測定
 abstract: あいうえおかきくけこ．
-# 見出し一
+---
+
+= 見出し一
 
 {body_lines(lines, chars)}
 """
@@ -83,7 +78,7 @@ def main() -> int:
     for name in names:
         if name not in PROFILES:
             continue
-        path = EXAMPLES / f"layout-fill-{name}.txt"
+        path = EXAMPLES / f"layout-fill-{name}.bch"
         path.write_text(render(name, PROFILES[name]), encoding="utf-8")
         print(path)
     return 0

@@ -9,36 +9,39 @@ import Testing
         "band-extra: x",
     ]
     for line in badKeys {
-        let src = """
-        style: article
-        \(line)
-        title: 題
-        本文
-        """
+        let src = StyleTestSupport.v2Manuscript(
+            title: "題",
+            extraFrontMatter: [line],
+            abstract: nil,
+            body: "本文"
+        )
         #expect(throws: ParseError.self) { try Parser.parse(src) }
     }
 }
 
 @Test func parseAcceptsBandMasterKeys() throws {
-    let ms = try Parser.parse("""
-    style: article
-    band-top-right@recto: recto文
-    band-top-left@verso: verso文
-    title: 題
-    本文
-    """)
-  #expect(ms.bandLiterals[PageBandLiteralKey(slot: .topRight, master: .recto)] == "recto文")
-  #expect(ms.bandLiterals[PageBandLiteralKey(slot: .topLeft, master: .verso)] == "verso文")
+    let ms = try Parser.parse(StyleTestSupport.v2Manuscript(
+        profile: "article",
+        title: "題",
+        extraFrontMatter: [
+            "band-top-right@recto: recto文",
+            "band-top-left@verso: verso文",
+        ],
+        abstract: nil,
+        body: "本文"
+    ))
+    #expect(ms.bandLiterals[PageBandLiteralKey(slot: .topRight, master: .recto)] == "recto文")
+    #expect(ms.bandLiterals[PageBandLiteralKey(slot: .topLeft, master: .verso)] == "verso文")
 }
 
 @Test func parseRejectsTopLevelFolioPreamble() {
     #expect(throws: ParseError.self) {
-        try Parser.parse("""
-        style: article
-        folio: 1
-        title: 題
-        本文
-        """)
+        try Parser.parse(StyleTestSupport.v2Manuscript(
+            title: "題",
+            extraFrontMatter: ["folio: 1"],
+            abstract: nil,
+            body: "本文"
+        ))
     }
 }
 
@@ -76,12 +79,12 @@ import Testing
 
 @Test func parseRejectsHeaderFooterPreamble() {
     #expect(throws: ParseError.self) {
-        try Parser.parse("""
-        style: article
-        header: 学会誌
-        title: 題
-        本文
-        """)
+        try Parser.parse(StyleTestSupport.v2Manuscript(
+            title: "題",
+            extraFrontMatter: ["header: 学会誌"],
+            abstract: nil,
+            body: "本文"
+        ))
     }
 }
 
@@ -91,15 +94,19 @@ import Testing
         Issue.record("Japanese font missing")
         return
     }
-    let src = """
-    style: article
-    trim: final
-    band-top-center: 学会誌
-    band-top-right: 受付日
-    title: 題
-    author: 著
-    # 本文
-    """
+    let src = StyleTestSupport.v2Manuscript(
+        profile: "article",
+        title: "題",
+        extraFrontMatter: [
+            "trim: final",
+            "band-top-center: 学会誌",
+            "band-top-right: 受付日",
+            "authors:",
+            "  - name: 著",
+        ],
+        abstract: nil,
+        body: "= 本文\n"
+    )
     var ms = try Parser.parse(src)
     StyleTestSupport.useReferenceStylesheets()
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
@@ -221,15 +228,22 @@ import Testing
         Issue.record("Japanese font missing")
         return
     }
-    let src = """
-    style: page-ref-band-test
-    band-top-center: 甲
-    band-top-right: 乙
-    title: 題
-    author: 著
-    # 本文
-    一段落。
-    """
+    let src = StyleTestSupport.v2Manuscript(
+        profile: "page-ref-band-test",
+        title: "題",
+        extraFrontMatter: [
+            "band-top-center: 甲",
+            "band-top-right: 乙",
+            "authors:",
+            "  - name: 著",
+        ],
+        abstract: nil,
+        body: """
+        = 本文
+
+        一段落。
+        """
+    )
     var ms = try Parser.parse(src)
     StyleTestSupport.useReferenceStylesheets()
     _ = try #require(StyleRegistry.bundle(named: "page-ref-band-test"))
@@ -254,17 +268,26 @@ import Testing
         return
     }
     let filler = (0..<60).map { _ in "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめも。" }.joined(separator: "\n\n")
-    let src = """
-    style: spread-band-test
-    band-top-right@recto: R面
-    band-top-left@verso: V面
-    title: 題
-    author: 著
-    # 印
-    \(filler)
-    # 二
-    \(filler)
-    """
+    let src = StyleTestSupport.v2Manuscript(
+        profile: "spread-band-test",
+        title: "題",
+        extraFrontMatter: [
+            "band-top-right@recto: R面",
+            "band-top-left@verso: V面",
+            "authors:",
+            "  - name: 著",
+        ],
+        abstract: nil,
+        body: """
+        = 印
+
+        \(filler)
+
+        = 二
+
+        \(filler)
+        """
+    )
     var ms = try Parser.parse(src)
     StyleTestSupport.useReferenceStylesheets()
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
@@ -283,17 +306,28 @@ import Testing
         return
     }
     let filler = (0..<55).map { _ in "段落データで改ページを誘発するための長い日本語文です。" }.joined(separator: "\n\n")
-    let src = """
-    style: folio-twoside-test
-    title: 題
-    author: 著
-    # 印
-    \(filler)
-    # 二
-    \(filler)
-    # 三
-    \(filler)
-    """
+    let src = StyleTestSupport.v2Manuscript(
+        profile: "folio-twoside-test",
+        title: "題",
+        extraFrontMatter: [
+            "authors:",
+            "  - name: 著",
+        ],
+        abstract: nil,
+        body: """
+        = 印
+
+        \(filler)
+
+        = 二
+
+        \(filler)
+
+        = 三
+
+        \(filler)
+        """
+    )
     var ms = try Parser.parse(src)
     StyleTestSupport.useReferenceStylesheets()
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
@@ -314,24 +348,29 @@ import Testing
         return
     }
     func firstMarkerY(bands: Bool) throws -> Double {
-        var src = """
-        style: article-2col-tight
-        title: 題
-        author: 著
-        """
+        var extra: [String] = [
+            "authors:",
+            "  - name: 著",
+        ]
         if bands {
-            src += """
-
-        band-top-center: 情報処理学会論文誌
-        band-bottom-left: 受付 2024年3月15日
-        """
+            extra += [
+                "band-top-center: 情報処理学会論文誌",
+                "band-bottom-left: 受付 2024年3月15日",
+            ]
         }
-        src += """
+        let src = StyleTestSupport.v2Manuscript(
+            profile: "article-2col-tight",
+            title: "題",
+            extraFrontMatter: extra,
+            abstract: nil,
+            body: """
 
 
-        # 印
-        本文
-        """
+            = 印
+
+            本文
+            """
+        )
         var ms = try Parser.parse(src)
         StyleTestSupport.useReferenceStylesheets()
         try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
@@ -367,15 +406,24 @@ import Testing
         return
     }
     let filler = (0..<50).map { _ in "改ページ用の長い日本語段落です。" }.joined(separator: "\n\n")
-    let src = """
-    style: running-mark-twoside-test
-    title: 題
-    author: 著
-    # 最初の節
-    \(filler)
-    # 第二節
-    \(filler)
-    """
+    let src = StyleTestSupport.v2Manuscript(
+        profile: "running-mark-twoside-test",
+        title: "題",
+        extraFrontMatter: [
+            "authors:",
+            "  - name: 著",
+        ],
+        abstract: nil,
+        body: """
+        = 最初の節
+
+        \(filler)
+
+        = 第二節
+
+        \(filler)
+        """
+    )
     var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     let layout = try Typesetter.layout(ms, fonts: fonts)
@@ -396,15 +444,24 @@ import Testing
         return
     }
     let filler = (0..<55).map { _ in "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめも。" }.joined(separator: "\n\n")
-    let src = """
-    style: running-mark-twoside-test
-    title: 題
-    author: 著
-    # 章題
-    \(filler)
-    # 次
-    \(filler)
-    """
+    let src = StyleTestSupport.v2Manuscript(
+        profile: "running-mark-twoside-test",
+        title: "題",
+        extraFrontMatter: [
+            "authors:",
+            "  - name: 著",
+        ],
+        abstract: nil,
+        body: """
+        = 章題
+
+        \(filler)
+
+        = 次
+
+        \(filler)
+        """
+    )
     var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     let layout = try Typesetter.layout(ms, fonts: fonts)
@@ -439,26 +496,32 @@ import Testing
         Issue.record("Japanese font missing")
         return
     }
-    let src = """
-    style: article-2col-tight
-    trim: submission
-    paper: A4
-    title: 題
-    author: 著
-    # 本文
-    あいうえお
-    """
+    let src = StyleTestSupport.v2Manuscript(
+        profile: "article-2col-tight",
+        title: "題",
+        extraFrontMatter: [
+            "trim: submission",
+            "authors:",
+            "  - name: 著",
+        ],
+        abstract: nil,
+        body: """
+        = 本文
+
+        あいうえお
+        """
+    )
     var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     let layout = try Typesetter.layout(ms, fonts: fonts)
-  #expect(abs(layout.pageWidth - layout.pageBoxes.trimWidthPt) < 0.01)
-  #expect(abs(layout.pageHeight - layout.pageBoxes.trimHeightPt) < 0.01)
+    #expect(abs(layout.pageWidth - layout.pageBoxes.trimWidthPt) < 0.01)
+    #expect(abs(layout.pageHeight - layout.pageBoxes.trimHeightPt) < 0.01)
     let boxes = PageBoxSetResolve.resolve(
         bundle: StyleRegistry.bundle(named: "article-2col-tight")!,
         trimMode: "submission"
     )
-  #expect(abs(layout.pageWidth - boxes.trimWidthPt) < 0.01)
-  #expect(abs(layout.pageHeight - boxes.trimHeightPt) < 0.01)
+    #expect(abs(layout.pageWidth - boxes.trimWidthPt) < 0.01)
+    #expect(abs(layout.pageHeight - boxes.trimHeightPt) < 0.01)
 }
 
 @Test func marginTopBandsIgnoreTrimPaperSwitch() throws {
@@ -468,14 +531,18 @@ import Testing
         return
     }
     func bandY(trim: String) throws -> Double? {
-        let src = """
-        style: article-2col-tight
-        trim: \(trim)
-        band-top-center: マーカー
-        title: 題
-        author: 著
-        # 本文
-        """
+        let src = StyleTestSupport.v2Manuscript(
+            profile: "article-2col-tight",
+            title: "題",
+            extraFrontMatter: [
+                "trim: \(trim)",
+                "band-top-center: マーカー",
+                "authors:",
+                "  - name: 著",
+            ],
+            abstract: nil,
+            body: "= 本文\n"
+        )
         var ms = try Parser.parse(src)
         try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
         let layout = try Typesetter.layout(ms, fonts: fonts)

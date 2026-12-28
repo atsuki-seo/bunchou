@@ -1,0 +1,18 @@
+---
+profile: article-2col-compact
+title: スピン流の定義
+authors:
+  - name: 下出 敦夫
+affiliations:
+  - id: aff-1
+    name: 分子科学研究所
+---
+= スピンホール効果
+
+物理量 $J$ と $s$ はイタリック，演算子と単位は $\sin x$ と $1.0\,\mathrm{kg}$ のように立体で書く。微分は $\mathrm{d}x$ とする。
+
+```math
+
+J = J_{\uparrow}+J_{\downarrow}
+
+```

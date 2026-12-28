@@ -1,33 +1,31 @@
-paper: A4
-style: article-sugaku
-columns: 1
-margin-top: 25mm
-margin-bottom: 25mm
-margin-left: 25mm
-margin-right: 25mm
+---
+profile: article-sugaku
 title: 連続関数の最大値
-author: 執筆者名
-
-# 導入
+authors:
+  - name: 執筆者名
+---
+= 導入
 
 閉区間上の連続関数を扱う。演算子は $\sin x$ と $\log x$ を立体で書く。
 
-::: definition
+```bunchou-definition
 閉区間 $I=[a,b]$ 上の実数値関数を考える。
-:::
+```
 
-::: theorem
+```bunchou-theorem
 連続な関数は閉区間で最大値をとる。
-:::
+```
 
-::: proof
+```bunchou-proof
 閉区間上の連続関数の性質による。
-:::
+```
 
-$$
+```math
+
 \max_{x\in I} f(x)
-$$
 
-## 参考文献
+```
+
+== 参考文献
 
 1. Yosida, K. Functional Analysis. 1980.

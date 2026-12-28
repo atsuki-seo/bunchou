@@ -23,6 +23,7 @@ private struct DocumentClassFile: Decodable {
     var contract: ContractFile?
     var notes: NotesFile?
     var composition: CompositionFile?
+    var authoring: AuthoringFile?
 }
 
 private struct CompositionFile: Decodable {
@@ -35,6 +36,10 @@ private struct CompositionFile: Decodable {
 private struct PolicyFile: Decodable {
     var authorMayOverride: [String]?
     var submissionFolio: Bool?
+}
+
+private struct AuthoringFile: Decodable {
+    var sectionAliases: [String: String]?
 }
 
 private struct ContractFile: Decodable {
@@ -88,7 +93,8 @@ public enum DocumentClassLoader {
                     submissionTrim: file.contract?.submissionTrim ?? file.paper,
                     finalTrim: file.contract?.finalTrim ?? file.paper,
                     pageBands: bands,
-                    notesPolicy: NotesPolicyDecode.load(file.notes)
+                    notesPolicy: NotesPolicyDecode.load(file.notes),
+                    sectionAliases: file.authoring?.sectionAliases ?? [:]
                 )
                 bundles[file.canonicalName] = bundle
             }

@@ -19,7 +19,7 @@ swift build -c release
 ## Example
 
 ```bash
-.build/release/bunchou examples/paper-sample.txt --style-path examples/styles -o output/paper-sample.pdf
+.build/release/bunchou examples/paper-sample.bch --style-path examples/styles -o output/paper-sample.pdf
 ```
 
 Manuscript syntax, optional `style:` resolution, and document-class JSON are defined in [docs/document-class-spec.md](docs/document-class-spec.md). Reference stylesheets for regression samples live in [examples/styles/](examples/styles/) ([README](examples/styles/README.md)).

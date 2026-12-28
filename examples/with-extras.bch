@@ -1,38 +1,42 @@
-paper: A4
-style: article-2col-tight
-columns: 2
-margin-top: 30mm
-margin-bottom: 25mm
-margin-left: 20mm
-margin-right: 20mm
-column-gap: 7mm
-title: 図と数式と参考文献
-author: 氏名†
-affiliation: 所属†
-title-en: Figures, formulas, and references
-author-en: † Name, Affiliation
+---
 abstract: 紙面の例を図と式で示す。
 abstract-en: A figure and a formula illustrate the page.
-keywords: 組版, 数式
-keywords-en: typesetting, mathematics
-
-# 本文
+keywords: [組版, 数式]
+keywords-en: [typesetting, mathematics]
+profile: article-2col-tight
+title: 図と数式と参考文献
+title-en: Figures, formulas, and references
+authors:
+  - name: 氏名
+    mark: †
+    affiliation-ref: aff-1
+affiliations:
+  - id: aff-1
+    name: 所属
+    mark: †
+author-en:
+  - text: Name, Affiliation
+    mark: †
+---
+= 本文
 
 紙面《しめん》の例を図に示す。[1] 変位は $x(t)=A\mathrm{e}^{-\gamma t}\cos\omega t$ と置く。[@eq:gamma]
 
-$$
-\gamma=\frac{1}{t}\ln\frac{A}{x(t)}
-$$ {#eq:gamma}
+```math label=eq:gamma
 
-::: figure
+\gamma=\frac{1}{t}\ln\frac{A}{x(t)}
+
+```
+
+```bunchou-figure
 path: examples/figure.png
 caption: 紙面の例
 caption-en: An example page
-:::
+```
 
 行中の式は $a^2+b^2=c^2$ と書く。
 
-## 参考文献
+== 参考文献
 
 1. Knuth, D. E. and Plass, M. F. Breaking paragraphs into lines. 1981.
 2. W3C. Requirements for Japanese Text Layout.

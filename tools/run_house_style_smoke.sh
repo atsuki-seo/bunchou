@@ -82,30 +82,30 @@ check_taikai_pdf() {
 
 echo "scratch: $SCRATCH"
 
-typeset_one "$ROOT/examples/paper-sample.txt" "$SCRATCH/paper-sample.pdf"
+typeset_one "$ROOT/examples/paper-sample.bch" "$SCRATCH/paper-sample.pdf"
 python3 "$ROOT/tools/verify_paper.py" "$SCRATCH/paper-sample.pdf"
 check_pdffonts "$SCRATCH/paper-sample.pdf"
 
-typeset_one "$ROOT/examples/article-2col-tight-repr.txt" "$SCRATCH/article-2col-tight-repr.pdf"
+typeset_one "$ROOT/examples/article-2col-tight-repr.bch" "$SCRATCH/article-2col-tight-repr.pdf"
 check_pdffonts "$SCRATCH/article-2col-tight-repr.pdf"
 
-typeset_one "$ROOT/examples/article-2col-compact-repr.txt" "$SCRATCH/article-2col-compact-repr.pdf"
+typeset_one "$ROOT/examples/article-2col-compact-repr.bch" "$SCRATCH/article-2col-compact-repr.pdf"
 check_pdffonts "$SCRATCH/article-2col-compact-repr.pdf"
 
 for profile in article-2col-tight article-2col-compact; do
   python3 "$ROOT/tools/gen_layout_fill.py" "$profile" >/dev/null
-  fill_ms="$ROOT/examples/layout-fill-${profile}.txt"
+  fill_ms="$ROOT/examples/layout-fill-${profile}.bch"
   fill_pdf="$SCRATCH/layout-fill-${profile}.pdf"
   typeset_one "$fill_ms" "$fill_pdf"
   python3 "$ROOT/tools/measure_house.py" --layout "$profile" "$fill_pdf" || fail "measure_house --layout $profile"
 done
 
-if [[ -f "$ROOT/examples/article-repr.txt" ]]; then
-  typeset_one "$ROOT/examples/article-repr.txt" "$SCRATCH/article-repr.pdf"
+if [[ -f "$ROOT/examples/article-repr.bch" ]]; then
+  typeset_one "$ROOT/examples/article-repr.bch" "$SCRATCH/article-repr.pdf"
   check_pdffonts "$SCRATCH/article-repr.pdf"
 fi
 
-TAIKAI_MS="$ROOT/examples/article-taikai-2pp.txt"
+TAIKAI_MS="$ROOT/examples/article-taikai-2pp.bch"
 if [[ -f "$TAIKAI_MS" ]]; then
   typeset_one "$TAIKAI_MS" "$SCRATCH/article-taikai-2pp.pdf"
   pages=$(pdfinfo "$SCRATCH/article-taikai-2pp.pdf" | awk '/^Pages:/ {print $2}')

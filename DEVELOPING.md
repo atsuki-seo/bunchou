@@ -30,7 +30,7 @@ After layout or PDF changes, rebuild and exercise the paper sample:
 
 ```bash
 swift build -c release
-.build/release/bunchou examples/paper-sample.txt --style-path examples/styles -o output/paper-sample.pdf
+.build/release/bunchou examples/paper-sample.bch --style-path examples/styles -o output/paper-sample.pdf
 python3 tools/verify_paper.py output/paper-sample.pdf
 python3 tools/observe_paper.py
 ```
@@ -40,14 +40,14 @@ python3 tools/observe_paper.py
 A second regression manuscript and tighter column furniture:
 
 ```bash
-.build/release/bunchou examples/case-c.txt --style-path examples/styles -o output/case-c.pdf
+.build/release/bunchou examples/case-c.bch --style-path examples/styles -o output/case-c.pdf
 ```
 
 Fill manuscripts and layout probes:
 
 ```bash
 python3 tools/gen_layout_fill.py --all
-.build/release/bunchou examples/layout-fill-article-2col-tight.txt -o /tmp/fill.pdf
+.build/release/bunchou examples/layout-fill-article-2col-tight.bch -o /tmp/fill.pdf
 python3 tools/measure_house.py --layout article-2col-tight /tmp/fill.pdf
 python3 tools/measure_house.py output/paper-sample.pdf
 ```

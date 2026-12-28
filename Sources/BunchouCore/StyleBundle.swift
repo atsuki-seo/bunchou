@@ -49,6 +49,8 @@ public struct StyleBundle: Sendable {
     public var finalTrim: String
     public var pageBands: PageBandGeometry
     public var notesPolicy: NotesPolicy
+    /// Maps localized `==` title (e.g. 謝辞) to acknowledgments | references | appendix.
+    public var sectionAliases: [String: String]
 }
 
 public enum StyleRegistry {

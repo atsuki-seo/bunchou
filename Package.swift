@@ -9,6 +9,9 @@ let package = Package(
         .library(name: "BunchouCore", targets: ["BunchouCore"]),
         .library(name: "BunchouPDF", targets: ["BunchouPDF"]),
     ],
+    dependencies: [
+        .package(url: "https://github.com/jpsim/Yams.git", from: "5.0.0"),
+    ],
     targets: [
         .target(
             name: "CFont",
@@ -23,7 +26,7 @@ let package = Package(
         ),
         .target(
             name: "BunchouCore",
-            dependencies: ["CFont"],
+            dependencies: ["CFont", .product(name: "Yams", package: "Yams")],
             resources: [
                 .copy("DocumentClasses"),
                 .copy("FrontMatterLayouts"),

@@ -54,6 +54,13 @@
       "wrapBareSource": true
     }
   },
+  "authoring": {
+    "sectionAliases": {
+      "謝辞": "acknowledgments",
+      "参考文献": "references",
+      "付録": "appendix"
+    }
+  },
   "pageStyle": {
     "slots": {
       "top-center": {

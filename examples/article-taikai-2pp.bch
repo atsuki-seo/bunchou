@@ -1,21 +1,28 @@
-paper: A4
-style: article-2col
-columns: 2
-margin-top: 30mm
-margin-bottom: 25mm
-margin-left: 20mm
-margin-right: 20mm
-column-gap: 7mm
+---
+profile: article-2col
 title: 二段組大会講演フォーマット（タイトル）
-author: 氏　名†
-author: 氏　名‡
-affiliation: 所　属†
-affiliation: 所　属‡
 title-en: 「タイトル」英文による記述
-author-en: †「講演者・所属」英文による記述
-author-en: ‡「講演者・所属」英文による記述
-
-# 本文
+authors:
+  - name: 氏　名
+    mark: †
+    affiliation-ref: aff-1
+  - name: 氏　名
+    mark: ‡
+    affiliation-ref: aff-2
+affiliations:
+  - id: aff-1
+    name: 所　属
+    mark: †
+  - id: aff-2
+    name: 所　属
+    mark: ‡
+author-en:
+  - text: 「講演者・所属」英文による記述
+    mark: †
+  - text: 「講演者・所属」英文による記述
+    mark: ‡
+---
+= 本文
 
 本稿は情報処理学会大会原稿の二段組・二頁サンプルである。組版エンジンが余白と段抜きを維持したまま本文を流し込むことを確認する。（1）
 
