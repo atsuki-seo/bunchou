@@ -13,6 +13,7 @@ OUT = ROOT / "docs/house-style-matrix.json"
 
 SECTIONS = {
     "IPSJ Journal": "journal",
+    "IPSJ published sample (audit, not platform closure)": "ipsj_audit",
     "National Convention": "convention",
     "Sugaku": "sugaku",
     "JPS journal": "jps",

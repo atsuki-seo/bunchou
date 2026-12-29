@@ -26,7 +26,14 @@ Measurements are from 2026-12-26. `pdftotext` presence alone is not a pass.
 | J14 | Acknowledgments | Guide 2.8.1 vi | 推奨 | 投稿用 | society | `## 謝辞` | `article-2col-tight-repr.pdf` sets 謝辞 | 適合 |
 | J15 | Appendix | Guide 2.8.1 viii | 推奨 | 投稿用 | society | `## 付録` | `article-2col-tight-repr.pdf` sets 付録 and `A. 測定の補足` | 適合 |
 | J16 | Cases keep two columns | readable math | 必須 | 投稿用 | math | cases column gap | before collapsed `𝑥𝑥`; after gap=16.30 pt | 適合 |
-| J17 | Final trim, running head, page number | jsample page 1 | 見本のみ | 最終原稿 | society | page furniture | out of scope | 対象外 |
+
+## IPSJ published sample (audit, not platform closure)
+
+Rows here trace society samples against [page-band-spec.md](page-band-spec.md) extension points. They are **not** in `platform_closure_ids`; pass/fail is recorded for audit only.
+
+| ID | Requirement | Source | Obligation | Stage | Layer | Test | Measurement | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| J17 | IPSJ jsample p.1 furniture cross-check | jsample page 1 | 見本のみ | 最終原稿 | society | jsample page 1 PDF | not in platform_closure_ids | 対象外 |
 
 ## National Convention
 

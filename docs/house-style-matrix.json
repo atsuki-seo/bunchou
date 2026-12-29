@@ -221,16 +221,16 @@
     },
     {
       "id": "J17",
-      "section": "journal",
-      "requirement": "Final trim, running head, page number",
+      "section": "ipsj_audit",
+      "requirement": "IPSJ jsample p.1 furniture cross-check",
       "source": "jsample page 1",
       "obligation": "見本のみ",
       "stage": "最終原稿",
       "layer": "society",
-      "test": "page furniture",
-      "measurement": "out of scope",
+      "test": "jsample page 1 PDF",
+      "measurement": "not in platform_closure_ids",
       "status": "対象外",
-      "skip_reason": "out of scope: Final trim, running head, page number"
+      "skip_reason": "out of scope: IPSJ jsample p.1 furniture cross-check"
     },
     {
       "id": "T1",

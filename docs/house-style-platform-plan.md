@@ -1,6 +1,18 @@
 # House-style platform plan
 
-Bunchou is a **Japanese publishing platform**: authors supply a Bunchou manuscript and a document-class JSON (via `--style-path`). Society-specific rules live in reference profiles and the house-style matrix, not in hard-coded Swift branches. TeX (`.tex` / `.cls`) is permanently out of scope.
+Bunchou is a **Japanese publishing platform**: authors supply a Bunchou manuscript and a document-class JSON (via `--style-path`). Society-specific rules live in reference profiles and the house-style matrix, not in hard-coded Swift branches. TeX (`.tex` / `.cls`) is not accepted as author input.
+
+## Conformance scope
+
+What the repository **officially promises** at green exit is defined only by:
+
+| Source | Role |
+| --- | --- |
+| [house-style-execution-plan.json](house-style-execution-plan.json) `platform_closure_ids` | Matrix rows that must be **適合** (or listed in `permanent_skip_ids` with `skip_reason`) for platform closure |
+| Same file `exit_gates` | Subprocess oracle (`verify` plan, `swift test`, math gate, reference smoke) |
+| [page-band-spec.md](page-band-spec.md) | Normative extension points (six-slot bands, folio slots, `runningMark`, trim boxes) |
+
+`reference_profiles` in the execution plan are acceptance-tested publication classes. Other matrix rows (including audit traces for published society samples) remain traceable in [house-style-matrix.md](house-style-matrix.md) but are not product promises unless added to `platform_closure_ids`.
 
 ## Products
 
@@ -31,7 +43,7 @@ From the repository root:
 
 This predicate is an **AND** of:
 
-- [house-style-execution-plan.json](house-style-execution-plan.json) `platform_closure_ids` each **適合** or a documented **意図的スキップ** (`skip_reason` set)
+- [house-style-execution-plan.json](house-style-execution-plan.json) `platform_closure_ids` each **適合**, or listed in `permanent_skip_ids` with `skip_reason`
 - `./tools/verify_house_style_execution_plan.sh`
 - `swift test`
 - `./tools/run_math_verify.sh` (math sub-platform)

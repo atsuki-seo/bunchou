@@ -140,7 +140,7 @@ Manuscript overrides use `band-<slot>@<master>:` for the master chosen by this o
 
 ### Folio
 
-Engine-driven **page number text** in a band slot. Distinct from body theorem labels and from **running heads** (still out of scope).
+Engine-driven **page number text** in a band slot. Distinct from body theorem labels and from band **running marks** ([Running mark](#running-mark) below).
 
 **Class only** — no manuscript `folio:` preamble. Per-slot:
 
