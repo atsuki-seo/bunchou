@@ -26,6 +26,10 @@ Output PDFs are written under `output/` by convention (`output/` is gitignored).
 | Layout fill probe (compact column metrics) | [layout-fill-article-2col-compact.bch](layout-fill-article-2col-compact.bch) | `article-2col-compact` | [styles/article-2col-compact.json](styles/article-2col-compact.json) | `.build/release/bunchou examples/layout-fill-article-2col-compact.bch --style-path examples/styles -o output/layout-fill-compact.pdf` | `python3 tools/measure_house.py --layout article-2col-compact output/layout-fill-compact.pdf` |
 | Two-page conference submission (trim A4, size cap) | [article-taikai-2pp.bch](article-taikai-2pp.bch) | `article-2col` | [styles/article-2col.json](styles/article-2col.json) | `.build/release/bunchou examples/article-taikai-2pp.bch --style-path examples/styles -o output/article-taikai-2pp.pdf` | `tools/run_house_style_smoke.sh` (page count and font checks) |
 | Figures, math, and bibliography on tight profile | [with-extras.bch](with-extras.bch) | `article-2col-tight` | [styles/article-2col-tight.json](styles/article-2col-tight.json) | `.build/release/bunchou examples/with-extras.bch --style-path examples/styles -o output/with-extras.pdf` | — |
+| Western two-column (`language: en`) on tight metrics | [english-paper-sample.bch](english-paper-sample.bch) | `article-2col-tight` | [styles/article-2col-tight.json](styles/article-2col-tight.json) | `.build/release/bunchou examples/english-paper-sample.bch --style-path examples/styles -o output/english-paper-sample.pdf` | — |
+| Vertical reference profile | [vertical-reference-repr.bch](vertical-reference-repr.bch) | `article-1col-vertical` | [styles/article-1col-vertical.json](styles/article-1col-vertical.json) | `.build/release/bunchou examples/vertical-reference-repr.bch --style-path examples/styles -o output/vertical-reference-repr.pdf` | `tools/verify_vertical_profile_execution_plan.sh` |
+
+Style gallery thumbnails and the same typeset commands are indexed in [docs/gallery/README.md](../docs/gallery/README.md).
 
 Regenerate layout-fill manuscripts after class JSON changes:
 

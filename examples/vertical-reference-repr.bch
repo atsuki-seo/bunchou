@@ -1,0 +1,40 @@
+---
+profile: article-1col-vertical
+language: mixed
+title: 縦組参照原稿
+author: Bunchou
+abstract: 縦組 block progression の参照原稿である。
+band-bottom-center: V-REF
+---
+
+# 縦組の検証
+
+これは縦組の参照原稿である。日本語と English が混在する。欧文は右回り九十度である。
+
+明治〖48〗年の例。縦中横の桁組。
+
+第二段落。行は右から左へ進み、綴じは右側である。
+
+割注〔上段｜下段〕と《《圏点》》と合印[^vfn]の共有検証である。
+
+[^vfn]: VERT_FN_BODY 縦組脚注本文マーカー。
+
+```math
+E = mc^2
+```
+
+表の水平ボックス例である。
+
+```bunchou-table
+caption: 縦組表
+| 項目 | 値 |
+| progression | vertical |
+| pitch | 16.5 |
+```
+
+```bunchou-listing
+caption: サンプル
+lang: swift
+let x = 1
+print(x)
+```

@@ -26,6 +26,19 @@ Quick start:
 
 Task-oriented manuscripts, matching document classes, typeset commands, and optional verification steps are indexed in [examples/README.md](examples/README.md). Manuscript syntax and document-class JSON are defined in [docs/document-class-spec.md](docs/document-class-spec.md).
 
+### Style gallery
+
+Representative layouts (page-one previews). Commands, classes, and verification for each row are in [docs/gallery/README.md](docs/gallery/README.md).
+
+| Preview | Axis | Manuscript | Class |
+| --- | --- | --- | --- |
+| [<img src="docs/gallery/paper-sample.png" alt="paper-sample" width="160" />](docs/gallery/paper-sample.png) | jlreq two-column tight | [paper-sample.bch](examples/paper-sample.bch) | [article-2col-tight.json](examples/styles/article-2col-tight.json) |
+| [<img src="docs/gallery/article-2col-compact.png" alt="article-2col-compact" width="160" />](docs/gallery/article-2col-compact.png) | jlreq two-column compact | [article-2col-compact-repr.bch](examples/article-2col-compact-repr.bch) | [article-2col-compact.json](examples/styles/article-2col-compact.json) |
+| [<img src="docs/gallery/english-western-2col.png" alt="english-western-2col" width="160" />](docs/gallery/english-western-2col.png) | Western `language: en` two-column | [english-paper-sample.bch](examples/english-paper-sample.bch) | [article-2col-tight.json](examples/styles/article-2col-tight.json) |
+| [<img src="docs/gallery/article-sugaku-1col.png" alt="article-sugaku-1col" width="160" />](docs/gallery/article-sugaku-1col.png) | Horizontal one-column | [article-repr.bch](examples/article-repr.bch) | [article-sugaku.json](examples/styles/article-sugaku.json) |
+| [<img src="docs/gallery/vertical-reference.png" alt="vertical-reference" width="160" />](docs/gallery/vertical-reference.png) | Vertical one-column | [vertical-reference-repr.bch](examples/vertical-reference-repr.bch) | [article-1col-vertical.json](examples/styles/article-1col-vertical.json) |
+| [<img src="docs/gallery/journal-smoke.png" alt="journal-smoke" width="160" />](docs/gallery/journal-smoke.png) | Journal front matter, folio, running marks | [article-2col-tight-journal-smoke.bch](examples/article-2col-tight-journal-smoke.bch) | [article-2col-tight-journal.json](examples/styles/article-2col-tight-journal.json) |
+
 ## Platform conformance
 
 Bunchou ships a **typesetting pipeline** (manuscript + document class JSON → PDF). Official promises at green exit are:

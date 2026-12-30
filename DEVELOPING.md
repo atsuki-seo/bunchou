@@ -56,6 +56,8 @@ Expectations for `measure_house.py --layout` come from the `measurement` field i
 
 The Cursor skill [.cursor/skills/verify-bunchou/SKILL.md](.cursor/skills/verify-bunchou/SKILL.md) spells out feature-level proofs agents should run.
 
+**Style gallery PNGs** ([docs/gallery/](docs/gallery/)) are rasterized from the same manuscripts as [docs/gallery/README.md](docs/gallery/README.md). After changing layout, document classes under `examples/styles/`, or gallery source manuscripts, rebuild and run `./tools/render_gallery.sh` from the repository root (requires Poppler `pdftoppm`). The script typesets each listed manuscript and overwrites `docs/gallery/*.png` at 120 dpi (`GALLERY_DPI` overrides resolution). Commit updated PNGs with the code or class change they reflect.
+
 For product scope and what platform closure officially promises (four-layer system boundary, no code changes), attach [.cursor/skills/bunchou-system-boundary/SKILL.md](.cursor/skills/bunchou-system-boundary/SKILL.md) explicitly. It does not auto-load.
 
 ## Measurement and design docs
