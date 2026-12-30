@@ -70,6 +70,10 @@ band-top-left@verso: （同上）
 
 Horizontal extent: `*-left`, `*-center`, `*-right` partition the kihon span (after shared insets) into three columns. The slot name picks the column; `align` fine-tunes within that column.
 
+### Vertical block progression
+
+When `blockProgression` is `vertical`, band slot `reference` anchors and horizontal thirds are unchanged: bands remain margin furniture outside `KihonFrame`. `PageBand.emit` accepts `blockProgression` for master merge only; kihon coordinates do not rotate with vertical columns.
+
 Defaults when `reference` is omitted: `marginTop` for `top-*`, `marginBottom` for `bottom-*`.
 
 ### Reference anchors

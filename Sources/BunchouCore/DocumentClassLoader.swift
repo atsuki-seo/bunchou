@@ -24,6 +24,7 @@ private struct DocumentClassFile: Decodable {
     var notes: NotesFile?
     var composition: CompositionFile?
     var authoring: AuthoringFile?
+    var blockProgression: String?
 }
 
 private struct CompositionFile: Decodable {
@@ -70,6 +71,12 @@ public enum DocumentClassLoader {
                 let theoremPreset = comp?.theorem ?? file.theoremNumbering
                 let referencePreset = comp?.referenceList ?? (file.referenceBracket ? "bracket" : "decimal")
                 let displayPreset = comp?.displayMath ?? (file.displayMathIndented ? "indentOneEm" : "center")
+                let progression: BlockProgression = {
+                    guard let raw = file.blockProgression?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+                        return .horizontal
+                    }
+                    return (try? BlockProgressionResolution.mapToken(raw)) ?? .horizontal
+                }()
                 let bundle = StyleBundle(
                     canonicalName: file.canonicalName,
                     paper: file.paper,
@@ -94,7 +101,8 @@ public enum DocumentClassLoader {
                     finalTrim: file.contract?.finalTrim ?? file.paper,
                     pageBands: bands,
                     notesPolicy: NotesPolicyDecode.load(file.notes),
-                    sectionAliases: file.authoring?.sectionAliases ?? [:]
+                    sectionAliases: file.authoring?.sectionAliases ?? [:],
+                    blockProgression: progression
                 )
                 bundles[file.canonicalName] = bundle
             }

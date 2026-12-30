@@ -38,6 +38,7 @@ public struct GlyphRun: Sendable {
     public var math: MathBox? = nil
     public var warichuUpper: String? = nil
     public var warichuLower: String? = nil
+    public var tatechuyoko: String? = nil
 }
 
 public struct LineBreak: Sendable {

@@ -152,8 +152,7 @@ public enum PDFWriter {
                 guard let scalar = g.text.unicodeScalars.first else { continue }
                 let role = embedded[g.role] != nil ? g.role : .jpSerif
                 guard let font = embedded[role] ?? embedded[.jpSerif] else { continue }
-                let cid = font.cidForScalar[scalar.value] ?? 0
-                if cid == 0 { continue }
+                guard let cid = font.cidForScalar[scalar.value] else { continue }
                 if g.invisible {
                     content += "3 Tr\n"
                 } else {
@@ -170,7 +169,14 @@ public enum PDFWriter {
                     currentFont = fontName
                     currentSize = g.size
                 }
-                content += String(format: "1 0 0 1 %.2f %.2f Tm\n<%04X> Tj\n", g.x, g.y, cid)
+                if abs(g.rotationDeg) > 0.01 {
+                    let rad = g.rotationDeg * .pi / 180
+                    let c = cos(rad)
+                    let s = sin(rad)
+                    content += String(format: "%.4f %.4f %.4f %.4f %.2f %.2f Tm\n<%04X> Tj\n", c, s, -s, c, g.x, g.y, cid)
+                } else {
+                    content += String(format: "1 0 0 1 %.2f %.2f Tm\n<%04X> Tj\n", g.x, g.y, cid)
+                }
             }
             content += "ET\n0 Tr\n0 0 0 RG\n"
             var shadingDict = ""

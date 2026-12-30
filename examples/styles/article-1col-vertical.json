@@ -1,0 +1,56 @@
+{
+  "canonicalName": "article-1col-vertical",
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "defaultColumns": 1,
+  "marginTopMM": 25,
+  "marginBottomMM": 25,
+  "marginLeftMM": 25,
+  "marginRightMM": 25,
+  "columnGapMM": 7,
+  "blockProgression": "vertical",
+  "body": {
+    "fontSize": 10.5,
+    "lineHeight": 16.5,
+    "captionSize": 9,
+    "abstractSize": 10.5,
+    "abstractLeading": 16.5,
+    "referenceSize": 9
+  },
+  "frontMatter": "article",
+  "composition": {
+    "heading": "decimalDot",
+    "theorem": "sequential",
+    "referenceList": "decimal",
+    "displayMath": "center"
+  },
+  "heading": "decimalDot",
+  "theoremNumbering": "sequential",
+  "displayMathIndented": false,
+  "referenceBracket": false,
+  "policy": {
+    "authorMayOverride": ["font-size", "line-height", "block-progression"],
+    "submissionFolio": false
+  },
+  "contract": {
+    "submissionTrim": "A4",
+    "finalTrim": "A4"
+  },
+  "measurement": {
+    "charsPerLineAtDefaultMargins": 20,
+    "linesPerColumnAtDefaultMargins": 38
+  },
+  "pageStyle": {
+    "slots": {
+      "bottom-center": {
+        "fontSizePt": 9,
+        "reference": "marginBottom",
+        "offsetMM": 4,
+        "align": "center",
+        "role": "jpSans",
+        "source": "static"
+      }
+    }
+  }
+}

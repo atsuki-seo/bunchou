@@ -1,4 +1,5 @@
 public struct PreambleFlags: Sendable {
+    public var blockProgression = false
     public var language = false
     public var style = false
     public var paper = false
@@ -35,6 +36,7 @@ public struct PageSetup: Sendable {
     public var style: String = ""
     public var language: String = ""
     public var textLayoutProfile: TextLayoutProfile = .jlreq
+    public var blockProgression: BlockProgression = .horizontal
     public var hyphenationEnabled: Bool = true
     public var fontSize: Double? = nil
     public var lineHeight: Double? = nil
@@ -76,6 +78,7 @@ public enum Inline: Sendable {
     case noteMark(String)
     case endnoteMark(String)
     case warichu(upper: String, lower: String)
+    case tatechuyoko(String)
     case math(String)
     case citation(String)
     case xref(String)

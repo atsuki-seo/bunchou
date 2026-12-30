@@ -529,12 +529,14 @@ enum PageBand {
         frame: KihonFrame,
         pageBoxes: PageBoxSet,
         trimIsFinal: Bool,
+        blockProgression: BlockProgression = .horizontal,
         bandLiterals: [PageBandLiteralKey: String],
         interpolation: BandLiteralInterpolationContext,
         context: PageBandFlushContext,
         measurer: TextMeasuring,
         into glyphs: inout [PlacedGlyph]
     ) {
+        _ = blockProgression
         guard !geometry.slots.isEmpty || !geometry.pageMasters.isEmpty else { return }
 
         let master = resolveMaster(geometry: geometry, context: context)

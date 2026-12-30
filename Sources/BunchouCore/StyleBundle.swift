@@ -51,6 +51,7 @@ public struct StyleBundle: Sendable {
     public var notesPolicy: NotesPolicy
     /// Maps localized `==` title (e.g. 謝辞) to acknowledgments | references | appendix.
     public var sectionAliases: [String: String]
+    public var blockProgression: BlockProgression
 }
 
 public enum StyleRegistry {
@@ -164,6 +165,9 @@ public enum StyleResolution {
         }
         if !f.language {
             ms.setup.textLayoutProfile = TextLayoutProfileResolution.defaultProfile
+        }
+        if !f.blockProgression {
+            ms.setup.blockProgression = bundle.blockProgression
         }
         ms.setup.hyphenationEnabled = ms.setup.textLayoutProfile != .jlreq
     }

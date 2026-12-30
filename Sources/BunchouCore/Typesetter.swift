@@ -9,6 +9,8 @@ public struct PlacedGlyph: Sendable {
     public var invisible: Bool = false
     public var role: FontRole = .jpSerif
     public var color: (Double, Double, Double)? = nil
+    /// Clockwise degrees from trim coordinates; Latin in vertical lines uses −90 (JIS 4.7).
+    public var rotationDeg: Double = 0
 }
 
 public struct PlacedImage: Sendable {
@@ -64,6 +66,7 @@ public struct LayoutResult: Sendable {
     public var pageWidth: Double
     public var pageHeight: Double
     public var columns: Int
+    public var blockProgression: BlockProgression = .horizontal
     public var overfullBoxes: [OverfullBox] = []
     public var decisionsIndependentOfPDF: Bool = true
     public var pageBoxes: PageBoxSet = PageBoxSet(
@@ -110,6 +113,9 @@ public enum Typesetter {
     }
 
     static func layout(_ ms: Manuscript, fonts: FontSetMeasurer?, fallback measurer: TextMeasuring, options: LayoutOptions) throws -> LayoutResult {
+        if ms.setup.blockProgression == .vertical {
+            return try layoutVertical(ms, fonts: fonts, fallback: measurer, options: options)
+        }
         let numbered = resolveRefs(ms)
         guard let bundle = StyleRegistry.resolvedBundle(for: numbered.setup.style) else {
             let label = numbered.setup.style.trimmingCharacters(in: .whitespaces)
@@ -751,6 +757,7 @@ public enum Typesetter {
             pageWidth: pageW,
             pageHeight: pageH,
             columns: cols,
+            blockProgression: setup.blockProgression,
             overfullBoxes: overfullBoxes,
             pageBoxes: pageBoxes
         )
@@ -817,6 +824,7 @@ public enum Typesetter {
             case .noteMark(let id): return id
             case .endnoteMark(let id): return "＊" + id
             case .warichu(let u, let l): return "〔\(u)｜\(l)〕"
+            case .tatechuyoko(let t): return "〖\(t)〗"
             case .math(let s): return s
             case .citation(let id): return "[" + id + "]"
             case .xref(let id): return id
@@ -1013,6 +1021,12 @@ public enum Typesetter {
                 for s in notesPolicy.endnote.markDisplay(id: id).unicodeScalars {
                     addScalar(s, ruby: nil, kenten: false, note: true, rubySize: size * 0.6)
                 }
+            case .tatechuyoko(let digits):
+                items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
+                var glyph = GlyphRun(text: " ", size: size, offsetEm: 0, ruby: nil, rubySize: 0, rubySpan: 0, kenten: false, note: false, rise: 0)
+                glyph.tatechuyoko = digits
+                items.append(BoxItem(kind: .box, width: size, glyph: glyph, height: size * 0.35, depth: size * 0.15))
+                prevClass = .ideograph
             case .warichu(let upper, let lower):
                 items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
                 let rowSize = size * 0.48

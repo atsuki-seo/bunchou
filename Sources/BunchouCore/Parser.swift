@@ -56,6 +56,9 @@ public enum Parser {
             setup.language = value
             setup.textLayoutProfile = try TextLayoutProfileResolution.mapLanguageToken(value)
             flags.language = true
+        case "block-progression":
+            setup.blockProgression = try BlockProgressionResolution.mapToken(value)
+            flags.blockProgression = true
         case "style":
             setup.style = value
             flags.style = true
@@ -378,6 +381,24 @@ public enum Parser {
                 } else {
                     out.append(.noteMark(id))
                 }
+                continue
+            }
+            if chars[i] == "〖" {
+                flush()
+                i += 1
+                var inner = ""
+                while i < chars.count, chars[i] != "〗" {
+                    inner.append(chars[i]); i += 1
+                }
+                if i >= chars.count { throw ParseError.message("縦中横の閉じ 〗 がない") }
+                i += 1
+                let trimmed = inner.trimmingCharacters(in: .whitespaces)
+                guard !trimmed.isEmpty, trimmed.count <= 4,
+                      trimmed.unicodeScalars.allSatisfy({ CharacterSet.decimalDigits.contains($0) })
+                else {
+                    throw ParseError.message("縦中横は数字4文字まで（例 〖48〗）")
+                }
+                out.append(.tatechuyoko(trimmed))
                 continue
             }
             if matchesDelimiter(at: i, chars: chars, delimiter: notesPolicy.warichu.open) {

@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "normative_spec": "docs/writing-direction-spec.md",
+  "product_goal": {
+    "statement": "Block progression horizontal|vertical orthogonal to language profile and document class JSON."
+  },
+  "vertical_closure_ids": ["V1", "V2", "V3", "V4", "V5", "V6"],
+  "platform_closure_ids": ["P1", "P2", "P3"],
+  "out_of_scope_ids": ["V-SK1"],
+  "phases": [
+    {
+      "id": "phase-V-spec",
+      "title": "Normative writing-direction spec",
+      "dod": "writing-direction-spec.md LayoutFlow, embedded box, front matter, page band frozen."
+    },
+    {
+      "id": "phase-V-engine",
+      "title": "LayoutFlow + embedded horizontal + vertical shipout",
+      "dod": "TypesetterVertical has no empty block stubs; PageBand on flushPage."
+    },
+    {
+      "id": "phase-V-parity",
+      "title": "Block-kind parity via EmbeddedHorizontalLayout",
+      "dod": "vertical-reference-repr table + listing + math in PDF."
+    },
+    {
+      "id": "phase-V-verify",
+      "title": "verify_vertical_profile.py gates",
+      "dod": "table, horizontal-box, page-band gates pass."
+    }
+  ],
+  "exit_gates": [
+    { "id": "swift-test", "cmd": ["swift", "test"] },
+    { "id": "vertical-measure", "cmd": ["python3", "tools/verify_vertical_profile.py", "--gate"] },
+    { "id": "platform-exit", "cmd": ["./tools/house_style_execution_ctl.sh", "exit-check"] }
+  ],
+  "permanent_skip_ids": {
+    "V-SK1": "Kanbun furigana — out of scope per writing-direction-spec."
+  }
+}

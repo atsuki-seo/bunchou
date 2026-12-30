@@ -75,6 +75,16 @@ After resolve, optional `font-size:` and `line-height:` (positive `pt`) override
 
 Add a class by dropping a new JSON file on a `--style-path` directory (or ship more files under `DocumentClasses/` when building a custom binary). Rebuild after changing bundled resources.
 
+## Block progression (`blockProgression`)
+
+Block progression (`horizontal`, `vertical`) selects layout axes (inline vs line direction, binding anchor). It is orthogonal to document-class geometry and to `language:`. Normative rules: `docs/writing-direction-spec.md`.
+
+| Document class JSON | Manuscript override | Default |
+| --- | --- | --- |
+| `blockProgression` | `block-progression:` | `horizontal` |
+
+Reference vertical acceptance: `article-1col-vertical` + `examples/vertical-reference-repr.txt`.
+
 ## Text layout profile (`language:`)
 
 Text layout profile (`western`, `jlreq`, `mixed`) is resolved from the manuscript and is orthogonal to document-class JSON. Kinsoku, ruby placement, and Western line breaking stay in the engine only.

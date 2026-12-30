@@ -12,7 +12,7 @@ Sources that were read.
 - JLREQ TR (https://www.w3.org/TR/jlreq/), Working Group Note
 - JIS X 4051:2004, public standard-sheet images and overlay text on kikakurui.com; sections 4.12, 4.14, 9.4, and 11
 - LuaTeX-ja `jfm-ujis.lua`, `ltj-kinsoku.tex`, and the `luatexja-ruby` document
-- Unicode UAX #29 and UAX #14
+- Unicode UAX #29, UAX #14, and UAX #50 (vertical orientation; `docs/writing-direction-spec.md`)
 - The OpenType `chws` clause
 - ISO 32000-1:2008 (Adobe’s public PDF32000_2008.pdf): MediaBox, font embedding, ToUnicode, encryption
 - TPPDF `PDFCalculations.swift` and `PDFAttributedTextObject.swift`

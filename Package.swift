@@ -48,7 +48,7 @@ let package = Package(
         ),
         .testTarget(
             name: "BunchouCoreTests",
-            dependencies: ["BunchouCore"]
+            dependencies: ["BunchouCore", "BunchouPDF"]
         ),
     ]
 )

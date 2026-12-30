@@ -1,0 +1,237 @@
+import Foundation
+
+/// Single-column horizontal strip; reuses Typesetter helpers without re-entering `layout`.
+enum HorizontalStripPlacer {
+    static func compose(
+        blocks: [Block],
+        measureWidth: Double,
+        manuscript: Manuscript,
+        bundle: StyleBundle,
+        fonts: FontSetMeasurer?,
+        measurer: TextMeasuring,
+        options: LayoutOptions
+    ) throws -> EmbeddedHorizontalLayout.Fragment {
+        _ = options
+        let body = bundle.body
+        let setup = manuscript.setup
+        let fontSize = setup.fontSize ?? body.fontSize
+        let lineH = setup.lineHeight ?? body.lineHeight
+        let textProfile = setup.textLayoutProfile
+        let left = 0.0
+        let colW = measureWidth
+        let hyphenOpts: EnglishHyphenator.Options = {
+            guard setup.hyphenationEnabled, textProfile != .jlreq else { return .off }
+            if ProcessInfo.processInfo.environment["BUNCHOU_HYPHENATION"] == "0" { return .off }
+            return EnglishHyphenator.Options(enabled: true)
+        }()
+        let constants = MathTableLoader.load(fontPath: fonts?.measurer(.math).path ?? FontLocator.defaultSet()?.path(.math) ?? "")
+
+        var y = measureWidth
+        var glyphs: [PlacedGlyph] = []
+        var rules: [PlacedRule] = []
+        var fills: [PlacedFill] = []
+        var images: [PlacedImage] = []
+        var figNo = 0
+        var tblNo = 0
+        var eqNo = 0
+        var algNo = 0
+        var thmNo = 0
+        let secNo = 0
+
+        func ensure(_ h: Double) { y -= h }
+
+        for block in blocks {
+            switch block {
+            case .displayMath(let dm):
+                eqNo += 1
+                let box: MathBox
+                if let fonts {
+                    box = MathLayout.box(dm.source, style: .display, size: fontSize, fonts: fonts, constants: constants)
+                } else {
+                    box = MathBox(width: 0, height: fontSize, depth: 0, italic: 0, draws: [], fills: [])
+                }
+                let need = max(lineH * 1.6, box.height + box.depth + 10)
+                ensure(need)
+                y -= box.height + 6
+                let indent: Double = {
+                    switch bundle.displayMathRules.placement {
+                    case .indentOneEm: return fontSize
+                    case .center: return max(0, (colW - box.width) / 2)
+                    }
+                }()
+                Typesetter.paintMath(box, x: left + indent, y: y, into: &glyphs, rules: &rules, fills: &fills)
+                let num = "(\(eqNo))"
+                Typesetter.place(num, x: left + colW - Typesetter.width(of: num, size: fontSize, measurer: measurer), y: y, size: fontSize, measurer: measurer, role: .latinRoman, into: &glyphs)
+                y -= box.depth + 8
+            case .table(let table):
+                tblNo += 1
+                let tableGeo = TableLayout.prepareGeometry(table: table, width: colW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
+                placeCaption(
+                    caption: table.caption, prefix: "表\(tblNo)　", bundle: bundle,
+                    left: left, colW: colW, lineH: lineH, y: &y,
+                    glyphs: &glyphs, rules: &rules, fills: &fills,
+                    measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
+                )
+                TableLayout.place(
+                    table: table, geometry: tableGeo, x: left, yTop: &y, lineH: lineH, measurer: measurer,
+                    glyphs: &glyphs, rules: &rules, fills: &fills,
+                    rows: 0..<tableGeo.rowPlans.count, repeatHeaderFrom: nil, headerRows: 0
+                )
+                y -= 6
+            case .figure(let fig):
+                figNo += 1
+                if let picture = fig.pictureSource, !picture.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    let pic = try PictureParse.parsePictureSource(picture)
+                    let program = PictureLower.lower(pic)
+                    let box = PicturePaint.mathBox(from: program)
+                    y -= box.height + 6
+                    Typesetter.paintMath(box, x: left + max(0, (colW - box.width) / 2), y: y, into: &glyphs, rules: &rules, fills: &fills)
+                    y -= box.depth + 8
+                } else if !fig.path.isEmpty {
+                    let px = ImageMetrics.pixels(of: fig.path)
+                    let aspect = px.map { Double($0.height) / Double(max($0.width, 1)) } ?? 0.5
+                    let figW = colW
+                    let figH = figW * aspect
+                    y -= figH
+                    images.append(PlacedImage(path: fig.path, x: left + max(0, (colW - figW) / 2), y: y, width: figW, height: figH, pdf: ImageMetrics.isPDF(fig.path)))
+                }
+                placeCaption(
+                    caption: fig.caption, prefix: "図\(figNo)　", bundle: bundle,
+                    left: left, colW: colW, lineH: lineH, y: &y,
+                    glyphs: &glyphs, rules: &rules, fills: &fills,
+                    measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
+                )
+            case .references(let refs):
+                ensure(lineH * 2)
+                y -= lineH
+                Typesetter.place("参考文献", x: left, y: y, size: body.fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
+                for (idx, ref) in refs.enumerated() {
+                    let label = bundle.referenceListRules.prefix(for: idx + 1)
+                    let items = Typesetter.buildItems(ref, size: body.referenceSize, measurer: measurer, fonts: fonts, constants: constants, indent: false, textProfile: textProfile, hyphen: hyphenOpts)
+                    let solved = Breaker.solve(items, lineWidth: colW - fontSize * 2)
+                    let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
+                    for (bi, br) in breaks.enumerated() {
+                        ensure(lineH)
+                        y -= lineH
+                        if bi == 0 {
+                            Typesetter.place(label, x: left, y: y, size: body.referenceSize, measurer: measurer, into: &glyphs)
+                        }
+                        Typesetter.placeLine(items, br, x: left + fontSize * 2, y: y, width: colW - fontSize * 2, size: body.referenceSize, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
+                    }
+                }
+            case .theorem(let kind, let bodyInlines, _):
+                if kind != .proof { thmNo += 1 }
+                let head = kind == .proof ? "証明　" : bundle.theoremRules.runningLabel(kind: kind, section: secNo, index: thmNo)
+                var inlines: [Inline] = [.text(head)]
+                inlines.append(contentsOf: bodyInlines)
+                if kind == .proof { inlines.append(.text(" □")) }
+                let items = Typesetter.buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: false, textProfile: textProfile, hyphen: hyphenOpts)
+                let solved = Breaker.solve(items, lineWidth: colW)
+                let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
+                for br in breaks {
+                    ensure(lineH)
+                    y -= lineH
+                    Typesetter.placeLine(items, br, x: left, y: y, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
+                }
+            case .listing(let listing):
+                if !listing.caption.japanese.isEmpty || !listing.caption.english.isEmpty {
+                    placeCaption(
+                        caption: listing.caption, prefix: "", bundle: bundle,
+                        left: left, colW: colW, lineH: lineH, y: &y,
+                        glyphs: &glyphs, rules: &rules, fills: &fills,
+                        measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
+                    )
+                }
+                let mono = fontSize * 0.85
+                let lh = mono * 1.35
+                for line in listing.lines {
+                    ensure(lh)
+                    y -= lh
+                    var x = left
+                    for ch in line.unicodeScalars {
+                        let adv = fonts?.advance(of: ch, size: mono, role: .mono) ?? measurer.advance(of: ch, size: mono)
+                        glyphs.append(PlacedGlyph(text: String(ch), x: x, y: y, size: mono, ruby: false, role: .mono))
+                        x += adv
+                    }
+                }
+            case .algorithm(let alg):
+                algNo += 1
+                placeCaption(
+                    caption: alg.caption, prefix: "Alg. \(algNo)　", bundle: bundle,
+                    left: left, colW: colW, lineH: lineH, y: &y,
+                    glyphs: &glyphs, rules: &rules, fills: &fills,
+                    measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
+                )
+                let size = fontSize * 0.9
+                for (n, line) in alg.lines.enumerated() {
+                    ensure(lineH)
+                    y -= lineH
+                    Typesetter.place("\(n + 1): \(line)", x: left, y: y, size: size, measurer: measurer, role: .latinRoman, into: &glyphs)
+                }
+            case .acknowledgment(let paras):
+                ensure(lineH * 2)
+                Typesetter.place("謝辞", x: left, y: y, size: body.fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
+                for para in paras {
+                    let items = Typesetter.buildItems(para, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true, textProfile: textProfile, hyphen: hyphenOpts)
+                    let solved = Breaker.solve(items, lineWidth: colW)
+                    let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
+                    for br in breaks {
+                        ensure(lineH)
+                        y -= lineH
+                        Typesetter.placeLine(items, br, x: left, y: y, width: colW, size: fontSize, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
+                    }
+                }
+            case .appendix:
+                ensure(lineH * 2)
+                Typesetter.place("付録", x: left, y: y, size: fontSize, measurer: measurer, role: .jpSans, into: &glyphs)
+            case .heading, .paragraph, .columnBreak:
+                break
+            }
+        }
+
+        let box = EmbeddedHorizontalLayout.bboxForExport(glyphs: glyphs, rules: rules, fills: fills, images: images)
+        return EmbeddedHorizontalLayout.Fragment(
+            width: max(box.width, measureWidth),
+            height: box.height,
+            glyphs: glyphs,
+            rules: rules,
+            fills: fills,
+            images: images
+        )
+    }
+
+    private static func placeCaption(
+        caption: Caption,
+        prefix: String,
+        bundle: StyleBundle,
+        left: Double,
+        colW: Double,
+        lineH: Double,
+        y: inout Double,
+        glyphs: inout [PlacedGlyph],
+        rules: inout [PlacedRule],
+        fills: inout [PlacedFill],
+        measurer: TextMeasuring,
+        fonts: FontSetMeasurer?,
+        constants: MathConstants,
+        textProfile: TextLayoutProfile,
+        hyphen: EnglishHyphenator.Options
+    ) {
+        let size = bundle.body.captionSize
+        if !caption.japanese.isEmpty || !prefix.isEmpty {
+            y -= lineH
+            Typesetter.place(prefix, x: left, y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
+            let items = Typesetter.buildItems(caption.japanese, size: size, measurer: measurer, fonts: fonts, constants: constants, indent: false, textProfile: textProfile, hyphen: hyphen)
+            let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
+            Typesetter.placeLine(items, br, x: left + Typesetter.width(of: prefix, size: size, measurer: measurer), y: y, width: colW, size: size, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
+        }
+        if !caption.english.isEmpty {
+            y -= lineH
+            let enPrefix = prefix.replacingOccurrences(of: "図", with: "Fig. ").replacingOccurrences(of: "表", with: "Table ")
+            Typesetter.place(enPrefix, x: left, y: y, size: size * 0.95, measurer: measurer, role: .latinItalic, into: &glyphs)
+            let items = Typesetter.buildItems(caption.english, size: size * 0.95, measurer: measurer, fonts: fonts, constants: constants, indent: false, textProfile: textProfile, hyphen: hyphen)
+            let br = LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)
+            Typesetter.placeLine(items, br, x: left + Typesetter.width(of: enPrefix, size: size * 0.95, measurer: measurer), y: y, width: colW, size: size * 0.95, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
+        }
+    }
+}
