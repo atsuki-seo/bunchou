@@ -77,6 +77,33 @@ Heading and paragraph use vertical line placement. `table`, `displayMath`, `figu
 
 Ruby, warichu, and `language:` behave as in horizontal mode; placement rotates with progression.
 
+### Warichu and kenten (vertical lines)
+
+| Construct | Horizontal inline axis | Vertical inline axis | Vertical line-progression offset |
+| --- | --- | --- | --- |
+| Warichu upper | above baseline (`+y`) | toward trim **right** (`+x` from column center) | — |
+| Warichu lower | below baseline (`+y` lower row) | toward trim **left** (`−x`) | — |
+| Warichu columns | left → right along the line | top → bottom (`cy` decreases) | — |
+| Kenten (emphasis dot) | above glyph (`+y`) | **left** of glyph (`−x`), JLREQ side-dot analogue |
+
+Warichu delimiters and breaker penalties are unchanged. Box widths along the line still come from `buildItems` (same as horizontal).
+
+### Footnotes (vertical pages)
+
+Footnote **marks** stay inline with body lines. Footnote **bodies** ship to the **kihon bottom strip**—the same physical edge as horizontal page-foot notes (JLREQ places vertical-layout notes at the page foot; Bunchou does not move them to the binding edge).
+
+| Mechanism | Horizontal | Vertical |
+| --- | --- | --- |
+| Reserve | `colBottom()` lifts body floor by `12 pt × footnote count + 8 pt` | `colBottomLimit()` uses the same formula on **inline measure** (column height) |
+| Shipout | Stack at `y = bottom + 8`, `x = first column left`, 12 pt leading | Same `y` stack from `kihon.bottom + 8`, `x = kihon.left`, `layout.noteSize` |
+| Order | Manuscript footnote order reversed (bottom note nearest margin) | Identical |
+
+Endnotes are unchanged (`paragraph` | `document`); only `ms.footnotes` uses the bottom strip.
+
+### Overfull diagnostics
+
+When a broken line’s natural width along **line measure** exceeds the column measure (after glue shrink is insufficient), the engine appends an `OverfullBox` (`kind: paragraph` for body lines, same slop constant as horizontal listing). Vertical records `width` as natural extent along the column, `measureMax` as allowed line measure, `x`/`y` at the line anchor (column center × `yTop`).
+
 ## Reference profiles
 
 Horizontal reference profiles (`article-2col-tight`, `article-2col-compact`, `article-sugaku`, `article-2col`) stay horizontal.

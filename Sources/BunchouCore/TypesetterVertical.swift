@@ -166,7 +166,8 @@ extension Typesetter {
         var rules: [PlacedRule] = []
         var fills: [PlacedFill] = []
         var images: [PlacedImage] = []
-        let overfullBoxes: [OverfullBox] = []
+        var overfullBoxes: [OverfullBox] = []
+        let noteReserve: Double = Double(ms.footnotes.count) * 12
 
         var bodyLayoutStarted = false
         var flushedSheetPageIndex = 0
@@ -201,7 +202,7 @@ extension Typesetter {
         let constants = MathTableLoader.load(fontPath: fonts?.measurer(.math).path ?? FontLocator.defaultSet()?.path(.math) ?? "")
 
         func colCenterX(_ c: Int) -> Double { flow.colCenterX(c) }
-        func colBottomLimit() -> Double { bottom + 8 }
+        func colBottomLimit() -> Double { bottom + noteReserve + 8 }
 
         func flushPage() {
             flushedSheetPageIndex += 1
@@ -355,10 +356,22 @@ extension Typesetter {
                 for br in breaks {
                     var need = columnPitch
                     let end = min(br.end, items.count - 1)
+                    var natural = 0.0
                     if br.start <= end {
                         for i in br.start...end {
+                            natural += items[i].width
                             need = max(need, items[i].width + items[i].height + items[i].depth)
                         }
+                    }
+                    if natural > lineMeasure + listingOverfullSlopPt {
+                        overfullBoxes.append(OverfullBox(
+                            pageIndex: pages.count,
+                            x: colCenterX(colState.col),
+                            y: colState.inlineY,
+                            width: natural,
+                            measureMax: lineMeasure,
+                            kind: "paragraph"
+                        ))
                     }
                     ensureVertical(need)
                     LayoutLineDispatch.placeLine(
@@ -455,6 +468,15 @@ extension Typesetter {
             placeEndnotesVertical(documentEndnoteOrder)
         }
 
+        if !ms.footnotes.isEmpty {
+            var ny = bottom + 8
+            for fn in ms.footnotes.reversed() {
+                let text = inlinesPlain(fn.inlines)
+                place("\(fn.id) \(text)", x: left, y: ny, size: options.noteSize, measurer: measurer, into: &glyphs)
+                ny += 12
+            }
+        }
+
         if !glyphs.isEmpty || !rules.isEmpty || !fills.isEmpty || !images.isEmpty {
             flushPage()
         }
@@ -545,6 +567,32 @@ extension Typesetter {
             } else if it.kind == .box, let g = it.glyph, g.math != nil {
                 paintMath(g.math!, x: columnX - g.math!.width / 2, y: cy - g.math!.height, into: &glyphs, rules: &rules, fills: &fills)
                 cy -= it.width
+            } else if it.kind == .box, let g = it.glyph, g.warichuUpper != nil || g.warichuLower != nil {
+                let upper = g.warichuUpper ?? ""
+                let lower = g.warichuLower ?? ""
+                let rowSize = size * 0.48
+                let colCount = max(upper.count, lower.count, 1)
+                var uy = cy
+                var ly = cy
+                for c in 0..<colCount {
+                    if c < upper.count {
+                        let ch = String(upper[upper.index(upper.startIndex, offsetBy: c)])
+                        placeVerticalGlyph(
+                            ch, x: columnX + size * 0.52, y: uy, size: rowSize, textProfile: textProfile,
+                            fonts: fonts, measurer: measurer, into: &glyphs
+                        )
+                        uy -= rowSize * 1.05
+                    }
+                    if c < lower.count {
+                        let ch = String(lower[lower.index(lower.startIndex, offsetBy: c)])
+                        placeVerticalGlyph(
+                            ch, x: columnX - size * 0.52, y: ly, size: rowSize, textProfile: textProfile,
+                            fonts: fonts, measurer: measurer, into: &glyphs
+                        )
+                        ly -= rowSize * 1.05
+                    }
+                }
+                cy -= it.width
             } else if it.kind == .box, let g = it.glyph, !g.text.isEmpty {
                 let gx = columnX + g.offsetEm * size
                 let r: FontRole = Classes.usesJapaneseFont(g.text.unicodeScalars.first ?? " ") ? .jpSerif : .latinRoman
@@ -558,10 +606,20 @@ extension Typesetter {
                 if let ruby = g.ruby, !ruby.isEmpty {
                     let rsize = g.rubySize
                     var ry = cy
-                    for rs in ruby.unicodeScalars where rs != "|" {
-                        placeVerticalGlyph(String(rs), x: gx + size * 0.85, y: ry, size: rsize, textProfile: textProfile, fonts: fonts, measurer: measurer, into: &glyphs)
+                    let rubyScalars = ruby.unicodeScalars.filter { $0 != "|" }
+                    for rs in rubyScalars {
+                        placeVerticalGlyph(
+                            String(rs), x: gx + size * 0.85, y: ry, size: rsize, textProfile: textProfile,
+                            fonts: fonts, measurer: measurer, into: &glyphs
+                        )
                         ry -= rsize * 1.05
                     }
+                }
+                if g.kenten {
+                    glyphs.append(PlacedGlyph(
+                        text: "•", x: columnX - size * 0.42, y: cy - size * 0.15, size: size / 2, ruby: true,
+                        role: .jpSerif, rotationDeg: 0
+                    ))
                 }
                 cy -= it.width
             }

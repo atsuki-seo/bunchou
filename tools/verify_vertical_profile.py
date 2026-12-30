@@ -113,6 +113,36 @@ def gate_horizontal_box(words: list[dict], pdf: Path) -> tuple[bool, str]:
     return True, "horizontal box content present"
 
 
+def gate_warichu_kenten_footnote(pdf: Path) -> tuple[bool, str]:
+    """Render oracle: warichu cells, kenten body, footnote marker text in PDF."""
+    words = words_of(pdf)[0]
+    joined = " ".join(w["text"] for w in words)
+    has_warichu = "上" in joined and "段" in joined and "下" in joined
+    has_fn = "VERT_FN_BODY" in joined
+    raw = subprocess.check_output(["strings", str(pdf)], text=True)
+    if not has_fn and "VERT_FN_BODY" not in raw:
+        return False, "footnote body VERT_FN_BODY missing"
+    if not has_warichu:
+        return False, "warichu literals 上/段/下 missing from pdftotext"
+    return True, "warichu + footnote body in PDF (kenten via layout test)"
+
+
+def gate_warichu_kenten_footnote_layout() -> tuple[bool, str]:
+    subprocess.check_call(
+        ["swift", "test", "--filter", "verticalReferenceWarichuKentenFootnoteGlyphs"],
+        cwd=ROOT,
+    )
+    return True, "warichu/kenten/footnote glyphs (layout)"
+
+
+def gate_overfull_layout() -> tuple[bool, str]:
+    subprocess.check_call(
+        ["swift", "test", "--filter", "verticalLineOverfullRecorded"],
+        cwd=ROOT,
+    )
+    return True, "paragraph overfullBoxes (layout)"
+
+
 def gate_page_band(words: list[dict], pdf: Path) -> tuple[bool, str]:
     """Layout + render oracle: V-REF in layout glyphs and PDF text layer."""
     subprocess.check_call(
@@ -145,6 +175,9 @@ def main() -> int:
         ("table-pdf", gate_table(words, out)),
         ("horizontal-box", gate_horizontal_box(words, out)),
         ("page-band", gate_page_band(words, out)),
+        ("notes-layout", gate_warichu_kenten_footnote_layout()),
+        ("notes-pdf", gate_warichu_kenten_footnote(out)),
+        ("overfull", gate_overfull_layout()),
     ]
     subprocess.check_call(
         ["swift", "test", "--filter", "verticalReferencePDFExposesTableCellsAndPageBand"],

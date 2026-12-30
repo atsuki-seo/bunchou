@@ -134,6 +134,40 @@ private func intersectsKihon(_ box: (minX: Double, minY: Double, maxX: Double, m
     }
 }
 
+@Test func verticalReferenceWarichuKentenFootnoteGlyphs() throws {
+    let (layout, _) = try verticalReferenceLayout()
+    let glyphs = layout.pages.flatMap(\.glyphs)
+    let texts = glyphs.map(\.text)
+    let blob = texts.joined()
+    #expect(texts.contains("上"))
+    #expect(texts.contains("段"))
+    #expect(texts.contains("下"))
+    #expect(texts.contains("•"))
+    #expect(blob.contains("VERT_FN_BODY"))
+}
+
+@Test func verticalLineOverfullRecorded() throws {
+    let upper = String(repeating: "上", count: 28)
+    let lower = String(repeating: "下", count: 28)
+    let src = """
+    ---
+    profile: article-1col-vertical
+    ---
+
+    〔\(upper)｜\(lower)〕は一行に収まらない割注である。
+    """
+    StyleRegistry.extraStyleDirectories = [
+        URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("examples/styles"),
+    ]
+    StyleRegistry.resetCaches()
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    ms.setup.marginTopMM = 230
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else { return }
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+    #expect(layout.overfullBoxes.contains { $0.kind == "paragraph" })
+}
+
 @Test func verticalReferencePDFExposesTableCellsAndPageBand() throws {
     let (layout, set) = try verticalReferenceLayout()
     _ = layout
