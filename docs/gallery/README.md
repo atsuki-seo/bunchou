@@ -18,6 +18,19 @@ These appear in [examples/README.md](../../examples/README.md) when you need rub
 | Manuscript | Class | Typeset |
 | --- | --- | --- |
 | [examples/case-c.bch](../../examples/case-c.bch) | `article-2col` | `.build/release/bunchou examples/case-c.bch --style-path examples/styles -o output/case-c.pdf` |
+| [examples/coverage-journal-tight.bch](../../examples/coverage-journal-tight.bch) | `article-2col-tight` | `.build/release/bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf` |
+| [examples/coverage-sugaku.bch](../../examples/coverage-sugaku.bch) | `article-sugaku` | `.build/release/bunchou examples/coverage-sugaku.bch --style-path examples/styles -o output/coverage-sugaku.pdf` |
+| [examples/coverage-compact.bch](../../examples/coverage-compact.bch) | `article-2col-compact` | `.build/release/bunchou examples/coverage-compact.bch --style-path examples/styles -o output/coverage-compact.pdf` |
+| [examples/coverage-conference.bch](../../examples/coverage-conference.bch) | `article-2col` | `.build/release/bunchou examples/coverage-conference.bch --style-path examples/styles -o output/coverage-conference.pdf` |
+| [examples/coverage-vertical.bch](../../examples/coverage-vertical.bch) | `article-1col-vertical` | `.build/release/bunchou examples/coverage-vertical.bch --style-path examples/styles -o output/coverage-vertical.pdf` |
+| [examples/coverage-western.bch](../../examples/coverage-western.bch) | `article-2col-tight` | `.build/release/bunchou examples/coverage-western.bch --style-path examples/styles -o output/coverage-western.pdf` |
+| [examples/coverage-journal-furniture.bch](../../examples/coverage-journal-furniture.bch) | `article-2col-tight-journal` | `.build/release/bunchou examples/coverage-journal-furniture.bch --style-path examples/styles -o output/coverage-journal-furniture.pdf` |
+| [examples/coverage-letter.bch](../../examples/coverage-letter.bch) | `letter` | `.build/release/bunchou examples/coverage-letter.bch --style-path examples/styles -o output/coverage-letter.pdf` |
+| [examples/coverage-article-ua.bch](../../examples/coverage-article-ua.bch) | bundled `article` | `.build/release/bunchou examples/coverage-article-ua.bch -o output/coverage-article-ua.pdf` |
+| [examples/torture-page-boundary.bch](../../examples/torture-page-boundary.bch) | `article-2col-tight` | `.build/release/bunchou examples/torture-page-boundary.bch --style-path examples/styles -o output/torture-page-boundary.pdf` |
+| [examples/torture-vertical-boundary.bch](../../examples/torture-vertical-boundary.bch) | `article-1col-vertical` | `.build/release/bunchou examples/torture-vertical-boundary.bch --style-path examples/styles -o output/torture-vertical-boundary.pdf` |
+
+The PNG set still uses page 1. Feature-visible pages for the coverage manuscripts, without changing that first-page policy, are listed in [docs/example-coverage-matrix.md](../example-coverage-matrix.md).
 
 Legacy one-file sources [examples/english-paper-sample.txt](../../examples/english-paper-sample.txt) and [examples/vertical-reference-repr.txt](../../examples/vertical-reference-repr.txt) mirror the `.bch` gallery manuscripts for migration tests.
 
