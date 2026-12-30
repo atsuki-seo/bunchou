@@ -1,0 +1,183 @@
+---
+abstract: ばね振り子の変位から減衰定数を推定し，ルビ・圏点・割注・脚注・後注と図表が同じ紙面に載るかを確認する．
+abstract-en: We estimate a damping constant from spring-pendulum displacement and place ruby, kenten, warichu, notes, and floats on one journal page stream.
+keywords: [減衰, 組版, 観測]
+keywords-en: [damping, typesetting, observation]
+manuscript-type: 研究論文
+profile: article-2col-tight
+title: 減衰振動の観測と紙面機能
+title-en: Observation of Damped Oscillation and Page Features
+authors:
+  - name: 情報 太郎
+    mark: †
+    affiliation-ref: aff-1
+affiliations:
+  - id: aff-1
+    name: サンプル大学
+    mark: †
+author-en:
+  - text: Taro Joho
+    mark: †
+---
+= 導入
+
+減衰振動の測定では，変位 $x(t)=A\mathrm{e}^{-\gamma t}\cos\omega t$ を仮定する。[1] ｜減衰《げんすい》定数 $\gamma$ は振幅の対数微分であり，《《要所》》の対象になる。割注〔上段の注｜下段の注〕は行中に収める。脚注[^covfn]と後注[^ +cov1]も同じ段落に置く。[@eq:gamma] と [@fig:decay] と [@tbl:cond] を参照する。
+
+測定は静かな実験室で行い，ばね定数とおもりの質量を先に記録する。変位は光学式センサで読み，時刻は同じ時計で揃える。最初の数周期は過渡が残るので捨て，振幅が単調に減る区間だけを推定に使う。単位は $1.0\,\mathrm{kg}$，演算子は $\sin x$ と $\log x$ のように立体で書く。微分は $\mathrm{d}x$ とする。
+
+観測者が紙面を追うときは，見出し，本文，図表，注の順に目が動く。そのため本稿は短い機能プローブではなく，読める段落のあいだに各機能を置く。段の終わりで行が切れても，ルビと圏点が親文字から離れないことを後段の境界原稿と合わせて見る。
+
+```math label=eq:gamma
+
+\gamma=\frac{1}{t}\ln\frac{A}{x(t)}
+
+```
+
+背の高い行中式 $\frac{1}{t}\ln\frac{A}{x(t)}$ は，本文の行送りを押し広げない範囲で組む。表示式のあとに続く説明は，推定値が単位を持つこと，測定誤差が対数の差に入ることを述べる。
+
+```math
+
+\begin{align}
+a &= b+c \\
+d &= e
+\end{align}
+
+```
+
+```math
+
+\sqrt{\frac{a}{b}},\quad \sum_{i=1}^{n} i,\quad \int_{0}^{1} x^{2}\,dx,\quad \sqrt{x^{2}+y^{2}}
+
+```
+
+```math
+
+\begin{pmatrix} a & b \\ c & d \end{pmatrix},\quad
+\begin{cases} x & x>0 \\ -x & x\leq 0 \end{cases}
+
+```
+
+== 測定
+
+変位の時間変化を図に示す。キャプションは図の下に置き，和文と英文を並べる。
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:decay
+caption: 変位の時間変化
+caption-en: Displacement versus time
+```
+
+測定条件は表の上にキャプションを置く。質量とばね定数は本文と同じ単位で書く。
+
+```bunchou-table
+id: tbl:cond
+caption: 測定条件
+caption-en: Measurement conditions
+| 量 | 値 |
+| 質量 | $1.0\,\mathrm{kg}$ |
+| ばね定数 | $4.0\,\mathrm{N/m}$ |
+| 初期振幅 | $0.050\,\mathrm{m}$ |
+```
+
+段抜きの図は頁の上部に置き，二段の本文より先に読ませる。
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:span
+span: true
+caption: 段抜きで示した変位
+caption-en: Displacement shown as a spanning figure
+```
+
+```bunchou-table
+id: tbl:span
+span: true
+caption: 段抜きの測定一覧
+caption-en: Spanning list of measurements
+columns: l, c, r
+rules: rows
+| 回 | 振幅 | 時刻 |
+| 1 | $0.050$ | $0.0$ |
+| 2 | $0.041$ | $0.4$ |
+| 3 | $0.033$ | $0.8$ |
+```
+
+= 解釈
+
+```bunchou-definition
+減衰定数 $\gamma$ は振幅の対数微分である。
+```
+
+```bunchou-theorem id=thm:max
+連続な関数は閉区間で最大値をとる。
+```
+
+```bunchou-lemma
+閉区間上の連続関数は有界である。
+```
+
+```bunchou-proof
+閉区間上の連続関数の性質による。
+```
+
+定理のあとに，推定手順を短い算法と実装の入口で示す。可換図は対象と射の関係を一枚にまとめる。
+
+```bunchou-listing
+lang: swift
+caption: 行分割の入口
+caption-en: Entry point of line breaking
+func solve(_ items: [BoxItem]) -> [LineBreak] { [] }
+```
+
+```bunchou-algorithm
+caption: 段落を行に分割する
+caption-en: Break a paragraph into lines
+input: a list of boxes and glue
+output: breakpoints
+for each breakpoint:
+  if feasible:
+    keep
+```
+
+```math
+
+\begin{diagram}
+A \arrow[r, "f"] \arrow[d, "\alpha"'] & B \arrow[d, "\beta"] \\
+C \arrow[r, "g"'] & D
+\end{diagram}
+
+```
+
+```bunchou-figure
+diagram: A \arrow[r, "f"] & B
+caption: 図フェンスの可換図
+caption-en: Commutative diagram in a figure fence
+```
+
+```bunchou-align
+text-align: left
+この段落は左揃えの範囲指定で組む。両端揃えの本文と見分けがつくように，行末を揃えない。
+```
+
+推定の残りは，測定値を表に戻して再計算する手順である。振幅がセンサ分解能を下回った時点で打ち切り，残差の符号が偏っていないかを見る。同じ手順を別のおもりでも繰り返し，ばね定数が変わらないことを確かめる。紙面では，この繰り返しが複数段・複数頁にまたがっても，図表番号と相互参照が追えることを期待する。
+
+二回目の測定では初期振幅だけを変え，減衰定数が振幅に依らないことを見る。三回目はセンサの位置を変え，取り付けの緩みが位相に出ないことを見る。どの回でも，本文の相互参照は式，図，表，定理を同じ書き方で指す。
+
+== 謝辞
+
+測定の準備を手伝った同僚に感謝する．
+
+== 参考文献
+
+1. Knuth, D. E. and Plass, M. F. Breaking paragraphs into lines. 1981.
+2. W3C. Requirements for Japanese Text Layout. 2020.
+
+== 付録
+
+= 測定の補足
+
+減衰定数の導出は本文の式(1)に従う．付録でも単位と演算子の立体を保つ．
+
+[^covfn]: 合印の前では行を分けない。COV_TIGHT_FOOT 脚注本文。
+[^ +cov1]: COV_TIGHT_END 後注本文。段落末に置く。

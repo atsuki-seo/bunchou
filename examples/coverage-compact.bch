@@ -1,0 +1,57 @@
+---
+profile: article-2col-compact
+title: スピン流の定義と測定条件
+title-en: Definition of spin current and measurement conditions
+authors:
+  - name: 下出 敦夫
+affiliations:
+  - id: aff-1
+    name: 分子科学研究所
+abstract: スピン流の定義に使う物理量と，測定条件の図表を短い論文の形で置く。
+abstract-en: We place the physical quantities that define spin current together with measurement figures and tables.
+keywords: [スピン流, 測定]
+---
+= スピンホール効果
+
+物理量 $J$ と $s$ はイタリック，演算子と単位は $\sin x$ と $1.0\,\mathrm{kg}$ のように立体で書く。微分は $\mathrm{d}x$ とする。本稿は compact 二段の参照寸法のうえに，読める本文と図表を載せる。
+
+スピン流 $J_{\uparrow}$ と $J_{\downarrow}$ の差が観測量になる。試料の長さと電極間隔を先に固定し，温度は測定中に動かさない。最初の段落では定義だけを述べ，装置の細部は次節に回す。
+
+```math
+
+J = J_{\uparrow}+J_{\downarrow}
+
+```
+
+```math
+
+s = \frac{\hbar}{2}
+```
+
+== 測定
+
+変位ではなく電圧を読む場合でも，単位と演算子の立体は同じ規則に従う。図は時間変化の模式，表は試料条件である。
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:spin
+caption: 観測量の時間変化
+caption-en: Time dependence of the observable
+```
+
+```bunchou-table
+id: tbl:spin
+caption: 試料条件
+caption-en: Sample conditions
+| 量 | 値 |
+| 質量 | $1.0\,\mathrm{kg}$ |
+| 温度 | $300\,\mathrm{K}$ |
+```
+
+測定を二度繰り返し，差が分解能を超えないことを確認する。本文は二段のまま続き，図表の番号は導入からの通しとする。compact の行長でも，行中式と単位が欠けずに抽出できることを見る。
+
+三段目の段落では，電極の接触抵抗を別に測り，本測定の補正に使うと述べる。補正の式は本文に長く書かず，表の条件が揃っていることを先に確認する。
+
+== 参考文献
+
+1. Hirsch, J. E. Spin Hall Effect. 1999.

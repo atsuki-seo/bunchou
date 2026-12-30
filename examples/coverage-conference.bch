@@ -1,0 +1,54 @@
+---
+profile: article-2col
+title: 大会講演におけるルビと図表
+title-en: Ruby and floats in a conference talk
+authors:
+  - name: 氏名
+    mark: †
+    affiliation-ref: aff-1
+  - name: 氏名
+    mark: ‡
+    affiliation-ref: aff-2
+affiliations:
+  - id: aff-1
+    name: 所属
+    mark: †
+  - id: aff-2
+    name: 所属
+    mark: ‡
+author-en:
+  - text: Name, Affiliation
+    mark: †
+  - text: Name, Affiliation
+    mark: ‡
+---
+= 組版
+
+文字を｜紙面《しめん》に並べる場合、約物の空きは自分で決める。《《大事》》なのは、段落全体で改行を選ぶことです。[^1] 表現力《ひょう|げん|りょく》のように、熟語の切れ目では行を分けられる。日本語《にほんご》は一つのまとまりとして置く。日《に》本《ほん》語《ご》は一字ずつ読みを付ける。
+
+大会原稿では頁数が限られるので、本文は短くても機能は落とさない。ルビと圏点と脚注に加え、図と表を同じ講演の流れに置く。見出し番号は付かず，節題だけが残る。
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:talk
+caption: 講演で示す変位
+caption-en: Displacement shown in the talk
+```
+
+```bunchou-table
+caption: 親文字とルビ
+caption-en: Base text and ruby
+| 親文字 | ルビ |
+| 日本語 | にほんご |
+| 紙面 | しめん |
+```
+
+講演の後半では，同じ図を指しながら測定の手順を一文で繰り返す。相互参照は付けず，図表番号だけで足りるようにする。二段のまま頁を送り，英文題と所属が末尾に残ることを確認する。
+
+本稿は情報処理学会大会原稿の二段組サンプルを，読める講演本文に置き換えたものである。余白と段間はクラスの値を使い，著者が用紙寸法を上書きしない。
+
+= まとめ
+
+ルビ，圏点，脚注，図，表が一つの大会原稿に載る。短い case-c は切り分け用に残し，こちらは講演として読める分量を持つ。
+
+[^1]: 合印の前では行を分けない。COV_CONF_FOOT 大会脚注。

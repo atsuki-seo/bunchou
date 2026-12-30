@@ -1,0 +1,67 @@
+---
+abstract: 段末と頁末で図表・脚注・ルビが重なる境界を踏む。
+abstract-en: This torture manuscript places floats, notes, and ruby against column and page ends.
+keywords: [境界, 改頁]
+manuscript-type: 研究論文
+profile: article-2col-tight
+title: 頁境界の組版試験
+title-en: Typesetting Torture at Page Boundaries
+authors:
+  - name: 情報 太郎
+affiliations:
+  - id: aff-1
+    name: サンプル大学
+---
+= 境界
+
+頁境界の試験では，本文を先に流して段を埋め，その直後に図と表と脚注を置く。｜境界《きょうかい》のルビは行末に近い位置へ置き，圏点《《切断》》も同じ段落に入れる。脚注[^t1]と第二の脚注[^t2]は，予約高が本文を押し上げるかを見る。
+
+測定の説明は意図して長くする。変位は減衰し，観測者は同じ手順を繰り返す。段の残りが少ないところで図を出すと，図が次段または次頁へ送られる。キャプションは図の下に残し，本文とのあいだに不自然な重なりが出ないことを見る。
+
+さらに数行を足し，表が段末にかかったときの分割を誘う。表のキャプションは表の上に置き，分割後も見出し行が繰り返されることを期待する。
+
+あいうえお順ではなく，測定記録として読める文を続ける。零点を合わせ，おもりをはなし，最初の周期を捨て，残りの振幅を読む。この手順を書いた段落が段をまたいでも，禁則で行頭に句点が来ないことを見る。
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:bound
+caption: 境界に置いた変位図
+caption-en: Displacement figure placed at a boundary
+```
+
+```bunchou-table
+id: tbl:split
+caption: 分割を誘う測定表
+caption-en: Measurement table that invites a split
+header-rows: 1
+| 回 | 振幅 | 時刻 | 残差 |
+| 1 | 0.050 | 0.0 | 0.001 |
+| 2 | 0.046 | 0.2 | -0.001 |
+| 3 | 0.042 | 0.4 | 0.000 |
+| 4 | 0.039 | 0.6 | 0.001 |
+| 5 | 0.036 | 0.8 | -0.001 |
+| 6 | 0.033 | 1.0 | 0.000 |
+| 7 | 0.030 | 1.2 | 0.001 |
+| 8 | 0.028 | 1.4 | -0.001 |
+| 9 | 0.026 | 1.6 | 0.000 |
+| 10 | 0.024 | 1.8 | 0.001 |
+| 11 | 0.022 | 2.0 | -0.001 |
+| 12 | 0.020 | 2.2 | 0.000 |
+| 13 | 0.018 | 2.4 | 0.001 |
+| 14 | 0.017 | 2.6 | -0.001 |
+| 15 | 0.016 | 2.8 | 0.000 |
+| 16 | 0.015 | 3.0 | 0.001 |
+```
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:spanbound
+span: true
+caption: 頁境界の段抜き図
+caption-en: Spanning figure at a page boundary
+```
+
+境界のあとも本文を続ける。相互参照は [@fig:bound] と [@tbl:split] を使い，頁が替わっても番号が追えることを見る。COV_TORTURE_H を最終段落の目印にする。割注〔段末の上｜段末の下〕も最終段落に残す。
+
+[^t1]: COV_TORTURE_FOOT1 境界脚注その一。
+[^t2]: COV_TORTURE_FOOT2 境界脚注その二。予約が二重になる。

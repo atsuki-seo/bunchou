@@ -1,0 +1,52 @@
+---
+profile: article-1col-vertical
+language: mixed
+title: 縦組境界の試験
+author: Bunchou
+abstract: 縦組で頁末に図表と脚注と割注を重ねる。
+band-bottom-center: V-TOR
+---
+= 縦の境界
+
+縦組の境界試験である。本文を先に流し，頁の残りが少ない位置へ水平ボックスを送る。English は右回り九十度のまま残す。明治〖48〗年の縦中横，｜紙面《しめん》のルビ，《《境界》》の圏点，割注〔頁末の上｜頁末の下〕，脚注[^vt1]を同じ流れに置く。
+
+第二段落。観測記録として読める文を続ける。変位は減衰し，測定者は同じ手順を繰り返す。縦の行長に対して欧文の長い語 Supercalifragilistic が来たとき，回転したまま行に収まるかを見る。
+
+第三段落。ここで表と図と数式を続けて置き，埋め込みボックスが版面からはみ出さないことを見る。キャプションは横組と同じ上下関係を保つ。
+
+```bunchou-table
+caption: 縦組境界の表
+| 項目 | 値 |
+| marker | COV_TORTURE_V |
+| rows | many |
+| split | invite |
+| a | 1 |
+| b | 2 |
+| c | 3 |
+| d | 4 |
+| e | 5 |
+| f | 6 |
+| g | 7 |
+| h | 8 |
+```
+
+```math
+\gamma=\frac{1}{t}\ln\frac{A}{x(t)}
+```
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+caption: 縦組境界の図
+caption-en: Figure at a vertical boundary
+```
+
+```bunchou-listing
+caption: 境界の入口
+lang: swift
+func pageBreak() {}
+```
+
+第四段落。頁が替わったあとも脚注の本体が下辺にあり，縦中横と割注が本文行に残ることを見る。第二の合印[^vt2]も置く。COV_TORTURE_VBODY を最終段落の目印にする。
+
+[^vt1]: COV_TORTURE_VFOOT 縦組境界の脚注。
+[^vt2]: 第二の縦組脚注。予約が積み上がる。

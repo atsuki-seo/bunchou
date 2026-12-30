@@ -1,0 +1,61 @@
+---
+profile: article-1col-vertical
+language: mixed
+title: 縦組の観測原稿
+author: Bunchou
+abstract: 縦組の本文に欧文，縦中横，割注，圏点，ルビ，脚注，図表を載せる。
+band-bottom-center: V-COV
+---
+= 縦組の観測
+
+これは縦組の coverage 原稿である。日本語と English が混在する。欧文は右回り九十度である。行は右から左へ進み，綴じは右側である。
+
+明治〖48〗年の例。縦中横の桁組。令和〖7〗年の測定でも同じ規則を使う。｜紙面《しめん》にはルビを付け，《《際立つ》》には圏点を付ける。割注〔上段の読み｜下段の読み〕と合印[^vfn]を同じ段落に置く。
+
+第二段落。縦組でも図表と数式は水平ボックスとして埋め込む。本文は読める観測記録とし，かなの羅列では埋めない。測定者は変位の減衰を追い，頁が替わっても注と図表の番号を失わないことを見る。
+
+```math
+E = mc^2
+```
+
+```math
+\gamma=\frac{1}{t}\ln\frac{A}{x(t)}
+```
+
+表の水平ボックス例である。キャプションは表の上に置く。
+
+```bunchou-table
+caption: 縦組表
+caption-en: Vertical table
+| 項目 | 値 |
+| progression | vertical |
+| pitch | 16.5 |
+| marker | COV_VERT_TABLE |
+```
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+caption: 縦組に埋め込んだ図
+caption-en: Figure embedded in vertical flow
+```
+
+```bunchou-listing
+caption: サンプル
+lang: swift
+let x = 1
+print(x)
+```
+
+```bunchou-algorithm
+caption: 縦組の手順
+input: displacement samples
+output: damping estimate
+for each window:
+  fit exponential
+```
+
+第三段落。頁送りのあとも，縦中横と割注が本文行に残ることを見る。脚注の本体は版面の下辺に送り，本文の予約と重ならないようにする。欧文の mixed 指定は，日本語の禁則を保ったまま Latin の語境界を使う。
+
+第四段落。見出しのあとに本文が続き，短い参照原稿では一頁目に見出しだけが残ることがあった。こちらは最初の段落を版面に収まる長さにし，機能語を一頁目から読めるようにする。COV_VERT_BODY を本文の目印にする。
+
+[^vfn]: COV_VERT_FOOT 縦組脚注本文マーカー。

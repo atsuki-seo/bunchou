@@ -1,0 +1,67 @@
+---
+profile: article-sugaku
+title: 連続関数の最大値と減衰の補題
+authors:
+  - name: 執筆者名
+abstract: 閉区間上の連続関数について，最大値の存在と減衰推定に使う不等式を述べる。
+---
+= 導入
+
+閉区間上の連続関数を扱う。演算子は $\sin x$ と $\log x$ を立体で書く。物理量 $f$ はイタリックのまま残す。本稿は短い定理プローブに，読める証明と図表を足した参照原稿である。
+
+区間 $I=[a,b]$ を固定し，$f:I\to\mathbb{R}$ を連続とする。測定の文脈では $f$ を変位の包絡と読むこともできるが，ここでは解析の命題として述べる。
+
+```bunchou-definition
+閉区間 $I=[a,b]$ 上の実数値関数を考える。
+```
+
+```bunchou-theorem
+連続な関数は閉区間で最大値をとる。
+```
+
+```bunchou-lemma
+閉区間上の連続関数は有界である。
+```
+
+```bunchou-proof
+有界でないとすると，各自然数 $n$ に対し $|f(x_n)|>n$ となる点列が取れる。閉区間はコンパクトなので収束部分列があり，連続性から極限でも値が発散する。これは矛盾である。
+```
+
+```bunchou-proof
+閉区間上の連続関数の性質による。最大値の存在は，有界性と上限を実現する点列の収束から従う。
+```
+
+```math
+
+\max_{x\in I} f(x)
+
+```
+
+表示式のあとで，最大値を与える点が区間の端に来る場合と内点に来る場合を分けて述べる。微分が使えるときは停留点を調べ，使えないときは端点との比較に戻る。
+
+= 推定への応用
+
+振幅の列 $A_n$ が単調減少なら，対数 $\log A_n$ の差分から減衰の速さを読める。図は包絡の模式であり，表は区間の端点を示す。
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:env
+caption: 振幅包絡の模式
+caption-en: Schematic envelope of the amplitude
+```
+
+```bunchou-table
+id: tbl:ends
+caption: 区間の端点
+caption-en: Endpoints of the interval
+| 端 | 値 |
+| $a$ | $0$ |
+| $b$ | $1$ |
+```
+
+同じ命題を，平行移動した区間でも繰り返す。証明の筋は変わらず，記号だけが移る。読者は定義，定理，補題，証明の見出しが節番号とともに並ぶことを確認できる。
+
+== 参考文献
+
+1. Yosida, K. Functional Analysis. 1980.
+2. Knuth, D. E. The TeXbook. 1984.

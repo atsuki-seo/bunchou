@@ -1,0 +1,31 @@
+---
+profile: letter
+language: en
+title: Letter Leading Coverage
+author: Author Name
+---
+= Note
+
+This Letter-page manuscript exercises one-column western leading. The sentences stay readable and mention the probe without turning the page into a repeated letter fill.
+
+Leading is the distance from one baseline to the next. On this class the body size and leading come from the letter stylesheet, and the measure is wide enough that ordinary English wraps without crowding the margins.
+
+A second paragraph continues the same note so that more than one body line is available for a leading check. The figure and table below keep the same caption order as the journal samples: the table caption sits above the table, and the figure caption sits below the figure.
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:letter
+caption: Displacement versus time
+caption-en: Displacement versus time
+```
+
+```bunchou-table
+id: tbl:letter
+caption: Letter measurement conditions
+caption-en: Letter measurement conditions
+| Quantity | Value |
+| Mass | 1.0 kg |
+| Samples | 64 |
+```
+
+The closing paragraph records that one-column leading, a figure, and a table can share the Letter page. COV_LETTER_BODY marks the paragraph for extraction.

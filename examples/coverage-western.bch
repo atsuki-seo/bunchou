@@ -1,0 +1,38 @@
+---
+profile: article-2col-tight
+language: en
+title: Western Coverage Sample
+author: Author Name
+abstract: A readable two-column English note that exercises western leading, decimal headings, hyphenation, a figure, and a table.
+---
+= Introduction
+
+This manuscript declares language en so the engine uses the western text layout profile while reusing the article-2col-tight document class for geometry and decimalDot headings.
+
+The body is ordinary technical prose rather than a repeated letter fill. We describe a short measurement of a decaying oscillation, then place a figure and a table so that western line breaking meets the same floats used by the Japanese journal samples.
+
+A long word such as Supercalifragilisticexpialidocious remains available as a hyphenation probe, but it sits inside a sentence about column edges and manual breaks. The surrounding sentences keep a readable argument: the sensor records displacement, the fit returns a damping constant, and the residual should not drift.
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:west
+caption: Displacement versus time
+caption-en: Displacement versus time
+```
+
+```bunchou-table
+id: tbl:west
+caption: Western measurement conditions
+caption-en: Western measurement conditions
+| Quantity | Value |
+| Mass | 1.0 kg |
+| Samples | 128 |
+```
+
+== Background
+
+Subsections use decimal dot numbering when composition requests decimalDot. The background paragraph recalls that two-column leading is a house measurement, while this manuscript adds floats and a longer English argument on the same metrics.
+
+= Conclusion
+
+The bundle keeps two columns without vendoring any external PDF reference. COV_WEST_BODY marks the closing paragraph for extraction.

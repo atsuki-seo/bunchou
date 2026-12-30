@@ -1,0 +1,29 @@
+---
+title: 同梱 article の既定組版
+authors:
+  - name: 執筆者名
+---
+= 導入
+
+この原稿は profile を書かず，同梱の article 既定で組む。本文は短いが読める説明とし，見出しと段落が一段で流れることを見る。COV_UA_BODY を抽出の目印にする。
+
+演算子は $\sin x$ と書き，参考文献は末尾に置く。図のキャプションは図の下，表のキャプションは表の上に置く。
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:ua
+caption: 既定クラスに埋め込んだ変位
+caption-en: Displacement embedded in the default class
+```
+
+```bunchou-table
+id: tbl:ua
+caption: 既定クラスの測定条件
+caption-en: Default-class measurement conditions
+| 量 | 値 |
+| 質量 | $1.0\,\mathrm{kg}$ |
+```
+
+== 参考文献
+
+1. Example, A. Default article class. 2026.
