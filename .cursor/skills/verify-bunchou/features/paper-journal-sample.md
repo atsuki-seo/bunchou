@@ -10,7 +10,7 @@ Typeset the README paper example and show that the PDF contains bilingual front 
 
 ## How to get to it (user POV)
 
-- Run Bunchou on the sample manuscript: `bunchou examples/paper-sample.bch --style-path examples/styles -o output/paper-sample.pdf` (README quick start).
+- Run Bunchou on the sample manuscript: `bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf` (README quick start). House-style smoke still typesets `examples/paper-sample.bch` separately.
 
 ## Driving it with bunchou-verify-ctl
 

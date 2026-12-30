@@ -21,7 +21,7 @@ swift build -c release
 Quick start:
 
 ```bash
-.build/release/bunchou examples/paper-sample.bch --style-path examples/styles -o output/paper-sample.pdf
+.build/release/bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf
 ```
 
 This file is the documentation hub. Open the index that matches the question; the full tables stay in those indexes.
@@ -41,7 +41,7 @@ Representative layouts (page-one previews). Commands, classes, and verification 
 
 | Preview | Axis | Manuscript | Class |
 | --- | --- | --- | --- |
-| [<img src="docs/gallery/paper-sample.png" alt="paper-sample" width="160" />](docs/gallery/paper-sample.png) | jlreq two-column tight | [paper-sample.bch](examples/paper-sample.bch) | [article-2col-tight.json](examples/styles/article-2col-tight.json) |
+| [<img src="docs/gallery/paper-sample.png" alt="coverage-journal-tight" width="160" />](docs/gallery/paper-sample.png) | jlreq two-column tight | [coverage-journal-tight.bch](examples/coverage-journal-tight.bch) | [article-2col-tight.json](examples/styles/article-2col-tight.json) |
 | [<img src="docs/gallery/article-2col-compact.png" alt="article-2col-compact" width="160" />](docs/gallery/article-2col-compact.png) | jlreq two-column compact | [article-2col-compact-repr.bch](examples/article-2col-compact-repr.bch) | [article-2col-compact.json](examples/styles/article-2col-compact.json) |
 | [<img src="docs/gallery/english-western-2col.png" alt="english-western-2col" width="160" />](docs/gallery/english-western-2col.png) | Western `language: en` two-column | [english-paper-sample.bch](examples/english-paper-sample.bch) | [article-2col-tight.json](examples/styles/article-2col-tight.json) |
 | [<img src="docs/gallery/article-sugaku-1col.png" alt="article-sugaku-1col" width="160" />](docs/gallery/article-sugaku-1col.png) | Horizontal one-column | [article-repr.bch](examples/article-repr.bch) | [article-sugaku.json](examples/styles/article-sugaku.json) |

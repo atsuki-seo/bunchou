@@ -29,7 +29,7 @@ mkdir -p "$GALLERY_DIR" "$SCRATCH"
 
 # slug|manuscript (repo-relative)|style-path? (yes|no)|first page
 ENTRIES=(
-  "paper-sample|examples/paper-sample.bch|yes|1"
+  "paper-sample|examples/coverage-journal-tight.bch|yes|1"
   "article-2col-compact|examples/article-2col-compact-repr.bch|yes|1"
   "english-western-2col|examples/english-paper-sample.bch|yes|1"
   "article-sugaku-1col|examples/article-repr.bch|yes|1"

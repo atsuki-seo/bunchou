@@ -28,16 +28,22 @@ The canonical description of record fields, composition presets, `pageStyle`, an
 
 ## Verification
 
-After layout or PDF changes, rebuild and exercise the paper sample:
+After layout or PDF changes, rebuild and exercise the README quick-start manuscript:
 
 ```bash
 swift build -c release
+.build/release/bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf
+python3 tools/verify_paper.py output/coverage-journal-tight.pdf
+```
+
+`verify_paper.py` checks text extraction and font embedding on the sample PDF. Column geometry probes still default to `output/paper-sample.pdf`:
+
+```bash
 .build/release/bunchou examples/paper-sample.bch --style-path examples/styles -o output/paper-sample.pdf
-python3 tools/verify_paper.py output/paper-sample.pdf
 python3 tools/observe_paper.py
 ```
 
-`verify_paper.py` checks text extraction and font embedding on the sample PDF. `observe_paper.py` records layout probes used in [docs/paper-observation.md](docs/paper-observation.md).
+`observe_paper.py` records layout probes used in [docs/paper-observation.md](docs/paper-observation.md).
 
 A second regression manuscript and tighter column furniture:
 
