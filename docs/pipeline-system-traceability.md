@@ -44,6 +44,8 @@ Math and TikZ rows use **differential testing** against LuaLaTeX / reference PDF
 
 ## System campaign
 
+Agents run this campaign through [.cursor/skills/coverage-system-campaign/SKILL.md](../.cursor/skills/coverage-system-campaign/SKILL.md). Feature-level drives stay in [verify-bunchou](../.cursor/skills/verify-bunchou/SKILL.md).
+
 From the repository root:
 
 ```bash

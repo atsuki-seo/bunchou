@@ -60,7 +60,7 @@ JSON under [styles/](styles/) is described in [styles/README.md](styles/README.m
 
 ## Developers
 
-Regression commands, measurement docs, and the compile pipeline (`Parser` → `Typesetter` → `PDFWriter`) stay in [DEVELOPING.md](../DEVELOPING.md). Agent-oriented proof recipes live under [.cursor/skills/verify-bunchou/features/](../.cursor/skills/verify-bunchou/features/).
+Regression commands, measurement docs, and the compile pipeline (`Parser` → `Typesetter` → `PDFWriter`) stay in [DEVELOPING.md](../DEVELOPING.md). Feature-level proof recipes live under [.cursor/skills/verify-bunchou/features/](../.cursor/skills/verify-bunchou/features/). The item-level system campaign is [.cursor/skills/coverage-system-campaign/SKILL.md](../.cursor/skills/coverage-system-campaign/SKILL.md).
 
 ## Legacy `.txt` manuscripts
 

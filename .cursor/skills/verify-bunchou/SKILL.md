@@ -7,6 +7,8 @@ description: Drive the Bunchou CLI to typeset real manuscripts into PDFs and pro
 
 Bunchou is a **CLI** typesetter: there is no long-lived server. Verification **builds** the `bunchou` binary, **typesets** example manuscripts into disposable PDFs, and **observes** PDF bytes and geometry with the Python tools in `tools/`.
 
+This skill drives **feature-level** proofs: one behavior, the manuscript named in `features/`, and the matching `verify_paper.py` or `observe_paper.py` recipe. For the item-level system campaign (traceability matrix, all-page raster, preflight, geometry, differential lanes, human oracle, same-corpus rerun), use [coverage-system-campaign](../coverage-system-campaign/SKILL.md).
+
 Helper (all commands assume repo root):
 
 ```bash
