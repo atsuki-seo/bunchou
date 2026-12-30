@@ -74,3 +74,15 @@ import Testing
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     #expect(ms.setup.style == "article-2col-compact")
 }
+
+@Test func v2JournalTightParsesTwoReferenceEntries() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    let src = try String(contentsOfFile: "examples/coverage-journal-tight.bch", encoding: .utf8)
+    let ms = try Parser.parse(src)
+    let refs = ms.blocks.compactMap { block -> [[Inline]]? in
+        if case .references(let entries) = block { return entries }
+        return nil
+    }
+    #expect(refs.count == 1)
+    #expect(refs.first?.count == 2)
+}
