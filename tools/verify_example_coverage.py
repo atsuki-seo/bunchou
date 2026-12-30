@@ -29,6 +29,8 @@ class BBoxParser(html.parser.HTMLParser):
         if tag == "word":
             self.cur = {
                 "page": self.page,
+                "xMin": float(a["xmin"] or 0),
+                "xMax": float(a["xmax"] or 0),
                 "yMin": float(a["ymin"] or 0),
                 "yMax": float(a["ymax"] or 0),
                 "text": "",
@@ -63,10 +65,20 @@ def pages_of(pdf: Path) -> int:
     raise RuntimeError(f"no Pages in pdfinfo for {pdf}")
 
 
+def bbox_reading_orders(pdf: Path) -> str:
+    words = words_of(pdf)
+    horizontal = sorted(words, key=lambda w: (w["page"], round(w["yMin"], 0), w["xMin"]))
+    vertical = sorted(
+        words,
+        key=lambda w: (w["page"], -round((w["xMin"] + w["xMax"]) / 2, 0), w["yMin"]),
+    )
+    return "".join(w["text"] for w in horizontal) + "\n" + "".join(w["text"] for w in vertical)
+
+
 def extract_text(pdf: Path) -> str:
     plain = run(["pdftotext", str(pdf), "-"])
     layout = run(["pdftotext", "-layout", str(pdf), "-"])
-    return plain + "\n" + layout
+    return plain + "\n" + layout + "\n" + bbox_reading_orders(pdf)
 
 
 def text_has(text: str, needle: str) -> bool:
@@ -146,6 +158,7 @@ def main() -> int:
             cache[cache_key] = (pdf, text, pages)
         pdf, text, pages = cache[cache_key]
         missing = [n for n in row.get("needles", []) if not text_has(text, n)]
+        present_forbidden = [n for n in row.get("absent", []) if text_has(text, n)]
         bad = "\ufffd" in text
         min_pages = int(row.get("minPages", 1))
         order_err = None
@@ -159,6 +172,7 @@ def main() -> int:
             observe_err = observe_ok(pdf, row["observe"])
         ok = (
             not missing
+            and not present_forbidden
             and not bad
             and pages >= min_pages
             and observe_err is None
@@ -167,6 +181,8 @@ def main() -> int:
         detail = f"{ms_rel} pages={pages}"
         if missing:
             detail += " missing=" + ",".join(missing)
+        if present_forbidden:
+            detail += " forbidden=" + ",".join(present_forbidden)
         if bad:
             detail += " replacement-char"
         if pages < min_pages:

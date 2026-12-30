@@ -1,0 +1,32 @@
+---
+profile: article-2col-tight
+title: 図形言語の観測原稿
+title-en: Picture Coverage Manuscript
+authors:
+  - name: 観測 花子
+abstract: 原稿の picture 欄から直線とノードを描き，CLI が PDF まで通すことを見る。
+keywords: [図形, 観測]
+---
+= 導入
+
+本文は図の前後に置き，キャプションが図の下に来ることを見る。COV_TIKZ_BODY を本文の目印にする。
+
+```bunchou-figure
+picture: \draw (0,0) -- (2,1);
+caption: 直交座標の直線
+caption-en: Line in Cartesian coordinates
+```
+
+```bunchou-figure
+picture: \draw (0,0) -- (0:2);
+caption: 極座標の線分
+caption-en: Polar ray
+```
+
+```bunchou-figure
+diagram: A \arrow[r, "f"] & B
+caption: 可換図の図フェンス
+caption-en: Commutative diagram fence
+```
+
+図のあとに短い段落を置き，頁の流れが止まらないことを見る。

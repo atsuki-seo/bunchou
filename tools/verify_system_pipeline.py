@@ -55,6 +55,8 @@ class Preflight:
     replacement_char: bool = False
     media_a4: bool = False
     trim_a4: bool = False
+    media_box: str = ""
+    trim_box: str = ""
     errors: list[str] = field(default_factory=list)
 
 
@@ -102,6 +104,14 @@ def preflight_pdf(pdf: Path) -> Preflight:
     pf.replacement_char = "\ufffd" in text
     pf.media_a4 = "595.28 x 841.89" in info
     pf.trim_a4 = trim_is_a4(boxed)
+    for line in boxed.splitlines():
+        if line.startswith("MediaBox:"):
+            pf.media_box = line.split(":", 1)[1].strip()
+        if line.startswith("TrimBox:"):
+            pf.trim_box = line.split(":", 1)[1].strip()
+    if "MediaBox:" not in boxed or "TrimBox:" not in boxed:
+        pf.ok = False
+        pf.errors.append("missing MediaBox or TrimBox")
     if not pf.embedded_fonts:
         pf.ok = False
     if not pf.selectable_text:
@@ -139,6 +149,31 @@ def fault_layer(kind: str) -> str:
     }.get(kind, "Typesetter")
 
 
+def profile_of(manuscript: Path) -> str:
+    text = manuscript.read_text(encoding="utf-8")
+    if not text.startswith("---"):
+        return "article"
+    end = text.find("\n---", 3)
+    block = text[3:end] if end != -1 else text[3:]
+    for line in block.splitlines():
+        if line.startswith("profile:"):
+            return line.split(":", 1)[1].strip().strip("\"'")
+    return "article"
+
+
+def columns_of(manuscript: Path) -> int:
+    profile = profile_of(manuscript)
+    for candidate in (
+        STYLE / f"{profile}.json",
+        ROOT / "Sources" / "BunchouCore" / "DocumentClasses" / f"{profile}.json",
+        ROOT / "Sources" / "BunchouCore" / "DocumentClasses" / "article.json",
+    ):
+        if candidate.is_file():
+            data = json.loads(candidate.read_text(encoding="utf-8"))
+            return int(data.get("defaultColumns") or 1)
+    return 1
+
+
 def unique_corpus_manuscripts() -> list[tuple[str, bool]]:
     matrix = json.loads(EXAMPLE_MATRIX.read_text(encoding="utf-8"))
     trace = json.loads(TRACE.read_text(encoding="utf-8"))
@@ -152,6 +187,8 @@ def unique_corpus_manuscripts() -> list[tuple[str, bool]]:
         seen[entry["manuscript"]] = bool(entry.get("style_path", True))
     for entry in trace.get("gallery_typeset", []):
         seen[entry["manuscript"]] = bool(entry.get("style_path", True))
+    for entry in trace.get("items", []):
+        seen.setdefault(entry["manuscript"], True)
     return sorted((ms, sp) for ms, sp in seen.items())
 
 
@@ -228,13 +265,34 @@ def main() -> int:
         pngs = rasterize_all_pages(pdf, png_root / stem)
         entry["png_count"] = len(pngs)
         entry["png_dir"] = str((png_root / stem).relative_to(proof))
-        if pf.pages and len(pngs) < pf.pages:
+        if pf.pages and len(pngs) != pf.pages:
             pf.ok = False
-            pf.errors.append(f"png {len(pngs)} < pages {pf.pages}")
+            pf.errors.append(f"png {len(pngs)} != pages {pf.pages}")
             entry["preflight"] = asdict(pf)
-        entry["ok"] = pf.ok and len(pngs) >= pf.pages
+        vertical = "vertical" in stem or stem.startswith("coverage-vertical") or stem.startswith("torture-vertical")
+        columns = columns_of(ms)
+        geom_path = proof / "geometry" / f"{stem}.json"
+        geom_path.parent.mkdir(exist_ok=True)
+        geom_cmd = [
+            sys.executable,
+            str(ROOT / "tools/probe_pdf_geometry.py"),
+            str(pdf),
+            "--json",
+            str(geom_path),
+            "--columns",
+            str(columns),
+        ]
+        if vertical:
+            geom_cmd.append("--vertical")
+        geom_code, geom_out = run(geom_cmd)
+        entry["geometry"] = {
+            "ok": geom_code == 0,
+            "path": str(geom_path.relative_to(proof)),
+            "tail": geom_out.splitlines()[-8:],
+        }
+        entry["ok"] = pf.ok and len(pngs) == pf.pages and geom_code == 0
         if not entry["ok"]:
-            entry["fault_layer"] = fault_layer("preflight")
+            entry["fault_layer"] = fault_layer("preflight" if not pf.ok else "observe")
             manifest["ok"] = False
             failed += 1
         manifest["manuscripts"].append(entry)
@@ -293,6 +351,50 @@ def main() -> int:
         if not gate_subprocess(gate[0], gate[1], manifest, gate[2]):
             manifest["ok"] = False
             failed += 1
+
+    house_scratch = Path(os.environ.get("TMPDIR", "/tmp")) / f"bunchou-house-smoke-{run_id}"
+    house_png = png_root / "house-style"
+    house_pdf_dir = pdf_dir / "house-style"
+    house_pdf_dir.mkdir(exist_ok=True)
+    house_pages = 0
+    if house_scratch.is_dir():
+        for pdf in sorted(house_scratch.glob("*.pdf")):
+            dest = house_pdf_dir / pdf.name
+            dest.write_bytes(pdf.read_bytes())
+            png_dir = house_png / pdf.stem
+            pngs = rasterize_all_pages(dest, png_dir)
+            house_pages += len(pngs)
+            pf = preflight_pdf(dest)
+            geom_path = proof / "geometry" / f"house-{pdf.stem}.json"
+            geom_path.parent.mkdir(exist_ok=True)
+            house_ms = ROOT / "examples" / f"{pdf.stem}.bch"
+            columns = columns_of(house_ms) if house_ms.is_file() else 1
+            geom_code, geom_out = run(
+                [
+                    sys.executable,
+                    str(ROOT / "tools/probe_pdf_geometry.py"),
+                    str(dest),
+                    "--json",
+                    str(geom_path),
+                    "--columns",
+                    str(columns),
+                ]
+            )
+            entry = {
+                "manuscript": f"house-style:{pdf.stem}",
+                "pdf": str(dest.relative_to(proof)),
+                "preflight": asdict(pf),
+                "png_count": len(pngs),
+                "png_dir": str(png_dir.relative_to(proof)),
+                "geometry": {"ok": geom_code == 0, "path": str(geom_path.relative_to(proof)), "tail": geom_out.splitlines()[-4:]},
+                "ok": pf.ok and geom_code == 0 and (pf.pages == 0 or len(pngs) == pf.pages),
+            }
+            if not entry["ok"]:
+                entry["fault_layer"] = fault_layer("preflight" if not pf.ok else "observe")
+                manifest["ok"] = False
+                failed += 1
+            manifest["manuscripts"].append(entry)
+    manifest["house_style_pages"] = house_pages
 
     manifest["summary"] = {
         "manuscripts": len(manifest["manuscripts"]),

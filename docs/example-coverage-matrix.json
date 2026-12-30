@@ -39,7 +39,7 @@
     {"id": "G-diagram", "feature": "Commutative diagram", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["図フェンスの可換図"]},
     {"id": "G-align", "feature": "bunchou-align left paragraph", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["左揃えの範囲指定"]},
     {"id": "G-xref", "feature": "Citation and xref", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["Knuth", "図1", "表1"]},
-    {"id": "G-back", "feature": "Acknowledgments, references, appendix", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["謝辞", "参考文献", "付録"]},
+    {"id": "G-back", "feature": "Acknowledgments, references, appendix", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["謝辞", "参考文献", "付録", "W3C"], "absent": ["1981.2."]},
     {"id": "J1", "feature": "Japanese and English title block", "manuscript": "examples/article-2col-tight-repr.bch", "needles": ["減衰振動の測定", "Measurement of Damped Oscillation"]},
     {"id": "J7", "feature": "Footnotes", "manuscript": "examples/case-c.bch", "needles": ["合印の前では行を分けない"]},
     {"id": "J11", "feature": "Spanning figure", "manuscript": "examples/article-2col-tight-repr.bch", "needles": ["図1"]},
@@ -59,7 +59,7 @@
     {"id": "V-tcy", "feature": "Tate-chu-yoko", "manuscript": "examples/coverage-vertical.bch", "needles": ["48"]},
     {"id": "V-warichu", "feature": "Vertical warichu", "manuscript": "examples/coverage-vertical.bch", "needles": ["上段の読み", "下段の読み"]},
     {"id": "V-kenten", "feature": "Vertical kenten", "manuscript": "examples/coverage-vertical.bch", "needles": ["際立つ"]},
-    {"id": "V-ruby", "feature": "Vertical ruby", "manuscript": "examples/coverage-vertical.bch", "needles": ["し面めん"]},
+    {"id": "V-ruby", "feature": "Vertical ruby", "manuscript": "examples/coverage-vertical.bch", "needles": ["しめん"]},
     {"id": "V-footnote", "feature": "Vertical footnote body", "manuscript": "examples/coverage-vertical.bch", "needles": ["COV_VERT_FOOT"]},
     {"id": "V-table", "feature": "Vertical embedded table", "manuscript": "examples/coverage-vertical.bch", "needles": ["COV_VERT_TABLE", "progression"]},
     {"id": "V-figure", "feature": "Vertical embedded figure", "manuscript": "examples/coverage-vertical.bch", "needles": ["縦組に埋め込んだ図"]},
@@ -91,6 +91,8 @@
     {"id": "PW-journal-h-bands", "feature": "Pairwise journal × horizontal × page bands", "manuscript": "examples/article-2col-tight-journal-smoke.bch", "needles": ["情報処理学会論文誌"]},
     {"id": "PW-journal-h-readable", "feature": "Pairwise journal × horizontal × readable multi-page body", "manuscript": "examples/coverage-journal-furniture.bch", "needles": ["COV_JOURNAL_BODY"], "minPages": 2},
     {"id": "PW-torture-h-notes-floats", "feature": "Pairwise tight × horizontal × notes and floats at page ends", "manuscript": "examples/torture-page-boundary.bch", "needles": ["COV_TORTURE_FOOT1", "図2"]},
-    {"id": "PW-torture-v-notes-floats", "feature": "Pairwise vertical × vertical × notes and floats at page ends", "manuscript": "examples/torture-vertical-boundary.bch", "needles": ["COV_TORTURE_VFOOT", "図1"]}
+    {"id": "PW-torture-v-notes-floats", "feature": "Pairwise vertical × vertical × notes and floats at page ends", "manuscript": "examples/torture-vertical-boundary.bch", "needles": ["COV_TORTURE_VFOOT", "図1"]},
+    {"id": "G-math-coverage", "feature": "Implemented math constructs on a CLI manuscript", "manuscript": "examples/coverage-math.bch", "needles": ["COV_MATH_BODY", "sin", "kg"]},
+    {"id": "G-tikz-coverage", "feature": "Picture and diagram figures on a CLI manuscript", "manuscript": "examples/coverage-tikz.bch", "needles": ["COV_TIKZ_BODY", "直交座標の直線", "極座標の線分"]}
   ]
 }

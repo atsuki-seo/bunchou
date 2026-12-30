@@ -1,0 +1,34 @@
+---
+profile: article-2col-tight
+title: 数式組版の観測原稿
+title-en: Math Coverage Manuscript
+authors:
+  - name: 観測 花子
+abstract: 分数，根号，添字，大型演算子，行列，場合分け，アクセント，立体演算子を一段落の観測記録として置く。
+keywords: [数式, 観測]
+---
+= 導入
+
+行中では $\sqrt{x}$ と $\sqrt[3]{y}$ と $x^{2}+y_{i}$ を使う。単位は $1.0\,\mathrm{kg}$，演算子は $\sin x$ と $\log x$ を立体で書く。ギリシャ文字は $\alpha+\beta=\gamma$ とする。薄い空白 $a\,b$ と $a\quad b$ も同じ行に置く。COV_MATH_BODY を本文の目印にする。
+
+```math
+\sqrt{\frac{a}{b}},\quad \sqrt[3]{x},\quad \hat{x},\quad \sum_{i=1}^{n} i,\quad \int_{0}^{1} x^{2}\,dx
+```
+
+```math
+\begin{pmatrix} a & b \\ c & d \end{pmatrix},\quad
+\begin{cases} x & x>0 \\ -x & x\leq 0 \end{cases}
+```
+
+```math
+\begin{align}
+a &= b+c \\
+d &= e
+\end{align}
+```
+
+```math
+\begin{array}{cc} a & b \\ c & d \end{array}
+```
+
+表示位置と番号が本文から追えることを見る。
