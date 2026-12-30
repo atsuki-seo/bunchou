@@ -61,12 +61,12 @@ guard let set = FontLocator.defaultSet(japanese: fontPath) else {
 }
 
 do {
-    let source = try String(contentsOfFile: input, encoding: .utf8)
-    var manuscript = try Parser.parse(source)
     if !stylePaths.isEmpty {
         StyleRegistry.extraStyleDirectories = stylePaths.map { URL(fileURLWithPath: $0, isDirectory: true) }
         StyleRegistry.resetCaches()
     }
+    let source = try String(contentsOfFile: input, encoding: .utf8)
+    var manuscript = try Parser.parse(source)
     let configDefault = BunchouConfig.defaultStyle(manuscriptPath: input)
     try StyleResolution.resolve(&manuscript, cliStyle: cliStyle, configDefaultStyle: configDefault)
     guard let measurer = FontSetMeasurer(set: set) else {
