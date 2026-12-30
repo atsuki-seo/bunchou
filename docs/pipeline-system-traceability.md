@@ -1,0 +1,58 @@
+# Pipeline system traceability
+
+You are in the **system under test (SUT)** traceability index for the full CLI typesetting pipeline (manuscript + document class JSON → PDF). The repository hub is [README.md](../README.md). Sibling indexes: [example coverage matrix](example-coverage-matrix.md), [house-style matrix](house-style-matrix.md), [math coverage](math-coverage-matrix.md), [TikZ coverage](tikz-coverage-matrix.md).
+
+Machine-readable source: [`pipeline-system-traceability.json`](pipeline-system-traceability.json).
+
+## What this is not
+
+- **Platform closure** remains [house-style-execution-plan.json](house-style-execution-plan.json) `platform_closure_ids` plus its exit subprocess list.
+- **Gallery page-one PNGs** ([gallery/README.md](gallery/README.md)) are a human preview; they alone do not satisfy system verification.
+- **Image diff** is not the primary oracle (font rasterization differs across engines).
+
+## Coverage tracks
+
+| Track | Matrix | Oracle |
+| --- | --- | --- |
+| Example / grammar / pairwise | [example-coverage-matrix.json](example-coverage-matrix.json) | `verify_example_coverage.py` (needles, `minPages`, caption geometry) |
+| House style reference | [house-style-matrix.json](house-style-matrix.json) | `run_house_style_smoke.sh` + embedded `verify_paper` / `pdffonts` |
+| Math | [math-coverage-matrix.json](math-coverage-matrix.json) | `run_math_verify.sh` (plan gate + `swift test` + corpus tolerance) |
+| TikZ | [tikz-coverage-matrix.json](tikz-coverage-matrix.json) | `run_tikz_verify.sh` (corpus bbox + trial PDF structure) |
+
+Math and TikZ rows use **differential testing** against LuaLaTeX / reference PDF lanes (`math_dual_render.py`, `tikz_dual_render.py`), not pixel equality.
+
+## System campaign
+
+From the repository root:
+
+```bash
+./tools/run_system_verify.sh
+```
+
+Optional proof id:
+
+```bash
+RUN_ID=my-campaign ./tools/run_system_verify.sh
+```
+
+Proof artifacts land in `output/verify-proof/<RUN_ID>/`:
+
+| Artifact | Role |
+| --- | --- |
+| `manifest.json` | Per-manuscript preflight, page counts, PNG paths, gate exit codes, fault layer hints |
+| `pdfs/` | Typeset corpus and gallery PDFs |
+| `png/<manuscript-stem>/` | **All pages** rasterized at 120 dpi (`pdftoppm`) |
+| `observe.json` | Geometric oracle rows from `observe_paper.py` |
+| `coverage-scratch/` | Disposable PDFs used by `verify_example_coverage.py` |
+
+On failure, read `manifest.json` → `fault_layer` (`Parser`, `Typesetter`, `PDFWriter`), fix the implementation, and re-run the **same** command with the same `RUN_ID` or a fresh one.
+
+## Layer hints (fault localization)
+
+| Symptom | Usual layer |
+| --- | --- |
+| Manuscript fails to compile / parse error | Parser |
+| Float placement, columns, bands, math layout, caption order | Typesetter |
+| Font embedding, CID0 paints, broken ToUnicode, page boxes | PDFWriter |
+
+These hints are heuristic; cross-check with [paper-observation.md](paper-observation.md) history when ambiguous.

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "sut": "Bunchou CLI: manuscript (.bch / .txt) + document class JSON (--style-path) → PDF",
+  "fault_layers": ["Parser", "Typesetter", "PDFWriter"],
+  "tracks": [
+    {
+      "id": "example",
+      "matrix": "docs/example-coverage-matrix.json",
+      "summary": "Authoring, house-style IDs, writing direction, pairwise, torture",
+      "oracle": "python3 tools/verify_example_coverage.py",
+      "preflight_per_manuscript": true,
+      "rasterize_pages": "all"
+    },
+    {
+      "id": "house_style",
+      "matrix": "docs/house-style-matrix.json",
+      "summary": "Society and PDF acceptance probes on reference profiles",
+      "oracle": "./tools/run_house_style_smoke.sh",
+      "preflight_per_manuscript": false,
+      "rasterize_pages": "smoke_outputs"
+    },
+    {
+      "id": "math",
+      "matrix": "docs/math-coverage-matrix.json",
+      "summary": "OpenType MATH layout and amsmath environments",
+      "oracle": "./tools/run_math_verify.sh",
+      "differential": "fixtures/math-corpus reference-bbox.json (LuaLaTeX lane via tools/math_dual_render.py); swift test mathCorpusBoxesWithinTolerance"
+    },
+    {
+      "id": "tikz",
+      "matrix": "docs/tikz-coverage-matrix.json",
+      "summary": "Picture/TikZ subset via corpus bbox gates",
+      "oracle": "./tools/run_tikz_verify.sh",
+      "differential": "fixtures/tikz-corpus reference-bbox (tools/tikz_dual_render.py)"
+    }
+  ],
+  "geometry_profiles": [
+    {
+      "id": "paper-journal-sample",
+      "manuscript": "examples/paper-sample.bch",
+      "style_path": true,
+      "oracles": [
+        "python3 tools/verify_paper.py",
+        "python3 tools/observe_paper.py (paper leg)"
+      ]
+    },
+    {
+      "id": "case-c-ruby-floats",
+      "manuscript": "examples/case-c.bch",
+      "style_path": true,
+      "oracles": ["python3 tools/observe_paper.py (case-c leg)"]
+    }
+  ],
+  "gallery_typeset": [
+    {"slug": "paper-sample", "manuscript": "examples/paper-sample.bch", "style_path": true},
+    {"slug": "article-2col-compact", "manuscript": "examples/article-2col-compact-repr.bch", "style_path": true},
+    {"slug": "english-western-2col", "manuscript": "examples/english-paper-sample.bch", "style_path": true},
+    {"slug": "article-sugaku-1col", "manuscript": "examples/article-repr.bch", "style_path": true},
+    {"slug": "vertical-reference", "manuscript": "examples/vertical-reference-repr.bch", "style_path": true},
+    {"slug": "journal-smoke", "manuscript": "examples/article-2col-tight-journal-smoke.bch", "style_path": true}
+  ],
+  "subprocess_gates": [
+    "./tools/run_house_style_smoke.sh",
+    "python3 tools/verify_example_coverage.py",
+    "python3 tools/verify_paper.py (on typeset paper-sample)",
+    "python3 tools/observe_paper.py (paper-sample + case-c)",
+    "./tools/run_math_verify.sh",
+    "./tools/run_tikz_verify.sh"
+  ]
+}
