@@ -24,7 +24,16 @@ Quick start:
 .build/release/bunchou examples/paper-sample.bch --style-path examples/styles -o output/paper-sample.pdf
 ```
 
-Task-oriented manuscripts, matching document classes, typeset commands, and optional verification steps are indexed in [examples/README.md](examples/README.md). Manuscript syntax and document-class JSON are defined in [docs/document-class-spec.md](docs/document-class-spec.md).
+This file is the documentation hub. Open the index that matches the question; the full tables stay in those indexes.
+
+| If you want to… | Open |
+| --- | --- |
+| Typeset a manuscript for a task, class, or verification command | [Examples index](examples/README.md) |
+| See page-one layout previews and gallery typeset commands | [Style gallery index](docs/gallery/README.md) |
+| Find which manuscript covers a grammar, house-style, or pairwise feature | [Example coverage matrix](docs/example-coverage-matrix.md) |
+| Look up manuscript syntax | [Authoring grammar](docs/authoring-grammar.md) |
+| Look up document-class JSON fields | [Document class specification](docs/document-class-spec.md) |
+| Change the engine or run developer checks | [Developing notes](DEVELOPING.md) |
 
 ### Style gallery
 

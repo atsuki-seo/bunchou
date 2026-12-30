@@ -1,5 +1,7 @@
 # Document class specification
 
+You are in the document-class JSON reference. The repository hub is [README.md](../README.md). Sibling indexes: [examples](../examples/README.md), [style gallery](gallery/README.md), [example coverage matrix](example-coverage-matrix.md), [authoring grammar](authoring-grammar.md), [developing notes](../DEVELOPING.md).
+
 Document classes are JSON stylesheets. The engine ships one class, `article`, under `Sources/BunchouCore/DocumentClasses/`. That record is also the UA default when `style:` is omitted. Any other class is loaded from `--style-path` directories (later paths override earlier ones).
 
 The manuscript may name a class with `style:`. When it is omitted and neither `--style` nor `bunchou.toml` supplies one, the engine applies the UA default geometry and composition tokens of `article` without setting `style:` on the manuscript record. Unknown names still error at resolve.

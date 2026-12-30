@@ -1,5 +1,7 @@
 # Examples
 
+You are in the manuscript index. The repository hub is [README.md](../README.md). Sibling indexes: [style gallery](../docs/gallery/README.md), [example coverage matrix](../docs/example-coverage-matrix.md), [authoring grammar](../docs/authoring-grammar.md), [document class specification](../docs/document-class-spec.md), [developing notes](../DEVELOPING.md).
+
 Manuscripts under this directory typeset with the release CLI and optional reference document classes in [styles/](styles/). Syntax and class fields are specified in [docs/document-class-spec.md](../docs/document-class-spec.md).
 
 Build the CLI once from the repository root:

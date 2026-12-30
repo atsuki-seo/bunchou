@@ -1,5 +1,7 @@
 # Style gallery index
 
+You are in the page-one PNG index. The repository hub is [README.md](../../README.md). Sibling indexes: [examples](../../examples/README.md), [example coverage matrix](../example-coverage-matrix.md), [authoring grammar](../authoring-grammar.md), [document class specification](../document-class-spec.md), [developing notes](../../DEVELOPING.md).
+
 First-page PNG previews live beside this file (`*.png`). Regenerate them with `./tools/render_gallery.sh` (see [DEVELOPING.md](../../DEVELOPING.md)). Typeset commands assume a release build at `.build/release/bunchou` and `--style-path examples/styles` for reference classes.
 
 | Preview | Layout axis | Manuscript | Document class | Typeset | Verification |
@@ -13,7 +15,7 @@ First-page PNG previews live beside this file (`*.png`). Regenerate them with `.
 
 ## Related manuscripts (not in the PNG set)
 
-These appear in [examples/README.md](../../examples/README.md) when you need ruby and conference furniture without journal folio smoke:
+These manuscripts are listed in [examples/README.md](../../examples/README.md) for coverage, torture, ruby, and conference layouts that are not in the page-one PNG set. Feature-to-manuscript rows are in [example-coverage-matrix.md](../example-coverage-matrix.md):
 
 | Manuscript | Class | Typeset |
 | --- | --- | --- |

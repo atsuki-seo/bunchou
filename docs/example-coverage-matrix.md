@@ -1,5 +1,7 @@
 # Example coverage matrix
 
+You are in the feature-to-manuscript matrix. The repository hub is [README.md](../README.md). Sibling indexes: [examples](../examples/README.md), [style gallery](gallery/README.md), [authoring grammar](authoring-grammar.md), [document class specification](document-class-spec.md), [developing notes](../DEVELOPING.md).
+
 Machine-readable source: [`example-coverage-matrix.json`](example-coverage-matrix.json). Each row names one authoring, house-style, writing-direction, pairwise, or torture feature and the `.bch` manuscript that carries it.
 
 Existing atomic reference manuscripts, journal smoke, and layout-fill probes stay in place. New manuscripts add readable body text, figures, and the features that those short probes leave uncovered. Out-of-scope house-style IDs stay listed in the JSON and do not require a manuscript.

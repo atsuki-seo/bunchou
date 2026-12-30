@@ -1,5 +1,7 @@
 # Developing Bunchou
 
+You are in the engine-developer notes. The repository hub is [README.md](README.md). Sibling indexes: [examples](examples/README.md), [style gallery](docs/gallery/README.md), [example coverage matrix](docs/example-coverage-matrix.md), [authoring grammar](docs/authoring-grammar.md), [document class specification](docs/document-class-spec.md).
+
 This note is for people changing the engine. End-user setup, the quick-start command, and the examples index live in [README.md](README.md) and [examples/README.md](examples/README.md).
 
 ## Repository image on GitHub
@@ -66,6 +68,8 @@ These files record probes, sources, and judgments. Start from the spec, then ope
 
 | Topic | Spec / contract | Measurements | Other |
 | --- | --- | --- | --- |
+| Authoring grammar | [authoring-grammar.md](docs/authoring-grammar.md) | — | [authoring-v2/precedence.md](docs/authoring-v2/precedence.md) |
+| Example coverage | [example-coverage-matrix.md](docs/example-coverage-matrix.md) | `python3 tools/verify_example_coverage.py` | [examples/README.md](examples/README.md), [gallery/README.md](docs/gallery/README.md) |
 | Document class JSON | [document-class-spec.md](docs/document-class-spec.md) | [document-class-measure.md](docs/document-class-measure.md) | [document-class-prototypes.md](docs/document-class-prototypes.md), [document-class-remaining.md](docs/document-class-remaining.md) |
 | Page furniture (`pageStyle`) | [page-furniture-measure.md](docs/page-furniture-measure.md) | (same) | [override-contract.md](docs/override-contract.md), [override-measure.md](docs/override-measure.md), [override-judgment.md](docs/override-judgment.md), [override-prototypes.md](docs/override-prototypes.md), [override-remaining.md](docs/override-remaining.md), [override-sources.md](docs/override-sources.md) |
 | Kihon hanmen | — | [kihon-hanmen-measure.md](docs/kihon-hanmen-measure.md) | [kihon-hanmen-judgment.md](docs/kihon-hanmen-judgment.md), [kihon-hanmen-prototypes.md](docs/kihon-hanmen-prototypes.md), [kihon-hanmen-sources.md](docs/kihon-hanmen-sources.md) |
