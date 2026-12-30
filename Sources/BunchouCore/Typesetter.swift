@@ -291,9 +291,10 @@ public enum Typesetter {
         var colY = bodyTop
         var spanFloor: Double? = nil
         let noteReserve: Double = Double(ms.footnotes.count) * 12
+        let bottomBandLift = bundle.pageBands.bodyFloorLiftForBottomBandsPt()
 
         func colLeft(_ c: Int) -> Double { left + Double(c) * (colW + gap) }
-        func colBottom() -> Double { bottom + noteReserve + 8 }
+        func colBottom() -> Double { bottom + noteReserve + 8 + bottomBandLift }
 
         func columnTop() -> Double {
             if let floor = spanFloor { return floor }
@@ -665,13 +666,22 @@ public enum Typesetter {
                 takeGrid(lineH * 2)
                 place("付録", x: colLeft(col), y: colY, size: defaultHeadingSize, measurer: measurer, role: .jpSans, into: &glyphs)
             case .listing(let listing):
+                let mono = fontSize * 0.85
+                let lh = mono * 1.35
+                let listingBodyH = Double(listing.lines.count) * lh + 6
+                let capLines =
+                    (listing.caption.japanese.isEmpty ? 0 : 1)
+                    + (listing.caption.english.isEmpty ? 0 : (cols > 1 ? 1 : 1))
+                let capReserve = capLines > 0 ? lineH * Double(capLines) + 4 : 0
+                let blockH = capReserve + listingBodyH
+                if colY - blockH < colBottom() {
+                    newColumn()
+                }
                 if !listing.caption.japanese.isEmpty || !listing.caption.english.isEmpty {
                     var capY = colY
                     placeCaption(listing.caption, prefix: "", y: &capY)
                     colY = capY
                 }
-                let mono = fontSize * 0.85
-                let lh = mono * 1.35
                 for line in listing.lines {
                     ensure(lh)
                     colY -= lh
@@ -885,7 +895,7 @@ public enum Typesetter {
                 }
                 if pen > 0 {
                     items.append(BoxItem(kind: .penalty, penalty: pen))
-                } else if startPen == 0 && (cls == .space || s == "-" || s == "‐" || Classes.isWaji(cls) || charMode == .western) {
+                } else if startPen == 0 && (cls == .space || s == "-" || s == "‐" || Classes.isWaji(cls)) {
                     items.append(BoxItem(kind: .penalty, penalty: 0))
                 }
             }
@@ -899,7 +909,7 @@ public enum Typesetter {
                 addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
                 charIndex += 1
                 if breaks.contains(charIndex) {
-                    items.append(BoxItem(kind: .penalty, penalty: 50))
+                    items.append(BoxItem(kind: .penalty, penalty: 50, flagged: true))
                 }
             }
         }
@@ -1187,6 +1197,9 @@ public enum Typesetter {
                 }
                 cx += it.width
             }
+        }
+        if br.end < items.count, items[br.end].kind == .penalty, items[br.end].flagged {
+            place("-", x: cx, y: y, size: size, measurer: measurer, role: .latinRoman, into: &glyphs)
         }
     }
 

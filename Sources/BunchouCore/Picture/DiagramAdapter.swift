@@ -11,7 +11,7 @@ enum DiagramAdapter {
         for path in spec.paths {
             guard let a = grid.center(row: path.fromRow, col: path.fromCol),
                   let b = grid.center(row: path.toRow, col: path.toCol) else { continue }
-            elements.append(pathBetween(from: a, to: b, arrowEnd: .default, dashed: path.dashed))
+            appendArrow(from: a, to: b, label: [], dashed: path.dashed, into: &elements)
         }
         for (r, row) in spec.rows.enumerated() {
             for (c, cell) in row.enumerated() {
@@ -19,11 +19,36 @@ enum DiagramAdapter {
                 for arrow in cell.arrows {
                     guard let n = grid.neighbor(row: r, col: c, direction: arrow.direction),
                           let to = grid.center(row: n.0, col: n.1) else { continue }
-                    elements.append(pathBetween(from: from, to: to, arrowEnd: .default, dashed: arrow.dashed))
+                    appendArrow(from: from, to: to, label: arrow.label, dashed: arrow.dashed, into: &elements)
                 }
             }
         }
         return PicturePicture(body: elements)
+    }
+
+    private static func appendArrow(
+        from: PointCM,
+        to: PointCM,
+        label: [Noad],
+        dashed: Bool,
+        into elements: inout [PictureElement]
+    ) {
+        elements.append(pathBetween(from: from, to: to, arrowEnd: .default, dashed: dashed))
+        let text = stringifyNoads(label)
+        guard !text.isEmpty else { return }
+        let mx = (from.x + to.x) / 2
+        let my = (from.y + to.y) / 2
+        let dx = to.x - from.x
+        let dy = to.y - from.y
+        let len = max((dx * dx + dy * dy).squareRoot(), 0.01)
+        let nx = mx - dy / len * 0.12
+        let ny = my + dx / len * 0.12
+        elements.append(.node(NodeSpec(
+            at: .cartesian(x: nx, y: ny, unit: .centimeter),
+            text: text,
+            draw: false,
+            fill: false
+        )))
     }
 
     private static func pathBetween(from: PointCM, to: PointCM, arrowEnd: ArrowTipKind?, dashed: Bool) -> PictureElement {

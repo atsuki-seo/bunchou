@@ -6,7 +6,7 @@ author: Author Name
 abstract: Latin body fill for two-column leading probes on article-2col-tight with western text layout profile.
 ---
 
-# Introduction
+= Introduction
 
 This manuscript declares language en so the engine uses the western text layout profile while reusing the article-2col-tight document class for geometry and decimalDot headings.
 
@@ -20,10 +20,10 @@ Paragraph seven repeats enough Latin letters to form a full line in the left col
 
 Supercalifragilisticexpialidocious antidisestablishmentarianism incomprehensibilities hydrochlorofluorocarbons neurophysiological disproportionableness demonstrates hyphenation breakpoints when words stretch toward the column edge without manual breaks.
 
-## Background
+== Background
 
 Subsections use decimal dot numbering when composition requests decimalDot.
 
-# Conclusion
+= Conclusion
 
 The bundle keeps two columns without vendoring any external PDF reference.

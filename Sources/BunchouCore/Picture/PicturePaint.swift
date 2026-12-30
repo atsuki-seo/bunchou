@@ -65,7 +65,7 @@ public enum PicturePaint {
                 }
                 let baseline = yPt(at.y) - sizePt * 0.35
                 draws.append(MathDraw(
-                    kind: .glyph(text: text, role: .latinRoman, size: sizePt),
+                    kind: .glyph(text: text, role: .math, size: sizePt),
                     x: left,
                     y: baseline
                 ))

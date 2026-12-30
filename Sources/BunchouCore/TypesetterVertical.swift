@@ -168,6 +168,7 @@ extension Typesetter {
         var images: [PlacedImage] = []
         var overfullBoxes: [OverfullBox] = []
         let noteReserve: Double = Double(ms.footnotes.count) * 12
+        let bottomBandLift = bundle.pageBands.bodyFloorLiftForBottomBandsPt()
 
         var bodyLayoutStarted = false
         var flushedSheetPageIndex = 0
@@ -202,7 +203,7 @@ extension Typesetter {
         let constants = MathTableLoader.load(fontPath: fonts?.measurer(.math).path ?? FontLocator.defaultSet()?.path(.math) ?? "")
 
         func colCenterX(_ c: Int) -> Double { flow.colCenterX(c) }
-        func colBottomLimit() -> Double { bottom + noteReserve + 8 }
+        func colBottomLimit() -> Double { bottom + noteReserve + 8 + bottomBandLift }
 
         func flushPage() {
             flushedSheetPageIndex += 1
@@ -574,25 +575,27 @@ extension Typesetter {
                 let colCount = max(upper.count, lower.count, 1)
                 var uy = cy
                 var ly = cy
+                let side = size * 0.58
                 for c in 0..<colCount {
                     if c < upper.count {
                         let ch = String(upper[upper.index(upper.startIndex, offsetBy: c)])
                         placeVerticalGlyph(
-                            ch, x: columnX + size * 0.52, y: uy, size: rowSize, textProfile: textProfile,
+                            ch, x: columnX + side, y: uy, size: rowSize, textProfile: textProfile,
                             fonts: fonts, measurer: measurer, into: &glyphs
                         )
-                        uy -= rowSize * 1.05
+                        uy -= rowSize * 1.08
                     }
                     if c < lower.count {
                         let ch = String(lower[lower.index(lower.startIndex, offsetBy: c)])
                         placeVerticalGlyph(
-                            ch, x: columnX - size * 0.52, y: ly, size: rowSize, textProfile: textProfile,
+                            ch, x: columnX - side, y: ly, size: rowSize, textProfile: textProfile,
                             fonts: fonts, measurer: measurer, into: &glyphs
                         )
-                        ly -= rowSize * 1.05
+                        ly -= rowSize * 1.08
                     }
                 }
-                cy -= it.width
+                let verticalStride = max(it.width, Double(colCount) * rowSize * 1.08, size * 1.22)
+                cy -= verticalStride
             } else if it.kind == .box, let g = it.glyph, !g.text.isEmpty {
                 let gx = columnX + g.offsetEm * size
                 let r: FontRole = Classes.usesJapaneseFont(g.text.unicodeScalars.first ?? " ") ? .jpSerif : .latinRoman

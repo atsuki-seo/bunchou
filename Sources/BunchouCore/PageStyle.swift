@@ -296,6 +296,18 @@ public struct PageBandGeometry: Sendable, Equatable {
         self.binding = binding
         self.folioStreamRegistry = folioStreamRegistry
     }
+
+    /// Extra body inset above the kihon bottom edge so margin-band furniture does not intersect ink.
+    public func bodyFloorLiftForBottomBandsPt() -> Double {
+        var lift = 0.0
+        for (slot, spec) in slots where slot.rawValue.hasPrefix("bottom") {
+            if case .none = spec.source { continue }
+            let ink = spec.fontSizePt * 1.35
+            let margin = spec.offsetMM * Typesetter.mm
+            lift = max(lift, margin + ink)
+        }
+        return lift
+    }
 }
 
 public struct PageBandLiteralKey: Hashable, Sendable {
@@ -737,8 +749,13 @@ enum PageBand {
         let pageH = pageReferenceSize(reference: reference, pageBoxes: pageBoxes, trimIsFinal: trimIsFinal).height
         let anchorY: Double
         switch reference {
-        case .marginTop: anchorY = frame.top
-        case .marginBottom: anchorY = frame.bottom
+        case .marginTop:
+            anchorY = frame.top
+            return anchorY + offsetMM * Typesetter.mm
+        case .marginBottom:
+            anchorY = frame.bottom
+            // Positive offsetMM moves from kihon edge into the bottom margin (away from sheet center).
+            return anchorY - offsetMM * Typesetter.mm
         case .pageTop, .trimTop: return pageH - offsetMM * Typesetter.mm
         case .pageBottom, .trimBottom: return offsetMM * Typesetter.mm
         case .pageLeft, .pageRight, .trimLeft, .trimRight:
