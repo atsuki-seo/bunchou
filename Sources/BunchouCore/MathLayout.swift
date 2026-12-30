@@ -384,11 +384,14 @@ enum MathLayout {
         let gap = constants.c(style.isDisplay ? "RadicalDisplayStyleVerticalGap" : "RadicalVerticalGap", size: size)
         let rule = constants.c("RadicalRuleThickness", size: size)
         let extra = constants.c("RadicalExtraAscender", size: size)
-        let targetH = body.height + body.depth
-        let surdPick = constants.variantGlyph(for: "√", targetHeight: targetH, size: size)
-        let sb = glyphBox(Atom(cls: .ord, text: surdPick.text, upright: false, sub: nil, sup: nil, limits: false), size: surdPick.drawSize, fonts: fonts, constants: constants)
+        let innerSpan = body.height + body.depth
+        let surdPick = constants.variantGlyph(for: "√", targetHeight: innerSpan + gap + rule, size: size)
+        let drawSize = max(surdPick.drawSize, (innerSpan + gap + rule) * 1.18)
+        let sb = glyphBox(Atom(cls: .ord, text: surdPick.text, upright: false, sub: nil, sup: nil, limits: false), size: drawSize, fonts: fonts, constants: constants)
         var bodyX = sb.width
-        var draws = sb.draws
+        let ruleY = body.height + gap
+        let surdY = ruleY + rule - drawSize * 0.72
+        var draws = sb.draws.map { MathDraw(kind: $0.kind, x: $0.x, y: $0.y + surdY) }
         var indexX = 0.0
         if let index, !index.isEmpty {
             let ib = layout(index, style: .scriptScript, size: size, fonts: fonts, constants: constants)
@@ -398,10 +401,9 @@ enum MathLayout {
             draws.append(contentsOf: ib.draws.map { MathDraw(kind: $0.kind, x: $0.x, y: $0.y + shift) })
         }
         draws.append(contentsOf: body.draws.map { MathDraw(kind: $0.kind, x: $0.x + bodyX, y: $0.y) })
-        let ruleY = body.height + gap
         draws.append(MathDraw(kind: .rule(width: body.width + size * 0.1, thickness: rule), x: bodyX, y: ruleY))
-        let height = max(sb.height, ruleY + rule + extra)
-        let depth = max(sb.depth, body.depth)
+        let height = max(surdY + sb.height, ruleY + rule + extra)
+        let depth = max(max(0, -surdY) + sb.depth, body.depth)
         return MathBox(width: bodyX + body.width + size * 0.1, height: height, depth: depth, italic: 0, draws: draws, fills: [])
     }
 

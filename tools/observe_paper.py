@@ -214,17 +214,49 @@ def observe_paper(pdf: Path, rows: list[dict]) -> None:
     else:
         check("display-fraction", False, "display fraction digits missing", rows)
 
-    radicals = [w for w in words if w["text"] == "√"]
+    radicals = [w for w in words if w["text"] == "√" or w["text"].startswith("√")]
+    skip_radicand = {"√", "∑", "∫", "∏", ",", ";", "."}
+
+    def radicand_words(surd: dict) -> list[dict]:
+        x0 = surd["xMax"] - 0.5
+        x1 = surd["xMax"] + 28
+        y0 = surd["yMin"] - 2
+        y1 = surd["yMax"] + 4
+        return [
+            w
+            for w in words
+            if w is not surd
+            and w["text"] not in skip_radicand
+            and x0 <= w["xMin"]
+            and w["xMax"] <= x1
+            and w["yMin"] >= y0
+            and w["yMax"] <= y1
+        ]
+
     if radicals:
-        tall = max(radicals, key=lambda w: w["yMax"] - w["yMin"])
-        rad_h = tall["yMax"] - tall["yMin"]
-        nearby = [w for w in words if tall["xMax"] - 1 <= w["xMin"] <= tall["xMax"] + 28 and w["yMin"] >= tall["yMin"] - 2 and w["yMax"] <= tall["yMax"] + 2]
-        if nearby:
-            body_span = max(w["yMax"] for w in nearby) - min(w["yMin"] for w in nearby)
-            check("radical-height", rad_h + 1.0 >= body_span,
-                  f"radical_h={rad_h:.2f} radicand_span={body_span:.2f}", rows)
-        else:
+        failures: list[tuple[float, float]] = []
+        saw_inner = False
+        for surd in radicals:
+            inner = radicand_words(surd)
+            if not inner:
+                continue
+            saw_inner = True
+            rad_h = surd["yMax"] - surd["yMin"]
+            body_span = max(w["yMax"] for w in inner) - min(w["yMin"] for w in inner)
+            if rad_h + 1.0 < body_span:
+                failures.append((rad_h, body_span))
+        if not saw_inner:
             check("radical-height", False, "radicand missing", rows)
+        elif failures:
+            rad_h, body_span = max(failures, key=lambda p: p[1] - p[0])
+            check(
+                "radical-height",
+                False,
+                f"radical_h={rad_h:.2f} radicand_span={body_span:.2f}",
+                rows,
+            )
+        else:
+            check("radical-height", True, "all sampled radicals ok", rows)
     else:
         check("radical-height", False, "radical missing", rows)
 
