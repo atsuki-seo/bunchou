@@ -340,9 +340,19 @@ enum ParserV2 {
         case acknowledgment, references, appendix
     }
 
+    private static let defaultSectionAliases: [String: String] = [
+        "謝辞": "acknowledgments",
+        "参考文献": "references",
+        "付録": "appendix",
+        "Acknowledgments": "acknowledgments",
+        "Acknowledgment": "acknowledgments",
+        "References": "references",
+        "Appendix": "appendix",
+    ]
+
     private static func backMatterKind(_ title: String, profileStyle: String) -> BackMatterKind? {
-        guard let bundle = StyleRegistry.bundle(named: profileStyle) else { return nil }
-        switch bundle.sectionAliases[title] {
+        let aliases = StyleRegistry.bundle(named: profileStyle)?.sectionAliases ?? [:]
+        switch aliases[title] ?? defaultSectionAliases[title] {
         case "acknowledgments": return .acknowledgment
         case "references": return .references
         case "appendix": return .appendix
