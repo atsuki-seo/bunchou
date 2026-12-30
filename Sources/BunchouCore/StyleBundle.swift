@@ -55,18 +55,36 @@ public struct StyleBundle: Sendable {
 }
 
 public enum StyleRegistry {
+    private static let lock = NSLock()
     private nonisolated(unsafe) static var cachedBundles: [String: StyleBundle]?
-    public nonisolated(unsafe) static var extraStyleDirectories: [URL] = []
+    private nonisolated(unsafe) static var storedExtraStyleDirectories: [URL] = []
+
+    public static var extraStyleDirectories: [URL] {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            return storedExtraStyleDirectories
+        }
+        set {
+            lock.lock()
+            storedExtraStyleDirectories = newValue
+            lock.unlock()
+        }
+    }
 
     public static var bundles: [String: StyleBundle] {
+        lock.lock()
+        defer { lock.unlock() }
         if let cachedBundles { return cachedBundles }
-        let loaded = DocumentClassLoader.loadAll(extraDirectories: extraStyleDirectories)
+        let loaded = DocumentClassLoader.loadAll(extraDirectories: storedExtraStyleDirectories)
         cachedBundles = loaded
         return loaded
     }
 
     public static func resetCaches() {
+        lock.lock()
         cachedBundles = nil
+        lock.unlock()
     }
 
     public static func canonicalName(_ raw: String) -> String {
