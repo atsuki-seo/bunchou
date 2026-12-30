@@ -17,7 +17,8 @@ enum EmbeddedHorizontalLayout {
         manuscript: Manuscript,
         fonts: FontSetMeasurer?,
         measurer: TextMeasuring,
-        options: LayoutOptions
+        options: LayoutOptions,
+        eqNo: inout Int
     ) throws -> Fragment {
         guard let bundle = StyleRegistry.resolvedBundle(for: manuscript.setup.style) else {
             throw ParseError.message("未知の style: \(manuscript.setup.style)")
@@ -29,7 +30,8 @@ enum EmbeddedHorizontalLayout {
             bundle: bundle,
             fonts: fonts,
             measurer: measurer,
-            options: options
+            options: options,
+            eqNo: &eqNo
         )
     }
 

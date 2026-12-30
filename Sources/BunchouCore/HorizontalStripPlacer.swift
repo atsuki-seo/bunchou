@@ -9,7 +9,8 @@ enum HorizontalStripPlacer {
         bundle: StyleBundle,
         fonts: FontSetMeasurer?,
         measurer: TextMeasuring,
-        options: LayoutOptions
+        options: LayoutOptions,
+        eqNo: inout Int
     ) throws -> EmbeddedHorizontalLayout.Fragment {
         _ = options
         let body = bundle.body
@@ -33,7 +34,6 @@ enum HorizontalStripPlacer {
         var images: [PlacedImage] = []
         var figNo = 0
         var tblNo = 0
-        var eqNo = 0
         var algNo = 0
         var thmNo = 0
         let secNo = 0
@@ -192,7 +192,7 @@ enum HorizontalStripPlacer {
 
         let box = EmbeddedHorizontalLayout.bboxForExport(glyphs: glyphs, rules: rules, fills: fills, images: images)
         return EmbeddedHorizontalLayout.Fragment(
-            width: max(box.width, measureWidth),
+            width: max(box.width, 1),
             height: box.height,
             glyphs: glyphs,
             rules: rules,

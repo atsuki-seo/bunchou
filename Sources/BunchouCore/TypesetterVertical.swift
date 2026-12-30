@@ -69,16 +69,17 @@ private enum VerticalEmbeddedPlacer {
         bottomLimit: Double
     ) -> ApplyResult {
         var flush = false
+        let slotLimit = flow.verticalSlotCount()
         if colState.inlineY - placed.blockHeight < bottomLimit {
             colState.col += 1
-            if colState.col >= cols {
+            if colState.col >= slotLimit {
                 flush = true
                 colState.col = 0
             }
             colState.inlineY = top
         }
         let extra = flow.consumeBlockAxis(width: placed.blockWidth, state: &colState)
-        if extra > 0, colState.col >= cols {
+        if extra > 0, colState.col >= slotLimit {
             flush = true
             colState.col = 0
             colState.inlineY = top
@@ -100,7 +101,8 @@ private func verticalComposeEmbedded(
     manuscript: Manuscript,
     fonts: FontSetMeasurer?,
     measurer: TextMeasuring,
-    options: LayoutOptions
+    options: LayoutOptions,
+    eqNo: inout Int
 ) throws -> EmbeddedHorizontalLayout.Fragment {
     try EmbeddedHorizontalLayout.compose(
         blocks: blocks,
@@ -108,7 +110,8 @@ private func verticalComposeEmbedded(
         manuscript: manuscript,
         fonts: fonts,
         measurer: measurer,
-        options: options
+        options: options,
+        eqNo: &eqNo
     )
 }
 
@@ -256,38 +259,73 @@ extension Typesetter {
             runningMarkForShipout = runningMarkLive
         }
 
+        var lineTop = top
+        let slotLimit = flow.verticalSlotCount()
+
         func newColumn() {
             colState.col += 1
-            if colState.col >= cols {
+            if colState.col >= slotLimit {
                 flushPage()
                 colState.col = 0
-                colState.inlineY = top
-            } else {
-                colState.inlineY = top
+                lineTop = top
             }
+            colState.inlineY = lineTop
         }
 
         func ensureVertical(_ need: Double) {
             if colState.inlineY - need < colBottomLimit() { newColumn() }
         }
 
+        func currentInlineMeasure() -> Double {
+            max(columnPitch, lineTop - colBottomLimit())
+        }
+
+        func remainingEmbedWidth() -> Double {
+            let anchorRight = min(kihon.right, colCenterX(colState.col) + columnPitch * 0.55)
+            return max(0, anchorRight - kihon.left)
+        }
+
+        func startFreshVerticalPage() {
+            flushPage()
+            colState.col = 0
+            lineTop = top
+            colState.inlineY = top
+        }
+
+        func fitEmbedded(width: Double, height: Double) {
+            let needH = height + 16
+            let pageHasInk = colState.col > 0 || abs(colState.inlineY - lineTop) > 0.5
+            if width > remainingEmbedWidth() + 0.5, pageHasInk {
+                startFreshVerticalPage()
+            }
+            ensureVertical(needH)
+            if width > remainingEmbedWidth() + 0.5, colState.col > 0 {
+                startFreshVerticalPage()
+                ensureVertical(needH)
+            }
+        }
+
         func emitEmbedded(_ blocks: [Block]) throws {
             let frag = try verticalComposeEmbedded(
-                blocks, lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options
+                blocks, lineMeasure: right - left, manuscript: ms, fonts: fonts, measurer: measurer, options: options, eqNo: &eqNo
             )
-            ensureVertical(frag.height + 16)
+            fitEmbedded(width: frag.width, height: frag.height)
             let placed = VerticalEmbeddedPlacer.place(
                 frag, kihon: kihon, columnPitch: columnPitch, col: colState.col,
                 inlineY: colState.inlineY, colCenterX: colCenterX
             )
             let chunk = VerticalEmbeddedPlacer.apply(
-                placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit()
+                placed, flow: &flow, colState: &colState, cols: slotLimit, top: lineTop, bottomLimit: colBottomLimit()
             )
             glyphs.append(contentsOf: chunk.glyphs)
             rules.append(contentsOf: chunk.rules)
             fills.append(contentsOf: chunk.fills)
             images.append(contentsOf: chunk.images)
-            if chunk.flushPage { flushPage() }
+            if chunk.flushPage {
+                flushPage()
+                lineTop = top
+                colState.inlineY = top
+            }
         }
 
         func registerEndnoteMark(_ id: String) {
@@ -306,16 +344,21 @@ extension Typesetter {
                     inlines, size: size, measurer: measurer, fonts: fonts, constants: constants,
                     indent: false, notesPolicy: ms.notesPolicy, textProfile: textProfile, hyphen: hyphenOpts
                 )
-                let solved = Breaker.solve(items, lineWidth: lineMeasure)
-                let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
-                for br in breaks {
+                var remaining = items
+                while !remaining.isEmpty {
+                    let measure = currentInlineMeasure()
+                    let solved = Breaker.solve(remaining, lineWidth: measure)
+                    let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(remaining.count - 1, 0), ratio: 0, demerits: 0)]
+                    guard let br = breaks.first else { break }
                     ensureVertical(columnPitch)
                     _ = placeLineVertical(
-                        items, br, columnX: colCenterX(colState.col), yTop: colState.inlineY, lineMeasure: lineMeasure,
+                        remaining, br, columnX: colCenterX(colState.col), yTop: colState.inlineY, lineMeasure: measure,
                         size: size, align: .left, textProfile: textProfile, fonts: fonts, measurer: measurer,
                         into: &glyphs, rules: &rules, fills: &fills
                     )
                     colState.inlineY -= columnPitch
+                    let next = min(br.end + 1, remaining.count)
+                    remaining = Array(remaining[next...])
                 }
             }
         }
@@ -335,10 +378,12 @@ extension Typesetter {
             )
         }
         colState.inlineY = bodyTop
+        lineTop = bodyTop
 
         var secNo = 0
         var subNo = 0
         var appNo = 0
+        var eqNo = 0
         var inAppendix = false
 
         for block in ms.blocks {
@@ -371,25 +416,28 @@ extension Typesetter {
                     inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants,
                     indent: true, notesPolicy: ms.notesPolicy, textProfile: textProfile, hyphen: hyphenOpts
                 )
-                let solved = Breaker.solve(items, lineWidth: lineMeasure)
-                let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
-                for br in breaks {
+                var remaining = items
+                while !remaining.isEmpty {
+                    let measure = currentInlineMeasure()
+                    let solved = Breaker.solve(remaining, lineWidth: measure)
+                    let breaks = solved?.breaks ?? [LineBreak(start: 0, end: remaining.count - 1, ratio: 0, demerits: 0)]
+                    guard let br = breaks.first else { break }
                     var need = columnPitch
-                    let end = min(br.end, items.count - 1)
+                    let end = min(br.end, remaining.count - 1)
                     var natural = 0.0
                     if br.start <= end {
                         for i in br.start...end {
-                            natural += items[i].width
-                            need = max(need, items[i].width + items[i].height + items[i].depth)
+                            natural += remaining[i].width
+                            need = max(need, remaining[i].width + remaining[i].height + remaining[i].depth)
                         }
                     }
-                    if natural > lineMeasure + listingOverfullSlopPt {
+                    if natural > measure + listingOverfullSlopPt {
                         overfullBoxes.append(OverfullBox(
                             pageIndex: pages.count,
                             x: colCenterX(colState.col),
                             y: colState.inlineY,
                             width: natural,
-                            measureMax: lineMeasure,
+                            measureMax: measure,
                             kind: "paragraph"
                         ))
                     }
@@ -397,17 +445,20 @@ extension Typesetter {
                     var previewRules: [PlacedRule] = []
                     var previewFills: [PlacedFill] = []
                     let previewConsumed = placeLineVertical(
-                        items, br, columnX: colCenterX(colState.col), yTop: colState.inlineY, lineMeasure: lineMeasure,
+                        remaining, br, columnX: colCenterX(colState.col), yTop: colState.inlineY, lineMeasure: measure,
                         size: fontSize, align: align, textProfile: textProfile, fonts: fonts, measurer: measurer,
                         into: &previewGlyphs, rules: &previewRules, fills: &previewFills
                     )
                     ensureVertical(max(previewConsumed, columnPitch))
+                    let placedMeasure = currentInlineMeasure()
                     let consumed = placeLineVertical(
-                        items, br, columnX: colCenterX(colState.col), yTop: colState.inlineY, lineMeasure: lineMeasure,
+                        remaining, br, columnX: colCenterX(colState.col), yTop: colState.inlineY, lineMeasure: placedMeasure,
                         size: fontSize, align: align, textProfile: textProfile, fonts: fonts, measurer: measurer,
                         into: &glyphs, rules: &rules, fills: &fills
                     )
                     colState.inlineY -= max(consumed, columnPitch)
+                    let next = min(br.end + 1, remaining.count)
+                    remaining = Array(remaining[next...])
                 }
                 colState.inlineY -= columnPitch * 0.15
                 if ms.notesPolicy.endnote.placement == .paragraph, !paraEndnotes.isEmpty {
@@ -445,11 +496,20 @@ extension Typesetter {
         }
 
         if !ms.footnotes.isEmpty {
-            var ny = bottom + 8
-            for fn in ms.footnotes.reversed() {
-                let text = inlinesPlain(fn.inlines)
-                place("\(fn.id) \(text)", x: left, y: ny, size: options.noteSize, measurer: measurer, into: &glyphs)
-                ny += 12
+            func paintFootnotes(into target: inout [PlacedGlyph]) {
+                var ny = bottom + 8
+                for fn in ms.footnotes.reversed() {
+                    let text = inlinesPlain(fn.inlines)
+                    place("\(fn.id) \(text)", x: left, y: ny, size: options.noteSize, measurer: measurer, into: &target)
+                    ny += 12
+                }
+            }
+            if glyphs.isEmpty, rules.isEmpty, fills.isEmpty, images.isEmpty, !pages.isEmpty {
+                var last = pages.removeLast()
+                paintFootnotes(into: &last.glyphs)
+                pages.append(last)
+            } else {
+                paintFootnotes(into: &glyphs)
             }
         }
 

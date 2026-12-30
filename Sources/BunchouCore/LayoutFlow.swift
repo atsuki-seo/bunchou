@@ -71,16 +71,34 @@ struct LayoutFlow {
         return kihon.left + Double(c) * (colW + columnGap)
     }
 
-    func colCenterX(_ c: Int) -> Double {
-        kihon.right - Double(c) * (linePitch + columnGap) - linePitch / 2
+    /// Vertical line slots that fit in one page column at `linePitch`.
+    func verticalLinesPerPageColumn() -> Int {
+        let span = kihon.right - kihon.left - columnGap * Double(max(cols, 1) - 1)
+        let colW = span / Double(max(cols, 1))
+        return max(1, Int((colW / max(linePitch, 0.1)).rounded(.down)))
     }
 
-    func columnStep() -> Double { linePitch + columnGap }
+    /// Vertical slots on one sheet: page columns times lines in each column.
+    func verticalSlotCount() -> Int {
+        max(1, cols) * verticalLinesPerPageColumn()
+    }
+
+    func colCenterX(_ c: Int) -> Double {
+        let cap = verticalLinesPerPageColumn()
+        let pageCol = min(max(c, 0) / cap, max(cols, 1) - 1)
+        let lineInCol = max(c, 0) % cap
+        let span = kihon.right - kihon.left - columnGap * Double(max(cols, 1) - 1)
+        let colW = span / Double(max(cols, 1))
+        let pageColRight = kihon.right - Double(pageCol) * (colW + columnGap)
+        return pageColRight - Double(lineInCol) * linePitch - linePitch / 2
+    }
+
+    func columnStep() -> Double { linePitch }
 
     /// Block-axis consumption in vertical flow (progression toward the trim left).
     mutating func consumeBlockAxis(width: Double, state: inout ColumnState) -> Int {
-        guard progression == .vertical, width > linePitch * 0.75 else { return 0 }
-        let steps = max(0, Int((width / columnStep()).rounded(.up)) - 1)
+        guard progression == .vertical else { return 0 }
+        let steps = max(1, Int((max(width, linePitch) / columnStep()).rounded(.up)))
         for _ in 0..<steps {
             state.col += 1
         }
