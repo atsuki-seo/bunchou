@@ -115,7 +115,7 @@ enum LayoutLineDispatch {
                 measurer: measurer, into: &glyphs, rules: &rules, fills: &fills
             )
         case .vertical:
-            Typesetter.placeLineVertical(
+            _ = Typesetter.placeLineVertical(
                 items, br, columnX: verticalColumnX, yTop: verticalYTop, lineMeasure: verticalLineMeasure,
                 size: size, align: align, textProfile: textProfile, fonts: fonts, measurer: measurer,
                 into: &glyphs, rules: &rules, fills: &fills

@@ -271,6 +271,25 @@ extension Typesetter {
             if colState.inlineY - need < colBottomLimit() { newColumn() }
         }
 
+        func emitEmbedded(_ blocks: [Block]) throws {
+            let frag = try verticalComposeEmbedded(
+                blocks, lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options
+            )
+            ensureVertical(frag.height + 16)
+            let placed = VerticalEmbeddedPlacer.place(
+                frag, kihon: kihon, columnPitch: columnPitch, col: colState.col,
+                inlineY: colState.inlineY, colCenterX: colCenterX
+            )
+            let chunk = VerticalEmbeddedPlacer.apply(
+                placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit()
+            )
+            glyphs.append(contentsOf: chunk.glyphs)
+            rules.append(contentsOf: chunk.rules)
+            fills.append(contentsOf: chunk.fills)
+            images.append(contentsOf: chunk.images)
+            if chunk.flushPage { flushPage() }
+        }
+
         func registerEndnoteMark(_ id: String) {
             if seenEndnotes.insert(id).inserted { documentEndnoteOrder.append(id) }
         }
@@ -291,7 +310,7 @@ extension Typesetter {
                 let breaks = solved?.breaks ?? [LineBreak(start: 0, end: max(items.count - 1, 0), ratio: 0, demerits: 0)]
                 for br in breaks {
                     ensureVertical(columnPitch)
-                    placeLineVertical(
+                    _ = placeLineVertical(
                         items, br, columnX: colCenterX(colState.col), yTop: colState.inlineY, lineMeasure: lineMeasure,
                         size: size, align: .left, textProfile: textProfile, fonts: fonts, measurer: measurer,
                         into: &glyphs, rules: &rules, fills: &fills
@@ -374,29 +393,21 @@ extension Typesetter {
                             kind: "paragraph"
                         ))
                     }
-                    ensureVertical(need)
-                    LayoutLineDispatch.placeLine(
-                        progression: .vertical,
-                        items: items,
-                        br: br,
-                        horizontalX: 0, horizontalY: 0, horizontalWidth: 0,
-                        verticalColumnX: colCenterX(colState.col),
-                        verticalYTop: colState.inlineY,
-                        verticalLineMeasure: lineMeasure,
-                        size: fontSize,
-                        align: align,
-                        textProfile: textProfile,
-                        fonts: fonts,
-                        measurer: measurer,
-                        into: &glyphs,
-                        rules: &rules,
-                        fills: &fills
+                    var previewGlyphs: [PlacedGlyph] = []
+                    var previewRules: [PlacedRule] = []
+                    var previewFills: [PlacedFill] = []
+                    let previewConsumed = placeLineVertical(
+                        items, br, columnX: colCenterX(colState.col), yTop: colState.inlineY, lineMeasure: lineMeasure,
+                        size: fontSize, align: align, textProfile: textProfile, fonts: fonts, measurer: measurer,
+                        into: &previewGlyphs, rules: &previewRules, fills: &previewFills
                     )
-                    if br.start <= end {
-                        var used = 0.0
-                        for i in br.start...end where items[i].kind == .box { used += items[i].width }
-                        colState.inlineY -= max(used, columnPitch)
-                    }
+                    ensureVertical(max(previewConsumed, columnPitch))
+                    let consumed = placeLineVertical(
+                        items, br, columnX: colCenterX(colState.col), yTop: colState.inlineY, lineMeasure: lineMeasure,
+                        size: fontSize, align: align, textProfile: textProfile, fonts: fonts, measurer: measurer,
+                        into: &glyphs, rules: &rules, fills: &fills
+                    )
+                    colState.inlineY -= max(consumed, columnPitch)
                 }
                 colState.inlineY -= columnPitch * 0.15
                 if ms.notesPolicy.endnote.placement == .paragraph, !paraEndnotes.isEmpty {
@@ -407,61 +418,25 @@ extension Typesetter {
             case .columnBreak:
                 newColumn()
             case .displayMath(let dm):
-                let frag = try verticalComposeEmbedded([.displayMath(dm)], lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options)
-                let placed = VerticalEmbeddedPlacer.place(frag, kihon: kihon, columnPitch: columnPitch, col: colState.col, inlineY: colState.inlineY, colCenterX: colCenterX)
-                let chunk = VerticalEmbeddedPlacer.apply(placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit())
-                if chunk.flushPage { flushPage() }
-                glyphs.append(contentsOf: chunk.glyphs); rules.append(contentsOf: chunk.rules); fills.append(contentsOf: chunk.fills); images.append(contentsOf: chunk.images)
+                try emitEmbedded([.displayMath(dm)])
             case .table(let table):
-                let frag = try verticalComposeEmbedded([.table(table)], lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options)
-                let placed = VerticalEmbeddedPlacer.place(frag, kihon: kihon, columnPitch: columnPitch, col: colState.col, inlineY: colState.inlineY, colCenterX: colCenterX)
-                let chunk = VerticalEmbeddedPlacer.apply(placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit())
-                if chunk.flushPage { flushPage() }
-                glyphs.append(contentsOf: chunk.glyphs); rules.append(contentsOf: chunk.rules); fills.append(contentsOf: chunk.fills); images.append(contentsOf: chunk.images)
+                try emitEmbedded([.table(table)])
             case .figure(let fig):
-                let frag = try verticalComposeEmbedded([.figure(fig)], lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options)
-                let placed = VerticalEmbeddedPlacer.place(frag, kihon: kihon, columnPitch: columnPitch, col: colState.col, inlineY: colState.inlineY, colCenterX: colCenterX)
-                let chunk = VerticalEmbeddedPlacer.apply(placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit())
-                if chunk.flushPage { flushPage() }
-                glyphs.append(contentsOf: chunk.glyphs); rules.append(contentsOf: chunk.rules); fills.append(contentsOf: chunk.fills); images.append(contentsOf: chunk.images)
+                try emitEmbedded([.figure(fig)])
             case .references(let refs):
-                let frag = try verticalComposeEmbedded([.references(refs)], lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options)
-                let placed = VerticalEmbeddedPlacer.place(frag, kihon: kihon, columnPitch: columnPitch, col: colState.col, inlineY: colState.inlineY, colCenterX: colCenterX)
-                let chunk = VerticalEmbeddedPlacer.apply(placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit())
-                if chunk.flushPage { flushPage() }
-                glyphs.append(contentsOf: chunk.glyphs); rules.append(contentsOf: chunk.rules); fills.append(contentsOf: chunk.fills); images.append(contentsOf: chunk.images)
+                try emitEmbedded([.references(refs)])
             case .theorem(let kind, let bodyInlines, let label):
-                let frag = try verticalComposeEmbedded([.theorem(kind: kind, body: bodyInlines, label: label)], lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options)
-                let placed = VerticalEmbeddedPlacer.place(frag, kihon: kihon, columnPitch: columnPitch, col: colState.col, inlineY: colState.inlineY, colCenterX: colCenterX)
-                let chunk = VerticalEmbeddedPlacer.apply(placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit())
-                if chunk.flushPage { flushPage() }
-                glyphs.append(contentsOf: chunk.glyphs); rules.append(contentsOf: chunk.rules); fills.append(contentsOf: chunk.fills); images.append(contentsOf: chunk.images)
+                try emitEmbedded([.theorem(kind: kind, body: bodyInlines, label: label)])
             case .listing(let listing):
-                let frag = try verticalComposeEmbedded([.listing(listing)], lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options)
-                let placed = VerticalEmbeddedPlacer.place(frag, kihon: kihon, columnPitch: columnPitch, col: colState.col, inlineY: colState.inlineY, colCenterX: colCenterX)
-                let chunk = VerticalEmbeddedPlacer.apply(placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit())
-                if chunk.flushPage { flushPage() }
-                glyphs.append(contentsOf: chunk.glyphs); rules.append(contentsOf: chunk.rules); fills.append(contentsOf: chunk.fills); images.append(contentsOf: chunk.images)
+                try emitEmbedded([.listing(listing)])
             case .algorithm(let alg):
-                let frag = try verticalComposeEmbedded([.algorithm(alg)], lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options)
-                let placed = VerticalEmbeddedPlacer.place(frag, kihon: kihon, columnPitch: columnPitch, col: colState.col, inlineY: colState.inlineY, colCenterX: colCenterX)
-                let chunk = VerticalEmbeddedPlacer.apply(placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit())
-                if chunk.flushPage { flushPage() }
-                glyphs.append(contentsOf: chunk.glyphs); rules.append(contentsOf: chunk.rules); fills.append(contentsOf: chunk.fills); images.append(contentsOf: chunk.images)
+                try emitEmbedded([.algorithm(alg)])
             case .acknowledgment(let paras):
-                let frag = try verticalComposeEmbedded([.acknowledgment(paras)], lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options)
-                let placed = VerticalEmbeddedPlacer.place(frag, kihon: kihon, columnPitch: columnPitch, col: colState.col, inlineY: colState.inlineY, colCenterX: colCenterX)
-                let chunk = VerticalEmbeddedPlacer.apply(placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit())
-                if chunk.flushPage { flushPage() }
-                glyphs.append(contentsOf: chunk.glyphs); rules.append(contentsOf: chunk.rules); fills.append(contentsOf: chunk.fills); images.append(contentsOf: chunk.images)
+                try emitEmbedded([.acknowledgment(paras)])
             case .appendix:
                 inAppendix = true
                 appNo = 0
-                let frag = try verticalComposeEmbedded([.appendix], lineMeasure: lineMeasure, manuscript: ms, fonts: fonts, measurer: measurer, options: options)
-                let placed = VerticalEmbeddedPlacer.place(frag, kihon: kihon, columnPitch: columnPitch, col: colState.col, inlineY: colState.inlineY, colCenterX: colCenterX)
-                let chunk = VerticalEmbeddedPlacer.apply(placed, flow: &flow, colState: &colState, cols: cols, top: top, bottomLimit: colBottomLimit())
-                if chunk.flushPage { flushPage() }
-                glyphs.append(contentsOf: chunk.glyphs); rules.append(contentsOf: chunk.rules); fills.append(contentsOf: chunk.fills); images.append(contentsOf: chunk.images)
+                try emitEmbedded([.appendix])
             }
         }
 
@@ -528,8 +503,8 @@ extension Typesetter {
         into glyphs: inout [PlacedGlyph],
         rules: inout [PlacedRule],
         fills: inout [PlacedFill]
-    ) {
-        guard br.end >= br.start, br.start < items.count else { return }
+    ) -> Double {
+        guard br.end >= br.start, br.start < items.count else { return 0 }
         var natural = 0.0
         var stretch = 0.0
         var shrink = 0.0
@@ -550,13 +525,20 @@ extension Typesetter {
         } else if align == .right {
             cy = yTop - max(0, lineMeasure - natural)
         }
+        let lineStart = cy
+        var prevSideways = false
+        var trailingFill = 0.0
+        let uprightClearance = size * 0.88
         for i in br.start...end {
             let it = items[i]
             if it.kind == .glue {
                 var g = it.width
                 if ratio >= 0 { g += ratio * it.stretch } else { g += ratio * it.shrink }
                 cy -= g
+                if it.width == 0, it.stretch >= 10000 { trailingFill += g }
             } else if it.kind == .box, let g = it.glyph, let digits = g.tatechuyoko {
+                if prevSideways { cy -= uprightClearance }
+                prevSideways = true
                 let halfW = size * 0.45
                 var hx = columnX - halfW
                 let hy = cy - size * 0.35
@@ -566,9 +548,13 @@ extension Typesetter {
                 }
                 cy -= it.width
             } else if it.kind == .box, let g = it.glyph, g.math != nil {
+                if prevSideways { cy -= uprightClearance }
+                prevSideways = false
                 paintMath(g.math!, x: columnX - g.math!.width / 2, y: cy - g.math!.height, into: &glyphs, rules: &rules, fills: &fills)
                 cy -= it.width
             } else if it.kind == .box, let g = it.glyph, g.warichuUpper != nil || g.warichuLower != nil {
+                if prevSideways { cy -= uprightClearance }
+                prevSideways = true
                 let upper = g.warichuUpper ?? ""
                 let lower = g.warichuLower ?? ""
                 let rowSize = size * 0.48
@@ -596,11 +582,17 @@ extension Typesetter {
                 }
                 let verticalStride = max(it.width, Double(colCount) * rowSize * 1.08, size * 1.22)
                 cy -= verticalStride
+            } else if it.kind == .box, let g = it.glyph, g.text.isEmpty, g.math == nil, g.warichuUpper == nil, g.warichuLower == nil, g.tatechuyoko == nil {
+                cy -= it.width
             } else if it.kind == .box, let g = it.glyph, !g.text.isEmpty {
                 let gx = columnX + g.offsetEm * size
                 let r: FontRole = Classes.usesJapaneseFont(g.text.unicodeScalars.first ?? " ") ? .jpSerif : .latinRoman
                 let orient = VerticalTypography.orientation(for: g.text.unicodeScalars.first!, profile: textProfile)
                 let rot = VerticalTypography.rotationDegrees(for: orient)
+                if orient == .upright, prevSideways {
+                    cy -= uprightClearance
+                }
+                prevSideways = orient == .sidewaysClockwise || g.note
                 if g.note {
                     glyphs.append(PlacedGlyph(text: g.text, x: gx + size * 0.35, y: cy, size: size * 0.6, ruby: false, role: r, rotationDeg: rot))
                 } else {
@@ -627,5 +619,6 @@ extension Typesetter {
                 cy -= it.width
             }
         }
+        return max(0, lineStart - cy - trailingFill)
     }
 }
