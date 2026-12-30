@@ -1,7 +1,21 @@
 {
-  "version": 1,
+  "version": 2,
   "sut": "Bunchou CLI: manuscript (.bch / .txt) + document class JSON (--style-path) → PDF",
   "fault_layers": ["Parser", "Typesetter", "PDFWriter"],
+  "items": [
+    {"id": "prose", "feature": "Body prose", "manuscript": "examples/coverage-journal-tight.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "needles"]},
+    {"id": "figures", "feature": "Figures and captions", "manuscript": "examples/coverage-journal-tight.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "caption-order"]},
+    {"id": "tables", "feature": "Tables and captions", "manuscript": "examples/coverage-journal-tight.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "caption-order"]},
+    {"id": "layout", "feature": "Page layout and fill", "manuscript": "examples/layout-fill-article-2col-tight.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "measure_house"]},
+    {"id": "sections", "feature": "Headings and back matter", "manuscript": "examples/coverage-journal-tight.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "needles"]},
+    {"id": "columns", "feature": "Two-column packing", "manuscript": "examples/paper-sample.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "observe_paper"]},
+    {"id": "tikz", "feature": "Picture and TikZ subset", "manuscript": "examples/coverage-tikz.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "run_tikz_verify"]},
+    {"id": "math", "feature": "Math layout", "manuscript": "examples/coverage-math.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "run_math_verify"]},
+    {"id": "ruby", "feature": "Ruby and kenten", "manuscript": "examples/case-c.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "observe_paper"]},
+    {"id": "vertical", "feature": "Vertical writing", "manuscript": "examples/coverage-vertical.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry"]},
+    {"id": "western", "feature": "Western / Latin body", "manuscript": "examples/coverage-western.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "needles"]},
+    {"id": "page-furniture", "feature": "Folio, running marks, bands", "manuscript": "examples/coverage-journal-furniture.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "needles"]}
+  ],
   "tracks": [
     {
       "id": "example",

@@ -51,7 +51,7 @@ Display math, tables, listings, algorithms, figures (when horizontal), captions 
 
 | Box axis | Horizontal parent | Vertical parent |
 | --- | --- | --- |
-| Inline measure | column width | kihon height |
+| Inline measure | column width | kihon width (horizontal box must fit the trim) |
 | Block-axis consumption | line height × lines | fragment **width** toward trim left (`LayoutFlow.consumeBlockAxis`) |
 | Inline-axis consumption | fragment height | fragment height along the column |
 

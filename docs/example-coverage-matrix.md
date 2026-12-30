@@ -32,6 +32,8 @@ Oracle: `python3 tools/verify_example_coverage.py`. The oracle typesets each row
 | Citation and xref | `coverage-journal-tight.bch` |
 | Tate-chu-yoko, vertical ruby / kenten / warichu / footnote | `coverage-vertical.bch` |
 | Bundled `article` with no `profile` | `coverage-article-ua.bch` |
+| Math constructs on a CLI manuscript | `coverage-math.bch` |
+| Picture / TikZ figures on a CLI manuscript | `coverage-tikz.bch` |
 
 ## House-style matrix (in-scope IDs)
 

@@ -10,6 +10,27 @@ Machine-readable source: [`pipeline-system-traceability.json`](pipeline-system-t
 - **Gallery page-one PNGs** ([gallery/README.md](gallery/README.md)) are a human preview; they alone do not satisfy system verification.
 - **Image diff** is not the primary oracle (font rasterization differs across engines).
 
+## Coverage items
+
+Each row names one system-test item, the CLI manuscript that carries it, and the oracles that judge the PDF. Math and TikZ items also keep the LuaLaTeX differential lanes.
+
+| Item | Manuscript | Oracles |
+| --- | --- | --- |
+| Body prose | `coverage-journal-tight.bch` | CLI typeset, all-page raster, preflight, geometry, needles |
+| Figures | `coverage-journal-tight.bch` | caption order and geometry |
+| Tables | `coverage-journal-tight.bch` | caption order and geometry |
+| Layout | `layout-fill-article-2col-tight.bch` | `measure_house.py` via house-style smoke |
+| Sections | `coverage-journal-tight.bch` | heading needles |
+| Columns | `paper-sample.bch` | `observe_paper.py` and column geometry |
+| TikZ / picture | `coverage-tikz.bch` | CLI PDF plus `run_tikz_verify.sh` |
+| Math | `coverage-math.bch` | CLI PDF plus `run_math_verify.sh` |
+| Ruby | `case-c.bch` | `observe_paper.py` ruby box |
+| Vertical writing | `coverage-vertical.bch` | vertical line-span geometry |
+| Western | `coverage-western.bch` | needles and preflight |
+| Page furniture | `coverage-journal-furniture.bch` | band needles, multi-page raster |
+
+Machine-readable item rows live in [`pipeline-system-traceability.json`](pipeline-system-traceability.json) `items`.
+
 ## Coverage tracks
 
 | Track | Matrix | Oracle |
@@ -43,6 +64,7 @@ Proof artifacts land in `output/verify-proof/<RUN_ID>/`:
 | `pdfs/` | Typeset corpus and gallery PDFs |
 | `png/<manuscript-stem>/` | **All pages** rasterized at 120 dpi (`pdftoppm`) |
 | `observe.json` | Geometric oracle rows from `observe_paper.py` |
+| `geometry/<stem>.json` | Per-manuscript bbox, column, caption, and vertical line-span probes |
 | `coverage-scratch/` | Disposable PDFs used by `verify_example_coverage.py` |
 
 On failure, read `manifest.json` → `fault_layer` (`Parser`, `Typesetter`, `PDFWriter`), fix the implementation, and re-run the **same** command with the same `RUN_ID` or a fresh one.
