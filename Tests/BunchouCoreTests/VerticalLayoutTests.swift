@@ -185,3 +185,93 @@ private func intersectsKihon(_ box: (minX: Double, minY: Double, maxX: Double, m
   #expect(xml.contains("項") || xml.contains(">項<"))
   #expect(xml.contains("V-REF"))
 }
+
+@Test func verticalBodyPacksMultipleLinesOnOnePage() throws {
+    let (layout, _) = try verticalReferenceLayout()
+    #expect(layout.blockProgression == .vertical)
+    #expect(layout.pages.count >= 2)
+    let bodyGlyphs = layout.pages[1].glyphs.filter { $0.size >= 9 && !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+    #expect(!bodyGlyphs.isEmpty)
+    let xs = bodyGlyphs.map(\.x)
+    let span = (xs.max() ?? 0) - (xs.min() ?? 0)
+    #expect(span > 80, "vertical lines must advance right-to-left across the page, span=\(span)")
+    let rounded = Set(xs.map { Int(($0 / 8).rounded()) })
+    #expect(rounded.count >= 4, "expected several vertical line slots, got \(rounded.count)")
+}
+
+@Test func verticalFirstPageBodyStaysInsideKihon() throws {
+    StyleRegistry.extraStyleDirectories = [
+        URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("examples/styles"),
+    ]
+    StyleRegistry.resetCaches()
+    let src = try String(contentsOf: URL(fileURLWithPath: "examples/coverage-vertical.bch"), encoding: .utf8)
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("font set missing")
+        return
+    }
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+    let kihon = try kihonForVerticalReference()
+    let measurer = fonts.measurer(.jpSerif)
+    let body = layout.pages[0].glyphs.filter { $0.size >= 10 && !$0.ruby }
+    #expect(!body.isEmpty)
+    for glyph in body {
+        let box = glyphInkBBox(glyph, measurer: measurer)
+        #expect(box.minY >= kihon.bottom - 1.0, "glyph \(glyph.text) minY \(box.minY) below kihon")
+        #expect(box.maxX <= layout.pageWidth + 1.0, "glyph \(glyph.text) maxX \(box.maxX) past page")
+        #expect(box.minX >= -1.0, "glyph \(glyph.text) minX \(box.minX) past page")
+    }
+    let images = layout.pages.flatMap(\.images)
+    for image in images {
+        #expect(image.x >= kihon.left - 2.0)
+        #expect(image.x + image.width <= kihon.right + 2.0, "figure width \(image.width) overflows kihon")
+    }
+    let joined = layout.pages.flatMap(\.glyphs).map(\.text).joined()
+    #expect(joined.contains("COV_VERT_FOOT"))
+    #expect(layout.pages.count < 12)
+}
+
+@Test func journalReferenceEntriesKeepSeparateBaselines() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    let src = try String(contentsOfFile: "examples/coverage-journal-tight.bch", encoding: .utf8)
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("font set missing")
+        return
+    }
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+    let glyphs = layout.pages.flatMap(\.glyphs)
+    let joined = glyphs.map(\.text).joined()
+    #expect(joined.contains("1981"))
+    #expect(joined.contains("W3C"))
+    #expect(!joined.contains("1981.2."))
+    let wGlyph = glyphs.first { $0.text == "W" }
+    let yearGlyph = glyphs.last { $0.text == "1" && $0.x > 140 }
+    #expect(wGlyph != nil)
+    if let wGlyph, let yearGlyph {
+        #expect(abs(wGlyph.y - yearGlyph.y) > 2, "W3C shares a baseline with 1981")
+    }
+}
+
+@Test func verticalTortureTableDoesNotOverlapBodyGlyphs() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    let src = try String(contentsOfFile: "examples/torture-vertical-boundary.bch", encoding: .utf8)
+    var ms = try Parser.parse(src)
+    try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
+    guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else {
+        Issue.record("font set missing")
+        return
+    }
+    let layout = try Typesetter.layout(ms, fonts: fonts)
+    var sawTable = false
+    for page in layout.pages {
+        let joined = page.glyphs.map(\.text).joined()
+        guard joined.contains("COV_TORTURE_V") else { continue }
+        sawTable = true
+        #expect(!joined.contains("境界試験"), "table page still carries vertical body text")
+        #expect(!joined.contains("Supercalifragilistic"))
+    }
+    #expect(sawTable)
+}
