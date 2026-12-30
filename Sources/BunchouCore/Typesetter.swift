@@ -301,19 +301,59 @@ public enum Typesetter {
             return pages.isEmpty && ms.title.title != nil ? bodyTop : top
         }
 
+        var leftColumnEndY: Double? = nil
+
         func newColumn() {
+            if col == 0 { leftColumnEndY = colY }
             col += 1
             if col >= cols {
                 flushPage()
                 col = 0
                 colY = top
+                leftColumnEndY = nil
             } else {
                 colY = columnTop()
             }
         }
 
+        func occupiedFloor() -> Double {
+            if col > 0, let leftEnd = leftColumnEndY {
+                return min(colY, leftEnd)
+            }
+            return colY
+        }
+
+        func startNextPage() {
+            flushPage()
+            col = 0
+            colY = top
+            leftColumnEndY = nil
+        }
+
         func ensure(_ h: Double) {
             if colY - h < colBottom() { newColumn() }
+        }
+
+        func emitSpanFigure(_ fig: FigureBlock, number: Int, spanW: Double, capH: Double) {
+            let px = ImageMetrics.pixels(of: fig.path)
+            let aspect = px.map { Double($0.height) / Double(max($0.width, 1)) } ?? 0.5
+            var figW = spanW
+            var figH = spanW * aspect
+            col = 0
+            leftColumnEndY = nil
+            let room = max(colY - colBottom() - capH - 8, lineH)
+            if figH > room {
+                figH = room
+                figW = aspect > 0 ? figH / aspect : spanW
+            }
+            colY -= figH
+            let figX = left + max(0, (spanW - figW) / 2)
+            images.append(PlacedImage(path: fig.path, x: figX, y: colY, width: figW, height: figH, pdf: ImageMetrics.isPDF(fig.path)))
+            var capY = colY
+            placeCaption(fig.caption, prefix: "図\(number)　", y: &capY)
+            colY = capY - 8
+            spanFloor = colY
+            col = 0
         }
 
         func gridOrigin() -> Double { columnTop() }
@@ -325,6 +365,12 @@ public enum Typesetter {
             if used <= 0.01 { return }
             let steps = ((used - 0.01) / lineH).rounded(.up)
             colY = origin - steps * lineH
+        }
+
+        func leaveOccupiedBaseline() {
+            if abs(colY - columnTop()) > 0.5 {
+                colY -= max(fontSize, 10)
+            }
         }
 
         func takeGrid(_ need: Double) {
@@ -350,11 +396,11 @@ public enum Typesetter {
 
         func placeCaption(_ caption: Caption, prefix: String, y: inout Double, pinnedColumn: Int? = nil) {
             let size = body.captionSize
-            let column = pinnedColumn ?? col
             if !caption.japanese.isEmpty || !prefix.isEmpty {
                 if y - lineH < colBottom() {
                     if pinnedColumn == nil { newColumn(); y = colY } else { y = colBottom() + lineH }
                 }
+                let column = pinnedColumn ?? col
                 y -= lineH
                 place(prefix, x: colLeft(column), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)
                 let items = buildItems(caption.japanese, size: size, measurer: measurer, fonts: fonts, constants: constants, indent: false, textProfile: textProfile, hyphen: hyphenOpts)
@@ -365,6 +411,7 @@ public enum Typesetter {
                 if y - lineH < colBottom() {
                     if pinnedColumn == nil { newColumn(); y = colY } else { y = colBottom() + lineH }
                 }
+                let column = pinnedColumn ?? col
                 y -= cols > 1 ? lineH : lineH * 0.9
                 let enPrefix = prefix.replacingOccurrences(of: "図", with: "Fig. ").replacingOccurrences(of: "表", with: "Table ")
                 place(enPrefix, x: colLeft(column), y: y, size: size * 0.95, measurer: measurer, role: .latinItalic, into: &glyphs)
@@ -437,6 +484,7 @@ public enum Typesetter {
                 newColumn()
             case .figure(let fig):
                 figNo += 1
+                leaveOccupiedBaseline()
                 let spanW = fig.span ? (right - left) : colW
                 let capH = lineH * 2
                 if let picture = fig.pictureSource,
@@ -484,26 +532,20 @@ public enum Typesetter {
                 var figH = spanW * aspect
                 if fig.span, cols > 1 {
                     let pageTop = pages.isEmpty && ms.title.title != nil ? bodyTop : top
-                    if col != 0 || colY < pageTop - 1 {
-                        flushPage()
-                        col = 0
-                        colY = top
-                    } else {
-                        colY = pageTop
+                    if col == 0, leftColumnEndY == nil, colY >= pageTop - 1 {
+                        emitSpanFigure(fig, number: figNo, spanW: spanW, capH: capH)
+                        continue
                     }
-                    let room = max(colY - colBottom() - capH - 8, lineH)
-                    if figH > room {
-                        figH = room
-                        figW = aspect > 0 ? figH / aspect : spanW
+                    let floor = occupiedFloor()
+                    let room = floor - 8 - colBottom()
+                    let minFig = max(lineH * 6, 72)
+                    if room >= capH + minFig + 8 {
+                        colY = floor - 8
+                        emitSpanFigure(fig, number: figNo, spanW: spanW, capH: capH)
+                        continue
                     }
-                    colY -= figH
-                    let figX = left + max(0, (spanW - figW) / 2)
-                    images.append(PlacedImage(path: fig.path, x: figX, y: colY, width: figW, height: figH, pdf: ImageMetrics.isPDF(fig.path)))
-                    var capY = colY
-                    placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
-                    colY = capY - 8
-                    spanFloor = colY
-                    col = 0
+                    startNextPage()
+                    emitSpanFigure(fig, number: figNo, spanW: spanW, capH: capH)
                     continue
                 }
                 if colY - (figH + capH + 8) < colBottom() { newColumn() }
@@ -568,15 +610,17 @@ public enum Typesetter {
             case .table(let table):
                 tblNo += 1
                 if table.span, cols > 1, col > 0 { newColumn() }
+                leaveOccupiedBaseline()
                 let spanW = table.span ? (right - left) : colW
-                let spanX = table.span ? left : colLeft(col)
                 let tableGeo = TableLayout.prepareGeometry(table: table, width: spanW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
-                let tableCol = col
+                let headerRows = min(table.headerRows, tableGeo.rowPlans.count)
+                let firstRows = min(max(headerRows, 1) + 1, tableGeo.rowPlans.count)
+                let minTableH = TableLayout.height(of: tableGeo, rows: 0..<firstRows) + lineH * 2 + 16
+                if colY - minTableH < colBottom() { newColumn() }
                 var capY = colY
-                placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY, pinnedColumn: tableCol)
+                placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY)
                 colY = capY
                 colY -= 8
-                let headerRows = min(table.headerRows, tableGeo.rowPlans.count)
                 var row = 0
                 let totalRows = tableGeo.rowPlans.count
                 var firstSlice = true
@@ -598,10 +642,11 @@ public enum Typesetter {
                     }
                     if sliceH > 0 { ensure(sliceH + headerExtra + 4) }
                     if table.span, cols > 1, firstSlice { colY -= 4 }
+                    let sliceX = table.span ? left : colLeft(col)
                     TableLayout.place(
                         table: table,
                         geometry: tableGeo,
-                        x: spanX,
+                        x: sliceX,
                         yTop: &colY,
                         lineH: lineH,
                         measurer: measurer,
@@ -1234,11 +1279,25 @@ public enum Typesetter {
             line = ""
             lineW = 0
         }
-        for ch in text {
-            let w = widthOfChar(ch, size: size, measurer: measurer)
+        func isLatinWordChar(_ ch: Character) -> Bool {
+            ch.unicodeScalars.allSatisfy {
+                Classes.classify($0) == .western && $0 != "-" && $0 != "‐"
+            }
+        }
+        var i = text.startIndex
+        while i < text.endIndex {
+            var j = text.index(after: i)
+            if isLatinWordChar(text[i]) {
+                while j < text.endIndex, isLatinWordChar(text[j]) {
+                    j = text.index(after: j)
+                }
+            }
+            let unit = String(text[i..<j])
+            let w = unit.reduce(0.0) { $0 + widthOfChar($1, size: size, measurer: measurer) }
             if lineW + w > width, !line.isEmpty { flush() }
-            line.append(ch)
+            line += unit
             lineW += w
+            i = j
         }
         flush()
         return y
