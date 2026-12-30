@@ -575,6 +575,7 @@ public enum Typesetter {
                 var capY = colY
                 placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY, pinnedColumn: tableCol)
                 colY = capY
+                colY -= 8
                 let headerRows = min(table.headerRows, tableGeo.rowPlans.count)
                 var row = 0
                 let totalRows = tableGeo.rowPlans.count

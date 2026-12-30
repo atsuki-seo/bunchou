@@ -72,6 +72,7 @@ enum HorizontalStripPlacer {
                     glyphs: &glyphs, rules: &rules, fills: &fills,
                     measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
                 )
+                y -= 8
                 TableLayout.place(
                     table: table, geometry: tableGeo, x: left, yTop: &y, lineH: lineH, measurer: measurer,
                     glyphs: &glyphs, rules: &rules, fills: &fills,
