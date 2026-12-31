@@ -1,5 +1,5 @@
 enum TableLayout {
-    struct Entry {
+    struct Entry: Sendable {
         var cell: TableCell
         var col: Int
         var span: Int
@@ -8,12 +8,12 @@ enum TableLayout {
         var items: [BoxItem]
     }
 
-    struct RowPlan {
+    struct RowPlan: Sendable {
         var height: Double
         var entries: [Entry]
     }
 
-    struct Geometry {
+    struct Geometry: Sendable {
         var colCount: Int
         var specs: [TableColumnSpec]
         var colWidths: [Double]

@@ -52,6 +52,7 @@ public struct StyleBundle: Sendable {
     /// Maps localized `==` title (e.g. 謝辞) to acknowledgments | references | appendix.
     public var sectionAliases: [String: String]
     public var blockProgression: BlockProgression
+    public var floats: FloatHouseStyle
 }
 
 public enum StyleRegistry {

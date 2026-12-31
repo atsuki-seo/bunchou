@@ -133,6 +133,10 @@ public struct FigureBlock: Sendable {
     public var caption: Caption
     public var label: String?
     public var span: Bool
+    public var width: FigureWidthSpec = .unspecified
+    public var heightPt: Double? = nil
+    public var aspect: Double? = nil
+    public var placement: PlacementSpecifier? = nil
 }
 
 public struct TableBlock: Sendable {
@@ -143,6 +147,7 @@ public struct TableBlock: Sendable {
     public var rules: TableRulesStyle
     public var span: Bool
     public var headerRows: Int
+    public var placement: PlacementSpecifier? = nil
 }
 
 public struct DisplayMath: Sendable {

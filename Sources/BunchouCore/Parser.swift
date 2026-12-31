@@ -265,20 +265,27 @@ public enum Parser {
         )
         switch kind {
         case "figure":
-            return .figure(FigureBlock(
+            var figure = FigureBlock(
                 path: fields["path"] ?? "",
                 diagramSource: fields["diagram"] ?? (fields["picture"] == nil ? fields["source"] : nil),
                 pictureSource: fields["picture"],
                 caption: cap,
                 label: fields["id"] ?? fields["label"],
                 span: fields["span"] == "true" || fields["columns"] == "2"
-            ))
+            )
+            figure.width = FigureMeasure.parseWidth(fields["width"])
+            figure.heightPt = FigureMeasure.parseHeightPt(fields["height"])
+            figure.aspect = FigureMeasure.parseAspect(fields["aspect"])
+            figure.placement = PlacementSpecifier.parse(fields["placement"] ?? fields["place"])
+            return .figure(figure)
         case "table":
             let specs = parseColumnsField(fields["columns"]) ?? alignSpecs
             let rules = TableRulesStyle(rawValue: fields["rules"] ?? "rows") ?? .rows
             let span = fields["span"] == "true"
             let headerRows = max(0, Int(fields["header-rows"] ?? "1") ?? 1)
-            return .table(TableBlock(columnSpecs: specs, rows: tableRows, caption: cap, label: fields["id"] ?? fields["label"], rules: rules, span: span, headerRows: headerRows))
+            var table = TableBlock(columnSpecs: specs, rows: tableRows, caption: cap, label: fields["id"] ?? fields["label"], rules: rules, span: span, headerRows: headerRows)
+            table.placement = PlacementSpecifier.parse(fields["placement"] ?? fields["place"])
+            return .table(table)
         case "theorem":
             return .theorem(kind: .theorem, body: try parseInlines(rest.joined(separator: " ")), label: fields["id"])
         case "lemma":

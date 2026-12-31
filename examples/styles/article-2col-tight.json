@@ -43,6 +43,14 @@
     "charsPerLineAtDefaultMargins": 24,
     "referenceCharsPerLine": 26
   },
+  "floats": {
+    "figureCaption": "below",
+    "tableCaption": "above",
+    "figurePlacement": "tbp",
+    "tablePlacement": "tbp",
+    "spanningPlacement": "t",
+    "figureAllowsHere": false
+  },
   "notes": {
     "endnote": {
       "idPrefix": "+",

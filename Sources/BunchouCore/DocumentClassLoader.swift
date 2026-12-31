@@ -102,7 +102,8 @@ public enum DocumentClassLoader {
                     pageBands: bands,
                     notesPolicy: NotesPolicyDecode.load(file.notes),
                     sectionAliases: file.authoring?.sectionAliases ?? [:],
-                    blockProgression: progression
+                    blockProgression: progression,
+                    floats: FloatHouseStyleDecode.load(root["floats"])
                 )
                 bundles[file.canonicalName] = bundle
             }
