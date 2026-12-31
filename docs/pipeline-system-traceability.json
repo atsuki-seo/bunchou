@@ -14,7 +14,11 @@
     {"id": "ruby", "feature": "Ruby and kenten", "manuscript": "examples/case-c.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "observe_paper"]},
     {"id": "vertical", "feature": "Vertical writing", "manuscript": "examples/coverage-vertical.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry"]},
     {"id": "western", "feature": "Western / Latin body", "manuscript": "examples/coverage-western.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "needles"]},
-    {"id": "page-furniture", "feature": "Folio, running marks, bands", "manuscript": "examples/coverage-journal-furniture.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "needles"]}
+    {"id": "page-furniture", "feature": "Folio, running marks, bands", "manuscript": "examples/coverage-journal-furniture.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "needles"]},
+    {"id": "jlreq-spacing", "feature": "JLREQ Table 1 spacing and Appendix A classes", "manuscript": "fixtures/jlreq/spacing-pairs.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "measure_jlreq"]},
+    {"id": "jlreq-kinsoku", "feature": "JLREQ line-head and line-end kinsoku", "manuscript": "fixtures/jlreq/line-end-open.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "measure_jlreq"]},
+    {"id": "jlreq-ruby", "feature": "JLREQ mono, group, and jukugo ruby", "manuscript": "fixtures/jlreq/ruby-jukugo-short.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "measure_jlreq"]},
+    {"id": "jlreq-kihon", "feature": "JLREQ kihon-hanmen indent", "manuscript": "fixtures/jlreq/kihon-hanmen.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "measure_jlreq"]}
   ],
   "tracks": [
     {
@@ -86,6 +90,8 @@
     "python3 tools/observe_paper.py (paper-sample + case-c)",
     "./tools/run_math_verify.sh",
     "./tools/run_tikz_verify.sh",
-    "./tools/run_uml_verify.sh"
+    "./tools/run_uml_verify.sh",
+    "python3 tools/measure_jlreq.py --skip-build --out .audit/jlreq-campaign",
+    "python3 tools/check_jlreq_oracles.py .audit/jlreq-campaign/measure.json"
   ]
 }

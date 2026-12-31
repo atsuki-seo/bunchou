@@ -8,7 +8,8 @@ Sources that were read.
 - Knuth and Plass 1981, PDF and extracted text, including the simplified algorithm in the appendix
 - *TeX: The Program* (`tex.pdf` extract): paragraph breaking and active nodes
 - `plain.tex` (bundled with TeX Live)
-- JLREQ Editor’s Draft (https://w3c.github.io/jlreq/), body, §3, §4, and appendices
+- JLREQ NOTE-jlreq-20200811, corpus `~/Documents/jlreq-corpus`, Japanese typesetting requirement source
+- JLREQ Editor’s Draft (https://w3c.github.io/jlreq/), treated as a diff against the NOTE
 - JLREQ TR (https://www.w3.org/TR/jlreq/), Working Group Note
 - JIS X 4051:2004, public standard-sheet images and overlay text on kikakurui.com; sections 4.12, 4.14, 9.4, and 11
 - LuaTeX-ja `jfm-ujis.lua`, `ltj-kinsoku.tex`, and the `luatexja-ruby` document
@@ -34,9 +35,10 @@ Sources that could not be read, or could not be used in this environment.
 - The official JIS PDF. The reading used the public reproduction of the standard sheets.
 - The Knuth paper scan does not include widths for all 601 items of the paragraph in Figure 1.
 
-Differences between the JLREQ ED and TR.
+Differences between the JLREQ ED and NOTE.
 
-- The TR is the corrected Working Group Note of 2020-08-11
+- NOTE-jlreq-20200811 is the Japanese typesetting requirement source
 - The ED records corrections, added links, and changes since the 2020-08-11 text
+- ED differences stay a diff. They are not mixed into the NOTE text
 - The change log includes calling Latin text Western, additional notes on ruby placement in the line-progression direction, and fixes to term-table drift
 - Ruby, emphasis dots, headings, notes, and tables were read as the same framework

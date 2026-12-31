@@ -1,0 +1,31 @@
+{
+  "edition": "NOTE-jlreq-20200811",
+  "corpus": "~/Documents/jlreq-corpus",
+  "official_promise": "docs/house-style-execution-plan.json platform_closure_ids",
+  "oracle": "python3 tools/measure_jlreq.py && python3 tools/check_jlreq_oracles.py",
+  "items": [
+    {"id": "cl-01-u0028", "requirement": "Appendix A U+0028 is cl-01 in Japanese text", "manuscript": "fixtures/jlreq/paren-ascii.bch", "oracle": "PDF paint gap 字( equals 1.0 em", "unit": "appendixAClassifiesJapaneseParenthesesAndKana"},
+    {"id": "cl-01-uff08", "requirement": "U+FF08 stays cl-01 in Japanese text", "manuscript": "fixtures/jlreq/paren-fullwidth.bch", "oracle": "PDF paint gap 字（ equals 1.0 em", "unit": "appendixAClassifiesJapaneseParenthesesAndKana"},
+    {"id": "cell-t1-cl-19-cl-01", "requirement": "Table 1 cl-19 x cl-01 is 1/2 em before the opening bracket", "manuscript": "fixtures/jlreq/spacing-pairs.bch", "oracle": "PDF paint gap 字「 equals 1.0 em", "unit": "representativeTable1PairWidths"},
+    {"id": "cell-t1-cl-02-cl-01", "requirement": "Table 1 cl-02 x cl-01 closes then opens with 1/2 em", "manuscript": "fixtures/jlreq/spacing-pairs.bch", "oracle": "PDF paint gap 」「 equals 0.5 em", "unit": "representativeTable1PairWidths"},
+    {"id": "cell-t1-cl-01-cl-01", "requirement": "Table 1 cl-01 x cl-01 keeps solid half-em frames", "manuscript": "fixtures/jlreq/spacing-pairs.bch", "oracle": "PDF paint gap 「「 equals 0.5 em", "unit": "representativeTable1PairWidths"},
+    {"id": "cell-t1-cl-06-cl-19", "requirement": "Table 1 cl-06 x cl-19 keeps 1/2 em after the period", "manuscript": "fixtures/jlreq/spacing-pairs.bch", "oracle": "PDF paint gap 。漢 equals 1.0 em", "unit": "representativeTable1PairWidths"},
+    {"id": "cell-t1-cl-07-cl-19", "requirement": "Table 1 cl-07 x cl-19 keeps 1/2 em after the comma", "manuscript": "fixtures/jlreq/spacing-pairs.bch", "oracle": "PDF paint gap 、漢 equals 1.0 em", "unit": "representativeTable1PairWidths"},
+    {"id": "cell-t1-cl-05-cl-19", "requirement": "Table 1 cl-05 x cl-19 keeps 1/4 em after the middle dot", "manuscript": "fixtures/jlreq/spacing-pairs.bch", "oracle": "PDF paint gap ・漢 equals 1.0 em", "unit": "representativeTable1PairWidths"},
+    {"id": "cell-t1-line-head-cl-06", "requirement": "Table 1 line-head x cl-06 forbids a period at line start", "manuscript": "fixtures/jlreq/kinsoku-period.bch", "oracle": "no continuation line starts with 。"},
+    {"id": "cell-t1-line-head-cl-07", "requirement": "Table 1 line-head x cl-07 forbids a comma at line start", "manuscript": "fixtures/jlreq/kinsoku-comma.bch", "oracle": "no continuation line starts with 、"},
+    {"id": "cell-t1-line-head-cl-01-n17", "requirement": "Note 17 preferred line-head spacing before cl-01 is zero", "manuscript": "fixtures/jlreq/line-head-open.bch", "oracle": "opening bracket paint origin is 0.5 em left of the unindented body origin"},
+    {"id": "cell-t1-cl-01-line-end", "requirement": "Table 1 cl-01 x line-end forbids an opening bracket at line end", "manuscript": "fixtures/jlreq/line-end-open.bch", "oracle": "no line except the last ends with 「"},
+    {"id": "fig2_5_1", "requirement": "Paragraph first line indents 1 em", "manuscript": "fixtures/jlreq/kihon-hanmen.bch", "oracle": "first body line starts 1 em after later lines"},
+    {"id": "fig2_3_25", "requirement": "Jukugo ruby stays attached per character and hangs a three-kana reading", "manuscript": "fixtures/jlreq/ruby-jukugo-short.bch", "oracle": "ruby glyphs sit above the line and a three-kana reading hangs"},
+    {"id": "fig2_3_16", "requirement": "Mono ruby sits over its base character", "manuscript": "fixtures/jlreq/ruby-mono.bch", "oracle": "ruby dy is positive and dx stays within the base"},
+    {"id": "fig2_3_24", "requirement": "Group ruby spans the base word", "manuscript": "fixtures/jlreq/ruby-group.bch", "oracle": "ruby dy is positive over 漢字"},
+    {"id": "kenten", "requirement": "Kenten marks sit over the marked characters", "manuscript": "fixtures/jlreq/kenten.bch", "oracle": "PDF geometry shows marks above 圏点"},
+    {"id": "warichu", "requirement": "Warichu sets two half-size rows inside the line", "manuscript": "fixtures/jlreq/warichu.bch", "oracle": "PDF geometry shows two half-size rows"},
+    {"id": "tate-chu-yoko", "requirement": "Tate-chu-yoko sets digits upright in vertical text", "manuscript": "fixtures/jlreq/tatechuyoko.bch", "oracle": "PDF geometry shows reduced digit size in vertical body"},
+    {"id": "heading-note", "requirement": "Headings and notes remain on the page", "manuscript": "fixtures/jlreq/heading-note.bch", "oracle": "PDF geometry shows numbered heading and footnote"},
+    {"id": "running-head-folio", "requirement": "Running head and folio remain on the page stream", "manuscript": "fixtures/jlreq/furniture.bch", "oracle": "PDF geometry shows the band and folio"},
+    {"id": "latin-space-break", "requirement": "A Japanese profile still breaks a long Latin line at U+0020", "manuscript": "examples/paper-sample.bch", "oracle": "PDF geometry shows the Latin line inside the column", "unit": "longLatinLineBreaksAtSpaces"},
+    {"id": "western-run-ascii-punct", "requirement": "Appendix A lists U+002C and U+002E in cl-27 as well as cl-07 and cl-06; a Latin run keeps the proportional Western marks", "manuscript": "examples/paper-sample.bch", "oracle": "Knuth comma paint origin equals the end of h and the role is latinRoman", "unit": "latinRunCommaStaysNextToThePrecedingLetter"}
+  ]
+}

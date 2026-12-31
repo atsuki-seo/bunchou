@@ -28,6 +28,12 @@ Each row names one system-test item, the CLI manuscript that carries it, and the
 | Vertical writing | `coverage-vertical.bch` | vertical line-span geometry |
 | Western | `coverage-western.bch` | needles and preflight |
 | Page furniture | `coverage-journal-furniture.bch` | band needles, multi-page raster |
+| JLREQ spacing | `fixtures/jlreq/spacing-pairs.bch` | `measure_jlreq.py` PDF paint gaps |
+| JLREQ kinsoku | `fixtures/jlreq/line-end-open.bch` | `measure_jlreq.py` line-end geometry |
+| JLREQ ruby | `fixtures/jlreq/ruby-jukugo-short.bch` | `measure_jlreq.py` ruby hang |
+| JLREQ kihon-hanmen | `fixtures/jlreq/kihon-hanmen.bch` | `measure_jlreq.py` first-line indent |
+
+JLREQ requirement rows live in [jlreq-traceability.json](jlreq-traceability.json). They are not `platform_closure_ids`.
 
 Machine-readable item rows live in [`pipeline-system-traceability.json`](pipeline-system-traceability.json) `items`.
 
