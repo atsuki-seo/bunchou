@@ -1,8 +1,8 @@
 import Foundation
 import Yams
 
-enum ParserV2 {
-    static func parse(_ source: String) throws -> Manuscript {
+extension Parser {
+    static func parseManuscript(_ source: String) throws -> Manuscript {
         let (yaml, bodyLines) = try splitFrontMatter(source)
         var setup = PageSetup()
         var title = TitleBlock()
@@ -39,7 +39,7 @@ enum ParserV2 {
     private static func splitFrontMatter(_ source: String) throws -> (String, [String]) {
         let lines = source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         guard let first = lines.first?.trimmingCharacters(in: .whitespaces), first == "---" else {
-            throw ParseError.message("v2 原稿は先頭が --- の YAML front matter")
+            throw ParseError.message("原稿は先頭が --- の YAML front matter")
         }
         var i = 1
         while i < lines.count {
@@ -69,7 +69,7 @@ enum ParserV2 {
             throw ParseError.message("YAML front matter を解釈できない")
         }
         for key in root.keys where forbiddenPreambleKeys.contains(key) {
-            throw ParseError.message("v2 では \(key): は使えない（profile のみ）")
+            throw ParseError.message("YAML front matter では \(key): を使えない。profile: を使う")
         }
         if root["folio"] != nil {
             throw ParseError.message("folio は preamble では使えない")
@@ -329,7 +329,7 @@ enum ParserV2 {
             if t.hasPrefix("|") {
                 throw ParseError.message("ルートの表は許可されない。bunchou-table フェンス内に置く")
             }
-            if let list = try ParserV2List.parseListIfPresent(
+            if let list = try ParserList.parseListIfPresent(
                 lines: lines,
                 start: &i,
                 profileStyle: profileStyle,
@@ -429,7 +429,7 @@ enum ParserV2 {
         if let (k, v) = Parser.keyValue(t), (try? Parser.blockDirective(k, v)) != nil {
             return true
         }
-        if ParserV2List.trimmedLineStartsItemizeMarker(t) { return true }
+        if ParserList.trimmedLineStartsItemizeMarker(t) { return true }
         return false
     }
 

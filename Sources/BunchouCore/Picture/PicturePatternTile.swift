@@ -1,6 +1,6 @@
 import Foundation
 
-/// Tiling pattern cell for PDF Type 1 patterns (patterns.meta v2).
+/// Tiling pattern cell for PDF Type 1 patterns (patterns.meta Hatch and Lines).
 public struct PatternTile: Sendable, Equatable {
     public struct Stroke: Sendable, Equatable {
         public var x1: Double
@@ -251,7 +251,7 @@ public enum PatternTileCatalog {
     }
 }
 
-/// Declared pattern (`\pgfdeclarepattern` / `\tikzdeclarepattern`): catalog prototype only in v2 phase 1.
+/// Declared pattern (`\pgfdeclarepattern` / `\tikzdeclarepattern`): catalog prototype only for Hatch and Lines.
 public struct DeclaredPatternDefinition: Sendable, Equatable {
     public var catalogName: String
 

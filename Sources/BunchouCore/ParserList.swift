@@ -1,6 +1,6 @@
 import Foundation
 
-enum ParserV2List {
+enum ParserList {
     private static func trim(_ s: String) -> String { s.trimmingCharacters(in: .whitespaces) }
 
     private static func leadingSpaces(_ raw: String) -> Int {

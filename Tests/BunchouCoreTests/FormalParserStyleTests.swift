@@ -14,7 +14,7 @@ private func preambleWithoutStyle(rng: inout UInt64) -> String {
         used.insert(key)
         front.append("\(key): generated-\(j)-\(rng % 1000)")
     }
-    return StyleTestSupport.v2Manuscript(profile: nil, title: "t", extraFrontMatter: front, abstract: nil, body: "= 見出し\n\n本文")
+    return StyleTestSupport.manuscript(profile: nil, title: "t", extraFrontMatter: front, abstract: nil, body: "= 見出し\n\n本文")
 }
 
 @Test func formalParserAllowsMissingStyleBeforeResolve() throws {
@@ -40,7 +40,7 @@ private func preambleWithoutStyle(rng: inout UInt64) -> String {
 
 @Test func formalResolveAcceptsMinimalArticle2colTightWithStyle() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let src = StyleTestSupport.v2Manuscript(profile: "article-2col-tight", title: "例", body: "本文")
+    let src = StyleTestSupport.manuscript(profile: "article-2col-tight", title: "例", body: "本文")
     var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     #expect(ms.setup.style == "article-2col-tight")

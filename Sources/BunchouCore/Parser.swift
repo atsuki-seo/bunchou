@@ -3,9 +3,9 @@ import Foundation
 public enum Parser {
     public static func parse(_ source: String) throws -> Manuscript {
         guard source.hasPrefix("---") else {
-            throw ParseError.message("原稿は v2（先頭 --- の YAML front matter）のみ")
+            throw ParseError.message("原稿は先頭が --- の YAML front matter")
         }
-        return try ParserV2.parse(source)
+        return try parseManuscript(source)
     }
 
     static func keyValue(_ line: String) -> (String, String)? {

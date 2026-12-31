@@ -41,7 +41,7 @@ A \arrow[r, "f"] & B
     StyleTestSupport.useReferenceStylesheets()
     guard let set = FontLocator.defaultSet(), let fonts = FontSetMeasurer(set: set) else { return }
     let src = try String(contentsOf: URL(fileURLWithPath: "examples/paper-sample.bch"), encoding: .utf8)
-    var ms = try ParserV2.parse(src)
+    var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     let layout = try Typesetter.layout(ms, fonts: fonts)
     let diagramPage = layout.pages.dropFirst().first

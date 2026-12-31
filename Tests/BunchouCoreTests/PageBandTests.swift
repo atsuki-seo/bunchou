@@ -9,7 +9,7 @@ import Testing
         "band-extra: x",
     ]
     for line in badKeys {
-        let src = StyleTestSupport.v2Manuscript(
+        let src = StyleTestSupport.manuscript(
             title: "題",
             extraFrontMatter: [line],
             abstract: nil,
@@ -20,7 +20,7 @@ import Testing
 }
 
 @Test func parseAcceptsBandMasterKeys() throws {
-    let ms = try Parser.parse(StyleTestSupport.v2Manuscript(
+    let ms = try Parser.parse(StyleTestSupport.manuscript(
         profile: "article",
         title: "題",
         extraFrontMatter: [
@@ -36,7 +36,7 @@ import Testing
 
 @Test func parseRejectsTopLevelFolioPreamble() {
     #expect(throws: ParseError.self) {
-        try Parser.parse(StyleTestSupport.v2Manuscript(
+        try Parser.parse(StyleTestSupport.manuscript(
             title: "題",
             extraFrontMatter: ["folio: 1"],
             abstract: nil,
@@ -79,7 +79,7 @@ import Testing
 
 @Test func parseRejectsHeaderFooterPreamble() {
     #expect(throws: ParseError.self) {
-        try Parser.parse(StyleTestSupport.v2Manuscript(
+        try Parser.parse(StyleTestSupport.manuscript(
             title: "題",
             extraFrontMatter: ["header: 学会誌"],
             abstract: nil,
@@ -94,7 +94,7 @@ import Testing
         Issue.record("Japanese font missing")
         return
     }
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         profile: "article",
         title: "題",
         extraFrontMatter: [
@@ -233,7 +233,7 @@ import Testing
         Issue.record("Japanese font missing")
         return
     }
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         profile: "page-ref-band-test",
         title: "題",
         extraFrontMatter: [
@@ -273,7 +273,7 @@ import Testing
         return
     }
     let filler = (0..<60).map { _ in "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめも。" }.joined(separator: "\n\n")
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         profile: "spread-band-test",
         title: "題",
         extraFrontMatter: [
@@ -311,7 +311,7 @@ import Testing
         return
     }
     let filler = (0..<55).map { _ in "段落データで改ページを誘発するための長い日本語文です。" }.joined(separator: "\n\n")
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         profile: "folio-twoside-test",
         title: "題",
         extraFrontMatter: [
@@ -363,7 +363,7 @@ import Testing
                 "band-bottom-left: 受付 2024年3月15日",
             ]
         }
-        let src = StyleTestSupport.v2Manuscript(
+        let src = StyleTestSupport.manuscript(
             profile: "article-2col-tight",
             title: "題",
             extraFrontMatter: extra,
@@ -411,7 +411,7 @@ import Testing
         return
     }
     let filler = (0..<50).map { _ in "改ページ用の長い日本語段落です。" }.joined(separator: "\n\n")
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         profile: "running-mark-twoside-test",
         title: "題",
         extraFrontMatter: [
@@ -449,7 +449,7 @@ import Testing
         return
     }
     let filler = (0..<55).map { _ in "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめも。" }.joined(separator: "\n\n")
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         profile: "running-mark-twoside-test",
         title: "題",
         extraFrontMatter: [
@@ -501,7 +501,7 @@ import Testing
         Issue.record("Japanese font missing")
         return
     }
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         profile: "article-2col-tight",
         title: "題",
         extraFrontMatter: [
@@ -531,7 +531,7 @@ import Testing
 
 @Test func parseRejectsUnknownBandPlaceholder() {
     #expect(throws: ParseError.self) {
-        try Parser.parse(StyleTestSupport.v2Manuscript(
+        try Parser.parse(StyleTestSupport.manuscript(
             title: "題",
             extraFrontMatter: ["band-top-center: Vol.{bogus}"],
             abstract: nil,
@@ -546,7 +546,7 @@ import Testing
         Issue.record("Japanese font missing")
         return
     }
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         profile: "article-2col-tight",
         title: "題",
         extraFrontMatter: [
@@ -605,7 +605,7 @@ import Testing
         return
     }
     let filler = (0..<45).map { _ in "長い段落で改ページを発生させる日本語テキスト。" }.joined(separator: "\n\n")
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         profile: "running-mark-twoside-test",
         title: "題",
         extraFrontMatter: [
@@ -674,7 +674,7 @@ import Testing
         return
     }
     func bandY(trim: String) throws -> Double? {
-        let src = StyleTestSupport.v2Manuscript(
+        let src = StyleTestSupport.manuscript(
             profile: "article-2col-tight",
             title: "題",
             extraFrontMatter: [

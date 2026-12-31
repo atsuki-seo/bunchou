@@ -4,7 +4,7 @@ import Testing
 
 @Test func parseTextAlignBeforeParagraph() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         profile: "article-2col",
         extraFrontMatter: ["text-align: center"],
         body: "中央"
@@ -20,7 +20,7 @@ import Testing
 
 @Test func parseAlignFence() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let src = StyleTestSupport.v2Manuscript(body: """
+    let src = StyleTestSupport.manuscript(body: """
     ```bunchou-align
     text-align: right
     右寄せ
@@ -37,7 +37,7 @@ import Testing
 
 @Test func headingFontSizeJournalOnly() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         extraFrontMatter: ["heading-font-size: 14pt"],
         abstract: nil,
         body: "= 見出し\n"
@@ -49,7 +49,7 @@ import Testing
 
 @Test func rejectHeadingFontSizeOnConference() throws {
     StyleTestSupport.useReferenceStylesheets()
-    var ms = try Parser.parse(StyleTestSupport.v2Manuscript(
+    var ms = try Parser.parse(StyleTestSupport.manuscript(
         profile: "article-2col",
         extraFrontMatter: ["heading-font-size: 14pt"],
         abstract: nil,
@@ -62,7 +62,7 @@ import Testing
 
 @Test func trimFinalUsesB5Paper() throws {
     StyleTestSupport.useReferenceStylesheets()
-    var ms = try Parser.parse(StyleTestSupport.v2Manuscript(
+    var ms = try Parser.parse(StyleTestSupport.manuscript(
         extraFrontMatter: ["trim: final"],
         body: "本文"
     ))
@@ -71,7 +71,7 @@ import Testing
 }
 
 @Test func parseTableFence() throws {
-    let src = StyleTestSupport.v2Manuscript(body: """
+    let src = StyleTestSupport.manuscript(body: """
     ```bunchou-table
     columns: l, c, r
     rules: all
@@ -153,7 +153,7 @@ import Testing
 }
 
 @Test func parseFontSizeAndLineHeight() throws {
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         title: "例",
         extraFrontMatter: ["font-size: 10.5pt", "line-height: 18pt"],
         abstract: nil,
@@ -167,7 +167,7 @@ import Testing
 
 @Test func resolveAppliesUADefaultWhenStyleOmitted() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let src = StyleTestSupport.v2Manuscript(profile: nil, title: "例", body: "本文")
+    let src = StyleTestSupport.manuscript(profile: nil, title: "例", body: "本文")
     var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     #expect(ms.setup.style.isEmpty)
@@ -178,7 +178,7 @@ import Testing
 }
 
 @Test func resolveRejectsUnknownStyle() {
-    let src = StyleTestSupport.v2Manuscript(profile: "not-a-real-class", title: "例", abstract: nil, body: "本文")
+    let src = StyleTestSupport.manuscript(profile: "not-a-real-class", title: "例", abstract: nil, body: "本文")
     #expect(throws: ParseError.self) {
         var ms = try Parser.parse(src)
         try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
@@ -187,7 +187,7 @@ import Testing
 
 @Test func resolveLoadsArticleSampleStylesheet() throws {
     StyleTestSupport.useReferenceStylesheets()
-    var ms = try Parser.parse(StyleTestSupport.v2Manuscript(profile: "article", title: "例", abstract: nil, body: "本文"))
+    var ms = try Parser.parse(StyleTestSupport.manuscript(profile: "article", title: "例", abstract: nil, body: "本文"))
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     #expect(ms.setup.style == "article")
     let bundle = try #require(StyleRegistry.bundle(named: ms.setup.style))
@@ -223,7 +223,7 @@ import Testing
         Issue.record("Japanese font missing")
         return
     }
-    let src = StyleTestSupport.v2Manuscript(
+    let src = StyleTestSupport.manuscript(
         extraFrontMatter: [
             "trim: final",
             "band-top-center: 情報処理学会論文誌 Vol.65 No.12",
@@ -306,7 +306,7 @@ import Testing
 }
 
 @Test func parseManuscriptTypeAndEnglishAffiliation() throws {
-    let ms = try Parser.parse(StyleTestSupport.v2Manuscript(
+    let ms = try Parser.parse(StyleTestSupport.manuscript(
         extraFrontMatter: ["manuscript-type: 研究論文", "affiliation-en: Example University"],
         abstract: nil,
         body: "本文"
@@ -317,7 +317,7 @@ import Testing
 
 @Test func resolvePrefersManuscriptOverCLIAndConfig() throws {
     StyleTestSupport.useReferenceStylesheets()
-    var ms = try Parser.parse(StyleTestSupport.v2Manuscript(profile: "article-2col", title: "例", abstract: nil, body: "本文"))
+    var ms = try Parser.parse(StyleTestSupport.manuscript(profile: "article-2col", title: "例", abstract: nil, body: "本文"))
     try StyleResolution.resolve(&ms, cliStyle: "letter", configDefaultStyle: "article-2col-tight")
     #expect(ms.setup.style == "article-2col")
 }
@@ -336,7 +336,7 @@ import Testing
         "line-height: -2pt",
     ]
     for key in bad {
-        let src = StyleTestSupport.v2Manuscript(title: "例", extraFrontMatter: [key], abstract: nil, body: "本文")
+        let src = StyleTestSupport.manuscript(title: "例", extraFrontMatter: [key], abstract: nil, body: "本文")
         #expect(throws: ParseError.self) {
             try Parser.parse(src)
         }
@@ -350,7 +350,7 @@ import Testing
         return
     }
     func resolved(_ extra: [String], body: String = "あいうえお") throws -> Manuscript {
-        var ms = try Parser.parse(StyleTestSupport.v2Manuscript(title: "例", extraFrontMatter: extra, abstract: nil, body: body))
+        var ms = try Parser.parse(StyleTestSupport.manuscript(title: "例", extraFrontMatter: extra, abstract: nil, body: body))
         try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
         return ms
     }
@@ -370,7 +370,7 @@ import Testing
 
 @Test func parseAcknowledgmentAndAppendix() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let src = StyleTestSupport.v2Manuscript(body: """
+    let src = StyleTestSupport.manuscript(body: """
     = 方法
     本文
     == 謝辞

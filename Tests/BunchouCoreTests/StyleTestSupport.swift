@@ -16,7 +16,7 @@ enum StyleTestSupport {
     }
 
     /// Wrap Design Alpha YAML front matter around a body fragment for parser tests.
-    static func v2Manuscript(
+    static func manuscript(
         profile: String? = "article-2col-tight",
         title: String = "t",
         extraFrontMatter: [String] = [],
