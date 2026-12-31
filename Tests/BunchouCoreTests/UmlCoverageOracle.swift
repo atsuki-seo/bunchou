@@ -40,11 +40,13 @@ enum UmlCoverageOracle {
         case "compartment-separator":
             return lines(box).contains { abs($0.y1 - $0.y2) < 0.8 && $0.length > 8 }
         case "hollow-triangle-tip":
-            return triangleTips(box).contains { !$0.filled } && !hasLatexNotch(box)
+            let tips = triangleTips(box)
+            return tips.contains { !$0.filled } && !tips.contains { $0.filled } && !hasLatexNotch(box)
         case "filled-triangle-tip":
             return triangleTips(box).contains { $0.filled }
         case "hollow-diamond":
-            return diamonds(box).contains(false)
+            let marks = diamonds(box)
+            return marks.contains(false) && !marks.contains(true)
         case "filled-diamond":
             return diamonds(box).contains(true)
         case "solid-edge":

@@ -78,6 +78,23 @@ private struct UmlMatrixItem: Decodable {
     #expect(!UmlCoverageOracle.evaluate("filled-diamond", box: assocBox, document: assoc))
 }
 
+@Test func umlHollowMarksRejectFilledPaint() throws {
+    let filledTriangle = try UmlParse.parse("profile\nstereotype Entity\nclass Order\nEntity --|> Order : extension\n")
+    let filledTriangleBox = try DiagramPaint.mathBox(document: filledTriangle)
+    #expect(UmlCoverageOracle.evaluate("filled-triangle-tip", box: filledTriangleBox, document: filledTriangle))
+    #expect(!UmlCoverageOracle.evaluate("hollow-triangle-tip", box: filledTriangleBox, document: filledTriangle))
+    let filledDiamond = try UmlParse.parse("class\nclass Order\nclass Line\nOrder *-- Line\n")
+    let filledDiamondBox = try DiagramPaint.mathBox(document: filledDiamond)
+    #expect(UmlCoverageOracle.evaluate("filled-diamond", box: filledDiamondBox, document: filledDiamond))
+    #expect(!UmlCoverageOracle.evaluate("hollow-diamond", box: filledDiamondBox, document: filledDiamond))
+    let hollowTriangle = try UmlParse.parse("class\nclass Order\nclass Document\nOrder --|> Document\n")
+    let hollowTriangleBox = try DiagramPaint.mathBox(document: hollowTriangle)
+    #expect(UmlCoverageOracle.evaluate("hollow-triangle-tip", box: hollowTriangleBox, document: hollowTriangle))
+    let hollowDiamond = try UmlParse.parse("class\nclass Order\nclass Line\nOrder o-- Line\n")
+    let hollowDiamondBox = try DiagramPaint.mathBox(document: hollowDiamond)
+    #expect(UmlCoverageOracle.evaluate("hollow-diamond", box: hollowDiamondBox, document: hollowDiamond))
+}
+
 @Test func umlCoverageMatrixRowsMatchLiveOracles() throws {
     let root = umlRepoRoot()
     let matrix = try JSONDecoder().decode(
