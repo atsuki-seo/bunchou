@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from pdf_draw_observe import observe_pdf, raster_page  # noqa: E402
 from tikz_cli_campaign import figure_ink_width_cm  # noqa: E402
+from measure_diagram_labels import measure_pdf  # noqa: E402
 
 BIN = Path(os.environ.get("BUNCHOU_VERIFY_BIN", ROOT / ".build" / "release" / "bunchou"))
 PROOF = Path(os.environ.get("CLAIM_ORACLE_PROOF", ROOT / "output" / "verify-proof" / "claim-oracles"))
@@ -410,6 +411,20 @@ def run_family(family: str) -> int:
             judge_uml(item, obs, proc, errors)
         else:
             judge_tikz(item, obs, proc, pdf, errors)
+        if proc.returncode == 0 and pdf.is_file() and item.get("status") == "実装済み":
+            if not (family == "uml" and item["id"].startswith("UM-N")):
+                ink_dir = PROOF / family / "ink" / item["id"]
+                measured = measure_pdf(item["id"], pdf, ppm_prefix=ink_dir)
+                if measured["overflows"]:
+                    fail(errors, item["id"], f"label overflow: {measured['overflows'][:2]}")
+                if measured["overlaps"]:
+                    fail(errors, item["id"], f"label overlap: {measured['overlaps'][:2]}")
+                if measured["occlusions"]:
+                    fail(errors, item["id"], f"label occlusion: {measured['occlusions'][:2]}")
+                if measured["size_mismatches"]:
+                    fail(errors, item["id"], f"layout/drawn size mismatch: {measured['size_mismatches'][:2]}")
+                if measured["aabb_false_negatives"]:
+                    fail(errors, item["id"], f"shape inside oracle gap: {measured['aabb_false_negatives'][:2]}")
         judgments.append(
             {
                 "id": item["id"],

@@ -39,6 +39,18 @@ def apply(family: str) -> None:
         item["spec_clause"] = claim.get("spec_clause") or claim.get("spec_section")
         item["observation"] = claim["observation"]
         item["fail_if"] = claim["fail_if"]
+        live = item.get("status") != "意図的スキップ" and not item["id"].startswith("UM-N")
+        if live:
+            item["observation"] = (
+                item["observation"].rstrip()
+                + " Internal labels stay inside the drawn shape, labels do not overlap,"
+                + " label ink does not touch a stroke, and the layout box matches the drawn shape."
+            )
+            item["fail_if"] = (
+                item["fail_if"].rstrip()
+                + " Also fail if an internal label leaves its shape, two labels overlap,"
+                + " label ink touches a stroke, or the layout box disagrees with the drawn shape."
+            )
         item["manuscript"] = manuscript_for(family, item)
         if item.get("status") == "意図的スキップ":
             item["primary_oracle"] = "skip"

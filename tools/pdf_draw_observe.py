@@ -243,17 +243,85 @@ def _cluster_segments(segs: list[list[tuple[float, float]]]) -> list[list[list[t
     return clusters
 
 
+def points_fit_ellipse(pts: list[tuple[float, float]], max_residual: float = 0.22) -> bool:
+    if len(pts) < 8:
+        return False
+    x0, y0, x1, y1 = path_bbox(pts)
+    w, h = x1 - x0, y1 - y0
+    if w <= 4 or h <= 4:
+        return False
+    cx = (x0 + x1) / 2
+    cy = (y0 + y1) / 2
+    rx = w / 2
+    ry = h / 2
+    residuals = []
+    for x, y in pts:
+        value = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+        residuals.append(abs(value - 1.0))
+    residuals.sort()
+    mid = residuals[len(residuals) // 2]
+    return mid <= max_residual
+
+
+def _axis_aligned_side(a: tuple[float, float], b: tuple[float, float], tol_deg: float = 12.0) -> bool:
+    ang = abs(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))) % 180.0
+    return min(ang, abs(ang - 90.0), abs(ang - 180.0)) < tol_deg
+
+
+def count_hollow_diamonds(strokes: list[list[tuple[float, float]]]) -> int:
+    segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+    found = 0
+    for path in strokes:
+        pts = unique_points(path)
+        if len(pts) == 2 and path_diag(pts) > 1.5:
+            segs.append((pts[0], pts[1]))
+        elif len(pts) == 4 and path_diag(pts) > 3:
+            sides = [(pts[i], pts[(i + 1) % 4]) for i in range(4)]
+            if not all(_axis_aligned_side(a, b) for a, b in sides):
+                found += 1
+    used = [False] * len(segs)
+
+    def near(a: tuple[float, float], b: tuple[float, float]) -> bool:
+        return math.hypot(a[0] - b[0], a[1] - b[1]) < 1.4
+
+    for i, (a, b) in enumerate(segs):
+        if used[i]:
+            continue
+        chain = [a, b]
+        used_local = {i}
+        progressed = True
+        while progressed and len(chain) <= 4:
+            progressed = False
+            for j, (c, d) in enumerate(segs):
+                if j in used_local:
+                    continue
+                if near(chain[-1], c):
+                    chain.append(d)
+                    used_local.add(j)
+                    progressed = True
+                    break
+                if near(chain[-1], d):
+                    chain.append(c)
+                    used_local.add(j)
+                    progressed = True
+                    break
+        if len(used_local) == 4 and near(chain[0], chain[-1]):
+            sides = [(chain[k], chain[k + 1]) for k in range(4)]
+            if not all(_axis_aligned_side(p, q) for p, q in sides):
+                found += 1
+                for j in used_local:
+                    used[j] = True
+    return found
+
+
 def circle_like_strokes(strokes: list[list[tuple[float, float]]]) -> int:
     count = 0
     for path in strokes:
         pts = unique_points(path, eps=0.35)
-        if len(pts) >= 8:
-            x0, y0, x1, y1 = path_bbox(pts)
-            w, h = x1 - x0, y1 - y0
-            if w > 4 and h > 4 and 0.55 < (h / w) < 1.8:
-                count += 1
-    # Bunchou paints circles as many short stroke segments. Cluster them so a
-    # stick-man head and a use-case ellipse on the same page both count.
+        if points_fit_ellipse(pts):
+            count += 1
+    # Bunchou paints circles and ellipses as many short stroke segments. Cluster
+    # them so a stick-man head and a wide use-case ellipse on the same page both count.
     shorts = []
     for path in strokes:
         pts = unique_points(path)
@@ -263,6 +331,12 @@ def circle_like_strokes(strokes: list[list[tuple[float, float]]]) -> int:
         if len(cluster) < 12:
             continue
         pts = [p for seg in cluster for p in seg]
+        if points_fit_ellipse(pts):
+            count += 1
+            continue
+        # A bullseye can cluster with the short arrow that touches it. The
+        # stretched box then fails the ellipse equation, while the old
+        # near-square window still sees the ring.
         x0, y0, x1, y1 = path_bbox(pts)
         w, h = x1 - x0, y1 - y0
         if w > 4 and h > 4 and 0.55 < h / max(w, 0.1) < 1.8:
@@ -404,7 +478,7 @@ def observe_pdf(pdf: Path) -> dict:
         "dashed": drawing["dashed"],
         "hollow_triangles": count_closed_from_segments(strokes, 3),
         "filled_triangles": fill_ngons(fills, 3),
-        "hollow_diamonds": count_closed_from_segments(strokes, 4, max_diag=22.0),
+        "hollow_diamonds": count_hollow_diamonds(strokes),
         "filled_diamonds": fill_ngons(fills, 4, max_diag=28.0),
         "circle_like": circle_like_strokes(strokes),
         "short_strokes": sum(1 for a, b in stroke_segments(strokes) if math.hypot(a[0] - b[0], a[1] - b[1]) < 16),
