@@ -309,9 +309,7 @@ extension PictureParse.Parser {
                     if let end = pair.1 { opts.arrowEnd = end }
                     continue
                 }
-                if let tip = consumeNamedTipArrow() {
-                    if tip.0 { opts.arrowStart = tip.1 }
-                    else { opts.arrowEnd = tip.1 }
+                if consumeNamedTipArrow(into: &opts) {
                     continue
                 }
                 let styleStart = i
@@ -382,19 +380,27 @@ extension PictureParse.Parser {
             return false
         }
 
-        mutating func consumeNamedTipArrow() -> (Bool, ArrowTipKind)? {
+        mutating func consumeNamedTipArrow(into opts: inout PathDrawOptions) -> Bool {
             let names = ["hooks", "hook", "latex", "stealth", "triangle", "Bracket", "bracket", "To", "to", "Barrett", "barrett", "Triangle"]
             for name in names {
                 if peek("\(name)->") {
                     i += name.count + 2
-                    if let kind = arrowTipName(name) { return (false, kind) }
+                    if let kind = arrowTipName(name) {
+                        opts.arrowStart = kind
+                        opts.arrowEnd = opts.arrowEnd ?? .default
+                        return true
+                    }
                 }
                 if peek("<-\(name)") {
                     i += 2 + name.count
-                    if let kind = arrowTipName(name) { return (true, kind) }
+                    if let kind = arrowTipName(name) {
+                        opts.arrowStart = opts.arrowStart ?? .default
+                        opts.arrowEnd = kind
+                        return true
+                    }
                 }
             }
-            return nil
+            return false
         }
 
         mutating func parseArrowTipPair() -> (ArrowTipKind?, ArrowTipKind?)? {
@@ -406,8 +412,12 @@ extension PictureParse.Parser {
                 i = start
                 return nil
             }
+            if i < chars.count, chars[i] == ">" || chars[i] == "<" {
+                i = start
+                return nil
+            }
             let parts = token.split(separator: "-", omittingEmptySubsequences: false).map(String.init)
-            guard parts.count == 2 else {
+            guard parts.count == 2, !parts[0].isEmpty, !parts[1].isEmpty else {
                 i = start
                 return nil
             }
