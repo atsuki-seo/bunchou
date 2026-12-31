@@ -8,7 +8,17 @@
 
 ## Fonts
 
-Place `NotoSerifJP-Regular.otf` and `NotoSansJP-Regular.otf` in `fonts/`, or pass `--font` for the Japanese serif. Latin Modern and Latin Modern Math come from a TeX Live installation. The Noto files are not stored in this repository; when you add them, their license is [fonts/LICENSE-OFL.txt](fonts/LICENSE-OFL.txt).
+Download the pinned Noto JP subset OTFs into `fonts/`:
+
+```bash
+python3 tools/fetch_fonts.py
+```
+
+The locator reads `fonts/` in the checkout, then `$XDG_DATA_HOME/bunchou/fonts` or `~/.local/share/bunchou/fonts`. Pass `--dest` to install into one of those directories. The script is idempotent when the on-disk files already match the pinned SHA-256 digests.
+
+Japanese serif can be overridden with `--font`. The file must be the pinned **Noto Serif JP** face. A Noto Serif CJK collection is a different family and is rejected. Latin text and mathematics require **Latin Modern Roman**, **Latin Modern Mono**, and **Latin Modern Math** from TeX Live (`texlive-lm` and `texlive-lm-math` or equivalent). Liberation fonts are not substitutes.
+
+Noto binaries are not stored in this repository (`fonts/*.otf` is gitignored). Their license is [fonts/LICENSE-OFL.txt](fonts/LICENSE-OFL.txt).
 
 ## Build
 
@@ -72,4 +82,4 @@ Architecture, bundled classes, verification scripts, and measurement notes are i
 
 ## License
 
-Noto font files you supply are under the SIL Open Font License ([fonts/LICENSE-OFL.txt](fonts/LICENSE-OFL.txt)). Layout produced by Bunchou is yours; check your font licenses for embedding in PDFs.
+Bunchou engine code is under the MIT License ([LICENSE](LICENSE)). Noto font files you supply are under the SIL Open Font License ([fonts/LICENSE-OFL.txt](fonts/LICENSE-OFL.txt)). Layout produced by Bunchou is yours; check your font licenses for embedding in PDFs.

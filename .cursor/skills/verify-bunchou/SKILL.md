@@ -25,7 +25,7 @@ Helper (all commands assume repo root):
 
 Ready when `.build/release/bunchou` exists and runs without missing shared libraries.
 
-**Runtime needs:** `fonts/NotoSerifJP-Regular.otf` and `fonts/NotoSansJP-Regular.otf` in the repo; TeX Live fonts on the system for Latin Modern Math (same as README).
+**Runtime needs:** pinned `fonts/NotoSerifJP-Regular.otf` and `fonts/NotoSansJP-Regular.otf` from `python3 tools/fetch_fonts.py`; TeX Live Latin Modern and Latin Modern Math.
 
 **Isolate:** Set `RUN_ID` (default: pick a fresh string). Use scratch PDFs under `/tmp/bunchou-verify-$RUN_ID/` during the drive. Copy proof artifacts into `output/verify-proof/$RUN_ID/` before cleanup. Never typeset over another agent's `/tmp/bunchou-verify-*` tree without your own `RUN_ID`.
 
