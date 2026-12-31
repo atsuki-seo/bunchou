@@ -19,7 +19,7 @@ public enum PicturePaint {
         let oy = minY
         let cmToPt = 72.0 / 2.54
         func xPt(_ x: Double) -> Double { (x - ox) * cmToPt }
-        func yPt(_ y: Double) -> Double { (maxY - y) * cmToPt }
+        func yPt(_ y: Double) -> Double { (y - oy) * cmToPt }
 
         for command in program.commands {
             switch command {
@@ -59,9 +59,9 @@ public enum PicturePaint {
                 }
             case .textNode(let at, let text, let widthCm, let heightCm, let align):
                 guard !text.isEmpty else { continue }
-                let sizePt = heightCm * cmToPt * 0.85
+                let sizePt = min(heightCm * cmToPt * 0.85, 9)
                 let wPt = widthCm * cmToPt
-                let textW = max(Double(text.count) * sizePt * 0.55, sizePt * 0.4)
+                let textW = max(Double(text.count) * sizePt * 0.5, sizePt * 0.4)
                 let cx = xPt(at.x)
                 let left: Double
                 switch align {
