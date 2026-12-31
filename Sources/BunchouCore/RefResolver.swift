@@ -77,10 +77,12 @@ enum RefResolver {
         let path = fig.path.trimmingCharacters(in: .whitespacesAndNewlines)
         let picture = fig.pictureSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let diagram = fig.diagramSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if path.isEmpty && picture.isEmpty && diagram.isEmpty {
+        let uml = fig.umlSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let mermaid = fig.mermaidSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if path.isEmpty && picture.isEmpty && diagram.isEmpty && uml.isEmpty && mermaid.isEmpty {
             throw ParseError.message("図の path がない")
         }
-        if !picture.isEmpty || !diagram.isEmpty {
+        if !picture.isEmpty || !diagram.isEmpty || !uml.isEmpty || !mermaid.isEmpty {
             return
         }
         guard let resolved = ResourceLocator.resolve(path) else {

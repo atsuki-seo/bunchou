@@ -150,6 +150,8 @@ public struct FigureBlock: Sendable {
     public var path: String
     public var diagramSource: String?
     public var pictureSource: String?
+    public var umlSource: String? = nil
+    public var mermaidSource: String? = nil
     public var caption: Caption
     public var label: String?
     public var span: Bool

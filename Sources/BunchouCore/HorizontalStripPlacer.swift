@@ -98,6 +98,12 @@ enum HorizontalStripPlacer {
                     let program = PictureLower.lower(pic)
                     let math = PicturePaint.mathBox(from: program)
                     box = FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: colW)
+                } else if let uml = fig.umlSource, !uml.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    let math = try DiagramPaint.mathBox(uml: uml)
+                    box = FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: colW)
+                } else if let mermaid = fig.mermaidSource, !mermaid.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    let math = try DiagramPaint.mathBox(mermaid: mermaid)
+                    box = FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: colW)
                 } else if let diagram = fig.diagramSource, !diagram.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let fonts {
                     let figPol = manuscript.notesPolicy.figure
                     let env = figPol.diagramEnvironment

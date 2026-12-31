@@ -421,6 +421,14 @@ public enum Typesetter {
                 let math = PicturePaint.mathBox(from: program)
                 return FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: textW)
             }
+            if let uml = fig.umlSource, !uml.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let math = try DiagramPaint.mathBox(uml: uml)
+                return FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: textW)
+            }
+            if let mermaid = fig.mermaidSource, !mermaid.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let math = try DiagramPaint.mathBox(mermaid: mermaid)
+                return FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: textW)
+            }
             if let diagram = fig.diagramSource, !diagram.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let fonts {
                 let figPol = ms.notesPolicy.figure
                 let env = figPol.diagramEnvironment

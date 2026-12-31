@@ -249,6 +249,11 @@ public enum Parser {
         var inTable = false
         var tableRows: [[TableCell]] = []
         var alignSpecs: [TableColumnSpec]? = nil
+        let figureKeys: Set<String> = [
+            "path", "picture", "uml", "mermaid", "diagram", "source",
+            "caption", "caption-en", "id", "label", "span", "columns",
+            "width", "height", "aspect", "placement", "place",
+        ]
         for line in body {
             let t = line.trimmingCharacters(in: .whitespaces)
             if t.hasPrefix("|") {
@@ -262,8 +267,10 @@ public enum Parser {
                 continue
             }
             if !inTable, let (k, v) = keyValue(t) {
-                fields[k] = v
-                continue
+                if kind != "figure" || figureKeys.contains(k) {
+                    fields[k] = v
+                    continue
+                }
             }
             rest.append(line)
         }
@@ -280,14 +287,17 @@ public enum Parser {
                 if head.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return restBody }
                 return head + "\n" + restBody
             }
+            let hasVector = fields["picture"] != nil || fields["uml"] != nil || fields["mermaid"] != nil
             var figure = FigureBlock(
                 path: fields["path"] ?? "",
-                diagramSource: continued("diagram") ?? (fields["picture"] == nil ? continued("source") ?? fields["source"] : nil),
+                diagramSource: continued("diagram") ?? (hasVector ? nil : continued("source") ?? fields["source"]),
                 pictureSource: continued("picture"),
                 caption: cap,
                 label: fields["id"] ?? fields["label"],
                 span: fields["span"] == "true" || fields["columns"] == "2"
             )
+            figure.umlSource = continued("uml")
+            figure.mermaidSource = continued("mermaid")
             figure.width = FigureMeasure.parseWidth(fields["width"])
             figure.heightPt = FigureMeasure.parseHeightPt(fields["height"])
             figure.aspect = FigureMeasure.parseAspect(fields["aspect"])
@@ -295,7 +305,9 @@ public enum Parser {
             let path = figure.path.trimmingCharacters(in: .whitespacesAndNewlines)
             let picture = figure.pictureSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let diagram = figure.diagramSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            if path.isEmpty && picture.isEmpty && diagram.isEmpty {
+            let uml = figure.umlSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let mermaid = figure.mermaidSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if path.isEmpty && picture.isEmpty && diagram.isEmpty && uml.isEmpty && mermaid.isEmpty {
                 throw ParseError.message("図の path がない")
             }
             return .figure(figure)
