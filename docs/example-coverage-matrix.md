@@ -14,7 +14,7 @@ Oracle: `python3 tools/verify_example_coverage.py`. The oracle typesets each row
 | --- | --- |
 | Atomic / smoke (kept) | `paper-sample.bch`, `case-c.bch`, `*-repr.bch`, `article-2col-tight-journal-smoke.bch`, `english-paper-sample.bch`, `vertical-reference-repr.bch`, `article-taikai-2pp.bch`, `with-extras.bch` |
 | Layout fill (kept) | `layout-fill-article-2col-tight.bch`, `layout-fill-article-2col-compact.bch` |
-| Coverage | `coverage-journal-tight.bch`, `coverage-sugaku.bch`, `coverage-compact.bch`, `coverage-conference.bch`, `coverage-vertical.bch`, `coverage-western.bch`, `coverage-letter.bch`, `coverage-article-ua.bch`, `coverage-journal-furniture.bch` |
+| Coverage | `coverage-journal-tight.bch`, `coverage-lists.bch`, `coverage-sugaku.bch`, `coverage-compact.bch`, `coverage-conference.bch`, `coverage-vertical.bch`, `coverage-western.bch`, `coverage-letter.bch`, `coverage-article-ua.bch`, `coverage-journal-furniture.bch` |
 | Torture | `torture-page-boundary.bch`, `torture-vertical-boundary.bch` |
 
 ## Authoring grammar
@@ -30,6 +30,8 @@ Oracle: `python3 tools/verify_example_coverage.py`. The oracle typesets each row
 | Listing, algorithm | `coverage-journal-tight.bch` |
 | `bunchou-align` | `coverage-journal-tight.bch` |
 | Citation and xref | `coverage-journal-tight.bch` |
+| Itemize / enumerate / description lists, nested, tight/loose, continuation, JA hanging, JA kinsoku | `coverage-lists.bch` |
+| Vertical embedded list | `coverage-vertical.bch` |
 | Tate-chu-yoko, vertical ruby / kenten / warichu / footnote | `coverage-vertical.bch` |
 | Bundled `article` with no `profile` | `coverage-article-ua.bch` |
 | Math constructs on a CLI manuscript | `coverage-math.bch` |

@@ -27,6 +27,9 @@ Process each line with leading spaces **preserved for paragraph join**, block pr
 | B6 | `t` has prefix `== ` (and B5 did not match) | Flush para; `Block.heading(level: 2, …)`; advance. |
 | B7 | `t` has prefix `= ` (single `=`, not part of `==`) | Flush para; `Block.heading(level: 1, …)`; advance. |
 | B8 | `t` has prefix `\|` | **Error** at document root (tables only inside `bunchou-table` fence in Alpha). v1 adapter may keep `readPipeTable`. |
+| B8a | `t` matches `^[-*+] ` (nested items: +2 spaces per level) | Flush para; parse `Block.list` (`itemize`); advance past list. |
+| B8b | `t` matches `^\d+[\.．] ` (same indent rule) | Flush para; parse `Block.list` (`enumerate`); advance. Not used inside the references collector. |
+| B8c | Term line + following `t` starting with `: ` | Flush para; parse `Block.list` (`description`); advance. |
 | B9 | Else | Append **raw** line (with original leading spaces) to paragraph buffer; advance. |
 | B10 | End of input | Flush paragraph buffer. |
 

@@ -56,6 +56,18 @@ Profile `authoring.sectionAliases` map localized titles (e.g. `謝辞`) to ackno
 
 Pipe tables only inside `bunchou-table`. Root `|` lines are errors.
 
+### Lists (Phase B8a–c)
+
+Outside back-matter collectors, these line forms start a `Block.list` (not a paragraph):
+
+| Kind | Line shape |
+| --- | --- |
+| Itemize | Trimmed line begins with `- `, `* `, or `+ ` |
+| Enumerate | Trimmed line begins with `digits.` or `digits．` then space |
+| Description | Non-empty term line, next trimmed line begins with `: ` |
+
+Nested items indent two spaces per level. A blank line between items or between blocks inside an item makes the list **loose**; otherwise **tight**. After an item, a blank line and an indented paragraph (at least the item content column) continues that item. Japanese items use the JLREQ hanging indent and the same line-start prohibition as body paragraphs. Numbered lines under `== 参考文献` / profile references alias remain **references**, not enumerate lists.
+
 ## 6. Profile
 
 `profile` resolves via `--style-path` JSON. Geometry and composition come from the profile unless an allowed override key is set.

@@ -67,7 +67,7 @@ When `frontMatter` is set on the class, `FrontMatterPlacer` paints the furniture
 
 ### Block kinds in vertical reference
 
-Heading and paragraph use vertical line placement. `table`, `displayMath`, `figure`, `listing`, `algorithm`, `theorem`, `references`, `acknowledgment`, and `appendix` use embedded horizontal layout. Endnotes follow the same placement policy as horizontal (`paragraph` | `document`).
+Heading and paragraph use vertical line placement. `table`, `displayMath`, `figure`, `listing`, `algorithm`, `theorem`, `list`, `references`, `acknowledgment`, and `appendix` use embedded horizontal layout. Endnotes follow the same placement policy as horizontal (`paragraph` | `document`).
 
 ## Authoring
 
