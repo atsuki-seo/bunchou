@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic v1 flat .txt → Design Alpha .bch (see docs/authoring-redesign/migration.md)."""
+"""Convert a flat key: value .txt manuscript to YAML-front-matter .bch."""
 from __future__ import annotations
 
 import argparse
@@ -254,7 +254,7 @@ def migrate_text(text: str, *, wrap_root_table: bool = False) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("paths", nargs="*", type=Path, help="v1 .txt files (default: examples gate list)")
+    ap.add_argument("paths", nargs="*", type=Path, help="flat .txt files (default: examples gate list)")
     ap.add_argument("--check", action="store_true", help="compare migrated output to existing .bch")
     ap.add_argument("--write", action="store_true", help="write .bch next to each .txt")
     args = ap.parse_args()

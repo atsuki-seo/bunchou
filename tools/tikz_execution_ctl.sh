@@ -24,7 +24,7 @@ matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
 items = {r["id"]: r for r in matrix["items"]}
 ms_id = plan["baseline_milestone"]["id"]
 phases = plan.get("phases", [])
-archived_done = plan.get("version", 1) >= 2 and bool(plan.get("completed_at"))
+archived_done = bool(plan.get("completed_at")) and not plan.get("phases")
 phase_by_id = {p["id"]: p for p in phases}
 all_phase_ids = {ms_id, *phase_by_id}
 archived_phases = plan.get("archived_phases", [])
@@ -92,7 +92,7 @@ def exit_predicate() -> bool:
 if cmd == "status":
     print(f"product_goal: {plan.get('product_goal', {}).get('decision', '?')}")
     if archived_done and not phases:
-        print(f"plan: archived v{plan.get('version')} completed_at={plan.get('completed_at', '?')}")
+        print(f"plan: archived completed_at={plan.get('completed_at', '?')}")
     print(f"phases_done: {done_count}/{phase_total}  intentional_skip_rows: {skip_count}")
     print(f"exit_predicate: {'MET' if exit_predicate() else 'open'}")
     print()

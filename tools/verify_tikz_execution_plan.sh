@@ -23,7 +23,7 @@ items = {row["id"]: row for row in matrix["items"]}
 
 errors: list[str] = []
 
-archived = plan.get("version", 1) >= 2 and bool(plan.get("completed_at"))
+archived = bool(plan.get("completed_at")) and not plan.get("phases")
 
 # --- matrix_ids exist ---
 all_plan_ids: list[str] = []
@@ -68,7 +68,7 @@ if extra and not archived:
 elif archived and not plan.get("phases"):
     archived_n = len(plan.get("archived_phases", []))
     print(
-        f"info: plan archived (v{plan.get('version')}); active phases empty; "
+        f"info: plan archived (completed_at={plan.get('completed_at')}); active phases empty; "
         f"archived_phases={archived_n}",
         file=sys.stderr,
     )
