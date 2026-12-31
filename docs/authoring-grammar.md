@@ -52,6 +52,8 @@ Profile `authoring.sectionAliases` map localized titles (e.g. `謝辞`) to ackno
 | --- | --- |
 | `math` | display math (`label=` optional) |
 | `bunchou-figure`, `bunchou-table`, theorem kinds, `bunchou-listing`, `bunchou-algorithm` | floats |
+
+Figure fences accept `path`, `picture`, `diagram` / `source`, `caption`, `caption-en`, `id`, `span`, `width`, `height`, `aspect`, and `placement`. `width` is a length (`40mm`, `80pt`), `columnwidth`, or `textwidth`. `height` is a length. `aspect` is height divided by width. `placement` is a subset of `htbp`. The class `floats` record can drop `h`. An omitted `width` keeps the PDF or drawing natural size and shrinks it to the column or text width when it would overflow. Table fences accept `placement` with the same letters.
 | `bunchou-align` | scoped `text-align` |
 
 Pipe tables only inside `bunchou-table`. Root `|` lines are errors.

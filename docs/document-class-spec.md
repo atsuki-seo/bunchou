@@ -29,7 +29,21 @@ Reference stylesheets for regression manuscripts live in `examples/styles/` (not
 | `contract` | Final trim paper name |
 | `pageStyle` | Optional `pageStyle.slots` (six ids), `pageMasters`, `binding`; manuscript `band-<slot>:` literals. `docs/page-band-spec.md`. Measure examples: `docs/page-furniture-measure.md` |
 | `notes` | `endnote` (`idPrefix`, `markSymbol`, `placement`), optional `warichu` delimiters, optional `figure` diagram wrap |
+| `floats` | Caption side and allowed float areas. See below |
 | `measurement` | Expected probes for `measure_house.py --layout` |
+
+### Floats
+
+| Key | Role |
+| --- | --- |
+| `figureCaption` | `below` or `above`. Journal classes use `below`. |
+| `tableCaption` | `below` or `above`. Journal classes use `above`. |
+| `figurePlacement` | Default areas for a column figure: letters from `htbp`. |
+| `tablePlacement` | Default areas for a column table. |
+| `spanningPlacement` | Areas for a two-column span. IPSJ uses `t` (page top). |
+| `figureAllowsHere` | When false, `h` is dropped even if the manuscript asks for it. IPSJ journal sets this false. |
+
+Omitted `floats` uses the generic article defaults: figure captions below, table captions above, figures `htbp`, tables `tbp`, spans at the page top.
 
 ### Front matter presets
 

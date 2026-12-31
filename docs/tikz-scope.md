@@ -50,7 +50,7 @@ Lowering from Picture AST to Drawing IR is pure: no page placement, only coordin
 
 ### Layout box
 
-The IR’s bounding box becomes a **box** in the paragraph grid (same contract as a display-math or diagram box today): width, height, depth, optional `span` across both columns. Caption placement stays under the figure per house style.
+The IR’s bounding box becomes a **box** in the paragraph grid (same contract as a display-math or diagram box today): width, height, depth, optional `span` across both columns. Caption side comes from the class `floats.figureCaption` record. Journal classes put the caption under the figure.
 
 ## In scope (TikZ semantics)
 
