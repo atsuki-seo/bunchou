@@ -1,0 +1,15 @@
+---
+profile: article-sugaku
+title: JLREQ measure
+text-align: left
+---
+= 大見出しの測定
+
+本文に合印[^n1]を置く。
+
+== 中見出しの測定
+
+続く本文。
+
+[^n1]: 脚注の本文。
+
