@@ -45,7 +45,9 @@ def identity_rewrite_cff(path: str) -> dict:
 
 def main() -> None:
     src, unicodes, out_font, out_map = sys.argv[1:5]
+    face_index = int(sys.argv[5]) if len(sys.argv) > 5 else 0
     options = subset.Options()
+    options.font_number = face_index
     options.layout_features = []
     options.glyph_names = True
     options.name_IDs = ["*"]

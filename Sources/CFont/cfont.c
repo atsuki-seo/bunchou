@@ -5,6 +5,7 @@
 #include FT_FREETYPE_H
 #include <hb.h>
 #include <hb-ft.h>
+#include <hb-ot.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -15,14 +16,14 @@ struct CFFont {
     hb_face_t *hb_face;
 };
 
-CFFont *cf_font_open(const char *path) {
+CFFont *cf_font_open_face(const char *path, int face_index) {
     CFFont *font = calloc(1, sizeof(CFFont));
     if (!font) return NULL;
     if (FT_Init_FreeType(&font->library) != 0) {
         free(font);
         return NULL;
     }
-    if (FT_New_Face(font->library, path, 0, &font->face) != 0) {
+    if (FT_New_Face(font->library, path, face_index, &font->face) != 0) {
         FT_Done_FreeType(font->library);
         free(font);
         return NULL;
@@ -31,6 +32,39 @@ CFFont *cf_font_open(const char *path) {
     font->hb_font = hb_font_create(font->hb_face);
     hb_ft_font_set_funcs(font->hb_font);
     return font;
+}
+
+CFFont *cf_font_open(const char *path) {
+    return cf_font_open_face(path, 0);
+}
+
+int cf_font_face_count(const char *path) {
+    FT_Library library;
+    if (FT_Init_FreeType(&library) != 0) return -1;
+    FT_Face face;
+    if (FT_New_Face(library, path, -1, &face) != 0) {
+        FT_Done_FreeType(library);
+        return -1;
+    }
+    int n = (int)face->num_faces;
+    FT_Done_Face(face);
+    FT_Done_FreeType(library);
+    return n;
+}
+
+const char *cf_font_family_name(CFFont *font) {
+    if (!font || !font->face || !font->face->family_name) return "";
+    return font->face->family_name;
+}
+
+const char *cf_font_style_name(CFFont *font) {
+    if (!font || !font->face || !font->face->style_name) return "";
+    return font->face->style_name;
+}
+
+int cf_font_has_math(CFFont *font) {
+    if (!font || !font->hb_face) return 0;
+    return hb_ot_math_has_data(font->hb_face) ? 1 : 0;
 }
 
 void cf_font_close(CFFont *font) {

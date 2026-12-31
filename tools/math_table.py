@@ -11,8 +11,10 @@ def rec_value(rec):
 
 
 def main() -> None:
-    src, dst = sys.argv[1:3]
-    font = TTFont(src)
+    src = sys.argv[1]
+    dst = sys.argv[2]
+    face_index = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    font = TTFont(src, fontNumber=face_index)
     upem = font["head"].unitsPerEm
     math = font["MATH"].table
     constants = {}

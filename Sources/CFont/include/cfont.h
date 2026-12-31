@@ -10,7 +10,14 @@ extern "C" {
 typedef struct CFFont CFFont;
 
 CFFont *cf_font_open(const char *path);
+CFFont *cf_font_open_face(const char *path, int face_index);
 void cf_font_close(CFFont *font);
+/* Number of faces in a font file, or -1 on failure. */
+int cf_font_face_count(const char *path);
+const char *cf_font_family_name(CFFont *font);
+const char *cf_font_style_name(CFFont *font);
+/* 1 when the face has an OpenType MATH table, else 0. */
+int cf_font_has_math(CFFont *font);
 int cf_font_units_per_em(CFFont *font);
 int cf_font_glyph_index(CFFont *font, uint32_t scalar);
 double cf_font_advance_pt(CFFont *font, uint32_t scalar, double size_pt);
