@@ -74,7 +74,7 @@ These files record probes, sources, and judgments. Start from the spec, then ope
 
 | Topic | Spec / contract | Measurements | Other |
 | --- | --- | --- | --- |
-| Authoring grammar | [authoring-grammar.md](docs/authoring-grammar.md) | — | [authoring-v2/precedence.md](docs/authoring-v2/precedence.md) |
+| Authoring grammar | [authoring-grammar.md](docs/authoring-grammar.md) | — | [authoring/precedence.md](docs/authoring/precedence.md) |
 | Example coverage | [example-coverage-matrix.md](docs/example-coverage-matrix.md) | `python3 tools/verify_example_coverage.py` | [examples/README.md](examples/README.md), [gallery/README.md](docs/gallery/README.md) |
 | Pipeline system test (SUT) | [pipeline-system-traceability.md](docs/pipeline-system-traceability.md) | `./tools/run_system_verify.sh` | All-page raster + preflight under `output/verify-proof/` |
 | Document class JSON | [document-class-spec.md](docs/document-class-spec.md) | [document-class-measure.md](docs/document-class-measure.md) | [document-class-prototypes.md](docs/document-class-prototypes.md), [document-class-remaining.md](docs/document-class-remaining.md) |
@@ -94,7 +94,7 @@ Project-wide sources and acceptance criteria: [docs/sources.md](docs/sources.md)
 Product goal B (clear intentional skips) is **complete**. `./tools/tikz_execution_ctl.sh exit-check` prints `EXIT_MET`.
 
 - **Corpus gate:** `./tools/run_tikz_verify.sh` (bbox + trial PDF structure checks).
-- **Plan gate:** `./tools/verify_tikz_execution_plan.sh` — while `docs/tikz-execution-plan.json` has active `phases`, their `matrix_ids` must cover every non-permanent **意図的スキップ** row. After archive (**version ≥ 2**, `completed_at` set), `phases` is empty and phase definitions live in `archived_phases`; verify only checks that no non-permanent intentional skips remain and `permanent_skip_ids` is valid (empty when none).
+- **Plan gate:** `./tools/verify_tikz_execution_plan.sh` — while `docs/tikz-execution-plan.json` has active `phases`, their `matrix_ids` must cover every non-permanent **意図的スキップ** row. After archive (`completed_at` set and `phases` empty), phase definitions live in `archived_phases`; verify only checks that no non-permanent intentional skips remain and `permanent_skip_ids` is valid (empty when none).
 - **patterns.meta follow-up (done):** [tikz-patterns-meta-followup.md](docs/tikz-patterns-meta-followup.md), plan [tikz-patterns-meta-execution-plan.json](docs/tikz-patterns-meta-execution-plan.json).
 
 ## Scope (current)

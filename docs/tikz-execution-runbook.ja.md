@@ -13,7 +13,7 @@
 1. `docs/tikz-coverage-matrix.json` で `status == 意図的スキップ` の行が **0**
 2. 計画の 16 フェーズすべてで、当該 `matrix_ids` が **実装済み**
 3. `./tools/run_tikz_verify.sh` が緑
-4. `./tools/verify_tikz_execution_plan.sh` が緑（残スキップ 0 のときフェーズ union は空になる運用 — その場合は計画を v2「完了アーカイブ」に移す。走破中は常に 36 行 union）
+4. `./tools/verify_tikz_execution_plan.sh` が緑（残スキップ 0 のときフェーズ union は空になる運用 — その場合は計画を `completed_at` 付きの完了アーカイブに移す。走破中は常に 36 行 union）
 
 機械確認: `./tools/tikz_execution_ctl.sh exit-check` → `EXIT_MET`
 
@@ -69,7 +69,7 @@
 **完了済み（2026-12）:** ゴール B は `EXIT_MET` 済み。実施内容:
 
 - [tikz-intentional-skips.ja.md](tikz-intentional-skips.ja.md) をアーカイブ化（未消化スキップ一覧は撤去）
-- [tikz-execution-plan.json](tikz-execution-plan.json) を **version 2**、`completed_at`、`phases: []`、`archived_phases` に移行
+- [tikz-execution-plan.json](tikz-execution-plan.json) を `completed_at`、`phases: []`、`archived_phases` に移行
 - `patterns.meta` 追跡: [tikz-patterns-meta-followup.md](tikz-patterns-meta-followup.md)
 - 検証ルール: [DEVELOPING.md](../DEVELOPING.md) の TikZ 実行計画節
 

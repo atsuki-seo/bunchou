@@ -10,7 +10,7 @@ Build the CLI once from the repository root:
 swift build -c release
 ```
 
-Most rows below need `--style-path examples/styles` because classes other than bundled `article` live only under [styles/](styles/). Manuscripts name a class with YAML front matter `profile:` (or a `style:` key in legacy one-file manuscripts).
+Most rows below need `--style-path examples/styles` because classes other than bundled `article` live only under [styles/](styles/). Manuscripts name a class with YAML front matter `profile:`.
 
 Output PDFs are written under `output/` by convention (`output/` is gitignored).
 
@@ -63,6 +63,6 @@ JSON under [styles/](styles/) is described in [styles/README.md](styles/README.m
 
 Regression commands, measurement docs, and the compile pipeline (`Parser` → `Typesetter` → `PDFWriter`) stay in [DEVELOPING.md](../DEVELOPING.md). Feature-level proof recipes live under [.cursor/skills/verify-bunchou/features/](../.cursor/skills/verify-bunchou/features/). The item-level system campaign is [.cursor/skills/coverage-system-campaign/SKILL.md](../.cursor/skills/coverage-system-campaign/SKILL.md).
 
-## Legacy `.txt` manuscripts
+## Flat `.txt` manuscripts
 
-Older one-file manuscripts (`english-paper-sample.txt`, `letter-sample.txt`, `table-features.txt`, and layout-fill `*.txt`) remain for migration tests. Prefer the `.bch` manuscripts above for new work.
+One-file manuscripts (`english-paper-sample.txt`, `letter-sample.txt`, `table-features.txt`, and layout-fill `*.txt`) remain as migration inputs. `Parser.parse` rejects a file that does not start with `---`. Prefer the `.bch` manuscripts above for new work.

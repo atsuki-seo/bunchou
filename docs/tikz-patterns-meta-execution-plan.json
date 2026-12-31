@@ -8,7 +8,7 @@
   "phases": [
     {
       "id": "phase-patterns-meta",
-      "title": "patterns.meta PatternTile v2 (Hatch/Lines phase 1)",
+      "title": "patterns.meta PatternTile Hatch/Lines",
       "matrix_ids": [
         "TZ-LIB-patterns-meta"
       ],

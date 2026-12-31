@@ -79,7 +79,7 @@ Rows here trace society samples against [page-band-spec.md](page-band-spec.md) e
 | M2 | Diagram arrows and labels | readable math | 必須 | both | math | A–B gap | `paper-sample.pdf` after repair 31.99 pt | 適合 |
 | F1 | PDF figure as Form XObject | ISO 32000 8.10 | 必須 | both | PDF | `/Subtype /Form` | paper-sample forms=1 | 適合 |
 | F2 | Embedded fonts subset (`pdffonts sub yes`) | acceptance.md §5 | 必須 | 投稿用 | PDF | pdffonts | CID OpenType `sub yes` via six-letter tag | 適合 |
-| UA1 | PDF/UA (Tagged PDF) | ISO 14289 | 推奨 | both | PDF | — | v1 platform skip | 意図的スキップ |
+| UA1 | PDF/UA (Tagged PDF) | ISO 14289 | 推奨 | both | PDF | — | platform skip | 意図的スキップ |
 
 ## Western
 
@@ -90,5 +90,5 @@ Rows here trace society samples against [page-band-spec.md](page-band-spec.md) e
 | W3 | Decimal headings | composition decimalDot | 必須 | 投稿用 | western | W2 PDF | pdftotext shows `1.` prefix | 適合 |
 | W4 | Overfull proxy | verify_western_profile | 必須 | 投稿用 | western | W2 PDF | words with `xMax` past `columnRightPt` below H0 (hyphen on) | 適合 |
 | W5 | Platform non-regression | house-style platform | 必須 | 投稿用 | society/pdf | `run_house_style_smoke.sh` + `verify_paper` on paper-sample | existing gates pass | 適合 |
-| W-SK1 | OpenType shaping (HarfBuzz) | v1 out of scope | — | — | western | — | engine shaping | 対象外 |
-| W-SK2 | Microtypography (protrusion / expansion) | v1 out of scope | — | — | western | — | font expansion | 対象外 |
+| W-SK1 | OpenType shaping (HarfBuzz) | out of scope | — | — | western | — | engine shaping | 対象外 |
+| W-SK2 | Microtypography (protrusion / expansion) | out of scope | — | — | western | — | font expansion | 対象外 |

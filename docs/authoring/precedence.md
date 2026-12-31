@@ -2,15 +2,15 @@
 
 Normative for implementers. Modeled on [CommonMark phase 1 / phase 2](https://spec.commonmark.org/0.31.2/#appendix-a-parsing-strategy): **block structure first**, then **inline structure** inside paragraphs and other text-bearing leaves.
 
-Today’s `Parser.swift` order is a **compatibility reference** for v1; Alpha rule IDs below are the target v2 contract.
+`Parser.parse` accepts a manuscript whose first bytes are `---`. The rule IDs below are the current contract.
 
 ## Phase P0 — Front matter (bytes before body)
 
 | ID | Condition | Action |
 | --- | --- | --- |
 | P0.1 | First line is `---` | Enter YAML mode until a closing `---` on its own line (trimmed). |
-| P0.2 | YAML parse | Populate `TitleBlock`, `PageSetup` overrides, `bandLiterals`, `profile` → `setup.style`. **Reject** `paper`, `columns`, `margin-*`, `column-gap`. |
-| P0.3 | No `---` at byte 0 | Optional v1 adapter: scan `key: value` until first non-KV body line (legacy). |
+| P0.2 | YAML parse | Populate `TitleBlock`, `PageSetup` overrides, `bandLiterals`, `profile` → `setup.style`. **Reject** `paper`, `columns`, `margin-*`, `column-gap`, and `style`. |
+| P0.3 | No `---` at byte 0 | **Error**. The manuscript must start with YAML front matter. |
 | P0.4 | After front matter | Line pointer at first body line; `notesPolicy` from resolved profile bundle when `profile` set. |
 
 ## Phase B — Block structure (body lines, sequential)
@@ -26,7 +26,7 @@ Process each line with leading spaces **preserved for paragraph join**, block pr
 | B5 | **Back-matter alias** (see `back-matter.md`): `t` is `== ` + title in profile `authoring.sectionAliases` | Flush para; enter ack / references / appendix collector; advance. |
 | B6 | `t` has prefix `== ` (and B5 did not match) | Flush para; `Block.heading(level: 2, …)`; advance. |
 | B7 | `t` has prefix `= ` (single `=`, not part of `==`) | Flush para; `Block.heading(level: 1, …)`; advance. |
-| B8 | `t` has prefix `\|` | **Error** at document root (tables only inside `bunchou-table` fence in Alpha). v1 adapter may keep `readPipeTable`. |
+| B8 | `t` has prefix `\|` | **Error** at document root. Tables belong only inside a `bunchou-table` fence. |
 | B8a | `t` matches `^[-*+] ` (nested items: +2 spaces per level) | Flush para; parse `Block.list` (`itemize`); advance past list. |
 | B8b | `t` matches `^\d+[\.．] ` (same indent rule) | Flush para; parse `Block.list` (`enumerate`); advance. Not used inside the references collector. |
 | B8c | Term line + following `t` starting with `: ` | Flush para; parse `Block.list` (`description`); advance. |
@@ -75,6 +75,6 @@ Applied to paragraph text, heading titles, theorem bodies, captions, table cells
 
 **Block beats inline:** No phase I on lines already consumed as B4/T1/K fences.
 
-## v1 block order mapping (inferred from `Parser.swift`)
+## Flat manuscripts
 
-For migration debugging only: v1 uses `$$`, `:::`, magic `# 謝辞`, `## `, `# `, `| table` before paragraph — Alpha replaces `$$`/`:::` with B4, replaces magic headings with B5+B6, forbids B8 at root.
+`Parser.parse` rejects a file that does not start with `---`. Convert a flat `key: value` preamble with `python3 tools/migrate_flat_manuscript.py`. Display math uses a `math` fence. Back matter uses `==` plus a profile alias. A root `|` table line is an error.

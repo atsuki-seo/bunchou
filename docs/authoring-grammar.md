@@ -2,7 +2,7 @@
 
 You are in the manuscript syntax reference. The repository hub is [README.md](../README.md). Sibling indexes: [examples](../examples/README.md), [style gallery](gallery/README.md), [example coverage matrix](example-coverage-matrix.md), [document class specification](document-class-spec.md), [developing notes](../DEVELOPING.md).
 
-Normative surface for society manuscripts. Parse order and rule IDs: [docs/authoring-v2/precedence.md](authoring-v2/precedence.md). Migration from legacy flat preambles: `python3 tools/migrate_manuscript_v1_v2.py`.
+Normative surface for society manuscripts. Parse order and rule IDs: [docs/authoring/precedence.md](authoring/precedence.md). Convert a flat `key: value` preamble with `python3 tools/migrate_flat_manuscript.py`.
 
 ## 1. File structure
 

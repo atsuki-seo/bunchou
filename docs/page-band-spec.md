@@ -202,7 +202,7 @@ Automatic **section running text** in a band slot (class only). Distinct from ma
 | --- | --- |
 | `runningMark` | Paint the current running mark at page shipout |
 
-Manuscript **`running-title:`** (V2 YAML): when non-empty after trim, that string is the running-mark source and level-1 `#` labels do not replace it. When omitted or empty, behaviour is unchanged (`runningMarkLive` updates on each level-1 `#`).
+Manuscript **`running-title:`** (YAML front matter): when non-empty after trim, that string is the running-mark source and level-1 `#` labels do not replace it. When omitted or empty, behaviour is unchanged (`runningMarkLive` updates on each level-1 `#`).
 
 `Typesetter` keeps `runningMarkLive` and `runningMarkForShipout` (snapshot at each `flushPage`, TeX `\leftmark`-style one-page lag). Front matter pages ship an empty mark until the first body `#` has been seen (or until `running-title` is set at layout start).
 

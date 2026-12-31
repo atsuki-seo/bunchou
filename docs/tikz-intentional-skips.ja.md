@@ -12,7 +12,7 @@
 ./tools/tikz_execution_ctl.sh exit-check
 ```
 
-走破後、`docs/tikz-execution-plan.json` は **version 2**・`completed_at` 付き・`phases: []`。フェーズ定義は `archived_phases` に格納。検証ルールは [DEVELOPING.md](../DEVELOPING.md)。
+走破後、`docs/tikz-execution-plan.json` は `completed_at` 付き・`phases: []`。フェーズ定義は `archived_phases` に格納。検証ルールは [DEVELOPING.md](../DEVELOPING.md)。
 
 ## フォローアップ完了
 

@@ -65,7 +65,7 @@ MX-S01 cramped  →  MX-S02 mathGlue  →  MX-S07 align&  →  MX-S08 delimiters
 
 ---
 
-## 検証（v1）
+## 検証
 
 `./tools/verify_math_execution_plan.sh`:
 

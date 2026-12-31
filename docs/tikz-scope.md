@@ -154,18 +154,18 @@ Syntax that looks like TeX (backslashes, braces) is allowed as **authoring sugar
 
 New figure work should extend Picture AST and Drawing IR, not add special-case grid types beside the commutative frontend’s lowering path.
 
-## Deliberate omissions (coverage matrix v1)
+## Deliberate omissions (coverage matrix)
 
 **Historical skip bundles and promotion gates:** [tikz-intentional-skips.md](tikz-intentional-skips.md) · [tikz-intentional-skips.ja.md](tikz-intentional-skips.ja.md)
 
-As of 2026-12, `docs/tikz-coverage-matrix.json` has **no** 意図的スキップ rows. The table below records past deferrals and narrow v1 bounds still noted in row text:
+As of 2026-12, `docs/tikz-coverage-matrix.json` has **no** 意図的スキップ rows. The table below records past deferrals and the implemented bounds still noted in row text:
 
 | Area | Why skipped now |
 |------|-----------------|
 | ~~`datavisualization` (PL03–04, LIB-datavis)~~ | **Done:** `\datavisualization` subset (scientific axes, scatter/line/bar, TeX table data). |
 | ~~`graphdrawing` / `graphs` / `trees` (GD*, M03–04, LIB-*)~~ | **Done:** `\graph` chain/layered/necklace layouts, `\tree` / `child` / `\mindmap` frontends, quotes-on-edge subset. Native layout (no LuaTeX). |
 | ~~`decorations.*` (D01–02, LIB-decorations)~~ | **Done:** `decorate` / `decoration={…}` on paths; snake, zigzag, brace (path morphing/replacing subset); path nodes `above=<dim>`. |
-| ~~`patterns.meta` (TZ-LIB-patterns-meta)~~ | **Done (v1):** catalog names + declare name → builtin tiling; not arbitrary `code={…}` tile DSL. |
+| ~~`patterns.meta` (TZ-LIB-patterns-meta)~~ | **Done:** catalog names + declare name → builtin tiling; not arbitrary `code={…}` tile DSL. |
 | through (LIB-through) | Through-circle coordinate registry not implemented |
 | `positioning` (N07, LIB-positioning) | `above` / `below` / `left` / `right` / diagonal `=of` with default `node distance` (1cm); compound anchors only as listed in corpus |
 | `tikzset` inheritance (T04) | Global style keys not parsed; scoped transforms only |
@@ -180,19 +180,19 @@ Promoting a skipped row requires Picture AST + lowering + corpus (or scope amend
 
 ### Sprint 1 bundle A+B addendum (2025-12)
 
-Paint and coordinate bundles shipped in `DrawingCommand.shadePath` / `patternFill` with PDF axial/radial shadings and tiling patterns (`BunchouPDF/PDFWriter`). Lowering uses a **2-pass** `PictureBuildContext` (register named coords, node boxes, named paths, then emit). Intersections v1: line/line and line/circle exact; circle segments on `name path`; other curves flattened for intersection only. **Not in v1:** `shading=function`, arbitrary multi-stop gradients, fit non-rectangular hulls, intersection `sort by` / three-or-more paths.
+Paint and coordinate bundles shipped in `DrawingCommand.shadePath` / `patternFill` with PDF axial/radial shadings and tiling patterns (`BunchouPDF/PDFWriter`). Lowering uses a **2-pass** `PictureBuildContext` (register named coords, node boxes, named paths, then emit). Intersections: line/line and line/circle exact; circle segments on `name path`; other curves flattened for intersection only. **Not implemented:** `shading=function`, arbitrary multi-stop gradients, fit non-rectangular hulls, intersection `sort by` / three-or-more paths.
 
-**patterns.meta (v2 phase 1, TZ-LIB-patterns-meta):** `\pattern[pattern={Hatch|Lines}[keys], …]` lowers to **PatternTile** IR (BBox, steps, shift→rotate matrix, strokes) with `pattern color=` as ink; built-in `Hatch` / `Lines` follow `pgflibrarypatterns.meta.code.tex`. Legacy `patterns` names (`north east lines`, `dots`, `grid`) use separate fixed tiles. User `code={…}` is phase 2. See [tikz-patterns-meta-followup.md](tikz-patterns-meta-followup.md).
+**patterns.meta Hatch and Lines (TZ-LIB-patterns-meta):** `\pattern[pattern={Hatch|Lines}[keys], …]` lowers to **PatternTile** IR (BBox, steps, shift→rotate matrix, strokes) with `pattern color=` as ink; built-in `Hatch` / `Lines` follow `pgflibrarypatterns.meta.code.tex`. TikZ `patterns` library names (`north east lines`, `dots`, `grid`) use separate fixed tiles. User `code={…}` is not implemented. See [tikz-patterns-meta-followup.md](tikz-patterns-meta-followup.md).
 
-**Fadings (v1, TZ-LIB-fadings):** `\usetikzlibrary{fadings}` is a no-op. `\fill[…, path fading=<name>]` supports built-in names (`north`, `south`, `east`, `west`, `fade out`, `fade in`, `fade up`, `fade down`, `fade left`, `fade right`) plus optional fill color keys (`red`, etc.). Lowering emits `fadeFill` (solid fill + luminosity soft mask in PDF). `\tikzfading` custom definitions are not implemented.
+**Fadings, built-in names (TZ-LIB-fadings):** `\usetikzlibrary{fadings}` is a no-op. `\fill[…, path fading=<name>]` supports built-in names (`north`, `south`, `east`, `west`, `fade out`, `fade in`, `fade up`, `fade down`, `fade left`, `fade right`) plus optional fill color keys (`red`, etc.). Lowering emits `fadeFill` (solid fill + luminosity soft mask in PDF). `\tikzfading` custom definitions are not implemented.
 
-**Double paths (v1, TZ-P15):** `\draw[double]` and `double distance=<dim>` emit two parallel offset polylines (default distance `2×` the corpus stroke width `0.04 cm`). Bbox includes stroke half-width padding; ink-box parity with pdfLaTeX is within corpus tolerance but not pixel-identical at corners.
+**Double paths (TZ-P15):** `\draw[double]` and `double distance=<dim>` emit two parallel offset polylines (default distance `2×` the corpus stroke width `0.04 cm`). Bbox includes stroke half-width padding; ink-box parity with pdfLaTeX is within corpus tolerance but not pixel-identical at corners.
 
-**Plot file/table (v1, TZ-PL02):** `plot file {path}` and `plot[table] { … }` ingest whitespace-separated `x y` rows (path relative to the picture resource root in corpus/tests). PGF column/index options and pgfplots table formats are not implemented.
+**Plot file/table (TZ-PL02):** `plot file {path}` and `plot[table] { … }` ingest whitespace-separated `x y` rows (path relative to the picture resource root in corpus/tests). PGF column/index options and pgfplots table formats are not implemented.
 
-**Canvas / barycentric (v1):** `(canvas cs:x=…,y=…)` maps `x`/`y` to centimeters on the default picture axes (no `current bounding box` origin shift). `(barycentric cs:A=w,…)` uses the named-coordinate registry and normalizes weights. Coordinate-only `\coordinate` nodes do not expand the lowered bbox (TikZ-compatible).
+**Canvas / barycentric:** `(canvas cs:x=…,y=…)` maps `x`/`y` to centimeters on the default picture axes (no `current bounding box` origin shift). `(barycentric cs:A=w,…)` uses the named-coordinate registry and normalizes weights. Coordinate-only `\coordinate` nodes do not expand the lowered bbox (TikZ-compatible).
 
-**Angle / parabola (v1):** `parabola` and `parabola bend` expand to quadratic Béziers (PGF default control for plain `parabola`). `\pic {angle = A--B--C}` with `angle radius` draws a circular arc at vertex `B` between legs to `A` and `C` when `draw` is set; other pic keys remain unsupported.
+**Angle / parabola:** `parabola` and `parabola bend` expand to quadratic Béziers (PGF default control for plain `parabola`). `\pic {angle = A--B--C}` with `angle radius` draws a circular arc at vertex `B` between legs to `A` and `C` when `draw` is set; other pic keys remain unsupported.
 
 ## Change policy
 

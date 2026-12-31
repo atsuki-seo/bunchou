@@ -40,8 +40,8 @@
   },
   "product_goal": {
     "decision": "B",
-    "statement": "Completed: goal B cleared all 36 intentional-skip rows. TZ-LIB-patterns-meta shipped via tikz-patterns-meta-execution-plan.json (2026-12). New matrix rows need a new execution plan version.",
-    "scope_note": "Follow-up plans (patterns.meta) are separate version-1 JSON files; main plan stays archived at version 2."
+    "statement": "Completed: goal B cleared all 36 intentional-skip rows. TZ-LIB-patterns-meta shipped via tikz-patterns-meta-execution-plan.json (2026-12). New matrix rows need a new execution plan.",
+    "scope_note": "Follow-up plans (patterns.meta) are separate JSON files. The main plan stays archived with completed_at and empty phases."
   },
   "mandatory_tracks": {
     "track-F-datavis": {

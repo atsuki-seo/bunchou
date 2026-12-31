@@ -77,7 +77,7 @@ Status only (no subprocess gates):
 
 Shipped default `article` in `Sources/BunchouCore/DocumentClasses/` remains the UA fallback when `style:` is omitted.
 
-## Permanent skips (v1)
+## Permanent skips
 
 - **PDF/UA (Tagged PDF)** — matrix row `UA1`, `permanent_skip_ids` in the execution plan.
 - **Final B5 trim** — outside typesetting; submission A4 SKU only (`policy.pageGeometry`).

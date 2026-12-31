@@ -83,8 +83,8 @@ New parser/layout surfaces for closure: accents (`Noad.accent`, corpus `math-acc
 | Equation tags / `\tag` / amsmath counters | `MX-N02` skip; Bunchou uses `{#eq:id}` on `$$` blocks |
 | User preamble math macros | `MX-SK01` |
 | `siunitx` / package units | `MX-SK02` |
-| `\overset`, `\underset`, `\stackrel` | Not in matrix v1 |
-| Delimiter sizing `\big`, `\Big`, … | Not in matrix v1 |
+| `\overset`, `\underset`, `\stackrel` | Not in the coverage matrix |
+| Delimiter sizing `\big`, `\Big`, … | Not in the coverage matrix |
 | `\mspace`, `\kern`, `\mathchoice` | See skip axes in `math-intentional-skips.md` |
 
 ## Coverage tooling

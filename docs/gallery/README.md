@@ -34,6 +34,6 @@ These manuscripts are listed in [examples/README.md](../../examples/README.md) f
 
 The PNG set still uses page 1. Feature-visible pages for the coverage manuscripts, without changing that first-page policy, are listed in [docs/example-coverage-matrix.md](../example-coverage-matrix.md).
 
-Legacy one-file sources [examples/english-paper-sample.txt](../../examples/english-paper-sample.txt) and [examples/vertical-reference-repr.txt](../../examples/vertical-reference-repr.txt) mirror the `.bch` gallery manuscripts for migration tests.
+Flat sources [examples/english-paper-sample.txt](../../examples/english-paper-sample.txt) and [examples/vertical-reference-repr.txt](../../examples/vertical-reference-repr.txt) mirror the `.bch` gallery manuscripts for migration tests. The CLI typesets `.bch` files.
 
-Bundled `article` (no `--style-path`) is documented in [DEVELOPING.md](../../DEVELOPING.md); use [examples/layout-fill-article.txt](../../examples/layout-fill-article.txt) for a one-column probe on the shipped class.
+Bundled `article` (no `--style-path`) is documented in [DEVELOPING.md](../../DEVELOPING.md). Use a `.bch` manuscript with that class for a one-column probe.
