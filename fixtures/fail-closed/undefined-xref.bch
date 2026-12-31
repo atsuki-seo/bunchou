@@ -1,0 +1,7 @@
+---
+profile: article-2col-tight
+title: undefined xref
+---
+= 導入
+
+存在しない参照 [@missing:id] を書く。

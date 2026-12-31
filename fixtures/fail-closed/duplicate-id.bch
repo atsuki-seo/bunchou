@@ -1,0 +1,18 @@
+---
+profile: article-2col-tight
+title: duplicate id
+---
+= 導入
+
+```bunchou-figure
+path: examples/figures/decay.pdf
+id: fig:same
+caption: 一つ目
+```
+
+```bunchou-table
+id: fig:same
+caption: 二つ目
+| 量 | 値 |
+| a | 1 |
+```

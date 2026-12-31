@@ -15,7 +15,7 @@ keywords: [図形, 適合]
 id: TZ-C01
 picture:
 \draw (0,0) -- (2,1);
-caption: TZ-C01 Cartesian coordinates with default cm unit
+caption: 直交座標の直線
 caption-en: TZ-C01 coord-cartesian-line
 ```
 
@@ -23,7 +23,7 @@ caption-en: TZ-C01 coord-cartesian-line
 id: TZ-C02
 picture:
 \draw (0,0) -- (0:2);
-caption: TZ-C02 Polar coordinates (angle:radius)
+caption: 極座標の線分
 caption-en: TZ-C02 coord-polar-ray
 ```
 

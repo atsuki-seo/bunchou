@@ -1,0 +1,9 @@
+---
+profile: article-2col-tight
+title: figure without source
+---
+= 導入
+
+```bunchou-figure
+caption: path も diagram もない図
+```

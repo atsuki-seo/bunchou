@@ -1,0 +1,10 @@
+---
+profile: article-2col-tight
+title: missing figure path
+---
+= 導入
+
+```bunchou-figure
+path: examples/figures/does-not-exist.pdf
+caption: 欠けた図
+```
