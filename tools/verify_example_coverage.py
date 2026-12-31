@@ -103,6 +103,20 @@ def find_word(words: list[dict], needle: str, page: int | None = None) -> dict |
     return None
 
 
+KINSOKU_START = set("。．，、）］｝」』】〕〉》’”ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶーヽヾゝゞ々")
+
+
+def line_words(words: list[dict], seed: dict, column_slop: float = 80.0) -> list[dict]:
+    line = [
+        w
+        for w in words
+        if w["page"] == seed["page"]
+        and abs(w["yMin"] - seed["yMin"]) < 2.5
+        and w["xMin"] >= seed["xMin"] - column_slop
+    ]
+    return sorted(line, key=lambda w: w["xMin"])
+
+
 def observe_ok(pdf: Path, observe: dict) -> str | None:
     words = words_of(pdf)
     if "captionAbove" in observe:
@@ -123,6 +137,84 @@ def observe_ok(pdf: Path, observe: dict) -> str | None:
             return f"observe missing {below_n} on caption page"
         if not (below["yMax"] <= cap["yMin"] + 1.5):
             return f"{below_n} not above caption {cap_n}"
+    if "hangingIndent" in observe:
+        marker_n, wrap_n = observe["hangingIndent"]
+        marker = find_word(words, marker_n)
+        wrap = find_word(words, wrap_n)
+        if marker is None or wrap is None:
+            return f"observe missing {marker_n}/{wrap_n}"
+        if marker["page"] != wrap["page"]:
+            return f"hanging {marker_n}/{wrap_n} on different pages"
+        if wrap["yMin"] < marker["yMin"] + 2.0:
+            return f"hanging {wrap_n} did not wrap below {marker_n}"
+        wrap_line = line_words(words, wrap)
+        if not wrap_line:
+            return f"hanging missing wrap line for {wrap_n}"
+        if wrap_line[0]["xMin"] < marker["xMin"] - 1.5:
+            return f"hanging indent {wrap_n} starts left of {marker_n}"
+    if "nestedIndent" in observe:
+        parent_n, child_n = observe["nestedIndent"]
+        parent = find_word(words, parent_n)
+        child = find_word(words, child_n)
+        if parent is None or child is None:
+            return f"observe missing {parent_n}/{child_n}"
+        parent_line = line_words(words, parent)
+        child_line = line_words(words, child)
+        parent_mark = next((w for w in reversed(parent_line) if w["text"] in {"・", "•"} and w["xMin"] < parent["xMin"]), None)
+        child_mark = next((w for w in reversed(child_line) if w["text"] in {"・", "•"} and w["xMin"] < child["xMin"]), None)
+        parent_text = next((w for w in parent_line if w["xMin"] > (parent_mark["xMax"] if parent_mark else parent["xMin"] - 1)), None)
+        if parent_mark is None or child_mark is None or parent_text is None:
+            return f"nested missing markers for {parent_n}/{child_n}"
+        if child_mark["xMin"] < parent_mark["xMin"] + 8.0:
+            return f"nested {child_n} marker not indented from {parent_n}"
+        if abs(child_mark["xMin"] - parent_text["xMin"]) > 2.5:
+            return f"nested {child_n} marker x={child_mark['xMin']:.1f} != parent text x={parent_text['xMin']:.1f}"
+    if "looseWiderThanTight" in observe:
+        tight_a, tight_b, loose_a, loose_b = observe["looseWiderThanTight"]
+        ta, tb = find_word(words, tight_a), find_word(words, tight_b)
+        la, lb = find_word(words, loose_a), find_word(words, loose_b)
+        if None in (ta, tb, la, lb):
+            return "observe missing tight/loose needles"
+        tight_gap = tb["yMin"] - ta["yMin"]
+        loose_gap = lb["yMin"] - la["yMin"]
+        if loose_gap < tight_gap + 4.0:
+            return f"loose gap {loose_gap:.1f} not wider than tight {tight_gap:.1f}"
+    if "kinsokuNoLineStart" in observe:
+        needle = observe["kinsokuNoLineStart"]
+        start = find_word(words, needle)
+        if start is None:
+            return f"observe missing {needle}"
+        later = [
+            w
+            for w in words
+            if w["page"] == start["page"]
+            and w["yMin"] > start["yMin"] + 2.0
+            and w["xMin"] >= start["xMin"] - 30.0
+        ]
+        if not later:
+            return f"kinsoku {needle} did not wrap"
+        wrap_seed = min(later, key=lambda w: (w["yMin"], w["xMin"]))
+        wrap_line = line_words(words, wrap_seed)
+        first = wrap_line[0]["text"][:1] if wrap_line else ""
+        if first in KINSOKU_START:
+            return f"kinsoku line starts with {first}"
+        if wrap_line[0]["xMin"] < start["xMin"] - 1.5:
+            return f"kinsoku wrap lost hanging indent for {needle}"
+    if "embeddedHorizontal" in observe:
+        needle = observe["embeddedHorizontal"]
+        hit = find_word(words, needle)
+        if hit is None:
+            return f"observe missing {needle}"
+        width = hit["xMax"] - hit["xMin"]
+        height = hit["yMax"] - hit["yMin"]
+        if width <= height:
+            return f"embedded {needle} is not a horizontal run"
+        line = line_words(words, hit)
+        mark = next((w for w in line if w["text"] in {"・", "•"} and w["xMax"] <= hit["xMin"] + 1.0), None)
+        if mark is None:
+            return f"embedded {needle} missing horizontal marker on the same baseline"
+        if hit["xMin"] < mark["xMax"]:
+            return f"embedded {needle} not right of its marker"
     return None
 
 
