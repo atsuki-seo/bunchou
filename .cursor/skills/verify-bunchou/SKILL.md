@@ -74,6 +74,33 @@ Capture for each proof:
 
 **Standards:** Typeset from real example manuscripts in `examples/`, not internal APIs. Assert PDF side effects (extracted text, font embedding, bbox geometry), not only that `bunchou` exited 0. Do not skip an entry point listed in the feature map by substituting a different manuscript unless the map says the path is unreachable and records the reason in `Gotchas`.
 
+## Post-change gate
+
+After layout, math, ruby, figure, or PDF pipeline changes, run the oracle gate. A script that exits 0 is not completion.
+
+```bash
+swift build -c release
+RUN_ID=<fresh> python3 tools/paper_gate.py --proof output/verify-proof/$RUN_ID
+python3 tools/paper_inject_defects.py output/verify-proof/$RUN_ID
+```
+
+`paper_gate.py` typesets every `examples/*.bch` manuscript with `--dump-layout`, then runs preflight (`pdfinfo -box`, `pdffonts`, extracted text, U+FFFD, CID 0), the layout oracle (glyph boxes, ruby above base, page overflow, `overfullBoxes` recorded), and the render oracle (`pdftotext -bbox`, AABB overlap, overflow, `foreachbreakpoint`). It rasterizes every page at 150 DPI and draws bbox rectangles on the PNG. Math and TikZ keep LuaLaTeX differential lanes (`tools/math_dual_render.py`, `tools/tikz_dual_render.py`). Pixel-identical visual regression is not the primary oracle.
+
+Completion requires all of the following in `output/verify-proof/$RUN_ID/`:
+
+| Artifact | Required contents |
+| --- | --- |
+| `pdf/*.pdf` | One PDF per corpus manuscript |
+| `png/<stem>/*.png` | Every page of every PDF |
+| `overlay/<stem>/*.png` | Same pages with bbox rectangles on the ink |
+| `layout/<stem>.json` | `Typesetter.layout` dump: glyphs and `overfullBoxes` |
+| `geometry/<stem>.json` | Preflight, layout oracle, render oracle, overlay ink hits |
+| `inject-results.json` | Body, ruby, caption, CID, overflow, and historical injects each turned the matching oracle red |
+| `human-oracle.json` | Paths of every page PNG |
+| `manifest.json` | Per-manuscript verdict and fault layer `Parser`, `Typesetter`, or `PDFWriter` |
+
+Open every PNG under `png/` and `overlay/`. Judge reading order, collisions, and collapsed layout. Known-good corpus pages stay green except documented exceptions in `exceptions.json`. CID 0 is a PDFWriter failure even when the layout dump still holds Unicode. Layout-only overflow fails Typesetter. A typeset error fails Parser. On failure, fix that layer and rerun the same corpus.
+
 ## Cleanup
 
 Remove only the scratch tree you created, e.g. `rm -rf "/tmp/bunchou-verify-$RUN_ID"`. Do **not** delete `$PROOF`. Do not `pkill bunchou` or kill by process name.

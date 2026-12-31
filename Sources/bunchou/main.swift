@@ -11,7 +11,7 @@ func usage() -> Never {
     使い方: bunchou 原稿.txt [-o 出力.pdf] [--style 名前] [--style-path ディレクトリ] [--paper A4] [--columns 2]
            [--margin-top 30mm] [--margin-bottom 25mm]
            [--margin-left 20mm] [--margin-right 20mm] [--column-gap 7mm]
-           [--font フォント.otf]
+           [--font フォント.otf] [--dump-layout 出力.json]
 
     """)
     exit(2)
@@ -25,6 +25,7 @@ var options = LayoutOptions()
 var fontPath = FontLocator.serifJP()
 var cliStyle: String?
 var stylePaths: [String] = []
+var dumpLayoutPath: String?
 
 var i = 0
 while i < args.count {
@@ -46,6 +47,7 @@ while i < args.count {
     case "--margin-right": options.marginRightMM = parseMM(next())
     case "--column-gap": options.columnGapMM = parseMM(next())
     case "--font": fontPath = next()
+    case "--dump-layout": dumpLayoutPath = next()
     case "-h", "--help": usage()
     default:
         if a.hasPrefix("-") { usage() }
@@ -80,6 +82,9 @@ do {
             err("warning: overfull \(box.kind) on page \(box.pageIndex + 1) (width \(box.width) > \(box.measureMax))\n")
         }
     }
+    if let dumpLayoutPath {
+        try dumpLayout(layout, fonts: measurer, to: dumpLayoutPath)
+    }
     try PDFWriter.write(layout, fonts: set, to: URL(fileURLWithPath: output))
     print(output)
 } catch {
@@ -93,4 +98,64 @@ do {
 
 func parseMM(_ s: String) -> Double {
     Double(s.replacingOccurrences(of: "mm", with: "")) ?? 0
+}
+
+func jsonEscape(_ s: String) -> String {
+    var out = ""
+    for u in s.unicodeScalars {
+        switch u.value {
+        case 0x22: out += "\\\""
+        case 0x5C: out += "\\\\"
+        case 0x0A: out += "\\n"
+        case 0x0D: out += "\\r"
+        case 0x09: out += "\\t"
+        default:
+            if u.value < 0x20 {
+                out += String(format: "\\u%04x", u.value)
+            } else {
+                out.unicodeScalars.append(u)
+            }
+        }
+    }
+    return out
+}
+
+func dumpLayout(_ layout: LayoutResult, fonts: FontSetMeasurer, to path: String) throws {
+    var lines: [String] = ["{"]
+    lines.append(String(format: "  \"pageWidth\": %.4f,", layout.pageWidth))
+    lines.append(String(format: "  \"pageHeight\": %.4f,", layout.pageHeight))
+    lines.append("  \"columns\": \(layout.columns),")
+    lines.append("  \"blockProgression\": \"\(layout.blockProgression)\",")
+    lines.append("  \"overfullBoxes\": [")
+    for (i, box) in layout.overfullBoxes.enumerated() {
+        let comma = i + 1 < layout.overfullBoxes.count ? "," : ""
+        lines.append(String(format: "    {\"pageIndex\": %d, \"x\": %.4f, \"y\": %.4f, \"width\": %.4f, \"measureMax\": %.4f, \"kind\": \"%@\"}%@",
+                            box.pageIndex, box.x, box.y, box.width, box.measureMax, jsonEscape(box.kind), comma))
+    }
+    lines.append("  ],")
+    lines.append("  \"pages\": [")
+    for (pi, page) in layout.pages.enumerated() {
+        lines.append("    {\"glyphs\": [")
+        let visible = page.glyphs
+        for (gi, g) in visible.enumerated() {
+            let scalar = g.text.unicodeScalars.first
+            let width: Double
+            if let scalar {
+                width = fonts.advance(of: scalar, size: g.size, role: g.role)
+            } else {
+                width = 0
+            }
+            let comma = gi + 1 < visible.count ? "," : ""
+            lines.append(String(format: "      {\"text\": \"%@\", \"x\": %.4f, \"y\": %.4f, \"size\": %.4f, \"width\": %.4f, \"ruby\": %@, \"invisible\": %@, \"role\": \"%@\", \"rotationDeg\": %.4f}%@",
+                                jsonEscape(g.text), g.x, g.y, g.size, width,
+                                g.ruby ? "true" : "false",
+                                g.invisible ? "true" : "false",
+                                g.role.rawValue, g.rotationDeg, comma))
+        }
+        let pageComma = pi + 1 < layout.pages.count ? "," : ""
+        lines.append("    ]}\(pageComma)")
+    }
+    lines.append("  ]")
+    lines.append("}")
+    try lines.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
 }
