@@ -190,10 +190,13 @@ private func lines(of glyphs: [PagedGlyph]) -> [GlyphLine] {
         Issue.record("kinsoku line")
         return
     }
-    guard let wrap = layoutLines.first(where: { $0.text.contains("続きの文") }) else {
+    guard let kinsokuIndex = layoutLines.firstIndex(where: { $0.text.contains("COV_LIST_JA_KINSOKU") }),
+          kinsokuIndex + 1 < layoutLines.count
+    else {
         Issue.record("kinsoku wrap")
         return
     }
+    let wrap = layoutLines[kinsokuIndex + 1]
     let wrapGlyphs = wrap.glyphs.filter { $0.x >= kinsokuText.x - 20 }
     #expect(!wrapGlyphs.isEmpty)
     let wrapStart = wrapGlyphs.min { $0.x < $1.x }
