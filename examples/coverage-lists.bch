@@ -1,54 +1,50 @@
 ---
 profile: article-2col-tight
-title: リスト機能の観測
+title: 減衰振動の観測とリスト
 author: Bunchou
-abstract: itemize，enumerate，description，入れ子，tight/loose，継続段落，日本語ハングと禁則の針を載せる。
+abstract: ばね振り子の変位から減衰定数を推定し，測定手順と条件を箇条書きで残す。
 ---
-= リストの観測
+= 減衰振動の観測
 
-本文は読める導入である。箇条書きは次の節で COV_LIST_ITEMIZE から順に並べる。
+減衰振動の測定では，変位 $x(t)=A\mathrm{e}^{-\gamma t}\cos\omega t$ を仮定する。手順は次の箇条書きで固定する。
 
-== itemize
+- COV_LIST_ITEMIZE 振幅の対数をとり，傾きから減衰定数を読み取る。
+- 過渡が残る最初の周期は記録から除く。
 
-- COV_LIST_ITEMIZE 最初の箇条書き
-- 二番目の項目
+番号付きの観測手順は次のとおりである。
 
-== enumerate
+1. COV_LIST_ENUMERATE 光学センサのゼロ点を合わせ，時刻基準を記録する。
+2. 単調に減る区間だけをログに残す。
 
-1. COV_LIST_ENUMERATE 番号付き一
-2. 番号付き二
+減衰定数 $\gamma$
+: COV_LIST_DESCRIPTION 単位は秒の逆数であり，推定値を測定条件と並べて残す。
 
-== description
+実験条件は入れ子で分ける。
 
-用語
-: COV_LIST_DESCRIPTION の説明行
+- COV_LIST_NESTED 室温と湿度を先に書く。
+  - COV_LIST_NESTED_CHILD 床振動の少ない台で振動させる。
 
-== nested
+測定値は次の二行に残す。
 
-- 親項目 COV_LIST_NESTED
-  - 子項目 COV_LIST_NESTED_CHILD
+- COV_LIST_TIGHT_A ばねの自然長を定規で読む。
+- COV_LIST_TIGHT_B おもり質量を天秤で記録する。
 
-== tight
+推定に使う要点は次のとおりである。
 
-- COV_LIST_TIGHT_A
-- COV_LIST_TIGHT_B
+- COV_LIST_LOOSE_A 背景ノイズに埋もれる振幅は捨てる。
 
-== loose
+- COV_LIST_LOOSE_B 残り区間だけを減衰ログに載せる。
 
-- COV_LIST_LOOSE_A
+過渡を捨てたあと，推定の手順を続ける。
 
-- COV_LIST_LOOSE_B
+- COV_LIST_CONT 変位の最初の数周期は過渡が強く，推定に使わない。
 
-== continuation
+  COV_LIST_CONT_TAIL 単調に減る区間から対数振幅をプロットする。
 
-- COV_LIST_CONT 一行目の本文
+測定は静かな実験室で行う。
 
-  COV_LIST_CONT_TAIL 継続段落の二行目
+- COV_LIST_JA_HANG ばね定数とおもりの質量を先に記録し，変位は光学式センサで読み，時刻は同じ時計で揃える。最初の数周期は過渡が残るので捨て，振幅が単調に減る区間だけを推定に使う。COV_LIST_JA_WRAP
 
-== 日本語ハング
+初期振幅と測定窓を記録する。
 
-- COV_LIST_JA_HANG 日本語の長い一行は禁則を守りつつ折り返し、二行目がマーカーの右側から始まることを COV_LIST_JA_WRAP で見る。
-
-== 日本語禁則
-
-- COV_LIST_JA_KINSOKU あああああああああ。続きの文で行頭に句点が来ないことを見る。
+- COV_LIST_JA_KINSOKU 初期振幅は五センチメートルで測定窓は三十秒間、そのあと変位の時系列を記録する。
