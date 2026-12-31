@@ -25,15 +25,21 @@ enum PictureNodeMetrics {
     /// TikZ default inner sep is 0.3333em at a 10pt body.
     static let defaultInnerSepCm = 0.3333 * 10.0 * 2.54 / 72.0
 
-    static func box(for spec: NodeSpec) -> (width: Double, height: Double) {
+    static func box(for spec: NodeSpec, measurer: TextMeasuring = LabelMeasure.sharedMathMeasurer()) -> (width: Double, height: Double) {
+        if let fw = spec.fixedWidthCm, let fh = spec.fixedHeightCm {
+            return (fw, fh)
+        }
         let trimmed = spec.text.trimmingCharacters(in: .whitespacesAndNewlines)
         let inner = spec.innerSepCm > 0 || spec.circleThrough != nil
             ? spec.innerSepCm
             : PictureNodeMetrics.defaultInnerSepCm
-        let pad = (inner + spec.outerSepCm) * 2
-        let glyph = trimmed.replacingOccurrences(of: "$", with: "")
-        var w = (glyph.isEmpty ? 0 : max(0.18, Double(glyph.count) * 0.22)) + pad
-        var h = (glyph.isEmpty ? 0 : 0.25) + pad
+        let metrics = LabelMeasure.metrics(for: trimmed, measurer: measurer, innerSepCm: inner, bodyCm: 0.25)
+        var w = metrics.widthCm + spec.outerSepCm * 2
+        var h = metrics.heightCm + spec.outerSepCm * 2
+        if trimmed.isEmpty, spec.draw || spec.fill {
+            w = max(w, inner * 2 + 0.08)
+            h = max(h, inner * 2 + 0.08)
+        }
         if let minSide = spec.minimumSizeCm {
             w = max(w, minSide)
             h = max(h, minSide)
@@ -41,12 +47,12 @@ enum PictureNodeMetrics {
         return (w, h)
     }
 
-    static func box(for text: String) -> (width: Double, height: Double) {
-        box(for: NodeSpec(at: .cartesian(x: 0, y: 0, unit: .centimeter), text: text))
+    static func box(for text: String, measurer: TextMeasuring = LabelMeasure.sharedMathMeasurer()) -> (width: Double, height: Double) {
+        box(for: NodeSpec(at: .cartesian(x: 0, y: 0, unit: .centimeter), text: text), measurer: measurer)
     }
 
-    static func includeNodeBBox(at center: PointCM, spec: NodeSpec, into bbox: inout DrawingBBox) {
-        let box = box(for: spec)
+    static func includeNodeBBox(at center: PointCM, spec: NodeSpec, into bbox: inout DrawingBBox, measurer: TextMeasuring = LabelMeasure.sharedMathMeasurer()) {
+        let box = box(for: spec, measurer: measurer)
         if box.width == 0 { bbox.include(x: center.x, y: center.y); return }
         let hx = box.width / 2
         let hy = box.height / 2
@@ -54,12 +60,12 @@ enum PictureNodeMetrics {
         bbox.include(x: center.x + hx, y: center.y + hy)
     }
 
-    static func includeNodeBBox(at center: PointCM, text: String, into bbox: inout DrawingBBox) {
-        includeNodeBBox(at: center, spec: NodeSpec(at: .cartesian(x: 0, y: 0, unit: .centimeter), text: text), into: &bbox)
+    static func includeNodeBBox(at center: PointCM, text: String, into bbox: inout DrawingBBox, measurer: TextMeasuring = LabelMeasure.sharedMathMeasurer()) {
+        includeNodeBBox(at: center, spec: NodeSpec(at: .cartesian(x: 0, y: 0, unit: .centimeter), text: text), into: &bbox, measurer: measurer)
     }
 
-    static func borderBox(at placement: PointCM, spec: NodeSpec) -> DrawingBBox {
-        let metrics = box(for: spec)
+    static func borderBox(at placement: PointCM, spec: NodeSpec, measurer: TextMeasuring = LabelMeasure.sharedMathMeasurer()) -> DrawingBBox {
+        let metrics = box(for: spec, measurer: measurer)
         let center = NodeAnchor.centerFromPlacement(
             placement,
             anchor: spec.placementAnchor,
@@ -74,5 +80,34 @@ enum PictureNodeMetrics {
             maxX: center.x + hx,
             maxY: center.y + hy
         )
+    }
+
+    static func borderPoint(
+        center: PointCM,
+        width: Double,
+        height: Double,
+        shape: NodeShapeKind,
+        toward other: PointCM
+    ) -> PointCM {
+        let cx = center.x
+        let cy = center.y
+        let dx = other.x - cx
+        let dy = other.y - cy
+        if abs(dx) < 1e-9, abs(dy) < 1e-9 {
+            return center
+        }
+        let hx = width / 2
+        let hy = height / 2
+        switch shape {
+        case .circle:
+            let r = min(hx, hy)
+            let len = max(hypot(dx, dy), 1e-9)
+            return PointCM(x: cx + dx / len * r, y: cy + dy / len * r)
+        default:
+            let tx = abs(dx) > 1e-9 ? hx / abs(dx) : .infinity
+            let ty = abs(dy) > 1e-9 ? hy / abs(dy) : .infinity
+            let t = min(tx, ty)
+            return PointCM(x: cx + dx * t, y: cy + dy * t)
+        }
     }
 }

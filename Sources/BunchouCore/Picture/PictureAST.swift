@@ -210,6 +210,8 @@ public struct NodeSpec: Sendable, Equatable {
     public var innerSepCm: Double
     public var outerSepCm: Double
     public var minimumSizeCm: Double?
+    public var fixedWidthCm: Double?
+    public var fixedHeightCm: Double?
     public var textAlign: NodeTextAlign
     public var draw: Bool
     public var fill: Bool
@@ -227,6 +229,8 @@ public struct NodeSpec: Sendable, Equatable {
         innerSepCm: Double = 0,
         outerSepCm: Double = 0,
         minimumSizeCm: Double? = nil,
+        fixedWidthCm: Double? = nil,
+        fixedHeightCm: Double? = nil,
         textAlign: NodeTextAlign = .center,
         draw: Bool = false,
         fill: Bool = false,
@@ -243,6 +247,8 @@ public struct NodeSpec: Sendable, Equatable {
         self.innerSepCm = innerSepCm
         self.outerSepCm = outerSepCm
         self.minimumSizeCm = minimumSizeCm
+        self.fixedWidthCm = fixedWidthCm
+        self.fixedHeightCm = fixedHeightCm
         self.textAlign = textAlign
         self.draw = draw
         self.fill = fill

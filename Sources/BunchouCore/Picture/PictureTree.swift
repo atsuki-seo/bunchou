@@ -58,7 +58,7 @@ enum PictureTree {
         let spec = NodeSpec(
             at: .cartesian(x: 0, y: 0, unit: .centimeter),
             text: text,
-            innerSepCm: PictureGraph.graphInnerSepCm,
+            innerSepCm: PictureNodeMetrics.defaultInnerSepCm,
             draw: draw
         )
         let m = PictureNodeMetrics.box(for: spec)
@@ -130,9 +130,22 @@ enum PictureTree {
         let parentY = childAnchorY + levelDistanceCm
         let parentCenter = PointCM(x: parentX, y: parentY)
         mergedNodes.append(PlacedTreeNode(center: parentCenter, text: text, width: tw, height: th, draw: draw))
-        for cc in childCenters {
-            let from = PointCM(x: parentCenter.x, y: parentCenter.y - th / 2)
-            let to = PointCM(x: cc.x, y: cc.y)
+        for (idx, cc) in childCenters.enumerated() {
+            let childRoot = metrics(text: children[idx].text, draw: draw)
+            let from = PictureNodeMetrics.borderPoint(
+                center: parentCenter,
+                width: tw,
+                height: th,
+                shape: .rectangle,
+                toward: cc
+            )
+            let to = PictureNodeMetrics.borderPoint(
+                center: cc,
+                width: childRoot.0,
+                height: childRoot.1,
+                shape: .rectangle,
+                toward: parentCenter
+            )
             mergedEdges.append((from, to))
         }
 

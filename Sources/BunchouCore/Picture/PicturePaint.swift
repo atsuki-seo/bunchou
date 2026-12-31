@@ -1,7 +1,11 @@
 import Foundation
 
 public enum PicturePaint {
-    public static func mathBox(from program: DrawingProgram, lineWidthPt: Double = 0.6) -> MathBox {
+    public static func mathBox(
+        from program: DrawingProgram,
+        lineWidthPt: Double = 0.6,
+        measurer: TextMeasuring = LabelMeasure.sharedMathMeasurer()
+    ) -> MathBox {
         var draws: [MathDraw] = []
         var fillPolys: [MathFillPoly] = []
         var clipStack: [[(x: Double, y: Double)]] = []
@@ -59,15 +63,20 @@ public enum PicturePaint {
                 }
             case .textNode(let at, let text, let widthCm, let heightCm, let align):
                 guard !text.isEmpty else { continue }
-                let sizePt = min(heightCm * cmToPt * 0.85, 9)
+                let sizePt = LabelMeasure.paintSizePt(heightCm: heightCm)
                 let wPt = widthCm * cmToPt
-                let textW = max(Double(text.count) * sizePt * 0.5, sizePt * 0.4)
+                let textWPt = text.unicodeScalars.reduce(0.0) { $0 + measurer.advance(of: $1, size: sizePt) }
+                let textW = max(textWPt, sizePt * 0.4)
                 let cx = xPt(at.x)
                 let left: Double
-                switch align {
-                case .left: left = cx - wPt / 2
-                case .right: left = cx + wPt / 2 - textW
-                case .center: left = cx - textW / 2
+                if wPt <= textW * 1.05 {
+                    left = cx - textW / 2
+                } else {
+                    switch align {
+                    case .left: left = cx - wPt / 2
+                    case .right: left = cx + wPt / 2 - textW
+                    case .center: left = cx - textW / 2
+                    }
                 }
                 let baseline = yPt(at.y) - sizePt * 0.35
                 draws.append(MathDraw(

@@ -21,6 +21,11 @@ enum PictureMatrix {
             return PointCM(x: x, y: y)
         }
 
+        func cellSize(row: Int, col: Int) -> (width: Double, height: Double)? {
+            guard row >= 0, row < rows, col >= 0, col < cols else { return nil }
+            return (colW[col], rowH[row])
+        }
+
         func neighbor(row: Int, col: Int, direction: String) -> (Int, Int)? {
             switch direction {
             case "r": return (row, col + 1)

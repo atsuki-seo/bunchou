@@ -1,7 +1,10 @@
 import Foundation
 
 public enum PictureLower {
-    public static func lower(_ picture: PicturePicture) -> DrawingProgram {
+    public static func lower(
+        _ picture: PicturePicture,
+        measurer: TextMeasuring = LabelMeasure.sharedMathMeasurer()
+    ) -> DrawingProgram {
         var context = PictureBuildContext()
         var transform = Affine2D.identity
         collectElements(picture.body, context: &context, transform: &transform, foreachEnv: [:])
@@ -19,7 +22,8 @@ public enum PictureLower {
             transform: &transform,
             clipStack: &clipStack,
             foreachEnv: [:],
-            drawLayer: .main
+            drawLayer: .main,
+            measurer: measurer
         )
         return DrawingProgram(commands: backgroundCommands + foregroundCommands, bbox: bbox)
     }
@@ -86,8 +90,8 @@ public enum PictureLower {
                 }
                 for e in spec.edges {
                     guard let a = byName[e.from], let b = byName[e.to] else { continue }
-                    let p1 = PictureGraph.anchorPoint(on: a, anchor: .east)
-                    let p2 = PictureGraph.anchorPoint(on: b, anchor: .west)
+                    let p1 = PictureGraph.borderPoint(on: a, toward: b.center, shape: spec.nodeStyle.shape)
+                    let p2 = PictureGraph.borderPoint(on: b, toward: a.center, shape: spec.nodeStyle.shape)
                     let path = PathSpec(
                         action: .draw,
                         segments: [
@@ -103,7 +107,7 @@ public enum PictureLower {
                     let node = NodeSpec(
                         at: .cartesian(x: n.center.x, y: n.center.y, unit: .centimeter),
                         text: n.text,
-                        innerSepCm: spec.mindmap ? 0.035 : PictureGraph.graphInnerSepCm,
+                        innerSepCm: spec.mindmap ? 0.035 : PictureNodeMetrics.defaultInnerSepCm,
                         minimumSizeCm: spec.mindmap ? max(n.width, n.height) : nil,
                         draw: n.draw,
                         shape: spec.mindmap ? .circle : .rectangle
@@ -228,7 +232,8 @@ public enum PictureLower {
         transform: inout Affine2D,
         clipStack: inout [ClipRect],
         foreachEnv: [String: String],
-        drawLayer: PictureDrawLayer
+        drawLayer: PictureDrawLayer,
+        measurer: TextMeasuring
     ) {
         for element in elements {
             switch element {
@@ -247,7 +252,8 @@ public enum PictureLower {
                     transform: &transform,
                     clipStack: &clipStack,
                     foreachEnv: foreachEnv,
-                    drawLayer: childLayer
+                    drawLayer: childLayer,
+                    measurer: measurer
                 )
                 while clipStack.count > clipDepth {
                     clipStack.removeLast()
@@ -261,9 +267,9 @@ public enum PictureLower {
             case .path(let path):
                 if drawLayer == .background {
                     var ignored = DrawingBBox.empty
-                    lowerPath(path, context: context, into: &backgroundCommands, bbox: &ignored, transform: transform, clipStack: &clipStack)
+                    lowerPath(path, context: context, into: &backgroundCommands, bbox: &ignored, transform: transform, clipStack: &clipStack, measurer: measurer)
                 } else {
-                    lowerPath(path, context: context, into: &foregroundCommands, bbox: &bbox, transform: transform, clipStack: &clipStack)
+                    lowerPath(path, context: context, into: &foregroundCommands, bbox: &bbox, transform: transform, clipStack: &clipStack, measurer: measurer)
                 }
             case .fitNode(let fit):
                 if drawLayer == .background {
@@ -290,7 +296,8 @@ public enum PictureLower {
                             transform: &transform,
                             clipStack: &clipStack,
                             foreachEnv: env,
-                            drawLayer: drawLayer
+                            drawLayer: drawLayer,
+                            measurer: measurer
                         )
                     }
                 }
@@ -304,9 +311,9 @@ public enum PictureLower {
                 )
                 if drawLayer == .background {
                     var ignored = DrawingBBox.empty
-                    emitNode(at: placement, spec: resolved, clipStack: clipStack, into: &backgroundCommands, bbox: &ignored)
+                    emitNode(at: placement, spec: resolved, clipStack: clipStack, into: &backgroundCommands, bbox: &ignored, measurer: measurer)
                 } else {
-                    emitNode(at: placement, spec: resolved, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox)
+                    emitNode(at: placement, spec: resolved, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox, measurer: measurer)
                 }
             case .matrix(let matrix):
                 if drawLayer == .background {
@@ -332,23 +339,23 @@ public enum PictureLower {
             case .datavis(let spec):
                 if drawLayer == .background {
                     var ignored = DrawingBBox.empty
-                    lowerDatavis(spec, clipStack: clipStack, into: &backgroundCommands, bbox: &ignored)
+                    lowerDatavis(spec, clipStack: clipStack, into: &backgroundCommands, bbox: &ignored, measurer: measurer)
                 } else {
-                    lowerDatavis(spec, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox)
+                    lowerDatavis(spec, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox, measurer: measurer)
                 }
             case .graph(let spec):
                 if drawLayer == .background {
                     var ignored = DrawingBBox.empty
-                    lowerGraph(spec, transform: transform, clipStack: clipStack, into: &backgroundCommands, bbox: &ignored)
+                    lowerGraph(spec, transform: transform, clipStack: clipStack, into: &backgroundCommands, bbox: &ignored, measurer: measurer)
                 } else {
-                    lowerGraph(spec, transform: transform, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox)
+                    lowerGraph(spec, transform: transform, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox, measurer: measurer)
                 }
             case .tree(let spec):
                 if drawLayer == .background {
                     var ignored = DrawingBBox.empty
-                    lowerTree(spec, transform: transform, clipStack: clipStack, into: &backgroundCommands, bbox: &ignored)
+                    lowerTree(spec, transform: transform, clipStack: clipStack, into: &backgroundCommands, bbox: &ignored, measurer: measurer)
                 } else {
-                    lowerTree(spec, transform: transform, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox)
+                    lowerTree(spec, transform: transform, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox, measurer: measurer)
                 }
             case .declarePattern:
                 break
@@ -361,9 +368,10 @@ public enum PictureLower {
         transform: Affine2D,
         clipStack: [ClipRect],
         into commands: inout [DrawingCommand],
-        bbox: inout DrawingBBox
+        bbox: inout DrawingBBox,
+        measurer: TextMeasuring
     ) {
-        let placed = PictureGraph.layout(spec)
+        let placed = PictureGraph.layout(spec, measurer: measurer)
         let byName = Dictionary(uniqueKeysWithValues: placed.map { ($0.name, $0) })
         for p in placed {
             let center = transform.apply(p.center)
@@ -376,17 +384,24 @@ public enum PictureLower {
                 fill: spec.nodeStyle.fill,
                 shape: spec.nodeStyle.shape
             )
-            emitNode(at: center, spec: node, clipStack: clipStack, into: &commands, bbox: &bbox)
+            emitNode(at: center, spec: node, clipStack: clipStack, into: &commands, bbox: &bbox, measurer: measurer)
         }
         for e in spec.edges {
             guard let a = byName[e.from], let b = byName[e.to] else { continue }
-            let p1 = transform.apply(PictureGraph.anchorPoint(on: a, anchor: .east))
-            let p2 = transform.apply(PictureGraph.anchorPoint(on: b, anchor: .west))
+            let p1 = transform.apply(PictureGraph.borderPoint(on: a, toward: b.center, shape: spec.nodeStyle.shape))
+            let p2 = transform.apply(PictureGraph.borderPoint(on: b, toward: a.center, shape: spec.nodeStyle.shape))
             emitStrokes([p1, p2], lineWidth: 0.04, dashed: false, clipStack: clipStack, into: &commands, bbox: &bbox)
             if let label = e.label, !label.isEmpty {
-                let mid = PointCM(x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 + 0.12)
+                let dx = p2.x - p1.x
+                let dy = p2.y - p1.y
+                let len = max(hypot(dx, dy), 1e-6)
+                let nx = -dy / len
+                let ny = dx / len
+                let metrics = LabelMeasure.metrics(for: label, measurer: measurer)
+                let offset = abs(nx) * metrics.widthCm / 2 + abs(ny) * metrics.heightCm / 2 + 0.10
+                let mid = PointCM(x: (p1.x + p2.x) / 2 + nx * offset, y: (p1.y + p2.y) / 2 + ny * offset)
                 let labelSpec = NodeSpec(at: .cartesian(x: mid.x, y: mid.y, unit: .centimeter), text: label)
-                emitNode(at: mid, spec: labelSpec, clipStack: clipStack, into: &commands, bbox: &bbox)
+                emitNode(at: mid, spec: labelSpec, clipStack: clipStack, into: &commands, bbox: &bbox, measurer: measurer)
             }
         }
     }
@@ -396,7 +411,8 @@ public enum PictureLower {
         transform: Affine2D,
         clipStack: [ClipRect],
         into commands: inout [DrawingCommand],
-        bbox: inout DrawingBBox
+        bbox: inout DrawingBBox,
+        measurer: TextMeasuring
     ) {
         let (nodes, edges) = PictureTree.layout(spec)
         for n in nodes {
@@ -404,12 +420,12 @@ public enum PictureLower {
             let node = NodeSpec(
                 at: .cartesian(x: center.x, y: center.y, unit: .centimeter),
                 text: n.text,
-                innerSepCm: spec.mindmap ? 0.035 : PictureGraph.graphInnerSepCm,
+                innerSepCm: spec.mindmap ? 0.035 : PictureNodeMetrics.defaultInnerSepCm,
                 minimumSizeCm: spec.mindmap ? max(n.width, n.height) : nil,
                 draw: n.draw,
                 shape: spec.mindmap ? .circle : .rectangle
             )
-            emitNode(at: center, spec: node, clipStack: clipStack, into: &commands, bbox: &bbox)
+            emitNode(at: center, spec: node, clipStack: clipStack, into: &commands, bbox: &bbox, measurer: measurer)
         }
         for (a, b) in edges {
             let p1 = transform.apply(a)
@@ -422,10 +438,15 @@ public enum PictureLower {
         _ spec: DatavisSpec,
         clipStack: [ClipRect],
         into commands: inout [DrawingCommand],
-        bbox: inout DrawingBBox
+        bbox: inout DrawingBBox,
+        measurer: TextMeasuring
     ) {
-        let x0 = PictureDatavis.marginLeftCm
-        let y0 = PictureDatavis.marginBottomCm
+        let yTickTexts = datavisTickTexts(min: spec.yMin, max: spec.yMax, step: spec.yStep)
+        let xTickTexts = datavisTickTexts(min: spec.xMin, max: spec.xMax, step: spec.xStep)
+        let yTickW = yTickTexts.map { LabelMeasure.metrics(for: $0, measurer: measurer, innerSepCm: 0.02).widthCm }.max() ?? 0
+        let xTickH = xTickTexts.map { LabelMeasure.metrics(for: $0, measurer: measurer, innerSepCm: 0.02).heightCm }.max() ?? 0
+        let x0 = max(PictureDatavis.marginLeftCm, yTickW + PictureDatavis.tickLenCm + 0.12)
+        let y0 = max(PictureDatavis.marginBottomCm, xTickH + PictureDatavis.tickLenCm + 0.12)
         let plotW = PictureDatavis.plotWidthCm
         let plotH = PictureDatavis.plotHeightCm
         let x1 = x0 + plotW
@@ -508,27 +529,44 @@ public enum PictureLower {
         var txLabel = spec.xMin
         while txLabel <= spec.xMax + 1e-9 {
             let px = mapX(txLabel)
+            let text = formatDatavisTick(txLabel)
+            let metrics = LabelMeasure.metrics(for: text, measurer: measurer, innerSepCm: 0.02)
+            let at = PointCM(x: px, y: y0 - PictureDatavis.tickLenCm - 0.12 - metrics.heightCm / 2)
             let label = NodeSpec(
-                at: .cartesian(x: px, y: y0 - 0.22, unit: .centimeter),
-                text: formatDatavisTick(txLabel),
+                at: .cartesian(x: at.x, y: at.y, unit: .centimeter),
+                text: text,
                 innerSepCm: 0.02
             )
-            PictureNodeMetrics.includeNodeBBox(at: PointCM(x: px, y: y0 - 0.22), spec: label, into: &bbox)
-            commands.append(.textNode(at: PointCM(x: px, y: y0 - 0.22), text: label.text, widthCm: 0.3, heightCm: 0.25, align: .center))
+            PictureNodeMetrics.includeNodeBBox(at: at, spec: label, into: &bbox, measurer: measurer)
+            commands.append(.textNode(at: at, text: text, widthCm: metrics.widthCm, heightCm: metrics.heightCm, align: .center))
             txLabel += spec.xStep
         }
         var tyLabel = spec.yMin
         while tyLabel <= spec.yMax + 1e-9 {
             let py = mapY(tyLabel)
+            let text = formatDatavisTick(tyLabel)
+            let metrics = LabelMeasure.metrics(for: text, measurer: measurer, innerSepCm: 0.02)
+            let at = PointCM(x: x0 - PictureDatavis.tickLenCm - 0.12 - metrics.widthCm / 2, y: py)
             let label = NodeSpec(
-                at: .cartesian(x: x0 - 0.22, y: py, unit: .centimeter),
-                text: formatDatavisTick(tyLabel),
+                at: .cartesian(x: at.x, y: at.y, unit: .centimeter),
+                text: text,
                 innerSepCm: 0.02
             )
-            PictureNodeMetrics.includeNodeBBox(at: PointCM(x: x0 - 0.22, y: py), spec: label, into: &bbox)
-            commands.append(.textNode(at: PointCM(x: x0 - 0.22, y: py), text: label.text, widthCm: 0.3, heightCm: 0.25, align: .center))
+            PictureNodeMetrics.includeNodeBBox(at: at, spec: label, into: &bbox, measurer: measurer)
+            commands.append(.textNode(at: at, text: text, widthCm: metrics.widthCm, heightCm: metrics.heightCm, align: .center))
             tyLabel += spec.yStep
         }
+    }
+
+    private static func datavisTickTexts(min: Double, max: Double, step: Double) -> [String] {
+        var texts: [String] = []
+        var t = min
+        let stride = step == 0 ? 1 : step
+        while t <= max + 1e-9 {
+            texts.append(formatDatavisTick(t))
+            t += stride
+        }
+        return texts
     }
 
     private static func formatDatavisTick(_ v: Double) -> String {
@@ -617,7 +655,8 @@ public enum PictureLower {
         into commands: inout [DrawingCommand],
         bbox: inout DrawingBBox,
         transform: Affine2D,
-        clipStack: inout [ClipRect]
+        clipStack: inout [ClipRect],
+        measurer: TextMeasuring
     ) {
         lowerAttachedNodes(
             spec.segments,
@@ -625,7 +664,8 @@ public enum PictureLower {
             transform: transform,
             clipStack: clipStack,
             into: &commands,
-            bbox: &bbox
+            bbox: &bbox,
+            measurer: measurer
         )
 
         if spec.action == .pathOnly {
@@ -1017,16 +1057,17 @@ public enum PictureLower {
         spec: NodeSpec,
         clipStack: [ClipRect],
         into commands: inout [DrawingCommand],
-        bbox: inout DrawingBBox
+        bbox: inout DrawingBBox,
+        measurer: TextMeasuring = LabelMeasure.sharedMathMeasurer()
     ) {
-        let metrics = PictureNodeMetrics.box(for: spec)
+        let metrics = PictureNodeMetrics.box(for: spec, measurer: measurer)
         let center = NodeAnchor.centerFromPlacement(
             placement,
             anchor: spec.placementAnchor,
             width: metrics.width,
             height: metrics.height
         )
-        PictureNodeMetrics.includeNodeBBox(at: center, spec: spec, into: &bbox)
+        PictureNodeMetrics.includeNodeBBox(at: center, spec: spec, into: &bbox, measurer: measurer)
         if spec.dropShadow {
             let offset = PointCM(x: 0.2, y: -0.2)
             let shadowCenter = PointCM(x: center.x + offset.x, y: center.y + offset.y)
@@ -1066,7 +1107,8 @@ public enum PictureLower {
         transform: Affine2D,
         clipStack: [ClipRect],
         into commands: inout [DrawingCommand],
-        bbox: inout DrawingBBox
+        bbox: inout DrawingBBox,
+        measurer: TextMeasuring
     ) {
         var current: PointCM?
         var edgeStart: PointCM?
@@ -1107,7 +1149,7 @@ public enum PictureLower {
                         textAlign: attached.textAlign,
                         anchor: attached.anchor
                     )
-                    emitNode(at: placement, spec: node, clipStack: clipStack, into: &commands, bbox: &bbox)
+                    emitNode(at: placement, spec: node, clipStack: clipStack, into: &commands, bbox: &bbox, measurer: measurer)
                 }
             case .move(let coord):
                 current = transform.apply(resolve(coord, context: context))

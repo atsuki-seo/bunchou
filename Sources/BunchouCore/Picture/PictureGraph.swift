@@ -22,7 +22,11 @@ enum PictureGraph {
         return order
     }
 
-    static func metrics(for name: String, style: GraphNodeStyle) -> (width: Double, height: Double) {
+    static func metrics(
+        for name: String,
+        style: GraphNodeStyle,
+        measurer: TextMeasuring = LabelMeasure.sharedMathMeasurer()
+    ) -> (width: Double, height: Double) {
         var spec = NodeSpec(
             at: .cartesian(x: 0, y: 0, unit: .centimeter),
             text: name,
@@ -34,28 +38,38 @@ enum PictureGraph {
         if style.shape == .circle {
             spec.minimumSizeCm = 0.55
         }
-        return PictureNodeMetrics.box(for: spec)
+        return PictureNodeMetrics.box(for: spec, measurer: measurer)
     }
 
-    static func layout(_ spec: GraphSpec) -> [PlacedNode] {
+    static func borderPoint(on node: PlacedNode, toward other: PointCM, shape: NodeShapeKind) -> PointCM {
+        PictureNodeMetrics.borderPoint(
+            center: node.center,
+            width: node.width,
+            height: node.height,
+            shape: shape,
+            toward: other
+        )
+    }
+
+    static func layout(_ spec: GraphSpec, measurer: TextMeasuring = LabelMeasure.sharedMathMeasurer()) -> [PlacedNode] {
         let names = nodeNames(from: spec.edges)
         switch spec.layout {
         case .chain:
-            return layoutChain(names: names, style: spec.nodeStyle)
+            return layoutChain(names: names, style: spec.nodeStyle, measurer: measurer)
         case .layered:
-            return layoutLayered(spec: spec, names: names)
+            return layoutLayered(spec: spec, names: names, measurer: measurer)
         case .necklace:
-            return layoutNecklace(names: names, style: spec.nodeStyle)
+            return layoutNecklace(names: names, style: spec.nodeStyle, measurer: measurer)
         }
     }
 
-    private static func layoutChain(names: [String], style: GraphNodeStyle) -> [PlacedNode] {
+    private static func layoutChain(names: [String], style: GraphNodeStyle, measurer: TextMeasuring) -> [PlacedNode] {
         var placed: [PlacedNode] = []
         var xCursor = marginCm
-        let maxH = names.map { metrics(for: $0, style: style).height }.max() ?? 0.45
+        let maxH = names.map { metrics(for: $0, style: style, measurer: measurer).height }.max() ?? 0.45
         let cy = marginCm + maxH / 2
         for name in names {
-            let m = metrics(for: name, style: style)
+            let m = metrics(for: name, style: style, measurer: measurer)
             let cx = xCursor + m.width / 2
             placed.append(PlacedNode(name: name, center: PointCM(x: cx, y: cy), width: m.width, height: m.height))
             xCursor += chainGapCm
@@ -63,7 +77,7 @@ enum PictureGraph {
         return placed
     }
 
-    private static func layoutLayered(spec: GraphSpec, names: [String]) -> [PlacedNode] {
+    private static func layoutLayered(spec: GraphSpec, names: [String], measurer: TextMeasuring) -> [PlacedNode] {
         guard !names.isEmpty else { return [] }
         var layerOf: [String: Int] = [:]
         for n in names { layerOf[n] = 0 }
@@ -84,10 +98,10 @@ enum PictureGraph {
             layers[layerOf[n] ?? 0].append(n)
         }
 
-        let maxH = names.map { metrics(for: $0, style: spec.nodeStyle).height }.max() ?? 0.45
+        let maxH = names.map { metrics(for: $0, style: spec.nodeStyle, measurer: measurer).height }.max() ?? 0.45
         var placed: [PlacedNode] = []
         for (rowIdx, row) in layers.enumerated() {
-            let widths = row.map { metrics(for: $0, style: spec.nodeStyle).width }
+            let widths = row.map { metrics(for: $0, style: spec.nodeStyle, measurer: measurer).width }
             let rowW = (row.isEmpty ? 0 : widths.reduce(0, +) / Double(row.count)) + chainGapCm * Double(max(0, row.count - 1))
             let cy = marginCm + maxH / 2 + Double(maxLayer - rowIdx) * chainGapCm
             var xLeft = marginCm
@@ -95,7 +109,7 @@ enum PictureGraph {
                 xLeft = marginCm
             }
             for (i, name) in row.enumerated() {
-                let m = metrics(for: name, style: spec.nodeStyle)
+                let m = metrics(for: name, style: spec.nodeStyle, measurer: measurer)
                 let cx = xLeft + Double(i) * chainGapCm + m.width / 2
                 placed.append(PlacedNode(name: name, center: PointCM(x: cx, y: cy), width: m.width, height: m.height))
             }
@@ -103,15 +117,15 @@ enum PictureGraph {
         return placed
     }
 
-    private static func layoutNecklace(names: [String], style: GraphNodeStyle) -> [PlacedNode] {
+    private static func layoutNecklace(names: [String], style: GraphNodeStyle, measurer: TextMeasuring) -> [PlacedNode] {
         guard !names.isEmpty else { return [] }
-        let m0 = metrics(for: names[0], style: style)
+        _ = metrics(for: names[0], style: style, measurer: measurer)
         let radius = 0.48
         let cx0 = 0.67
         let cy0 = 0.58
         var placed: [PlacedNode] = []
         for (i, name) in names.enumerated() {
-            let m = metrics(for: name, style: style)
+            let m = metrics(for: name, style: style, measurer: measurer)
             let angle = -.pi / 2 + 2 * .pi * Double(i) / Double(names.count)
             let cx = cx0 + radius * cos(angle)
             let cy = cy0 + radius * sin(angle)
