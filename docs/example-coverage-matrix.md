@@ -14,7 +14,7 @@ Oracle: `python3 tools/verify_example_coverage.py`. The oracle typesets each row
 | --- | --- |
 | Atomic / smoke (kept) | `paper-sample.bch`, `case-c.bch`, `*-repr.bch`, `article-2col-tight-journal-smoke.bch`, `english-paper-sample.bch`, `vertical-reference-repr.bch`, `article-taikai-2pp.bch`, `with-extras.bch` |
 | Layout fill (kept) | `layout-fill-article-2col-tight.bch`, `layout-fill-article-2col-compact.bch` |
-| Coverage | `coverage-journal-tight.bch`, `coverage-lists.bch`, `coverage-sugaku.bch`, `coverage-compact.bch`, `coverage-conference.bch`, `coverage-vertical.bch`, `coverage-western.bch`, `coverage-letter.bch`, `coverage-article-ua.bch`, `coverage-journal-furniture.bch`, `coverage-tikz.bch` |
+| Coverage | `coverage-journal-tight.bch`, `coverage-lists.bch`, `coverage-sugaku.bch`, `coverage-compact.bch`, `coverage-conference.bch`, `coverage-vertical.bch`, `coverage-western.bch`, `coverage-letter.bch`, `coverage-article-ua.bch`, `coverage-journal-furniture.bch`, `coverage-tikz.bch`, `coverage-uml.bch` |
 | Torture | `torture-page-boundary.bch`, `torture-vertical-boundary.bch` |
 
 ## Authoring grammar
@@ -37,6 +37,7 @@ Oracle: `python3 tools/verify_example_coverage.py`. The oracle typesets each row
 | Bundled `article` with no `profile` | `coverage-article-ua.bch` |
 | Math constructs on a CLI manuscript | `coverage-math.bch` |
 | Picture / TikZ figures on a CLI manuscript | `coverage-tikz.bch` |
+| UML figures on a CLI manuscript | `coverage-uml.bch` |
 
 ## House-style matrix (in-scope IDs)
 

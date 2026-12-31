@@ -1,6 +1,6 @@
 # Pipeline system traceability
 
-You are in the **system under test (SUT)** traceability index for the full CLI typesetting pipeline (manuscript + document class JSON → PDF). The repository hub is [README.md](../README.md). Sibling indexes: [example coverage matrix](example-coverage-matrix.md), [house-style matrix](house-style-matrix.md), [math coverage](math-coverage-matrix.md), [TikZ coverage](tikz-coverage-matrix.md).
+You are in the **system under test (SUT)** traceability index for the full CLI typesetting pipeline (manuscript + document class JSON → PDF). The repository hub is [README.md](../README.md). Sibling indexes: [example coverage matrix](example-coverage-matrix.md), [house-style matrix](house-style-matrix.md), [math coverage](math-coverage-matrix.md), [TikZ coverage](tikz-coverage-matrix.md), [UML coverage](uml-coverage-matrix.md).
 
 Machine-readable source: [`pipeline-system-traceability.json`](pipeline-system-traceability.json).
 
@@ -39,6 +39,7 @@ Machine-readable item rows live in [`pipeline-system-traceability.json`](pipelin
 | House style reference | [house-style-matrix.json](house-style-matrix.json) | `run_house_style_smoke.sh` + embedded `verify_paper` / `pdffonts` |
 | Math | [math-coverage-matrix.json](math-coverage-matrix.json) | `run_math_verify.sh` (plan gate + `swift test` + corpus tolerance) |
 | TikZ | [tikz-coverage-matrix.json](tikz-coverage-matrix.json) | `run_tikz_verify.sh` (corpus bbox + trial PDF structure) |
+| UML | [uml-coverage-matrix.json](uml-coverage-matrix.json) | `run_uml_verify.sh` (IR, layout, PDF glyphs, CLI manuscript) |
 
 Math and TikZ rows use **differential testing** against LuaLaTeX / reference PDF lanes (`math_dual_render.py`, `tikz_dual_render.py`), not pixel equality.
 

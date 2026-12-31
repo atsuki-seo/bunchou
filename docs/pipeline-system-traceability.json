@@ -46,6 +46,12 @@
       "summary": "Picture/TikZ subset via corpus bbox gates",
       "oracle": "./tools/run_tikz_verify.sh",
       "differential": "fixtures/tikz-corpus reference-bbox (tools/tikz_dual_render.py)"
+    },
+    {
+      "id": "uml",
+      "matrix": "docs/uml-coverage-matrix.json",
+      "summary": "UML 2.5.1 notation figures via corpus oracles and CLI manuscript",
+      "oracle": "./tools/run_uml_verify.sh"
     }
   ],
   "geometry_profiles": [
@@ -79,6 +85,7 @@
     "python3 tools/verify_paper.py (on typeset paper-sample)",
     "python3 tools/observe_paper.py (paper-sample + case-c)",
     "./tools/run_math_verify.sh",
-    "./tools/run_tikz_verify.sh"
+    "./tools/run_tikz_verify.sh",
+    "./tools/run_uml_verify.sh"
   ]
 }

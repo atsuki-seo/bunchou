@@ -44,6 +44,7 @@ Output PDFs are written under `output/` by convention (`output/` is gitignored).
 | Vertical page-boundary torture | [torture-vertical-boundary.bch](torture-vertical-boundary.bch) | `article-1col-vertical` | [styles/article-1col-vertical.json](styles/article-1col-vertical.json) | `.build/release/bunchou examples/torture-vertical-boundary.bch --style-path examples/styles -o output/torture-vertical-boundary.pdf` | `python3 tools/verify_example_coverage.py` |
 | Math coverage (roots, scripts, matrices, cases) | [coverage-math.bch](coverage-math.bch) | `article-2col-tight` | [styles/article-2col-tight.json](styles/article-2col-tight.json) | `.build/release/bunchou examples/coverage-math.bch --style-path examples/styles -o output/coverage-math.pdf` | `python3 tools/verify_example_coverage.py` |
 | Picture / TikZ coverage (CLI figure `picture:`) | [coverage-tikz.bch](coverage-tikz.bch) | `article-2col-tight` | [styles/article-2col-tight.json](styles/article-2col-tight.json) | `.build/release/bunchou examples/coverage-tikz.bch --style-path examples/styles -o output/coverage-tikz.pdf` | `python3 tools/verify_example_coverage.py` |
+| UML coverage (CLI figure `uml:`) | [coverage-uml.bch](coverage-uml.bch) | `article-2col-tight` | [styles/article-2col-tight.json](styles/article-2col-tight.json) | `.build/release/bunchou examples/coverage-uml.bch --style-path examples/styles -o output/coverage-uml.pdf` | `python3 tools/verify_example_coverage.py` |
 
 Feature-to-manuscript rows live in [docs/example-coverage-matrix.md](../docs/example-coverage-matrix.md).
 

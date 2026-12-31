@@ -39,7 +39,7 @@ Process each line with leading spaces **preserved for paragraph join**, block pr
 | ID | Condition | Action |
 | --- | --- | --- |
 | B4.1 | Info string matches `math` (+ optional `label=id`) | Collect lines until closing `` ``` ``; `Block.displayMath` with label. |
-| B4.2 | Info string matches `bunchou-figure`, `bunchou-table`, `bunchou-theorem`, `bunchou-lemma`, `bunchou-definition`, `bunchou-proof`, `bunchou-listing`, `bunchou-algorithm` | Collect until close; parse body per float kind (KV header + tail). |
+| B4.2 | Info string matches `bunchou-figure`, `bunchou-table`, `bunchou-theorem`, `bunchou-lemma`, `bunchou-definition`, `bunchou-proof`, `bunchou-listing`, `bunchou-algorithm` | Collect until close; parse body per float kind (KV header + tail). Figure keys are `path`, `picture`, `uml`, `diagram` / `source`, reserved `mermaid`, `caption`, `caption-en`, `id` / `label`, `span` / `columns`, `width`, `height`, `aspect`, and `placement` / `place`. Other `key: value` lines stay in the figure body so UML compartments and timing events keep their colons. |
 | B4.3 | Unknown info string | **Error**. |
 | B4.4 | Closing fence | Line that is only `` ``` `` (trimmed), with fence length ≥ opener. |
 

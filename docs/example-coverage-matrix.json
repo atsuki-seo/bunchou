@@ -103,6 +103,7 @@
     {"id": "PW-torture-h-notes-floats", "feature": "Pairwise tight × horizontal × notes and floats at page ends", "manuscript": "examples/torture-page-boundary.bch", "needles": ["COV_TORTURE_FOOT1", "図2"]},
     {"id": "PW-torture-v-notes-floats", "feature": "Pairwise vertical × vertical × notes and floats at page ends", "manuscript": "examples/torture-vertical-boundary.bch", "needles": ["COV_TORTURE_VFOOT", "図1"]},
     {"id": "G-math-coverage", "feature": "Implemented math constructs on a CLI manuscript", "manuscript": "examples/coverage-math.bch", "needles": ["COV_MATH_BODY", "sin", "kg"]},
-    {"id": "G-tikz-coverage", "feature": "Picture and diagram figures on a CLI manuscript", "manuscript": "examples/coverage-tikz.bch", "needles": ["COV_TIKZ_BODY", "直交座標の直線", "極座標の線分"]}
+    {"id": "G-tikz-coverage", "feature": "Picture and diagram figures on a CLI manuscript", "manuscript": "examples/coverage-tikz.bch", "needles": ["COV_TIKZ_BODY", "直交座標の直線", "極座標の線分"]},
+    {"id": "G-uml-coverage", "feature": "UML figures on a CLI manuscript", "manuscript": "examples/coverage-uml.bch", "needles": ["COV_UML_BODY", "クラス図の注文と明細", "シーケンス図の挨拶"]}
   ]
 }

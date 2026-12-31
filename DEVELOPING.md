@@ -84,6 +84,7 @@ These files record probes, sources, and judgments. Start from the spec, then ope
 | Paper sample | — | [paper-observation.md](docs/paper-observation.md) | [paper-judgment.md](docs/paper-judgment.md) |
 | Tables | [table-design.md](docs/table-design.md) | [table-standard-matrix.md](docs/table-standard-matrix.md) | — |
 | TikZ / diagrams | [tikz-scope.md](docs/tikz-scope.md) | [tikz-coverage-matrix.md](docs/tikz-coverage-matrix.md) | [tikz-prototypes.md](docs/tikz-prototypes.md), [tikz-execution-runbook.ja.md](docs/tikz-execution-runbook.ja.md) |
+| UML diagrams | [diagram-scope.md](docs/diagram-scope.md) | [uml-coverage-matrix.md](docs/uml-coverage-matrix.md) | `./tools/run_uml_verify.sh` |
 | Letter class | — | [letter-measure.md](docs/letter-measure.md) | — |
 | Style migration | — | — | [style-migration-experiments.md](docs/style-migration-experiments.md) |
 
