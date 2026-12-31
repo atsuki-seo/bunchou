@@ -43,7 +43,7 @@ Glyphs are emitted in trim coordinates. Rotated Latin uses `PlacedGlyph.rotation
 
 ## LayoutFlow
 
-`LayoutFlow` holds progression-aware **line measure**, **column state** (vertical: right binding, columns advance toward trim left), and dispatches `placeLine` vs `placeLineVertical` through `LayoutLineDispatch`. Page breaks and `columnBreak` share the same column advance rules. Horizontal body layout continues to inline the equivalent state in `Typesetter.layout`; vertical uses `LayoutFlow` in `layoutVertical`.
+`LayoutFlow` holds progression-aware **line measure**, **column state** (vertical: right binding, columns advance toward trim left), and dispatches `placeLine` vs `placeLineVertical` through `LayoutLineDispatch`. Page breaks and `columnBreak` share the same column advance rules. `Typesetter.layout` keeps one column state for both progressions and swaps the axis through `LayoutFlow`.
 
 ## Embedded horizontal boxes
 
