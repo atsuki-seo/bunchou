@@ -39,15 +39,7 @@ public enum ImageMetrics {
     }
 
     static func resolve(_ path: String) -> URL? {
-        let candidates = [
-            path,
-            FileManager.default.currentDirectoryPath + "/" + path,
-            "/home/atsuki/Projects/bunchou/" + path,
-        ]
-        for c in candidates where FileManager.default.fileExists(atPath: c) {
-            return URL(fileURLWithPath: c)
-        }
-        return nil
+        ResourceLocator.resolveURL(path)
     }
 
     static func pngSize(_ data: Data) -> (width: Int, height: Int)? {

@@ -138,11 +138,7 @@ enum MathTableLoader {
     }
 
     static func helper() -> String {
-        [
-            "tools/math_table.py",
-            FileManager.default.currentDirectoryPath + "/tools/math_table.py",
-            "/home/atsuki/Projects/bunchou/tools/math_table.py",
-        ].first { FileManager.default.fileExists(atPath: $0) } ?? "tools/math_table.py"
+        ResourceLocator.resolve("tools/math_table.py") ?? "tools/math_table.py"
     }
 
     static func fallback() -> MathConstants {

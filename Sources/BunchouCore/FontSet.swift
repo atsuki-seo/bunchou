@@ -12,11 +12,7 @@ public struct FontSet: Sendable {
 
 public enum FontLocator {
     public static func serifJP() -> String? {
-        firstExisting([
-            "fonts/NotoSerifJP-Regular.otf",
-            FileManager.default.currentDirectoryPath + "/fonts/NotoSerifJP-Regular.otf",
-            "/home/atsuki/Projects/bunchou/fonts/NotoSerifJP-Regular.otf",
-        ])
+        ResourceLocator.resolve("fonts/NotoSerifJP-Regular.otf")
     }
 
     public static func defaultSet(japanese: String? = nil) -> FontSet? {
@@ -25,8 +21,6 @@ public enum FontLocator {
         let pairs: [(FontRole, [String])] = [
             (.jpSans, [
                 "fonts/NotoSansJP-Regular.otf",
-                FileManager.default.currentDirectoryPath + "/fonts/NotoSansJP-Regular.otf",
-                "/home/atsuki/Projects/bunchou/fonts/NotoSansJP-Regular.otf",
             ]),
             (.latinRoman, [
                 "/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-regular.otf",
@@ -49,6 +43,10 @@ public enum FontLocator {
             ]),
         ]
         for (role, cands) in pairs {
+            if role == .jpSans {
+                if let p = ResourceLocator.resolve("fonts/NotoSansJP-Regular.otf") { paths[role] = p }
+                continue
+            }
             if let p = firstExisting(cands) { paths[role] = p }
         }
         return FontSet(paths: paths)

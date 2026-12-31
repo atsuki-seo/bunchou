@@ -354,14 +354,7 @@ public enum PDFWriter {
     }
 
     static func helperPath(_ rel: String) -> String {
-        let name = (rel as NSString).lastPathComponent
-        let candidates = [
-            rel,
-            FileManager.default.currentDirectoryPath + "/" + rel,
-            "/home/atsuki/Projects/bunchou/" + rel,
-            "/home/atsuki/Projects/bunchou/tools/" + name,
-        ]
-        return candidates.first { FileManager.default.fileExists(atPath: $0) } ?? candidates[0]
+        ResourceLocator.resolve(rel) ?? rel
     }
 
     struct MapEntry { var cid: Int; var w: Int }
@@ -411,14 +404,7 @@ public enum PDFWriter {
     struct PreparedImage { var data: Data; var w: Int; var h: Int; var jpeg: Bool }
 
     static func prepareImage(_ path: String, work: URL) throws -> PreparedImage? {
-        let resolved: String
-        if FileManager.default.fileExists(atPath: path) {
-            resolved = path
-        } else {
-            let alt = FileManager.default.currentDirectoryPath + "/" + path
-            guard FileManager.default.fileExists(atPath: alt) else { return nil }
-            resolved = alt
-        }
+        guard let resolved = ResourceLocator.resolve(path) else { return nil }
         let jpg = work.appendingPathComponent(UUID().uuidString + ".jpg")
         let meta = work.appendingPathComponent(UUID().uuidString + ".json")
         let script = helperPath("tools/image_jpeg.py")
@@ -455,14 +441,7 @@ public enum PDFWriter {
             objects.append(d)
             return objects.count
         }
-        let resolved: String
-        if FileManager.default.fileExists(atPath: path) {
-            resolved = path
-        } else {
-            let alt = FileManager.default.currentDirectoryPath + "/" + path
-            guard FileManager.default.fileExists(atPath: alt) else { return nil }
-            resolved = alt
-        }
+        guard let resolved = ResourceLocator.resolve(path) else { return nil }
         let metaURL = work.appendingPathComponent(UUID().uuidString + "-form.json")
         let formWork = work.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: formWork, withIntermediateDirectories: true)
