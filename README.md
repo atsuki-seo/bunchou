@@ -39,6 +39,7 @@ This file is the documentation hub. Open the index that matches the question; th
 | Find which manuscript covers a grammar, house-style, or pairwise feature | [Example coverage matrix](docs/example-coverage-matrix.md) |
 | Look up manuscript syntax | [Authoring grammar](docs/authoring-grammar.md) |
 | Look up document-class JSON fields | [Document class specification](docs/document-class-spec.md) |
+| Look up closed typesetting operations and class parameters | [Composition operation specification](docs/composition-ops-spec.md) |
 | Change the engine or run developer checks | [Developing notes](DEVELOPING.md) |
 
 ### Style gallery

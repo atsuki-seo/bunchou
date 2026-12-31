@@ -24,7 +24,7 @@ The engine ships one bundled class, `article`, as JSON under [Sources/BunchouCor
 
 Additional classes are JSON files on a `--style-path` directory. Reference sheets for regression manuscripts are in [examples/styles/](examples/styles/) and are **not** linked into the binary.
 
-The canonical description of record fields, composition presets, `pageStyle`, and manuscript keys is [docs/document-class-spec.md](docs/document-class-spec.md).
+The canonical description of record fields, composition presets, `pageStyle`, and manuscript keys is [docs/document-class-spec.md](docs/document-class-spec.md). Closed typesetting operations and class parameters are in [docs/composition-ops-spec.md](docs/composition-ops-spec.md).
 
 ## Verification
 

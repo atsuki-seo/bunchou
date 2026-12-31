@@ -1,6 +1,6 @@
 # Document class specification
 
-You are in the document-class JSON reference. The repository hub is [README.md](../README.md). Sibling indexes: [examples](../examples/README.md), [style gallery](gallery/README.md), [example coverage matrix](example-coverage-matrix.md), [authoring grammar](authoring-grammar.md), [developing notes](../DEVELOPING.md).
+You are in the document-class JSON reference. The repository hub is [README.md](../README.md). Sibling indexes: [examples](../examples/README.md), [style gallery](gallery/README.md), [example coverage matrix](example-coverage-matrix.md), [authoring grammar](authoring-grammar.md), [composition operations](composition-ops-spec.md), [developing notes](../DEVELOPING.md).
 
 Document classes are JSON stylesheets. The engine ships one class, `article`, under `Sources/BunchouCore/DocumentClasses/`. That record is also the UA default when `style:` is omitted. Any other class is loaded from `--style-path` directories (later paths override earlier ones).
 
@@ -20,6 +20,7 @@ Reference stylesheets for regression manuscripts live in `examples/styles/` (not
 | `body` | Body, caption, abstract, reference sizes (pt) |
 | `frontMatter` / `frontMatterLayout` | Name of a layout preset under `FrontMatterLayouts/` (see below) |
 | `composition` | Preferred injection for heading, theorem, reference list, and display math presets (see below) |
+| `compositionOps` | Designed injection for closed typesetting operations. Catalog and current gaps: [composition-ops-spec.md](composition-ops-spec.md). The engine does not load this field yet |
 | `heading` | Legacy preset name for heading numbering (defaults to `CompositionPresets/heading-*.json`) |
 | `theoremNumbering` | Legacy preset name for theorem labels (`sequential` / `perSection`) |
 | `displayMathIndented` | Legacy boolean mapped to `displayMath` preset when `composition` is omitted |
@@ -47,7 +48,7 @@ Omitted `floats` uses the generic article defaults: figure captions below, table
 
 ### Front matter presets
 
-`frontMatter` names a JSON step list in `Sources/BunchouCore/FrontMatterLayouts/`. The engine runs those steps against title-block keys only. Loader maps legacy `researchArticle`, `research-article`, `journal`, and `conference` to `article`.
+`frontMatter` names a JSON step list in `Sources/BunchouCore/FrontMatterLayouts/`. The engine runs those steps against title-block keys only. Loader maps legacy `researchArticle`, `research-article`, `journal`, and `conference` to `article`. The designed loader also reads `FrontMatterLayouts/` from `--style-path` directories ([composition-ops-spec.md](composition-ops-spec.md)).
 
 | Preset | Typical use |
 | --- | --- |
@@ -73,7 +74,7 @@ Loader accepts legacy `jpJournal` → `decimalDot`, `jpMath` → `sectionTheorem
 | `referenceList` | `reference-` | `bracket`, `decimal` |
 | `displayMath` | `display-math-` | `indentOneEm`, `center` |
 
-Preset JSON lives under `Sources/BunchouCore/CompositionPresets/`. Templates use `{section}`, `{subsection}`, `{title}`, `{n}`, `{appendixLetter}`.
+Preset JSON lives under `Sources/BunchouCore/CompositionPresets/`. Templates use `{section}`, `{subsection}`, `{title}`, `{n}`, `{appendixLetter}`. The designed loader also reads `CompositionPresets/` from `--style-path` directories ([composition-ops-spec.md](composition-ops-spec.md)).
 
 ### Author overrides
 
@@ -124,4 +125,4 @@ Text layout profile (`western`, `jlreq`, `mixed`) is resolved from the manuscrip
 | Page bands | Six slots; `pageMasters`; per-slot `source` (`folio`, `runningMark`, …); media/trim page-box anchors; PDF page boxes; kihon unchanged. `docs/page-band-spec.md` |
 | Final trim | `contract.finalTrim` switches paper when `trim: final` |
 
-Japanese line-start prohibition and ruby stay in the layout engine, not in the class file.
+Japanese line-start prohibition and ruby stay in the layout engine, not in the class file. Closed line, page, and spread operations are in [composition-ops-spec.md](composition-ops-spec.md).
