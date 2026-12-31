@@ -1,0 +1,54 @@
+---
+profile: article-2col-tight
+title: リスト機能の観測
+author: Bunchou
+abstract: itemize，enumerate，description，入れ子，tight/loose，継続段落，日本語ハングと禁則の針を載せる。
+---
+= リストの観測
+
+本文は読める導入である。箇条書きは次の節で COV_LIST_ITEMIZE から順に並べる。
+
+== itemize
+
+- COV_LIST_ITEMIZE 最初の箇条書き
+- 二番目の項目
+
+== enumerate
+
+1. COV_LIST_ENUMERATE 番号付き一
+2. 番号付き二
+
+== description
+
+用語
+: COV_LIST_DESCRIPTION の説明行
+
+== nested
+
+- 親項目 COV_LIST_NESTED
+  - 子項目 COV_LIST_NESTED_CHILD
+
+== tight
+
+- COV_LIST_TIGHT_A
+- COV_LIST_TIGHT_B
+
+== loose
+
+- COV_LIST_LOOSE_A
+
+- COV_LIST_LOOSE_B
+
+== continuation
+
+- COV_LIST_CONT 一行目の本文
+
+  COV_LIST_CONT_TAIL 継続段落の二行目
+
+== 日本語ハング
+
+- COV_LIST_JA_HANG 日本語の長い一行は禁則を守りつつ折り返し、二行目がマーカーの右側から始まることを COV_LIST_JA_WRAP で見る。
+
+== 日本語禁則
+
+- COV_LIST_JA_KINSOKU あああああああああ。続きの文で行頭に句点が来ないことを見る。
