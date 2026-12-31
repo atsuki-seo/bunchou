@@ -55,6 +55,7 @@ while i < args.count {
 }
 
 guard let input else { usage() }
+ResourceLocator.setManuscriptPath(input)
 guard let set = FontLocator.defaultSet(japanese: fontPath) else {
     err("フォントが見つからない。fonts/NotoSerifJP-Regular.otf を置くか --font を指定する。\n")
     exit(1)
@@ -66,7 +67,7 @@ do {
         StyleRegistry.resetCaches()
     }
     let source = try String(contentsOfFile: input, encoding: .utf8)
-    var manuscript = try Parser.parse(source)
+    var manuscript = try Parser.parse(source, path: input)
     let configDefault = BunchouConfig.defaultStyle(manuscriptPath: input)
     try StyleResolution.resolve(&manuscript, cliStyle: cliStyle, configDefaultStyle: configDefault)
     guard let measurer = FontSetMeasurer(set: set) else {
@@ -74,10 +75,19 @@ do {
         exit(1)
     }
     let layout = try Typesetter.layout(manuscript, fonts: measurer, options: options)
+    if !layout.overfullBoxes.isEmpty {
+        for box in layout.overfullBoxes {
+            err("warning: overfull \(box.kind) on page \(box.pageIndex + 1) (width \(box.width) > \(box.measureMax))\n")
+        }
+    }
     try PDFWriter.write(layout, fonts: set, to: URL(fileURLWithPath: output))
     print(output)
 } catch {
     err("\(error)\n")
+    let outURL = URL(fileURLWithPath: output)
+    if FileManager.default.fileExists(atPath: outURL.path) {
+        try? FileManager.default.removeItem(at: outURL)
+    }
     exit(1)
 }
 

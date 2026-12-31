@@ -128,7 +128,7 @@ extension Typesetter {
         fallback measurer: TextMeasuring,
         options: LayoutOptions
     ) throws -> LayoutResult {
-        let numbered = resolveRefs(ms)
+        let numbered = try RefResolver.resolveFigurePaths(try RefResolver.resolve(ms))
         guard let bundle = StyleRegistry.resolvedBundle(for: numbered.setup.style) else {
             let label = numbered.setup.style.trimmingCharacters(in: .whitespaces)
             throw ParseError.message(label.isEmpty ? "style がない" : "未知の style: \(label)")

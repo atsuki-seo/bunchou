@@ -1,3 +1,5 @@
+import Foundation
+
 public struct PreambleFlags: Sendable {
     public var blockProgression = false
     public var language = false
@@ -117,6 +119,15 @@ public struct ListingBlock: Sendable {
     public var caption: Caption
     public var highlight: Bool
     public var lines: [String]
+    public var label: String?
+
+    public init(lang: String, caption: Caption, highlight: Bool, lines: [String], label: String? = nil) {
+        self.lang = lang
+        self.caption = caption
+        self.highlight = highlight
+        self.lines = lines
+        self.label = label
+    }
 }
 
 public struct AlgorithmBlock: Sendable {
@@ -124,6 +135,15 @@ public struct AlgorithmBlock: Sendable {
     public var input: String
     public var output: String
     public var lines: [String]
+    public var label: String?
+
+    public init(caption: Caption, input: String, output: String, lines: [String], label: String? = nil) {
+        self.caption = caption
+        self.input = input
+        self.output = output
+        self.lines = lines
+        self.label = label
+    }
 }
 
 public struct FigureBlock: Sendable {
@@ -232,10 +252,69 @@ public struct Manuscript: Sendable {
     }
 }
 
-public enum ParseError: Error, CustomStringConvertible {
-    case message(String)
+enum ParserContext {
+    private static let pathKey = "bunchou.parse.path"
+    private static let lineKey = "bunchou.parse.line"
+
+    static var path: String? {
+        get { Thread.current.threadDictionary[pathKey] as? String }
+        set {
+            if let newValue {
+                Thread.current.threadDictionary[pathKey] = newValue
+            } else {
+                Thread.current.threadDictionary.removeObject(forKey: pathKey)
+            }
+        }
+    }
+
+    static var line: Int? {
+        get { Thread.current.threadDictionary[lineKey] as? Int }
+        set {
+            if let newValue {
+                Thread.current.threadDictionary[lineKey] = newValue
+            } else {
+                Thread.current.threadDictionary.removeObject(forKey: lineKey)
+            }
+        }
+    }
+
+    static func begin(path: String?) {
+        self.path = path
+        self.line = path == nil ? nil : 1
+    }
+
+    static func end() {
+        path = nil
+        line = nil
+    }
+}
+
+public struct ParseError: Error, CustomStringConvertible, Equatable {
+    public var message: String
+    public var path: String?
+    public var line: Int?
+
+    public init(message: String, path: String? = nil, line: Int? = nil) {
+        self.message = message
+        self.path = path
+        self.line = line
+    }
+
+    public static func message(_ message: String) -> ParseError {
+        ParseError(message: message, path: ParserContext.path, line: ParserContext.line)
+    }
+
     public var description: String {
-        switch self { case .message(let s): return s }
+        switch (path, line) {
+        case let (path?, line?):
+            return "\(path):\(line): \(message)"
+        case let (path?, nil):
+            return "\(path): \(message)"
+        case let (nil, line?):
+            return "\(line): \(message)"
+        default:
+            return message
+        }
     }
 }
 

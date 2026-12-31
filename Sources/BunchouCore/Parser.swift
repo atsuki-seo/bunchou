@@ -1,7 +1,12 @@
 import Foundation
 
 public enum Parser {
-    public static func parse(_ source: String) throws -> Manuscript {
+    public static func parse(_ source: String, path: String? = nil) throws -> Manuscript {
+        ParserContext.begin(path: path)
+        defer { ParserContext.end() }
+        if let path {
+            ResourceLocator.setManuscriptPath(path)
+        }
         guard source.hasPrefix("---") else {
             throw ParseError.message("原稿は先頭が --- の YAML front matter")
         }
@@ -214,6 +219,9 @@ public enum Parser {
                 continue
             }
             let lt = line.trimmingCharacters(in: .whitespaces)
+            if lt.hasPrefix("===") {
+                throw ParseError.message("見出しは = と == だけ")
+            }
             if lt.hasPrefix("= ") && !lt.hasPrefix("== ") {
                 try flush()
                 blocks.append(.heading(level: 1, text: String(lt.dropFirst(2)), align: .left, fontSizePt: nil))
@@ -284,6 +292,12 @@ public enum Parser {
             figure.heightPt = FigureMeasure.parseHeightPt(fields["height"])
             figure.aspect = FigureMeasure.parseAspect(fields["aspect"])
             figure.placement = PlacementSpecifier.parse(fields["placement"] ?? fields["place"])
+            let path = figure.path.trimmingCharacters(in: .whitespacesAndNewlines)
+            let picture = figure.pictureSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let diagram = figure.diagramSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if path.isEmpty && picture.isEmpty && diagram.isEmpty {
+                throw ParseError.message("図の path がない")
+            }
             return .figure(figure)
         case "table":
             let specs = parseColumnsField(fields["columns"]) ?? alignSpecs
@@ -303,11 +317,23 @@ public enum Parser {
             return .theorem(kind: .proof, body: try parseInlines(rest.joined(separator: " ")), label: nil)
         case "listing":
             let highlight = (fields["highlight"] ?? "true") != "false"
-            return .listing(ListingBlock(lang: fields["lang"] ?? "", caption: cap, highlight: highlight, lines: rest))
+            return .listing(ListingBlock(
+                lang: fields["lang"] ?? "",
+                caption: cap,
+                highlight: highlight,
+                lines: rest,
+                label: fields["id"] ?? fields["label"]
+            ))
         case "algorithm":
-            return .algorithm(AlgorithmBlock(caption: cap, input: fields["input"] ?? "", output: fields["output"] ?? "", lines: rest))
+            return .algorithm(AlgorithmBlock(
+                caption: cap,
+                input: fields["input"] ?? "",
+                output: fields["output"] ?? "",
+                lines: rest,
+                label: fields["id"] ?? fields["label"]
+            ))
         default:
-            return .paragraph(try parseInlines(rest.joined()), align: defaultAlign)
+            throw ParseError.message("未知のフェンス: \(kind)")
         }
     }
 

@@ -3,7 +3,7 @@ import Yams
 
 extension Parser {
     static func parseManuscript(_ source: String) throws -> Manuscript {
-        let (yaml, bodyLines) = try splitFrontMatter(source)
+        let (yaml, bodyLines, bodyStartLine) = try splitFrontMatter(source)
         var setup = PageSetup()
         var title = TitleBlock()
         var bandLiterals: [PageBandLiteralKey: String] = [:]
@@ -19,6 +19,7 @@ extension Parser {
         )
         let blocks = try parseBody(
             bodyLines,
+            bodyStartLine: bodyStartLine,
             setup: setup,
             profileStyle: setup.style,
             notesPolicy: notesPolicy,
@@ -36,17 +37,19 @@ extension Parser {
         )
     }
 
-    private static func splitFrontMatter(_ source: String) throws -> (String, [String]) {
+    private static func splitFrontMatter(_ source: String) throws -> (String, [String], Int) {
         let lines = source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        ParserContext.line = 1
         guard let first = lines.first?.trimmingCharacters(in: .whitespaces), first == "---" else {
             throw ParseError.message("原稿は先頭が --- の YAML front matter")
         }
         var i = 1
         while i < lines.count {
+            ParserContext.line = i + 1
             if lines[i].trimmingCharacters(in: .whitespaces) == "---" {
                 let yaml = lines[1..<i].joined(separator: "\n")
                 let body = Array(lines[(i + 1)...])
-                return (yaml, body)
+                return (yaml, body, i + 2)
             }
             i += 1
         }
@@ -65,6 +68,7 @@ extension Parser {
         flags: inout PreambleFlags,
         notesPolicy: inout NotesPolicy
     ) throws {
+        ParserContext.line = 2
         guard let root = try Yams.load(yaml: yaml) as? [String: Any] else {
             throw ParseError.message("YAML front matter を解釈できない")
         }
@@ -223,6 +227,7 @@ extension Parser {
 
     private static func parseBody(
         _ lines: [String],
+        bodyStartLine: Int,
         setup: PageSetup,
         profileStyle: String,
         notesPolicy: NotesPolicy,
@@ -246,6 +251,7 @@ extension Parser {
         }
 
         while i < lines.count {
+            ParserContext.line = bodyStartLine + i
             let raw = lines[i]
             let t = trim(raw)
             if t.isEmpty {
@@ -325,6 +331,9 @@ extension Parser {
                 blocks.append(.heading(level: 1, text: String(t.dropFirst(2)), align: hAlign, fontSizePt: hFont))
                 i += 1
                 continue
+            }
+            if t.hasPrefix("===") {
+                throw ParseError.message("見出しは = と == だけ")
             }
             if t.hasPrefix("|") {
                 throw ParseError.message("ルートの表は許可されない。bunchou-table フェンス内に置く")
@@ -418,7 +427,7 @@ extension Parser {
 
     private static func lineStartsNewBlock(_ t: String, profileStyle: String) -> Bool {
         if t.hasPrefix("```") { return true }
-        if t.hasPrefix("= ") || t.hasPrefix("== ") {
+        if t.hasPrefix("===") || t.hasPrefix("= ") || t.hasPrefix("== ") {
             if t.hasPrefix("== ") {
                 let title = String(t.dropFirst(3))
                 if backMatterKind(title, profileStyle: profileStyle) != nil { return true }
@@ -499,6 +508,10 @@ extension Parser {
             return true
         }
 
+        if !knownFenceKinds.contains(kind) {
+            throw ParseError.message("未知のフェンス: \(kind)")
+        }
+
         let mappedKind = mapBunchouKind(kind)
         if mappedKind == "align" {
             blocks.append(contentsOf: try Parser.parseFenceBlocks(kind: "align", body: body, defaultAlign: defaultAlign))
@@ -519,4 +532,17 @@ extension Parser {
         }
         return kind
     }
+
+    private static let knownFenceKinds: Set<String> = [
+        "math",
+        "align", "bunchou-align",
+        "figure", "bunchou-figure",
+        "table", "bunchou-table",
+        "theorem", "bunchou-theorem",
+        "lemma", "bunchou-lemma",
+        "definition", "bunchou-definition",
+        "proof", "bunchou-proof",
+        "listing", "bunchou-listing",
+        "algorithm", "bunchou-algorithm",
+    ]
 }

@@ -119,7 +119,7 @@ public enum Typesetter {
         if ms.setup.blockProgression == .vertical {
             return try layoutVertical(ms, fonts: fonts, fallback: measurer, options: options)
         }
-        let numbered = resolveRefs(ms)
+        let numbered = try RefResolver.resolveFigurePaths(try RefResolver.resolve(ms))
         guard let bundle = StyleRegistry.resolvedBundle(for: numbered.setup.style) else {
             let label = numbered.setup.style.trimmingCharacters(in: .whitespaces)
             throw ParseError.message(label.isEmpty ? "style がない" : "未知の style: \(label)")
@@ -1461,97 +1461,6 @@ public enum Typesetter {
 
     static func widthOfChar(_ ch: Character, size: Double, measurer: TextMeasuring) -> Double {
         ch.unicodeScalars.reduce(0) { $0 + measurer.advance(of: $1, size: size) }
-    }
-
-    static func resolveRefs(_ ms: Manuscript) -> Manuscript {
-        var map: [String: String] = [:]
-        var eq = 0, fig = 0, tbl = 0, alg = 0, thm = 0
-        var sec = 0
-        var sectionThm = 0, sectionLem = 0, sectionDef = 0
-        let theoremRules = StyleRegistry.resolvedBundle(for: ms.setup.style)?.theoremRules
-        let perSection = theoremRules?.perSection == true
-        var blocks = ms.blocks
-        for block in blocks {
-            switch block {
-            case .heading(let level, _, _, _):
-                if level == 1 {
-                    sec += 1
-                    sectionThm = 0; sectionLem = 0; sectionDef = 0
-                }
-            case .displayMath(let dm):
-                eq += 1
-                if let label = dm.label { map[label] = "式(\(eq))" }
-            case .figure(let f):
-                fig += 1
-                if let label = f.label { map[label] = "図\(fig)" }
-            case .table(let t):
-                tbl += 1
-                if let label = t.label { map[label] = "表\(tbl)" }
-            case .algorithm:
-                alg += 1
-            case .theorem(let kind, _, let label):
-                if kind != .proof {
-                    thm += 1
-                    if let label {
-                        if perSection, let rules = theoremRules {
-                            let n: Int
-                            switch kind {
-                            case .theorem: sectionThm += 1; n = sectionThm
-                            case .lemma: sectionLem += 1; n = sectionLem
-                            case .definition: sectionDef += 1; n = sectionDef
-                            case .proof: n = 0
-                            }
-                            map[label] = rules.xrefLabel(kind: kind, section: sec, index: n)
-                        } else if let rules = theoremRules {
-                            map[label] = rules.xrefLabel(kind: kind, section: sec, index: thm)
-                        }
-                    }
-                }
-            default: break
-            }
-        }
-        _ = alg
-        func rewrite(_ inlines: [Inline]) -> [Inline] {
-            inlines.map { inline in
-                if case .xref(let id) = inline {
-                    return .text(map[id] ?? id)
-                }
-                return inline
-            }
-        }
-        func rewriteBlock(_ block: Block) -> Block {
-            switch block {
-            case .paragraph(let i, let align): return .paragraph(rewrite(i), align: align)
-            case .theorem(let k, let b, let l): return .theorem(kind: k, body: rewrite(b), label: l)
-            case .acknowledgment(let paras): return .acknowledgment(paras.map(rewrite))
-            case .list(let list): return .list(rewriteList(list))
-            default: return block
-            }
-        }
-        func rewriteList(_ list: ListBlock) -> ListBlock {
-            ListBlock(
-                kind: list.kind,
-                tightness: list.tightness,
-                items: list.items.map { item in
-                    let marker: ListMarker = {
-                        if case .term(let t) = item.marker { return .term(rewrite(t)) }
-                        return item.marker
-                    }()
-                    return ListItem(marker: marker, blocks: item.blocks.map(rewriteBlock))
-                }
-            )
-        }
-        blocks = blocks.map(rewriteBlock)
-        return Manuscript(
-            setup: ms.setup,
-            title: ms.title,
-            bandLiterals: ms.bandLiterals,
-            blocks: blocks,
-            footnotes: ms.footnotes,
-            endnotes: ms.endnotes,
-            notesPolicy: ms.notesPolicy,
-            preambleFlags: ms.preambleFlags
-        )
     }
 }
 
