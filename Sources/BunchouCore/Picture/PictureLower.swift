@@ -819,7 +819,12 @@ public enum PictureLower {
     }
 
     private static func plotPolylinePoints(_ spec: PlotSpec, transform: Affine2D) -> [PointCM] {
-        (try? PicturePlot.points(for: spec, transform: transform)) ?? []
+        do {
+            return try PicturePlot.points(for: spec, transform: transform)
+        } catch {
+            FileHandle.standardError.write(Data("plot data missing: \(error)\n".utf8))
+            return []
+        }
     }
 
     private static func buildStrokeRuns(

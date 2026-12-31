@@ -42,14 +42,24 @@ enum PicturePlot {
         case .table(rows: let rows):
             return rows.map { transform.apply(PointCM(x: $0.x, y: $0.y)) }
         case .file(let relativePath):
-            guard let root = PicturePlotResources.dataRoot else {
-                throw PicturePlotError.missingDataRoot(relativePath)
-            }
-            let url = root.appendingPathComponent(relativePath)
+            let url = try resolvePlotFile(relativePath)
             let text = try String(contentsOf: url, encoding: .utf8)
             let rows = try parseWhitespaceTable(text)
             return rows.map { transform.apply(PointCM(x: $0.x, y: $0.y)) }
         }
+    }
+
+    static func resolvePlotFile(_ relativePath: String) throws -> URL {
+        if let root = PicturePlotResources.dataRoot {
+            let rooted = root.appendingPathComponent(relativePath)
+            if FileManager.default.fileExists(atPath: rooted.path) {
+                return rooted
+            }
+        }
+        if let resolved = ResourceLocator.resolveURL(relativePath) {
+            return resolved
+        }
+        throw PicturePlotError.missingDataRoot(relativePath)
     }
 
     static func parseWhitespaceTable(_ text: String) throws -> [PlotTablePoint] {
