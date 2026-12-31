@@ -5,7 +5,7 @@ enum PictureDecorations {
 
     static func defaultSnakeAmplitudeCm() -> Double { 1.5 * ptToCm }
     static func defaultSnakeSegmentCm() -> Double { 10 * ptToCm }
-    static func defaultBraceAmplitudeCm() -> Double { 2.5 * ptToCm }
+    static func defaultBraceAmplitudeCm() -> Double { 5.0 * ptToCm }
 
     static func morph(_ poly: [PointCM], kind: PathDecorationKind) -> [PointCM] {
         guard poly.count >= 2 else { return poly }
@@ -119,7 +119,7 @@ enum PictureDecorations {
     let uy = dy / len
     let nx = -uy
     let ny = ux
-    let side = mirror ? 1.0 : -1.0
+    let side = mirror ? -1.0 : 1.0
     let ampAbs = abs(amplitudeCm)
     let aspect = 0.5
     let yc = min(ampAbs, 0.5 * aspect * len)

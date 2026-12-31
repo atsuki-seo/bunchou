@@ -148,11 +148,30 @@ public enum PDFWriter {
             content += "BT\n"
             var currentFont = ""
             var currentSize = -1.0
+            func emitClip(_ clip: [[(x: Double, y: Double)]]) {
+                guard !clip.isEmpty else { return }
+                content += "q\n"
+                for poly in clip where poly.count >= 3 {
+                    let p0 = poly[0]
+                    content += String(format: "%.2f %.2f m\n", p0.x, p0.y)
+                    for p in poly.dropFirst() {
+                        content += String(format: "%.2f %.2f l\n", p.x, p.y)
+                    }
+                    content += "h\nW n\n"
+                }
+            }
             for g in page.glyphs {
                 guard let scalar = g.text.unicodeScalars.first else { continue }
                 let role = embedded[g.role] != nil ? g.role : .jpSerif
                 guard let font = embedded[role] ?? embedded[.jpSerif] else { continue }
                 guard let cid = font.cidForScalar[scalar.value] else { continue }
+                if !g.clip.isEmpty {
+                    content += "ET\n"
+                    emitClip(g.clip)
+                    content += "BT\n"
+                    currentFont = ""
+                    currentSize = -1
+                }
                 if g.invisible {
                     content += "3 Tr\n"
                 } else {
@@ -177,6 +196,11 @@ public enum PDFWriter {
                 } else {
                     content += String(format: "1 0 0 1 %.2f %.2f Tm\n<%04X> Tj\n", g.x, g.y, cid)
                 }
+                if !g.clip.isEmpty {
+                    content += "ET\nQ\nBT\n"
+                    currentFont = ""
+                    currentSize = -1
+                }
             }
             content += "ET\n0 Tr\n0 0 0 RG\n"
             var shadingDict = ""
@@ -186,6 +210,7 @@ public enum PDFWriter {
             var patternIndex = 0
             var extGStateIndex = 0
             for fill in page.fills where fill.points.count >= 3 {
+                emitClip(fill.clip)
                 let p0 = fill.points[0]
                 var pathOps = String(format: "%.2f %.2f m\n", p0.x, p0.y)
                 for p in fill.points.dropFirst() {
@@ -209,7 +234,7 @@ public enum PDFWriter {
                     let name = "P\(patternIndex)"
                     let patObj = makeTilingPattern(tile: tile, color: color, addStream: addStream)
                     patternDict += "/\(name) \(patObj) 0 R "
-                    content += "/\(name) cs /\(name) scn\n"
+                    content += "/Pattern cs /\(name) scn\n"
                     content += pathOps + "f\n"
                 case .fading(let color, let fading):
                     extGStateIndex += 1
@@ -233,12 +258,19 @@ public enum PDFWriter {
                     content += pathOps + "f\n"
                     _ = gs
                 }
+                if !fill.clip.isEmpty {
+                    content += "Q\n"
+                }
             }
             content += "0 0 0 RG\n"
             for r in page.rules {
+                emitClip(r.clip)
                 if r.dashed { content += "[1.5 1.2] 0 d\n" } else { content += "[] 0 d\n" }
                 let y2 = r.y2 ?? r.y
                 content += String(format: "%.2f w\n%.2f %.2f m %.2f %.2f l S\n", r.thickness, r.x1, r.y, r.x2, y2)
+                if !r.clip.isEmpty {
+                    content += "Q\n"
+                }
             }
             if bleedOffset > 0.0001 {
                 content += "Q\n"
@@ -627,24 +659,26 @@ public enum PDFWriter {
         addStream: (String, Data) -> Int
     ) -> Int {
         let ink = color ?? RGBColor(r: 0, g: 0, b: 0)
+        let cmToPt = 72.0 / 2.54
+        func pt(_ cm: Double) -> Double { cm * cmToPt }
         var stream = String(format: "%.3f %.3f %.3f RG\n", ink.r, ink.g, ink.b)
         if tile.lineWidth > 0, !tile.strokes.isEmpty {
-            stream += String(format: "%.5f w\n", tile.lineWidth)
+            stream += String(format: "%.5f w\n", pt(tile.lineWidth))
             for s in tile.strokes {
-                stream += String(format: "%.5f %.5f m %.5f %.5f l\n", s.x1, s.y1, s.x2, s.y2)
+                stream += String(format: "%.5f %.5f m %.5f %.5f l\n", pt(s.x1), pt(s.y1), pt(s.x2), pt(s.y2))
             }
             stream += "S\n"
         }
         for d in tile.dots {
             stream += String(format: "%.3f %.3f %.3f rg\n", ink.r, ink.g, ink.b)
-            stream += String(format: "%.5f %.5f %.5f 0 360 re f\n", d.cx - d.radius, d.cy - d.radius, d.radius * 2)
+            stream += String(format: "%.5f %.5f %.5f %.5f re f\n", pt(d.cx - d.radius), pt(d.cy - d.radius), pt(d.radius * 2), pt(d.radius * 2))
         }
 
-        let matrix = patternTileMatrix(xShift: tile.xShift, yShift: tile.yShift, angleDegrees: tile.angleDegrees)
+        let matrix = patternTileMatrix(xShift: pt(tile.xShift), yShift: pt(tile.yShift), angleDegrees: tile.angleDegrees)
         let dict = """
         /Type /Pattern /PatternType 1 /PaintType 1 /TilingType 2 \
-        /BBox [\(fmt(tile.bboxMinX)) \(fmt(tile.bboxMinY)) \(fmt(tile.bboxMaxX)) \(fmt(tile.bboxMaxY))] \
-        /XStep \(fmt(tile.xStep)) /YStep \(fmt(tile.yStep)) /Matrix [\(matrix)] /Resources << >>
+        /BBox [\(fmt(pt(tile.bboxMinX))) \(fmt(pt(tile.bboxMinY))) \(fmt(pt(tile.bboxMaxX))) \(fmt(pt(tile.bboxMaxY)))] \
+        /XStep \(fmt(pt(tile.xStep))) /YStep \(fmt(pt(tile.yStep))) /Matrix [\(matrix)] /Resources << >>
         """
         return addStream(dict, Data(stream.utf8))
     }

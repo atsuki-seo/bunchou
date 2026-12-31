@@ -66,7 +66,7 @@ enum PictureArrow {
     }
 
     static func tipPadCm(_ kind: ArrowTipKind) -> Double {
-        0.28 * kind.lengthFactor
+        0.09 * kind.lengthFactor
     }
 }
 

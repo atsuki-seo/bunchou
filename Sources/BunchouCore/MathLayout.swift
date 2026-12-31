@@ -9,6 +9,7 @@ public struct MathDraw: Sendable {
     public var kind: Kind
     public var x: Double
     public var y: Double
+    public var clip: [[(x: Double, y: Double)]] = []
 }
 
 public enum MathFillPaint: Sendable, Equatable {
@@ -21,10 +22,12 @@ public enum MathFillPaint: Sendable, Equatable {
 public struct MathFillPoly: Sendable {
     public var points: [(x: Double, y: Double)]
     public var paint: MathFillPaint
+    public var clip: [[(x: Double, y: Double)]] = []
 
-    public init(points: [(x: Double, y: Double)], paint: MathFillPaint = .solid) {
+    public init(points: [(x: Double, y: Double)], paint: MathFillPaint = .solid, clip: [[(x: Double, y: Double)]] = []) {
         self.points = points
         self.paint = paint
+        self.clip = clip
     }
 }
 

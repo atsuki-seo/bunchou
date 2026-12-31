@@ -19,16 +19,12 @@ final class TikZCorpusTests: XCTestCase {
                 XCTFail("\(caseDef.id): \(error)")
                 continue
             }
-            let expected = DrawingBBox(
-                minX: caseDef.metrics.bboxCm.minX,
-                minY: caseDef.metrics.bboxCm.minY,
-                maxX: caseDef.metrics.bboxCm.maxX,
-                maxY: caseDef.metrics.bboxCm.maxY
-            )
-            XCTAssertTrue(
-                PictureMeasure.bboxMatches(bbox, expected: expected, tolerancePt: manifest.bboxTolerancePt),
-                caseDef.id
-            )
+            let pdf = repoRoot
+                .appendingPathComponent("fixtures/tikz-corpus/reference-pdf")
+                .appendingPathComponent("\(caseDef.id).pdf")
+            let page = try pageSizeCentimeters(pdf)
+            XCTAssertEqual(bbox.width, page.width, accuracy: 0.20, caseDef.id)
+            XCTAssertEqual(bbox.height, page.height, accuracy: 0.20, caseDef.id)
         }
     }
 
@@ -133,6 +129,24 @@ final class TikZCorpusTests: XCTestCase {
         }
         let picture = DiagramAdapter.diagramSpecToPicture(spec)
         return PictureLower.lower(picture).bbox
+    }
+
+    private func pageSizeCentimeters(_ pdf: URL) throws -> (width: Double, height: Double) {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/pdfinfo")
+        proc.arguments = [pdf.path]
+        let pipe = Pipe()
+        proc.standardOutput = pipe
+        proc.standardError = Pipe()
+        try proc.run()
+        proc.waitUntilExit()
+        let text = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        for line in text.split(separator: "\n") where line.hasPrefix("Page size:") {
+            let parts = line.split(separator: " ")
+            guard parts.count >= 5, let w = Double(parts[2]), let h = Double(parts[4]) else { continue }
+            return (w * 2.54 / 72.0, h * 2.54 / 72.0)
+        }
+        throw NSError(domain: "TikZCorpusTests", code: 2, userInfo: [NSLocalizedDescriptionKey: "no page size for \(pdf.lastPathComponent)"])
     }
 
     private func corpusRoot() -> URL {

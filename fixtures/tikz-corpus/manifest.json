@@ -7,7 +7,6 @@
       "id": "coord-cartesian-line",
       "matrix_ids": [
         "TZ-C01",
-        "TZ-P01",
         "TZ-P08"
       ],
       "tex": "coord-cartesian-line.tex",
@@ -21,6 +20,23 @@
         }
       },
       "picture_source": "\\draw (0,0) -- (2,1);"
+    },
+    {
+      "id": "path-moveto-lineto",
+      "matrix_ids": [
+        "TZ-P01"
+      ],
+      "tex": "path-moveto-lineto.tex",
+      "enabled": true,
+      "metrics": {
+        "bbox_cm": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 1,
+          "max_y": 1
+        }
+      },
+      "picture_source": "\\draw (0,0) -- (1,0) -- (1,1);"
     },
     {
       "id": "coord-polar-ray",
@@ -122,7 +138,7 @@
           "max_y": 1.125
         }
       },
-      "picture_source": "\\draw (0,0) parabola (2,1);"
+      "picture_source": "\\begin{tikzpicture}\n\\draw (0,0) parabola (2,1);\n\\coordinate (A) at (2,0);\n\\coordinate (B) at (0,0);\n\\coordinate (C) at (0,1.5);\n\\draw (A) -- (B) -- (C);\n\\pic [draw, angle radius=6pt] {angle = A--B--C};\n\\end{tikzpicture}"
     },
     {
       "id": "path-double-complex",
@@ -278,7 +294,7 @@
           "max_y": 2.7
         }
       },
-      "picture_source": "\\matrix { A & B \\\\ C & D \\\\ };"
+      "picture_source": "\\matrix[matrix of nodes] { A & B \\\\ C & D \\\\ };"
     },
     {
       "id": "frontend-tikzcd-adapter",
@@ -502,7 +518,7 @@
           "max_y": 1.12348
         }
       },
-      "picture_source": "\\draw[hooks->] (0,1) -- (2,1);\n\\draw[Bracket-Bracket] (0,0) -- (2,0);"
+      "picture_source": "\\begin{tikzpicture}\n\\draw[hooks->] (0,1) -- (2,1);\n\\draw[Bracket-Bracket] (0,0) -- (2,0);\n\\end{tikzpicture}"
     },
     {
       "id": "path-grid",
@@ -605,7 +621,7 @@
           "max_y": 0
         }
       },
-      "picture_source": "\\draw (0,0) -- ($ !0.5! {(0,0) -- (2,0)} $);"
+      "picture_source": "\\begin{tikzpicture}\n\\draw (0,0) .. controls (1,1) and (2,1) .. (3,0) coordinate[pos=0.5] (m);\n\\fill (m) circle[radius=1pt];\n\\end{tikzpicture}"
     },
     {
       "id": "node-text-align",
@@ -775,7 +791,7 @@
           "max_y": 0.225
         }
       },
-      "picture_source": "\\draw (0,0) -- (2,0) node[midway] {M};"
+      "picture_source": "\\begin{tikzpicture}\n\\draw (0,0) -- (2,1) node[midway, sloped, above] {M};\n\\end{tikzpicture}"
     },
     {
       "id": "node-anchor-border",
@@ -1081,7 +1097,7 @@
           "max_y": 1.02
         }
       },
-      "picture_source": "\\draw (0,0) to (2,1);"
+      "picture_source": "\\begin{tikzpicture}\n\\node (a) at (2,1.5) {$a$};\n\\node [draw] at (1,1) [circle through={(a)}] {$c$};\n\\end{tikzpicture}"
     },
     {
       "id": "lib-perspective",
@@ -1183,7 +1199,7 @@
           "max_y": 0.49
         }
       },
-      "picture_source": "\\datavisualization [ scientific axes, x={min=0, max=2, step=1}, y={min=0, max=2, step=1}, ] data { 0, 0.5 1, 1.5 2, 1 };"
+      "picture_source": "\\begin{tikzpicture}\n\\datavisualization [\n  scientific axes,\n  x axis={min value=0, max value=2, ticks={step=1}},\n  y axis={min value=0, max value=2, ticks={step=1}},\n  visualize as line\n]\ndata {\nx, y\n0, 0.5\n1, 1.5\n2, 1\n};\n\\end{tikzpicture}"
     },
     {
       "id": "datavis-charts",
@@ -1200,7 +1216,7 @@
           "max_y": 0.49
         }
       },
-      "picture_source": "\\datavisualization [ scientific axes, x={min=0, max=2, step=1}, y={min=0, max=3, step=1}, visualize as scatter, visualize as line ] data { 0, 1 1, 2 2, 2.5 };"
+      "picture_source": "\\begin{tikzpicture}\n\\datavisualization [\n  scientific axes,\n  x axis={min value=0, max value=2, ticks={step=1}},\n  y axis={min value=0, max value=3, ticks={step=1}},\n  visualize as scatter,\n  visualize as line\n]\ndata {\nx, y\n0, 1\n1, 2\n2, 2.5\n};\n\\end{tikzpicture}"
     },
     {
       "id": "lib-datavis",
@@ -1217,7 +1233,7 @@
           "max_y": 0.49
         }
       },
-      "picture_source": "\\datavisualization [ scientific axes, x={min=0, max=1, step=1}, y={min=0, max=1, step=0.5}, visualize as bar ] data { 0, 0.4 1, 0.8 };"
+      "picture_source": "\\begin{tikzpicture}\n\\datavisualization [\n  scientific axes,\n  x axis={min value=0, max value=1, ticks={step=1}},\n  y axis={min value=0, max value=1, ticks={step=0.5}},\n  visualize as rectangles\n]\ndata {\nx, y\n0, 0.4\n1, 0.8\n};\n\\end{tikzpicture}"
     },
     {
       "id": "graph-decl-edges",
@@ -1234,7 +1250,7 @@
           "max_y": 0.554
         }
       },
-      "picture_source": "\\graph[chain, nodes={draw}] { a -> b -> c };"
+      "picture_source": "\\begin{tikzpicture}\n\\graph [nodes={draw}] { a -> b -> c };\n\\end{tikzpicture}"
     },
     {
       "id": "lib-graphs",
@@ -1251,7 +1267,7 @@
           "max_y": 0.534
         }
       },
-      "picture_source": "\\graph[chain, nodes={draw, circle}] { x -> y -> z };"
+      "picture_source": "\\begin{tikzpicture}\n\\graph [nodes={draw, circle}] { x -> y -> z };\n\\end{tikzpicture}"
     },
     {
       "id": "lib-quotes",
@@ -1268,7 +1284,7 @@
           "max_y": 0.622
         }
       },
-      "picture_source": "\\graph[chain, nodes={draw}] { a ->[\"hi\"] b };"
+      "picture_source": "\\begin{tikzpicture}\n\\graph [nodes={draw}] { a ->[\"hi\"] b };\n\\end{tikzpicture}"
     },
     {
       "id": "gd-layered-coords",
@@ -1285,7 +1301,7 @@
           "max_y": 2.612
         }
       },
-      "picture_source": "\\graph[layered layout, nodes={draw}] { a -> {b,c} -> d };"
+      "picture_source": "\\begin{tikzpicture}\n\\graph [layered layout, nodes={draw}] { a -> {b,c} -> d };\n\\end{tikzpicture}"
     },
     {
       "id": "gd-layout-suite",
@@ -1302,7 +1318,7 @@
           "max_y": 1.107
         }
       },
-      "picture_source": "\\graph[simple necklace layout, nodes={draw}] { u -> v -> w -> u };"
+      "picture_source": "\\begin{tikzpicture}\n\\graph [simple necklace layout, nodes={draw}] { u -> v -> w -> u };\n\\end{tikzpicture}"
     },
     {
       "id": "lib-graphdrawing",
@@ -1319,7 +1335,7 @@
           "max_y": 2.612
         }
       },
-      "picture_source": "\\graph[layered layout, nodes={draw}] { p -> q -> r };"
+      "picture_source": "\\begin{tikzpicture}\n\\graph [layered layout, nodes={draw}] { p -> q -> r };\n\\end{tikzpicture}"
     },
     {
       "id": "tree-child-growth",
@@ -1336,7 +1352,7 @@
           "max_y": 1.684
         }
       },
-      "picture_source": "\\node {r} child { node {l} } child { node {x} };"
+      "picture_source": "\\begin{tikzpicture}\n\\node {r} child { node {l} } child { node {x} };\n\\end{tikzpicture}"
     },
     {
       "id": "lib-trees",
@@ -1353,7 +1369,7 @@
           "max_y": 1.534
         }
       },
-      "picture_source": "\\tree[grow=down, level distance=1cm, sibling distance=1.5cm]{ root } child { node {a} } child { node {b} };"
+      "picture_source": "\\begin{tikzpicture}[grow=down, level distance=1cm, sibling distance=1.5cm]\n\\node {root} child { node {a} } child { node {b} };\n\\end{tikzpicture}"
     },
     {
       "id": "lib-mindmap",
@@ -1370,7 +1386,7 @@
           "max_y": 3.927
         }
       },
-      "picture_source": "\\mindmap { core } child { node {a} } child { node {b} };"
+      "picture_source": "\\begin{tikzpicture}[mindmap]\n\\node [concept] {core}\n  child { node [concept] {a} }\n  child { node [concept] {b} };\n\\end{tikzpicture}"
     }
   ]
 }

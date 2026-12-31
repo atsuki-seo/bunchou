@@ -172,6 +172,7 @@ public struct AttachedNodeSpec: Sendable, Equatable {
     public var anchor: NodeAnchor
     /// Offset along the path left normal (TikZ `above=<dim>` on a path node).
     public var perpOffsetCm: Double
+    public var sloped: Bool
 
     public init(
         pos: Double = 0.5,
@@ -181,7 +182,8 @@ public struct AttachedNodeSpec: Sendable, Equatable {
         minimumSizeCm: Double? = nil,
         textAlign: NodeTextAlign = .center,
         anchor: NodeAnchor = .center,
-        perpOffsetCm: Double = 0
+        perpOffsetCm: Double = 0,
+        sloped: Bool = false
     ) {
         self.pos = pos
         self.text = text
@@ -191,6 +193,7 @@ public struct AttachedNodeSpec: Sendable, Equatable {
         self.textAlign = textAlign
         self.anchor = anchor
         self.perpOffsetCm = perpOffsetCm
+        self.sloped = sloped
     }
 }
 
@@ -215,6 +218,7 @@ public struct NodeSpec: Sendable, Equatable {
     public var anchor: NodeAnchor
     public var fitTargets: [String]?
     public var relativePlacement: NodeRelativePlacement?
+    public var circleThrough: Coordinate?
 
     public init(
         id: String? = nil,
@@ -230,7 +234,8 @@ public struct NodeSpec: Sendable, Equatable {
         shape: NodeShapeKind = .rectangle,
         anchor: NodeAnchor = .center,
         fitTargets: [String]? = nil,
-        relativePlacement: NodeRelativePlacement? = nil
+        relativePlacement: NodeRelativePlacement? = nil,
+        circleThrough: Coordinate? = nil
     ) {
         self.id = id
         self.at = at
@@ -246,6 +251,7 @@ public struct NodeSpec: Sendable, Equatable {
         self.anchor = anchor
         self.fitTargets = fitTargets
         self.relativePlacement = relativePlacement
+        self.circleThrough = circleThrough
     }
 
     var placementAnchor: NodeAnchor {
@@ -424,11 +430,13 @@ public struct MatrixOfNodesSpec: Sendable {
     public var rows: [[String]]
     public var columnSepCm: Double?
     public var rowSepCm: Double?
+    public var matrixOfNodes: Bool
 
-    public init(rows: [[String]], columnSepCm: Double? = nil, rowSepCm: Double? = nil) {
+    public init(rows: [[String]], columnSepCm: Double? = nil, rowSepCm: Double? = nil, matrixOfNodes: Bool = false) {
         self.rows = rows
         self.columnSepCm = columnSepCm
         self.rowSepCm = rowSepCm
+        self.matrixOfNodes = matrixOfNodes
     }
 }
 
@@ -537,8 +545,8 @@ public struct TreeSpec: Sendable, Equatable {
         rootText: String,
         children: [TreeChildSpec] = [],
         growDown: Bool = true,
-        levelDistanceCm: Double = 1.15,
-        siblingDistanceCm: Double = 1.15,
+        levelDistanceCm: Double = 1.5,
+        siblingDistanceCm: Double = 1.5,
         mindmap: Bool = false,
         mindmapLevelDistanceCm: Double = 1.5,
         nodeDraw: Bool = false

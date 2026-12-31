@@ -1,32 +1,801 @@
 ---
 profile: article-2col-tight
-title: 図形言語の観測原稿
-title-en: Picture Coverage Manuscript
+title: 図形言語の適合原稿
+title-en: Picture Conformance Manuscript
 authors:
   - name: 観測 花子
-abstract: 原稿の picture 欄から直線とノードを描き，CLI が PDF まで通すことを見る。
-keywords: [図形, 観測]
+abstract: 被覆行列の各行を picture または diagram として載せ，CLI が PDF まで通すことを見る。
+keywords: [図形, 適合]
 ---
 = 導入
 
 本文は図の前後に置き，キャプションが図の下に来ることを見る。COV_TIKZ_BODY を本文の目印にする。
 
 ```bunchou-figure
-picture: \draw (0,0) -- (2,1);
-caption: 直交座標の直線
-caption-en: Line in Cartesian coordinates
+id: TZ-C01
+picture:
+\draw (0,0) -- (2,1);
+caption: TZ-C01 Cartesian coordinates with default cm unit
+caption-en: TZ-C01 coord-cartesian-line
 ```
 
 ```bunchou-figure
-picture: \draw (0,0) -- (0:2);
-caption: 極座標の線分
-caption-en: Polar ray
+id: TZ-C02
+picture:
+\draw (0,0) -- (0:2);
+caption: TZ-C02 Polar coordinates (angle:radius)
+caption-en: TZ-C02 coord-polar-ray
 ```
 
 ```bunchou-figure
-diagram: A \arrow[r, "f"] & B
-caption: 可換図の図フェンス
-caption-en: Commutative diagram fence
+id: TZ-C03
+picture:
+\begin{scope}
+\clip (canvas cs:x=0.5,y=0.5) rectangle (canvas cs:x=2.5,y=1.5);
+\fill[blue] (0,0) rectangle (3,2);
+\end{scope}
+\draw (0,0) rectangle (3,2);
+caption: TZ-C03 Canvas coordinates
+caption-en: TZ-C03 coord-canvas-clip
+```
+
+```bunchou-figure
+id: TZ-C04
+picture:
+\draw (0,0) -- ++(2,0) -- ++(0,1);
+caption: TZ-C04 Relative ++ and + offsets
+caption-en: TZ-C04 coord-relative-chain
+```
+
+```bunchou-figure
+id: TZ-C05
+picture:
+\coordinate (A) at (0,0);
+\coordinate (B) at (3,0);
+\coordinate (C) at (1.5,2);
+\fill (barycentric cs:A=1,B=1,C=1) circle (0.06);
+caption: TZ-C05 Barycentric coordinates
+caption-en: TZ-C05 coord-barycentric
+```
+
+```bunchou-figure
+id: TZ-C06
+picture:
+\path[name path=aa] (0,0) -- (2,2);
+\path[name path=bb] (0,2) -- (2,0);
+\path[name intersections={of=aa and bb}];
+\coordinate (ix) at (intersection-1);
+\draw (ix) circle (0.05);
+caption: TZ-C06 Intersection coordinate computations
+caption-en: TZ-C06 coord-intersection
+```
+
+```bunchou-figure
+id: TZ-C07
+picture:
+\draw (0,0) -- ($ (0,0) !0.5! (2,0) $) -- (2,0);
+caption: TZ-C07 calc: linear combinations ($(A)!0.5!(B)$)
+caption-en: TZ-C07 calc-midpoint
+```
+
+```bunchou-figure
+id: TZ-C08
+picture:
+\draw (0,0) -- ($ (1,1)!(0,0)!(2,0) $) -- (2,0);
+caption: TZ-C08 calc: projections onto lines
+caption-en: TZ-C08 calc-projection
+```
+
+```bunchou-figure
+id: TZ-C09
+picture:
+\begin{tikzpicture}
+\draw (0,0) .. controls (1,1) and (2,1) .. (3,0) coordinate[pos=0.5] (m);
+\fill (m) circle[radius=1pt];
+\end{tikzpicture}
+caption: TZ-C09 calc: coordinate along a path
+caption-en: TZ-C09 calc-along-path
+```
+
+```bunchou-figure
+id: TZ-P01
+picture:
+\draw (0,0) -- (1,0) -- (1,1);
+caption: TZ-P01 moveto and lineto
+caption-en: TZ-P01 path-moveto-lineto
+```
+
+```bunchou-figure
+id: TZ-P02
+picture:
+\draw (0,0) -| (2,1) -- cycle;
+caption: TZ-P02 horizontal and vertical lineto (h/v)
+caption-en: TZ-P02 path-hv-rect
+```
+
+```bunchou-figure
+id: TZ-P03
+picture:
+\draw (0,0) .. controls (1,1) and (2,1) .. (3,0);
+caption: TZ-P03 cubic and quadratic Bézier curves
+caption-en: TZ-P03 path-bezier
+```
+
+```bunchou-figure
+id: TZ-P04
+picture:
+\draw (0,0) arc (0:90:1);
+caption: TZ-P04 arc and ellipse segments
+caption-en: TZ-P04 path-arc-ellipse
+```
+
+```bunchou-figure
+id: TZ-P05
+picture:
+\fill (0,0) rectangle (2,1);
+caption: TZ-P05 rectangle, grid, circle helpers
+caption-en: TZ-P05 path-fill-rectangle
+```
+
+```bunchou-figure
+id: TZ-P06
+picture:
+\begin{tikzpicture}
+\draw (0,0) parabola (2,1);
+\coordinate (A) at (2,0);
+\coordinate (B) at (0,0);
+\coordinate (C) at (0,1.5);
+\draw (A) -- (B) -- (C);
+\pic [draw, angle radius=6pt] {angle = A--B--C};
+\end{tikzpicture}
+caption: TZ-P06 angle and parabola helpers
+caption-en: TZ-P06 path-angle-parabola
+```
+
+```bunchou-figure
+id: TZ-P07
+picture:
+\draw plot[domain=0:3.1415,samples=10] (\x,{sin(\x r)});
+caption: TZ-P07 sin/cos plot segments
+caption-en: TZ-P07 plot-domain-sin
+```
+
+```bunchou-figure
+id: TZ-P08
+picture:
+\draw[dashed] (0,0) -- (2,0);
+caption: TZ-P08 \draw stroke styling
+caption-en: TZ-P08 path-draw-styles
+```
+
+```bunchou-figure
+id: TZ-P09
+picture:
+\fill (0,0) rectangle (2,1);
+caption: TZ-P09 \fill and fill rule
+caption-en: TZ-P09 path-fill-rectangle
+```
+
+```bunchou-figure
+id: TZ-P10
+picture:
+\filldraw (0,0) rectangle (2,1);
+caption: TZ-P10 \filldraw combined
+caption-en: TZ-P10 path-filldraw
+```
+
+```bunchou-figure
+id: TZ-P11
+picture:
+\begin{scope}
+\clip (0,0) rectangle (1,1);
+\draw (0,0.5) -- (2,0.5);
+\end{scope}
+caption: TZ-P11 \clip path stack
+caption-en: TZ-P11 path-clip-mask
+```
+
+```bunchou-figure
+id: TZ-P12
+picture:
+\shade[top color=yellow, bottom color=red] (0,0) rectangle (2,1);
+caption: TZ-P12 \shade axial/radial
+caption-en: TZ-P12 path-shade-axial
+```
+
+```bunchou-figure
+id: TZ-P13
+picture:
+\shadedraw[top color=blue, bottom color=white, draw=black] (0,0) rectangle (2,1);
+caption: TZ-P13 \shadedraw
+caption-en: TZ-P13 path-shadedraw
+```
+
+```bunchou-figure
+id: TZ-P14
+picture:
+\pattern[pattern=north east lines] (0,0) rectangle (2,1);
+caption: TZ-P14 \pattern fills (built-in pattern names)
+caption-en: TZ-P14 path-pattern-fill
+```
+
+```bunchou-figure
+id: TZ-P15
+picture:
+\draw[double] (0,0) -- (2,0) -- (2,1);
+caption: TZ-P15 Double paths and overly complex paths
+caption-en: TZ-P15 path-double-complex
+```
+
+```bunchou-figure
+id: TZ-P16
+picture:
+\draw[->] (0,0) -- (2,0);
+caption: TZ-P16 Path arrows (->, <->) as tip-attached segments
+caption-en: TZ-P16 path-arrow-tips-basic
+```
+
+```bunchou-figure
+id: TZ-A01
+picture:
+\draw[stealth-stealth] (0,1) -- (2,1);
+\draw[latex-latex] (0,0) -- (2,0);
+caption: TZ-A01 latex and stealth tip geometry
+caption-en: TZ-A01 tips-latex-stealth
+```
+
+```bunchou-figure
+id: TZ-A02
+picture:
+\begin{tikzpicture}
+\draw[hooks->] (0,1) -- (2,1);
+\draw[Bracket-Bracket] (0,0) -- (2,0);
+\end{tikzpicture}
+caption: TZ-A02 Triangle, Hooks, To, Barrett, Bracket tips
+caption-en: TZ-A02 tips-catalog-samples
+```
+
+```bunchou-figure
+id: TZ-A03
+picture:
+\draw[->,shorten >=3pt] (0,0) -- (2,0);
+caption: TZ-A03 Tip shortening and bending
+caption-en: TZ-A03 tips-shorten-bend
+```
+
+```bunchou-figure
+id: TZ-A04
+picture:
+\draw[-{Stealth[scale=1.5]}] (0,0) -- (2,0);
+caption: TZ-A04 arrows.meta edge cases
+caption-en: TZ-A04 tips-meta-edge
+```
+
+```bunchou-figure
+id: TZ-N01
+picture:
+\node at (1,1) {A};
+caption: TZ-N01 \node and \coordinate
+caption-en: TZ-N01 node-basic-at
+```
+
+```bunchou-figure
+id: TZ-N02
+picture:
+\begin{tikzpicture}
+\draw (0,0) -- (2,1) node[midway, sloped, above] {M};
+\end{tikzpicture}
+caption: TZ-N02 pos, sloped, anchor on paths
+caption-en: TZ-N02 node-pos-sloped
+```
+
+```bunchou-figure
+id: TZ-N03
+picture:
+\node[inner sep=0.5cm, minimum size=2cm] at (1,1) {A};
+caption: TZ-N03 inner sep, outer sep, minimum size
+caption-en: TZ-N03 node-sep-minsize
+```
+
+```bunchou-figure
+id: TZ-N04
+picture:
+\node[align=right, minimum size=2cm] at (1,1) {ABC};
+caption: TZ-N04 Text alignment in nodes
+caption-en: TZ-N04 node-text-align
+```
+
+```bunchou-figure
+id: TZ-N05
+picture:
+\node[draw,rectangle,minimum size=1cm] at (0,0) {A};
+\node[draw,circle,minimum size=1cm] at (2,0) {B};
+caption: TZ-N05 Standard shapes catalog
+caption-en: TZ-N05 shapes-standard-set
+```
+
+```bunchou-figure
+id: TZ-N06
+picture:
+\node[draw,anchor=north,minimum size=1cm] at (1,1) {N};
+\node[draw,anchor=south,minimum size=1cm] at (1,0) {S};
+caption: TZ-N06 Shape and border anchors
+caption-en: TZ-N06 node-anchor-border
+```
+
+```bunchou-figure
+id: TZ-N07
+picture:
+\usetikzlibrary{positioning}
+\node[minimum size=1cm, draw] (a) at (0.52,0.52) {A};
+\node[minimum size=1cm, draw, above=of a] (b) {B};
+caption: TZ-N07 positioning library (above=of …)
+caption-en: TZ-N07 node-positioning-lib
+```
+
+```bunchou-figure
+id: TZ-T01
+picture:
+\draw (0,0) -- (1,0);
+\begin{scope}[xshift=1cm]
+\draw (0,0) -- (1,0);
+\end{scope}
+caption: TZ-T01 shift, scale, slant
+caption-en: TZ-T01 xfm-scope-shift
+```
+
+```bunchou-figure
+id: TZ-T02
+picture:
+\begin{scope}[rotate=90]
+\draw (0,0) -- (2,0);
+\end{scope}
+caption: TZ-T02 rotate and transform shape
+caption-en: TZ-T02 xfm-rotate-shape
+```
+
+```bunchou-figure
+id: TZ-T03
+picture:
+\draw (0,0) -- (1,0);
+\begin{scope}[xshift=1cm]
+\draw (0,0) -- (1,0);
+\end{scope}
+caption: TZ-T03 Scoped transform stacks
+caption-en: TZ-T03 xfm-scope-shift
+```
+
+```bunchou-figure
+id: TZ-T04
+picture:
+\tikzset{linestyle/.style={dashed}}
+\draw[linestyle] (0,0) -- (2,0);
+caption: TZ-T04 \tikzset / inherited styles on transforms
+caption-en: TZ-T04 xfm-tikzset-inherit
+```
+
+```bunchou-figure
+id: TZ-M01
+picture:
+\matrix[matrix of nodes] { A & B \\ C & D \\ };
+caption: TZ-M01 matrix of nodes layout
+caption-en: TZ-M01 matrix-of-nodes
+```
+
+```bunchou-figure
+id: TZ-M02
+picture:
+\matrix[column sep=2cm] { A & B \\ };
+caption: TZ-M02 Matrix spacing and cell anchors
+caption-en: TZ-M02 matrix-spacing-anchor
+```
+
+```bunchou-figure
+id: TZ-M03
+picture:
+\begin{tikzpicture}
+\node {r} child { node {l} } child { node {x} };
+\end{tikzpicture}
+caption: TZ-M03 Child / tree growth
+caption-en: TZ-M03 tree-child-growth
+```
+
+```bunchou-figure
+id: TZ-M04
+picture:
+\begin{tikzpicture}
+\graph [nodes={draw}] { a -> b -> c };
+\end{tikzpicture}
+caption: TZ-M04 graph syntax nodes and edges
+caption-en: TZ-M04 graph-decl-edges
+```
+
+```bunchou-figure
+id: TZ-M05
+diagram:
+\begin{diagram} A \arrow{r} & B \\ C \arrow{u} & D \end{diagram}
+caption: TZ-M05 Commutative diagram frontend → matrix AST
+caption-en: TZ-M05 frontend-tikzcd-adapter
+```
+
+```bunchou-figure
+id: TZ-D01
+picture:
+\draw [decorate,decoration={snake,amplitude=.4mm,segment length=2mm}] (0,0) -- (3,0);
+caption: TZ-D01 Path decorations (snake, zigzag, …)
+caption-en: TZ-D01 deco-path-snake
+```
+
+```bunchou-figure
+id: TZ-D02
+picture:
+\draw [decoration={brace,mirror,raise=6pt},decorate] (0,0) -- (3,0) node[midway,above=6pt] {$x$};
+caption: TZ-D02 Brace, markings, text along path
+caption-en: TZ-D02 deco-brace-text
+```
+
+```bunchou-figure
+id: TZ-PL01
+picture:
+\draw plot[domain=0:3.1415,samples=10] (\x,{sin(\x r)});
+caption: TZ-PL01 \draw plot and domain sampling
+caption-en: TZ-PL01 plot-domain-sin
+```
+
+```bunchou-figure
+id: TZ-PL02
+picture:
+\draw plot file {plot-table-file.dat};
+caption: TZ-PL02 plot file / table input
+caption-en: TZ-PL02 plot-table-file
+```
+
+```bunchou-figure
+id: TZ-PL03
+picture:
+\begin{tikzpicture}
+\datavisualization [
+  scientific axes,
+  x axis={min value=0, max value=2, ticks={step=1}},
+  y axis={min value=0, max value=2, ticks={step=1}},
+  visualize as line
+]
+data {
+x, y
+0, 0.5
+1, 1.5
+2, 1
+};
+\end{tikzpicture}
+caption: TZ-PL03 datavisualization axes and ticks
+caption-en: TZ-PL03 datavis-axes-ticks
+```
+
+```bunchou-figure
+id: TZ-PL04
+picture:
+\begin{tikzpicture}
+\datavisualization [
+  scientific axes,
+  x axis={min value=0, max value=2, ticks={step=1}},
+  y axis={min value=0, max value=3, ticks={step=1}},
+  visualize as scatter,
+  visualize as line
+]
+data {
+x, y
+0, 1
+1, 2
+2, 2.5
+};
+\end{tikzpicture}
+caption: TZ-PL04 scatter, barchart, line datavisualization
+caption-en: TZ-PL04 datavis-charts
+```
+
+```bunchou-figure
+id: TZ-GD01
+picture:
+\begin{tikzpicture}
+\graph [layered layout, nodes={draw}] { a -> {b,c} -> d };
+\end{tikzpicture}
+caption: TZ-GD01 Layered layout (documented specs)
+caption-en: TZ-GD01 gd-layered-coords
+```
+
+```bunchou-figure
+id: TZ-GD02
+picture:
+\begin{tikzpicture}
+\graph [simple necklace layout, nodes={draw}] { u -> v -> w -> u };
+\end{tikzpicture}
+caption: TZ-GD02 Force, circular, tree layouts
+caption-en: TZ-GD02 gd-layout-suite
+```
+
+```bunchou-figure
+id: TZ-F01
+picture:
+\foreach \x in {1,2} { \draw (\x,0) -- (\x,1); };
+caption: TZ-F01 foreach list parsing
+caption-en: TZ-F01 foreach-simple-list
+```
+
+```bunchou-figure
+id: TZ-F02
+picture:
+\foreach \x/\y in {1/0,2/1,3/0} { \draw (\x,\y) -- (\x,1); };
+caption: TZ-F02 Ranges and multiple variables
+caption-en: TZ-F02 foreach-range-multi
+```
+
+```bunchou-figure
+id: TZ-F03
+picture:
+\foreach \x in {1,2} { \foreach \y in {0,1} { \draw (\x,\y) -- (\x,1); } };
+caption: TZ-F03 Nested foreach loops
+caption-en: TZ-F03 foreach-nested
+```
+
+```bunchou-figure
+id: TZ-LIB-angles
+picture:
+\coordinate (A) at (2,0);
+\coordinate (B) at (0,0);
+\coordinate (C) at (0,1.5);
+\draw (A) -- (B) -- (C);
+\pic [draw, angle radius=6pt] {angle = A--B--C};
+caption: TZ-LIB-angles angles library drawing semantics
+caption-en: TZ-LIB-angles lib-angles
+```
+
+```bunchou-figure
+id: TZ-LIB-arrows.meta
+picture:
+\draw[-{Latex[scale=1.2]}] (0,0) -- (2,0);
+caption: TZ-LIB-arrows.meta arrows.meta builtin
+caption-en: TZ-LIB-arrows.meta lib-arrows-meta
+```
+
+```bunchou-figure
+id: TZ-LIB-backgrounds
+picture:
+\usetikzlibrary{backgrounds}
+\begin{scope}[on background layer]
+\fill (-0.1,-0.1) rectangle (2.1,1.1);
+\end{scope}
+\draw (0,0) rectangle (2,1);
+\node at (1,0.5) {fg};
+caption: TZ-LIB-backgrounds backgrounds / layers on pictures
+caption-en: TZ-LIB-backgrounds lib-backgrounds
+```
+
+```bunchou-figure
+id: TZ-LIB-bbox
+picture:
+\usetikzlibrary{bbox,fit}
+\begin{scope}[local bounding box=bb]
+\draw (0,0) -- (2,1);
+\end{scope}
+\node[draw,fit=(bb), inner sep=2pt] {};
+caption: TZ-LIB-bbox bbox library semantics
+caption-en: TZ-LIB-bbox lib-bbox
+```
+
+```bunchou-figure
+id: TZ-LIB-calc
+picture:
+\draw (0,0) -- ($ (0,0) !0.5! (2,0) $) -- (2,0);
+caption: TZ-LIB-calc calc library
+caption-en: TZ-LIB-calc calc-midpoint
+```
+
+```bunchou-figure
+id: TZ-LIB-decorations
+picture:
+\draw [decorate,decoration={zigzag,amplitude=2pt,segment length=3pt}] (0,0) -- (2,0);
+caption: TZ-LIB-decorations decorations.* builtin
+caption-en: TZ-LIB-decorations lib-decorations
+```
+
+```bunchou-figure
+id: TZ-LIB-fit
+picture:
+\node[draw] (a) at (0,0) {A};
+\node[draw] (b) at (2,1) {B};
+\node[fit=(a)(b), draw, inner sep=2pt] {};
+caption: TZ-LIB-fit fit library
+caption-en: TZ-LIB-fit lib-fit
+```
+
+```bunchou-figure
+id: TZ-LIB-intersections
+picture:
+\path[name path=A] (-1,0) -- (1,0);
+\path[name path=B] (0,-1) -- (0,1);
+\path[name intersections={of=A and B}];
+\coordinate (ix) at (intersection-1);
+\draw (ix) circle (0.06);
+caption: TZ-LIB-intersections intersections library
+caption-en: TZ-LIB-intersections lib-intersections
+```
+
+```bunchou-figure
+id: TZ-LIB-mindmap
+picture:
+\begin{tikzpicture}[mindmap]
+\node [concept] {core}
+  child { node [concept] {a} }
+  child { node [concept] {b} };
+\end{tikzpicture}
+caption: TZ-LIB-mindmap mindmap library
+caption-en: TZ-LIB-mindmap lib-mindmap
+```
+
+```bunchou-figure
+id: TZ-LIB-patterns
+picture:
+\pattern[pattern=dots] (0,0) circle (1);
+caption: TZ-LIB-patterns patterns library (built-in names)
+caption-en: TZ-LIB-patterns lib-patterns
+```
+
+```bunchou-figure
+id: TZ-LIB-patterns-meta
+picture:
+\usetikzlibrary{patterns.meta}
+\pattern[pattern={Hatch},pattern color=blue] (0,0) rectangle (2,1);
+\pattern[pattern={Lines[distance=6pt,angle=21,line width=2pt]},pattern color=red] (0,-1.2) rectangle (2,-0.2);
+caption: TZ-LIB-patterns-meta patterns.meta custom pattern tiles
+caption-en: TZ-LIB-patterns-meta lib-patterns-meta
+```
+
+```bunchou-figure
+id: TZ-LIB-positioning
+picture:
+\usetikzlibrary{positioning}
+\node[minimum size=1cm, draw] (r) at (2.545,0.52) {R};
+\node[minimum size=1cm, draw, left=of r] (l) {L};
+caption: TZ-LIB-positioning positioning library
+caption-en: TZ-LIB-positioning lib-positioning
+```
+
+```bunchou-figure
+id: TZ-LIB-quotes
+picture:
+\begin{tikzpicture}
+\graph [nodes={draw}] { a ->["hi"] b };
+\end{tikzpicture}
+caption: TZ-LIB-quotes quotes on edges
+caption-en: TZ-LIB-quotes lib-quotes
+```
+
+```bunchou-figure
+id: TZ-LIB-shadings
+picture:
+\shade[shading=axis] (0,0) rectangle (2,1);
+\shade[inner color=white, outer color=blue] (2.5,0.5) circle (0.5);
+caption: TZ-LIB-shadings shadings library
+caption-en: TZ-LIB-shadings lib-shadings
+```
+
+```bunchou-figure
+id: TZ-LIB-shadows
+picture:
+\node[draw,drop shadow,minimum size=1cm] at (0,0) {X};
+caption: TZ-LIB-shadows shadows
+caption-en: TZ-LIB-shadows lib-shadows
+```
+
+```bunchou-figure
+id: TZ-LIB-shapes
+picture:
+\node[draw,diamond,minimum size=1cm] at (0,0) {};
+\node[draw,star,minimum size=1cm] at (2,0) {};
+caption: TZ-LIB-shapes shapes.* libraries
+caption-en: TZ-LIB-shapes lib-shapes
+```
+
+```bunchou-figure
+id: TZ-LIB-spy
+picture:
+\draw (0,0) rectangle (2,2);
+\spy on (0.5,0.5) in node at (3,1);
+caption: TZ-LIB-spy spy library
+caption-en: TZ-LIB-spy lib-spy
+```
+
+```bunchou-figure
+id: TZ-LIB-svg.path
+picture:
+\draw[scale=1cm] svg "M 0 0 L 2 0 L 2 1 z";
+caption: TZ-LIB-svg.path svg.path import
+caption-en: TZ-LIB-svg.path lib-svg-path
+```
+
+```bunchou-figure
+id: TZ-LIB-through
+picture:
+\begin{tikzpicture}
+\node (a) at (2,1.5) {$a$};
+\node [draw] at (1,1) [circle through={(a)}] {$c$};
+\end{tikzpicture}
+caption: TZ-LIB-through through library
+caption-en: TZ-LIB-through lib-through
+```
+
+```bunchou-figure
+id: TZ-LIB-trees
+picture:
+\begin{tikzpicture}[grow=down, level distance=1cm, sibling distance=1.5cm]
+\node {root} child { node {a} } child { node {b} };
+\end{tikzpicture}
+caption: TZ-LIB-trees trees library
+caption-en: TZ-LIB-trees lib-trees
+```
+
+```bunchou-figure
+id: TZ-LIB-graphs
+picture:
+\begin{tikzpicture}
+\graph [nodes={draw, circle}] { x -> y -> z };
+\end{tikzpicture}
+caption: TZ-LIB-graphs graphs library
+caption-en: TZ-LIB-graphs lib-graphs
+```
+
+```bunchou-figure
+id: TZ-LIB-graphdrawing
+picture:
+\begin{tikzpicture}
+\graph [layered layout, nodes={draw}] { p -> q -> r };
+\end{tikzpicture}
+caption: TZ-LIB-graphdrawing graphdrawing library
+caption-en: TZ-LIB-graphdrawing lib-graphdrawing
+```
+
+```bunchou-figure
+id: TZ-LIB-datavis
+picture:
+\begin{tikzpicture}
+\datavisualization [
+  scientific axes,
+  x axis={min value=0, max value=1, ticks={step=1}},
+  y axis={min value=0, max value=1, ticks={step=0.5}},
+  visualize as rectangles
+]
+data {
+x, y
+0, 0.4
+1, 0.8
+};
+\end{tikzpicture}
+caption: TZ-LIB-datavis datavisualization library
+caption-en: TZ-LIB-datavis lib-datavis
+```
+
+```bunchou-figure
+id: TZ-LIB-fadings
+picture:
+\fill[red, path fading=south] (0,0) rectangle (2,1);
+caption: TZ-LIB-fadings fadings
+caption-en: TZ-LIB-fadings lib-fadings
+```
+
+```bunchou-figure
+id: TZ-LIB-perspective
+picture:
+\draw (0,0,0) -- (2,0,1);
+caption: TZ-LIB-perspective perspective (2D projection)
+caption-en: TZ-LIB-perspective lib-perspective
+```
+
+```bunchou-figure
+id: TZ-LIB-3d
+picture:
+\draw (0,0,0) -- (2,1,0);
+caption: TZ-LIB-3d 3d coords projected to 2D
+caption-en: TZ-LIB-3d lib-3d-projection
 ```
 
 図のあとに短い段落を置き，頁の流れが止まらないことを見る。

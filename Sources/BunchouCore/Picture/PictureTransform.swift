@@ -22,11 +22,18 @@ enum PictureTransformBuilder {
 }
 
 enum PictureNodeMetrics {
+    /// TikZ default inner sep is 0.3333em at a 10pt body.
+    static let defaultInnerSepCm = 0.3333 * 10.0 * 2.54 / 72.0
+
     static func box(for spec: NodeSpec) -> (width: Double, height: Double) {
         let trimmed = spec.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let pad = (spec.innerSepCm + spec.outerSepCm) * 2
-        var w = max(0.22, Double(trimmed.count) * 0.38) + pad
-        var h = (trimmed.isEmpty ? 0 : 0.45) + pad
+        let inner = spec.innerSepCm > 0 || spec.circleThrough != nil
+            ? spec.innerSepCm
+            : PictureNodeMetrics.defaultInnerSepCm
+        let pad = (inner + spec.outerSepCm) * 2
+        let glyph = trimmed.replacingOccurrences(of: "$", with: "")
+        var w = (glyph.isEmpty ? 0 : max(0.18, Double(glyph.count) * 0.22)) + pad
+        var h = (glyph.isEmpty ? 0 : 0.25) + pad
         if let minSide = spec.minimumSizeCm {
             w = max(w, minSide)
             h = max(h, minSide)

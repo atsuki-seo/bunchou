@@ -3,6 +3,7 @@
 \usetikzlibrary{through}
 \begin{document}
 \begin{tikzpicture}
-\draw (0,0) to (2,1);
+\node (a) at (2,1.5) {$a$};
+\node [draw] at (1,1) [circle through={(a)}] {$c$};
 \end{tikzpicture}
 \end{document}

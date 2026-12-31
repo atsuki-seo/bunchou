@@ -11,6 +11,7 @@ public struct PlacedGlyph: Sendable {
     public var color: (Double, Double, Double)? = nil
     /// Clockwise degrees from trim coordinates; Latin in vertical lines uses −90 (JIS 4.7).
     public var rotationDeg: Double = 0
+    public var clip: [[(x: Double, y: Double)]] = []
 }
 
 public struct PlacedImage: Sendable {
@@ -29,11 +30,13 @@ public struct PlacedRule: Sendable {
     public var y2: Double? = nil
     public var thickness: Double = 0.6
     public var dashed: Bool = false
+    public var clip: [[(x: Double, y: Double)]] = []
 }
 
 public struct PlacedFill: Sendable {
     public var points: [(x: Double, y: Double)]
     public var paint: MathFillPaint = .solid
+    public var clip: [[(x: Double, y: Double)]] = []
 }
 
 public struct PlacedPage: Sendable {
@@ -409,16 +412,14 @@ public enum Typesetter {
             }
         }
 
-        func measureFigureBox(_ fig: FigureBlock) -> LayoutBox {
+        func measureFigureBox(_ fig: FigureBlock) throws -> LayoutBox {
             let textW = right - left
             if let picture = fig.pictureSource,
                !picture.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                do {
-                    let pic = try PictureParse.parsePictureSource(picture)
-                    let program = PictureLower.lower(pic)
-                    let math = PicturePaint.mathBox(from: program)
-                    return FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: textW)
-                } catch { }
+                let pic = try PictureParse.parsePictureSource(picture)
+                let program = PictureLower.lower(pic)
+                let math = PicturePaint.mathBox(from: program)
+                return FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: textW)
             }
             if let diagram = fig.diagramSource, !diagram.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let fonts {
                 let figPol = ms.notesPolicy.figure
@@ -655,7 +656,7 @@ public enum Typesetter {
             case .figure(let fig):
                 figNo += 1
                 leaveOccupiedBaseline()
-                let box = measureFigureBox(fig)
+                let box = try measureFigureBox(fig)
                 let prefix = "図\(figNo)　"
                 let capH = FigureMeasure.captionHeight(caption: fig.caption, prefix: prefix, lineH: lineH, columns: cols)
                 let span = fig.span && cols > 1
@@ -1400,20 +1401,25 @@ public enum Typesetter {
     }
 
     static func paintMath(_ box: MathBox, x: Double, y: Double, scale: Double = 1, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule], fills: inout [PlacedFill]) {
+        func mapClip(_ clip: [[(x: Double, y: Double)]]) -> [[(x: Double, y: Double)]] {
+            clip.map { poly in poly.map { (x: x + $0.x * scale, y: y + $0.y * scale) } }
+        }
         for fill in box.fills where fill.points.count >= 3 {
             fills.append(PlacedFill(
                 points: fill.points.map { (x: x + $0.x * scale, y: y + $0.y * scale) },
-                paint: fill.paint
+                paint: fill.paint,
+                clip: mapClip(fill.clip)
             ))
         }
         for d in box.draws {
+            let clip = mapClip(d.clip)
             switch d.kind {
             case .glyph(let text, let role, let size):
-                glyphs.append(PlacedGlyph(text: text, x: x + d.x * scale, y: y + d.y * scale, size: size * scale, ruby: false, role: role))
+                glyphs.append(PlacedGlyph(text: text, x: x + d.x * scale, y: y + d.y * scale, size: size * scale, ruby: false, role: role, clip: clip))
             case .rule(let width, let thickness):
-                rules.append(PlacedRule(x1: x + d.x * scale, y: y + d.y * scale, x2: x + (d.x + width) * scale, y2: y + d.y * scale, thickness: thickness * scale))
+                rules.append(PlacedRule(x1: x + d.x * scale, y: y + d.y * scale, x2: x + (d.x + width) * scale, y2: y + d.y * scale, thickness: thickness * scale, clip: clip))
             case .line(let x2, let y2, let thickness, let dashed):
-                rules.append(PlacedRule(x1: x + d.x * scale, y: y + d.y * scale, x2: x + x2 * scale, y2: y + y2 * scale, thickness: thickness * scale, dashed: dashed))
+                rules.append(PlacedRule(x1: x + d.x * scale, y: y + d.y * scale, x2: x + x2 * scale, y2: y + y2 * scale, thickness: thickness * scale, dashed: dashed, clip: clip))
             }
         }
     }

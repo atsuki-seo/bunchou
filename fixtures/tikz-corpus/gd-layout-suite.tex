@@ -1,7 +1,9 @@
 \documentclass[border=0.5pt]{standalone}
 \usepackage{tikz}
+\usetikzlibrary{graphs,graphdrawing}
+\usegdlibrary{circular}
 \begin{document}
 \begin{tikzpicture}
-\draw[thin] (0.136,0.013) -- (1.244,0.013) -- (1.244,1.107) -- (0.136,1.107) -- cycle;
+\graph [simple necklace layout, nodes={draw}] { u -> v -> w -> u };
 \end{tikzpicture}
 \end{document}

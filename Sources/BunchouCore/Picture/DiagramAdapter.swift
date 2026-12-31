@@ -3,7 +3,8 @@ import Foundation
 enum DiagramAdapter {
     static func diagramSpecToPicture(_ spec: DiagramSpec) -> PicturePicture {
         let rows = spec.rows.map { row in row.map { cell in stringifyNoads(cell.body) } }
-        let matrix = MatrixOfNodesSpec(rows: rows)
+        let emCm = 10.0 * 2.54 / 72.0
+        let matrix = MatrixOfNodesSpec(rows: rows, columnSepCm: 3.45 * emCm, rowSepCm: 2.35 * emCm, matrixOfNodes: true)
         var elements: [PictureElement] = [.matrix(matrix)]
         guard let grid = PictureMatrix.layout(for: matrix) else {
             return PicturePicture(body: elements)

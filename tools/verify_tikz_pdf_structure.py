@@ -30,6 +30,7 @@ def probe_pdf(data: bytes) -> dict[str, bool]:
         "shading": "/ShadingType" in text or "/Type /Shading" in text,
         "pattern": "/PatternType" in text or "/Type /Pattern" in text,
         "soft_mask": "/SMask" in text or "/Mask" in text,
+        "clip": re.search(r"W\s*\*?\s*n", text) is not None,
         "sh_operator": re.search(r"\bsh\b", text) is not None,
         "pattern_paint": "/Pattern" in text and "scn" in text,
     }

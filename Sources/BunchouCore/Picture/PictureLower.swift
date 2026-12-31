@@ -100,11 +100,13 @@ public enum PictureLower {
             case .tree(let spec):
                 let (nodes, edges) = PictureTree.layout(spec)
                 for n in nodes {
-                    var node = NodeSpec(
+                    let node = NodeSpec(
                         at: .cartesian(x: n.center.x, y: n.center.y, unit: .centimeter),
                         text: n.text,
-                        innerSepCm: PictureGraph.graphInnerSepCm,
-                        draw: n.draw
+                        innerSepCm: spec.mindmap ? 0.035 : PictureGraph.graphInnerSepCm,
+                        minimumSizeCm: spec.mindmap ? max(n.width, n.height) : nil,
+                        draw: n.draw,
+                        shape: spec.mindmap ? .circle : .rectangle
                     )
                     collectNode(node, context: &context, transform: transform)
                 }
@@ -162,13 +164,27 @@ public enum PictureLower {
         }
     }
 
+    private static func applyingCircleThrough(_ spec: NodeSpec, context: PictureBuildContext) -> NodeSpec {
+        guard let through = spec.circleThrough else { return spec }
+        var out = spec
+        let center = resolve(spec.at, context: context)
+        let rim = resolve(through, context: context)
+        let radius = hypot(rim.x - center.x, rim.y - center.y)
+        out.shape = .circle
+        out.innerSepCm = 0
+        out.outerSepCm = 0
+        out.minimumSizeCm = max(radius * 2, 0.01)
+        return out
+    }
+
     private static func collectNode(_ spec: NodeSpec, context: inout PictureBuildContext, transform: Affine2D) {
+        let resolved = applyingCircleThrough(spec, context: context)
         let placement = transform.apply(
-            PictureNodePositioning.resolvePlacement(spec, context: context, resolveCoordinate: resolve)
+            PictureNodePositioning.resolvePlacement(resolved, context: context, resolveCoordinate: resolve)
         )
-        if let id = spec.id {
+        if let id = resolved.id {
             context.registerCoordinate(name: id, at: placement)
-            context.registerNodeBox(id: id, box: PictureNodeMetrics.borderBox(at: placement, spec: spec))
+            context.registerNodeBox(id: id, box: PictureNodeMetrics.borderBox(at: placement, spec: resolved))
         }
     }
 
@@ -279,17 +295,18 @@ public enum PictureLower {
                     }
                 }
             case .node(let spec):
-                if spec.text.isEmpty, !spec.draw, !spec.fill {
+                let resolved = applyingCircleThrough(spec, context: context)
+                if resolved.text.isEmpty, !resolved.draw, !resolved.fill {
                     break
                 }
                 let placement = transform.apply(
-                    PictureNodePositioning.resolvePlacement(spec, context: context, resolveCoordinate: resolve)
+                    PictureNodePositioning.resolvePlacement(resolved, context: context, resolveCoordinate: resolve)
                 )
                 if drawLayer == .background {
                     var ignored = DrawingBBox.empty
-                    emitNode(at: placement, spec: spec, clipStack: clipStack, into: &backgroundCommands, bbox: &ignored)
+                    emitNode(at: placement, spec: resolved, clipStack: clipStack, into: &backgroundCommands, bbox: &ignored)
                 } else {
-                    emitNode(at: placement, spec: spec, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox)
+                    emitNode(at: placement, spec: resolved, clipStack: clipStack, into: &foregroundCommands, bbox: &bbox)
                 }
             case .matrix(let matrix):
                 if drawLayer == .background {
@@ -353,7 +370,8 @@ public enum PictureLower {
             let node = NodeSpec(
                 at: .cartesian(x: center.x, y: center.y, unit: .centimeter),
                 text: p.name,
-                innerSepCm: PictureGraph.graphInnerSepCm,
+                innerSepCm: PictureNodeMetrics.defaultInnerSepCm,
+                minimumSizeCm: spec.nodeStyle.shape == .circle ? max(p.width, p.height) : nil,
                 draw: spec.nodeStyle.draw,
                 fill: spec.nodeStyle.fill,
                 shape: spec.nodeStyle.shape
@@ -386,8 +404,10 @@ public enum PictureLower {
             let node = NodeSpec(
                 at: .cartesian(x: center.x, y: center.y, unit: .centimeter),
                 text: n.text,
-                innerSepCm: PictureGraph.graphInnerSepCm,
-                draw: n.draw
+                innerSepCm: spec.mindmap ? 0.035 : PictureGraph.graphInnerSepCm,
+                minimumSizeCm: spec.mindmap ? max(n.width, n.height) : nil,
+                draw: n.draw,
+                shape: spec.mindmap ? .circle : .rectangle
             )
             emitNode(at: center, spec: node, clipStack: clipStack, into: &commands, bbox: &bbox)
         }
@@ -458,7 +478,7 @@ public enum PictureLower {
         if bar {
             let barW = plotW / max(Double(spec.points.count * 2), 2)
             for p in spec.points {
-                let bx = max(x0, mapX(p.x) - barW / 2)
+                let bx = min(max(x0, mapX(p.x) - barW / 2), x1 - barW)
                 let top = mapY(p.y)
                 let rect = [
                     PointCM(x: bx, y: y0),
@@ -484,6 +504,36 @@ public enum PictureLower {
                 emitFill(circle, into: &commands, bbox: &bbox, clipStack: clipStack)
             }
         }
+
+        var txLabel = spec.xMin
+        while txLabel <= spec.xMax + 1e-9 {
+            let px = mapX(txLabel)
+            let label = NodeSpec(
+                at: .cartesian(x: px, y: y0 - 0.22, unit: .centimeter),
+                text: formatDatavisTick(txLabel),
+                innerSepCm: 0.02
+            )
+            PictureNodeMetrics.includeNodeBBox(at: PointCM(x: px, y: y0 - 0.22), spec: label, into: &bbox)
+            commands.append(.textNode(at: PointCM(x: px, y: y0 - 0.22), text: label.text, widthCm: 0.3, heightCm: 0.25, align: .center))
+            txLabel += spec.xStep
+        }
+        var tyLabel = spec.yMin
+        while tyLabel <= spec.yMax + 1e-9 {
+            let py = mapY(tyLabel)
+            let label = NodeSpec(
+                at: .cartesian(x: x0 - 0.22, y: py, unit: .centimeter),
+                text: formatDatavisTick(tyLabel),
+                innerSepCm: 0.02
+            )
+            PictureNodeMetrics.includeNodeBBox(at: PointCM(x: x0 - 0.22, y: py), spec: label, into: &bbox)
+            commands.append(.textNode(at: PointCM(x: x0 - 0.22, y: py), text: label.text, widthCm: 0.3, heightCm: 0.25, align: .center))
+            tyLabel += spec.yStep
+        }
+    }
+
+    private static func formatDatavisTick(_ v: Double) -> String {
+        if abs(v - v.rounded()) < 1e-9 { return String(Int(v.rounded())) }
+        return String(v)
     }
 
     private static func lowerSpy(
@@ -579,6 +629,8 @@ public enum PictureLower {
         )
 
         if spec.action == .pathOnly {
+            let poly = buildPolyline(spec.segments, transform: transform, context: context)
+            includePathConstructionBBox(spec.segments, transform: transform, context: context, poly: poly, clipStack: clipStack, bbox: &bbox)
             return
         }
 
@@ -587,6 +639,7 @@ public enum PictureLower {
             guard poly.count >= 2 else { return }
             var closed = poly
             if let first = closed.first, closed.last != first { closed.append(first) }
+            includePathConstructionBBox(spec.segments, transform: transform, context: context, poly: closed, clipStack: clipStack, bbox: &bbox)
             if let rect = ClipRect.fromPoints(closed) {
                 clipStack.append(rect)
             }
@@ -598,6 +651,7 @@ public enum PictureLower {
         let runs = buildStrokeRuns(spec.segments, transform: transform, context: context)
 
         let poly = buildPolyline(spec.segments, transform: transform, context: context)
+        includePathConstructionBBox(spec.segments, transform: transform, context: context, poly: poly, clipStack: clipStack, bbox: &bbox)
         if spec.action == .fill || spec.action == .fillDraw {
             if poly.count >= 2 {
                 if let fading = spec.pathFading {
@@ -1222,6 +1276,38 @@ public enum PictureLower {
             }
         }
         return poly
+    }
+
+    private static func includePathConstructionBBox(
+        _ segments: [PathSegment],
+        transform: Affine2D,
+        context: PictureBuildContext,
+        poly: [PointCM],
+        clipStack: [ClipRect],
+        bbox: inout DrawingBBox
+    ) {
+        for p in poly {
+            includeInBBox(p, clipStack: clipStack, bbox: &bbox)
+        }
+        var current: PointCM?
+        for segment in segments {
+            switch segment {
+            case .move(let coord):
+                current = transform.apply(resolve(coord, context: context))
+            case .cubicBezier(let c1, let c2, let end):
+                includeInBBox(transform.apply(resolve(c1, context: context)), clipStack: clipStack, bbox: &bbox)
+                includeInBBox(transform.apply(resolve(c2, context: context)), clipStack: clipStack, bbox: &bbox)
+                current = transform.apply(resolve(end, context: context))
+            case .quadraticBezier(let c1, let end):
+                includeInBBox(transform.apply(resolve(c1, context: context)), clipStack: clipStack, bbox: &bbox)
+                current = transform.apply(resolve(end, context: context))
+            case .line(let coord), .rectangle(let coord):
+                current = transform.apply(resolve(coord, context: context))
+            default:
+                break
+            }
+            _ = current
+        }
     }
 
     static func resolve(_ coord: Coordinate, context: PictureBuildContext = PictureBuildContext()) -> PointCM {

@@ -1,10 +1,18 @@
 \documentclass[border=0.5pt]{standalone}
 \usepackage{tikz}
+\usetikzlibrary{datavisualization}
 \begin{document}
-\begin{tikzpicture}[x=1cm,y=1cm]
-\draw[thin] (0.1,0.053) -- (0.626,0.053);
-\draw[thin] (0.1,0.053) -- (0.1,0.479);
-\fill (0.2315,0.053) rectangle (0.4945,0.224);
-\fill (0.4945,0.053) rectangle (0.7575,0.395);
+\begin{tikzpicture}
+\datavisualization [
+  scientific axes,
+  x axis={min value=0, max value=1, ticks={step=1}},
+  y axis={min value=0, max value=1, ticks={step=0.5}},
+  visualize as rectangles
+]
+data {
+x, y
+0, 0.4
+1, 0.8
+};
 \end{tikzpicture}
 \end{document}

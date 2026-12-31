@@ -11,6 +11,16 @@
       "pdf": "fixtures/tikz-corpus/reference-pdf/coord-cartesian-line.pdf"
     },
     {
+      "id": "path-moveto-lineto",
+      "bbox_cm": {
+        "min_x": 0.0,
+        "min_y": 0.0,
+        "max_x": 1.0583333333333333,
+        "max_y": 1.0583333333333333
+      },
+      "pdf": "fixtures/tikz-corpus/reference-pdf/path-moveto-lineto.pdf"
+    },
+    {
       "id": "coord-polar-ray",
       "bbox_cm": {
         "min_x": 0.0,
@@ -66,7 +76,7 @@
         "min_x": 0.0,
         "min_y": 0.0,
         "max_x": 2.046111111111111,
-        "max_y": 1.0583333333333333
+        "max_y": 1.5522222222222224
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/path-angle-parabola.pdf"
     },
@@ -286,7 +296,7 @@
         "min_x": 0.0,
         "min_y": 0.0,
         "max_x": 2.046111111111111,
-        "max_y": 1.1288888888888888
+        "max_y": 1.2347222222222223
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/tips-catalog-samples.pdf"
     },
@@ -345,8 +355,8 @@
       "bbox_cm": {
         "min_x": 0.0,
         "min_y": 0.0,
-        "max_x": 1.0583333333333333,
-        "max_y": 0.035277777777777776
+        "max_x": 3.033888888888889,
+        "max_y": 0.8113888888888889
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/calc-along-path.pdf"
     },
@@ -444,9 +454,9 @@
       "id": "node-pos-sloped",
       "bbox_cm": {
         "min_x": 0.0,
-        "min_y": 0.10583333333333333,
+        "min_y": 0.0,
         "max_x": 2.046111111111111,
-        "max_y": 0.3880555555555556
+        "max_y": 1.0583333333333333
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/node-pos-sloped.pdf"
     },
@@ -625,8 +635,8 @@
       "bbox_cm": {
         "min_x": 0.0,
         "min_y": 0.0,
-        "max_x": 2.046111111111111,
-        "max_y": 1.0583333333333333
+        "max_x": 2.2930555555555556,
+        "max_y": 2.2930555555555556
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/lib-through.pdf"
     },
@@ -683,30 +693,30 @@
     {
       "id": "datavis-axes-ticks",
       "bbox_cm": {
-        "min_x": 0.0,
-        "min_y": 0.0,
-        "max_x": 0.5997222222222223,
-        "max_y": 0.49388888888888893
+        "min_x": 0.035277777777777776,
+        "min_y": 0.035277777777777776,
+        "max_x": 5.468055555555555,
+        "max_y": 3.598333333333333
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/datavis-axes-ticks.pdf"
     },
     {
       "id": "datavis-charts",
       "bbox_cm": {
-        "min_x": 0.0,
-        "min_y": 0.0,
-        "max_x": 0.5997222222222223,
-        "max_y": 0.45861111111111114
+        "min_x": 0.035277777777777776,
+        "min_y": 0.035277777777777776,
+        "max_x": 5.468055555555555,
+        "max_y": 3.598333333333333
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/datavis-charts.pdf"
     },
     {
       "id": "lib-datavis",
       "bbox_cm": {
-        "min_x": 0.0,
-        "min_y": 0.0,
-        "max_x": 0.7055555555555555,
-        "max_y": 0.45861111111111114
+        "min_x": 0.035277777777777776,
+        "min_y": 0.035277777777777776,
+        "max_x": 5.679722222222222,
+        "max_y": 3.598333333333333
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/lib-datavis.pdf"
     },
@@ -716,7 +726,7 @@
         "min_x": 0.0,
         "min_y": 0.0,
         "max_x": 2.4341666666666666,
-        "max_y": 0.5997222222222223
+        "max_y": 0.5291666666666667
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/graph-decl-edges.pdf"
     },
@@ -725,8 +735,8 @@
       "bbox_cm": {
         "min_x": 0.0,
         "min_y": 0.0,
-        "max_x": 2.4341666666666666,
-        "max_y": 0.5644444444444444
+        "max_x": 2.6105555555555555,
+        "max_y": 0.6702777777777778
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/lib-graphs.pdf"
     },
@@ -736,7 +746,7 @@
         "min_x": 0.0,
         "min_y": 0.0,
         "max_x": 1.4816666666666667,
-        "max_y": 0.6702777777777778
+        "max_y": 0.635
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/lib-quotes.pdf"
     },
@@ -745,8 +755,8 @@
       "bbox_cm": {
         "min_x": 0.0,
         "min_y": 0.0,
-        "max_x": 1.4816666666666667,
-        "max_y": 2.6458333333333335
+        "max_x": 1.446388888888889,
+        "max_y": 2.504722222222222
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/gd-layered-coords.pdf"
     },
@@ -755,8 +765,8 @@
       "bbox_cm": {
         "min_x": 0.0,
         "min_y": 0.0,
-        "max_x": 1.1641666666666668,
-        "max_y": 1.1288888888888888
+        "max_x": 1.3405555555555555,
+        "max_y": 1.1641666666666668
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/gd-layout-suite.pdf"
     },
@@ -765,28 +775,28 @@
       "bbox_cm": {
         "min_x": 0.0,
         "min_y": 0.0,
-        "max_x": 0.5291666666666667,
-        "max_y": 2.6458333333333335
+        "max_x": 0.49388888888888893,
+        "max_y": 2.4694444444444446
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/lib-graphdrawing.pdf"
     },
     {
       "id": "tree-child-growth",
       "bbox_cm": {
-        "min_x": 0.0,
-        "min_y": 0.0,
-        "max_x": 1.6580555555555554,
-        "max_y": 1.7286111111111113
+        "min_x": 0.1411111111111111,
+        "min_y": 0.10583333333333333,
+        "max_x": 1.7991666666666666,
+        "max_y": 1.8697222222222223
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/tree-child-growth.pdf"
     },
     {
       "id": "lib-trees",
       "bbox_cm": {
-        "min_x": 0.0,
-        "min_y": 0.0,
-        "max_x": 2.0108333333333333,
-        "max_y": 1.5522222222222224
+        "min_x": 0.1411111111111111,
+        "min_y": 0.10583333333333333,
+        "max_x": 1.8344444444444445,
+        "max_y": 1.3758333333333335
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/lib-trees.pdf"
     },
@@ -796,7 +806,7 @@
         "min_x": 0.0,
         "min_y": 0.0,
         "max_x": 4.092222222222222,
-        "max_y": 3.598333333333333
+        "max_y": 8.219722222222224
       },
       "pdf": "fixtures/tikz-corpus/reference-pdf/lib-mindmap.pdf"
     }

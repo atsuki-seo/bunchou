@@ -1,7 +1,7 @@
 import Foundation
 
 enum PictureGraph {
-    static let chainGapCm = 0.515
+    static let chainGapCm = 1.0
     static let marginCm = 0.02
     static let graphInnerSepCm = 0.032
 
@@ -26,11 +26,14 @@ enum PictureGraph {
         var spec = NodeSpec(
             at: .cartesian(x: 0, y: 0, unit: .centimeter),
             text: name,
-            innerSepCm: graphInnerSepCm,
+            innerSepCm: PictureNodeMetrics.defaultInnerSepCm,
             draw: style.draw,
             fill: style.fill,
             shape: style.shape
         )
+        if style.shape == .circle {
+            spec.minimumSizeCm = 0.55
+        }
         return PictureNodeMetrics.box(for: spec)
     }
 
@@ -55,7 +58,7 @@ enum PictureGraph {
             let m = metrics(for: name, style: style)
             let cx = xCursor + m.width / 2
             placed.append(PlacedNode(name: name, center: PointCM(x: cx, y: cy), width: m.width, height: m.height))
-            xCursor += m.width + chainGapCm
+            xCursor += chainGapCm
         }
         return placed
     }
@@ -82,19 +85,18 @@ enum PictureGraph {
         }
 
         let maxH = names.map { metrics(for: $0, style: spec.nodeStyle).height }.max() ?? 0.45
-        let rowGap = chainGapCm + maxH
         var placed: [PlacedNode] = []
         for (rowIdx, row) in layers.enumerated() {
             let widths = row.map { metrics(for: $0, style: spec.nodeStyle).width }
-            let rowW = widths.reduce(0, +) + chainGapCm * Double(max(0, row.count - 1))
-            let cy = marginCm + maxH / 2 + Double(maxLayer - rowIdx) * rowGap
+            let rowW = (row.isEmpty ? 0 : widths.reduce(0, +) / Double(row.count)) + chainGapCm * Double(max(0, row.count - 1))
+            let cy = marginCm + maxH / 2 + Double(maxLayer - rowIdx) * chainGapCm
             var xLeft = marginCm
-            if rowW < (names.compactMap { layerOf[$0] == 0 ? metrics(for: $0, style: spec.nodeStyle).width : nil }.reduce(0, +) + chainGapCm) {
+            if rowW < chainGapCm {
                 xLeft = marginCm
             }
             for (i, name) in row.enumerated() {
                 let m = metrics(for: name, style: spec.nodeStyle)
-                let cx = xLeft + widths.prefix(i).reduce(0, +) + Double(i) * chainGapCm + m.width / 2
+                let cx = xLeft + Double(i) * chainGapCm + m.width / 2
                 placed.append(PlacedNode(name: name, center: PointCM(x: cx, y: cy), width: m.width, height: m.height))
             }
         }
@@ -104,9 +106,9 @@ enum PictureGraph {
     private static func layoutNecklace(names: [String], style: GraphNodeStyle) -> [PlacedNode] {
         guard !names.isEmpty else { return [] }
         let m0 = metrics(for: names[0], style: style)
-        let radius = 0.36
-        let cx0 = 0.69
-        let cy0 = 0.65
+        let radius = 0.48
+        let cx0 = 0.67
+        let cy0 = 0.58
         var placed: [PlacedNode] = []
         for (i, name) in names.enumerated() {
             let m = metrics(for: name, style: style)

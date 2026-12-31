@@ -46,6 +46,24 @@ public enum PictureParse {
                 try parser.ingestTikzset(try parser.parseBraceGroup())
                 continue
             }
+            if parser.peekCommand("begin") {
+                parser.skipSpace()
+                let save = parser.i
+                try parser.consumeCommand("begin")
+                let env = try parser.parseBraceGroup()
+                if env == "tikzpicture" {
+                    try parser.ingestTikzpictureOptions()
+                    continue
+                }
+                parser.i = save
+            }
+            if parser.peekCommand("end") {
+                parser.skipSpace()
+                try parser.consumeCommand("end")
+                let env = try parser.parseBraceGroup()
+                if env == "tikzpicture" { continue }
+                throw PictureParseError.unexpected("unsupported end environment \(env)")
+            }
             if parser.peekCommand("pgfdeclarepattern") || parser.peekCommand("tikzdeclarepattern") {
                 if parser.peekCommand("pgfdeclarepattern") {
                     try parser.consumeCommand("pgfdeclarepattern")
@@ -67,6 +85,10 @@ public enum PictureParse {
         var chars: [Character]
         var i = 0
         var inheritedPathStyles: [String: PathDrawOptions] = [:]
+        var pictureMindmap = false
+        var pictureGrowDown = true
+        var pictureLevelDistanceCm = 1.5
+        var pictureSiblingDistanceCm = 1.5
 
         mutating func skipSpace() {
             while i < chars.count, chars[i].isWhitespace { i += 1 }
@@ -131,6 +153,57 @@ public enum PictureParse {
                 return try parseMindmap()
             }
             throw PictureParseError.unexpected("unsupported picture command at \(i)")
+        }
+
+        mutating func ingestTikzpictureOptions() throws {
+            skipSpace()
+            guard i < chars.count, chars[i] == "[" else { return }
+            i += 1
+            while i < chars.count, chars[i] != "]" {
+                skipSpace()
+                if peek("mindmap") {
+                    i += "mindmap".count
+                    pictureMindmap = true
+                    pictureLevelDistanceCm = 5.0
+                    skipSpace()
+                    if i < chars.count, chars[i] == "," { i += 1 }
+                    continue
+                }
+                if peek("grow=down") {
+                    i += "grow=down".count
+                    pictureGrowDown = true
+                    skipSpace()
+                    if i < chars.count, chars[i] == "," { i += 1 }
+                    continue
+                }
+                if peek("grow=up") {
+                    i += "grow=up".count
+                    pictureGrowDown = false
+                    skipSpace()
+                    if i < chars.count, chars[i] == "," { i += 1 }
+                    continue
+                }
+                if peek("level distance=") {
+                    i += "level distance=".count
+                    let (v, u) = try parseDimensionValue()
+                    pictureLevelDistanceCm = u.toCentimeters(v)
+                    skipSpace()
+                    if i < chars.count, chars[i] == "," { i += 1 }
+                    continue
+                }
+                if peek("sibling distance=") {
+                    i += "sibling distance=".count
+                    let (v, u) = try parseDimensionValue()
+                    pictureSiblingDistanceCm = u.toCentimeters(v)
+                    skipSpace()
+                    if i < chars.count, chars[i] == "," { i += 1 }
+                    continue
+                }
+                while i < chars.count, chars[i] != ",", chars[i] != "]" { i += 1 }
+                skipSpace()
+                if i < chars.count, chars[i] == "," { i += 1 }
+            }
+            if i < chars.count, chars[i] == "]" { i += 1 }
         }
 
         mutating func parseBeginEnvironment() throws -> PictureElement {
@@ -322,9 +395,26 @@ public enum PictureParse {
                         if i < chars.count, chars[i] == "," { i += 1 }
                         continue
                     }
-                    if peek("visualize as bar") {
-                        i += "visualize as bar".count
+                    if peek("visualize as bar") || peek("visualize as rectangles") {
+                        if peek("visualize as rectangles") {
+                            i += "visualize as rectangles".count
+                        } else {
+                            i += "visualize as bar".count
+                        }
                         spec.styles.append(.bar)
+                        skipSpace()
+                        if i < chars.count, chars[i] == "," { i += 1 }
+                        continue
+                    }
+                    if peek("x axis") || peek("y axis") {
+                        let axis: Character = peek("x axis") ? "x" : "y"
+                        i += axis == "x" ? "x axis".count : "y axis".count
+                        skipSpace()
+                        guard i < chars.count, chars[i] == "=" else { break }
+                        i += 1
+                        skipSpace()
+                        let inner = try parseBraceContent()
+                        applyDatavisAxis(axis, inner, into: &spec)
                         skipSpace()
                         if i < chars.count, chars[i] == "," { i += 1 }
                         continue
@@ -363,15 +453,16 @@ public enum PictureParse {
             var minV: Double?
             var maxV: Double?
             var stepV: Double?
-            for part in inner.split(separator: ",") {
+            let flat = inner.replacingOccurrences(of: "{", with: ",").replacingOccurrences(of: "}", with: ",")
+            for part in flat.split(separator: ",") {
                 let s = String(part).trimmingCharacters(in: .whitespaces)
                 guard let eq = s.firstIndex(of: "=") else { continue }
                 let key = String(s[..<eq]).trimmingCharacters(in: .whitespaces)
                 let val = String(s[s.index(after: eq)...]).trimmingCharacters(in: .whitespaces)
                 guard let v = Double(val) else { continue }
                 switch key {
-                case "min": minV = v
-                case "max": maxV = v
+                case "min", "min value": minV = v
+                case "max", "max value": maxV = v
                 case "step": stepV = v
                 default: break
                 }
@@ -475,9 +566,9 @@ public enum PictureParse {
             siblingDistanceCm: Double,
             nodeDraw: Bool
         ) {
-            var growDown = true
-            var levelDistanceCm = 1.0
-            var siblingDistanceCm = 1.5
+            var growDown = pictureGrowDown
+            var levelDistanceCm = pictureLevelDistanceCm
+            var siblingDistanceCm = pictureSiblingDistanceCm
             var nodeDraw = false
             guard i < chars.count, chars[i] == "[" else {
                 return (growDown, levelDistanceCm, siblingDistanceCm, nodeDraw)
@@ -546,10 +637,26 @@ public enum PictureParse {
             if childParser.peekCommand("node") {
                 try childParser.consumeCommand("node")
                 childParser.skipSpace()
+                if childParser.i < childParser.chars.count, childParser.chars[childParser.i] == "[" {
+                    _ = try childParser.parseNodeBracketOptions()
+                    childParser.skipSpace()
+                }
+                if childParser.i < childParser.chars.count, childParser.chars[childParser.i] == "(" {
+                    _ = try childParser.parseParenName()
+                    childParser.skipSpace()
+                }
                 text = try childParser.parseBraceGroup()
             } else if childParser.peekBareKeyword("node") {
                 childParser.i += "node".count
                 childParser.skipSpace()
+                if childParser.i < childParser.chars.count, childParser.chars[childParser.i] == "[" {
+                    _ = try childParser.parseNodeBracketOptions()
+                    childParser.skipSpace()
+                }
+                if childParser.i < childParser.chars.count, childParser.chars[childParser.i] == "(" {
+                    _ = try childParser.parseParenName()
+                    childParser.skipSpace()
+                }
                 text = try childParser.parseBraceGroup()
             } else {
                 text = body.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -605,7 +712,8 @@ public enum PictureParse {
                     rootText: rootText,
                     children: children,
                     mindmap: true,
-                    mindmapLevelDistanceCm: 1.5
+                    mindmapLevelDistanceCm: 5.0,
+                    nodeDraw: true
                 )
             )
         }
@@ -681,12 +789,18 @@ public enum PictureParse {
             skipSpace()
             if i < chars.count, chars[i] == ";" { i += 1 }
             skipSpace()
-            return .matrix(MatrixOfNodesSpec(rows: rows, columnSepCm: spacing.columnSepCm, rowSepCm: spacing.rowSepCm))
+            return .matrix(MatrixOfNodesSpec(
+                rows: rows,
+                columnSepCm: spacing.columnSepCm,
+                rowSepCm: spacing.rowSepCm,
+                matrixOfNodes: spacing.matrixOfNodes
+            ))
         }
 
         struct MatrixBracketSpacing {
             var columnSepCm: Double?
             var rowSepCm: Double?
+            var matrixOfNodes: Bool = false
         }
 
         mutating func parseMatrixBracketOptions() throws -> MatrixBracketSpacing {
@@ -702,6 +816,12 @@ public enum PictureParse {
                     i += 1
                 }
                 key = key.trimmingCharacters(in: .whitespaces)
+                if key == "matrix of nodes" {
+                    spacing.matrixOfNodes = true
+                    skipSpace()
+                    if i < chars.count, chars[i] == "," { i += 1 }
+                    continue
+                }
                 guard !key.isEmpty, i < chars.count, chars[i] == "=" else { break }
                 i += 1
                 let (value, unit) = try parseDimensionValue()
@@ -753,7 +873,8 @@ public enum PictureParse {
                 minimumSizeCm: style.minimumSizeCm,
                 textAlign: style.textAlign,
                 anchor: style.anchor,
-                perpOffsetCm: style.perpOffsetCm
+                perpOffsetCm: style.perpOffsetCm,
+                sloped: style.sloped
             ))
         }
 
@@ -765,6 +886,7 @@ public enum PictureParse {
             var textAlign: NodeTextAlign = .center
             var anchor: NodeAnchor = .center
             var perpOffsetCm: Double = 0
+            var sloped: Bool = false
         }
 
         mutating func parseAttachedNodeBracketOptions() throws -> AttachedNodeBracketStyle {
@@ -788,12 +910,21 @@ public enum PictureParse {
                     if i < chars.count, chars[i] == "," { i += 1 }
                     continue
                 }
+                if key == "sloped" {
+                    style.sloped = true
+                    skipSpace()
+                    if i < chars.count, chars[i] == "," { i += 1 }
+                    continue
+                }
                 if key == "above" {
-                    guard i < chars.count, chars[i] == "=" else { break }
-                    i += 1
-                    let (value, unit) = try parseDimensionValue()
-                    style.perpOffsetCm = unit.toCentimeters(value)
                     style.anchor = .south
+                    if i < chars.count, chars[i] == "=" {
+                        i += 1
+                        let (value, unit) = try parseDimensionValue()
+                        style.perpOffsetCm = unit.toCentimeters(value)
+                    } else {
+                        style.perpOffsetCm = 0.1
+                    }
                     skipSpace()
                     if i < chars.count, chars[i] == "," { i += 1 }
                     continue
@@ -837,7 +968,7 @@ public enum PictureParse {
         mutating func parseNode(coordinate: Bool) throws -> PictureElement {
             if coordinate { try consumeCommand("coordinate") }
             else { try consumeCommand("node") }
-            let style = try parseNodeBracketOptions()
+            var style = try parseNodeBracketOptions()
             var name: String?
             if i < chars.count, chars[i] == "(" {
                 name = try parseParenName()
@@ -867,6 +998,19 @@ public enum PictureParse {
             } else {
                 throw PictureParseError.unexpected("expected 'at' in node")
             }
+            skipSpace()
+            if i < chars.count, chars[i] == "[" {
+                let extra = try parseNodeBracketOptions()
+                if extra.draw { style.draw = true }
+                if extra.fill { style.fill = true }
+                if extra.dropShadow { style.dropShadow = true }
+                if extra.shape != .rectangle { style.shape = extra.shape }
+                if extra.minimumSizeCm != nil { style.minimumSizeCm = extra.minimumSizeCm }
+                if extra.circleThrough != nil { style.circleThrough = extra.circleThrough }
+                if extra.innerSepCm != 0 { style.innerSepCm = extra.innerSepCm }
+                if extra.outerSepCm != 0 { style.outerSepCm = extra.outerSepCm }
+                style.anchor = extra.anchor != .center ? extra.anchor : style.anchor
+            }
             let text = coordinate ? "" : try parseBraceGroup()
             skipSpace()
             if !coordinate, peekBareKeyword("child") {
@@ -880,8 +1024,12 @@ public enum PictureParse {
                     TreeSpec(
                         rootText: text,
                         children: children,
-                        growDown: true,
-                        nodeDraw: style.draw
+                        growDown: pictureGrowDown,
+                        levelDistanceCm: pictureMindmap ? 5.0 : pictureLevelDistanceCm,
+                        siblingDistanceCm: pictureSiblingDistanceCm,
+                        mindmap: pictureMindmap,
+                        mindmapLevelDistanceCm: 5.0,
+                        nodeDraw: style.draw || pictureMindmap
                     )
                 )
             }
@@ -896,6 +1044,7 @@ public enum PictureParse {
             spec.shape = style.shape
             spec.anchor = style.anchor
             spec.relativePlacement = style.relativePlacement
+            spec.circleThrough = style.circleThrough
             return .node(spec)
         }
 
@@ -955,6 +1104,7 @@ public enum PictureParse {
             var anchor: NodeAnchor = .center
             var fitIDs: [String] = []
             var relativePlacement: NodeRelativePlacement?
+            var circleThrough: Coordinate?
         }
 
         mutating func parseNodeBracketOptions() throws -> NodeBracketStyle {
@@ -991,11 +1141,35 @@ public enum PictureParse {
                     skipSpace()
                     if i < chars.count, chars[i] == "," { i += 1 }
                     continue
+                } else if key == "concept" {
+                    style.draw = true
+                    style.fill = true
+                    style.shape = .circle
+                    skipSpace()
+                    if i < chars.count, chars[i] == "," { i += 1 }
+                    continue
                 } else if key == "fit" {
                     guard i < chars.count, chars[i] == "=" else { break }
                     i += 1
                     skipSpace()
                     style.fitIDs = try parseFitCoordinateList()
+                    continue
+                } else if key == "circle through" {
+                    guard i < chars.count, chars[i] == "=" else { break }
+                    i += 1
+                    skipSpace()
+                    if i < chars.count, chars[i] == "{" {
+                        i += 1
+                        skipSpace()
+                    }
+                    style.circleThrough = try parseCoordinate()
+                    skipSpace()
+                    if i < chars.count, chars[i] == "}" { i += 1 }
+                    style.shape = .circle
+                    style.innerSepCm = 0
+                    style.outerSepCm = 0
+                    skipSpace()
+                    if i < chars.count, chars[i] == "," { i += 1 }
                     continue
                 } else if key == "shape" {
                     guard i < chars.count, chars[i] == "=" else { break }
@@ -1743,6 +1917,26 @@ public enum PictureParse {
             if peek("circle") {
                 i += "circle".count
                 skipSpace()
+                if i < chars.count, chars[i] == "[" {
+                    i += 1
+                    skipSpace()
+                    guard peek("radius") else {
+                        throw PictureParseError.unexpected("expected radius in circle options")
+                    }
+                    i += "radius".count
+                    skipSpace()
+                    guard i < chars.count, chars[i] == "=" else {
+                        throw PictureParseError.unexpected("expected '=' after circle radius")
+                    }
+                    i += 1
+                    skipSpace()
+                    let r = try parseNumber()
+                    let unit = try parseOptionalUnit(fallback: .centimeter)
+                    skipSpace()
+                    if i < chars.count, chars[i] == "]" { i += 1 }
+                    skipSpace()
+                    return .circle(radius: r, unit: unit)
+                }
                 guard i < chars.count, chars[i] == "(" else {
                     throw PictureParseError.unexpected("expected '(' after circle")
                 }
@@ -1951,7 +2145,7 @@ public enum PictureParse {
                     skipSpace()
                     let lineB = try parseCoordinate()
                     finishCalcCoordinateSuffix()
-                    return .calcProjection(point: a, lineA: lineA, lineB: lineB)
+                    return .calcProjection(point: lineA, lineA: a, lineB: lineB)
                 }
                 let fraction = try parseNumber()
                 skipSpace()

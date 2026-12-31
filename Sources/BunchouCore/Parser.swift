@@ -265,10 +265,17 @@ public enum Parser {
         )
         switch kind {
         case "figure":
+            let restBody = rest.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+            func continued(_ key: String) -> String? {
+                guard let head = fields[key] else { return nil }
+                if restBody.isEmpty { return head }
+                if head.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return restBody }
+                return head + "\n" + restBody
+            }
             var figure = FigureBlock(
                 path: fields["path"] ?? "",
-                diagramSource: fields["diagram"] ?? (fields["picture"] == nil ? fields["source"] : nil),
-                pictureSource: fields["picture"],
+                diagramSource: continued("diagram") ?? (fields["picture"] == nil ? continued("source") ?? fields["source"] : nil),
+                pictureSource: continued("picture"),
                 caption: cap,
                 label: fields["id"] ?? fields["label"],
                 span: fields["span"] == "true" || fields["columns"] == "2"

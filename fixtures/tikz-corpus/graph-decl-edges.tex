@@ -1,7 +1,8 @@
 \documentclass[border=0.5pt]{standalone}
 \usepackage{tikz}
+\usetikzlibrary{graphs}
 \begin{document}
 \begin{tikzpicture}
-\draw[thin] (0,0) -- (2.402,0) -- (2.402,0.554) -- (0,0.554) -- cycle;
+\graph [nodes={draw}] { a -> b -> c };
 \end{tikzpicture}
 \end{document}

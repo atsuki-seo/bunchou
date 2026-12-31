@@ -65,6 +65,7 @@ enum EmbeddedHorizontalLayout {
             var c = g
             c.x += dx
             c.y += dy
+            c.clip = g.clip.map { poly in poly.map { (x: $0.x + dx, y: $0.y + dy) } }
             return c
         })
         rules.append(contentsOf: fragment.rules.map { r in
@@ -73,12 +74,14 @@ enum EmbeddedHorizontalLayout {
             copy.x2 += dx
             copy.y += dy
             if let y2 = r.y2 { copy.y2 = y2 + dy }
+            copy.clip = r.clip.map { poly in poly.map { (x: $0.x + dx, y: $0.y + dy) } }
             return copy
         })
         fills.append(contentsOf: fragment.fills.map { f in
             PlacedFill(
                 points: f.points.map { (x: $0.x + dx, y: $0.y + dy) },
-                paint: f.paint
+                paint: f.paint,
+                clip: f.clip.map { poly in poly.map { (x: $0.x + dx, y: $0.y + dy) } }
             )
         })
         images.append(contentsOf: fragment.images.map { im in
