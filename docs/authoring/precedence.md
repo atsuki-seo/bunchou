@@ -26,6 +26,7 @@ Process each line with leading spaces **preserved for paragraph join**, block pr
 | B5 | **Back-matter alias** (see `back-matter.md`): `t` is `== ` + title in profile `authoring.sectionAliases` | Flush para; enter ack / references / appendix collector; advance. |
 | B6 | `t` has prefix `== ` (and B5 did not match) | Flush para; `Block.heading(level: 2, …)`; advance. |
 | B7 | `t` has prefix `= ` (single `=`, not part of `==`) | Flush para; `Block.heading(level: 1, …)`; advance. |
+| B7a | `t` has prefix `===` | **Error**. Grammar allows only `=` and `==`. |
 | B8 | `t` has prefix `\|` | **Error** at document root. Tables belong only inside a `bunchou-table` fence. |
 | B8a | `t` matches `^[-*+] ` (nested items: +2 spaces per level) | Flush para; parse `Block.list` (`itemize`); advance past list. |
 | B8b | `t` matches `^\d+[\.．] ` (same indent rule) | Flush para; parse `Block.list` (`enumerate`); advance. Not used inside the references collector. |
@@ -39,7 +40,7 @@ Process each line with leading spaces **preserved for paragraph join**, block pr
 | --- | --- | --- |
 | B4.1 | Info string matches `math` (+ optional `label=id`) | Collect lines until closing `` ``` ``; `Block.displayMath` with label. |
 | B4.2 | Info string matches `bunchou-figure`, `bunchou-table`, `bunchou-theorem`, `bunchou-lemma`, `bunchou-definition`, `bunchou-proof`, `bunchou-listing`, `bunchou-algorithm` | Collect until close; parse body per float kind (KV header + tail). |
-| B4.3 | Unknown info string | Parse error. |
+| B4.3 | Unknown info string | **Error**. |
 | B4.4 | Closing fence | Line that is only `` ``` `` (trimmed), with fence length ≥ opener. |
 
 Inside `bunchou-table` body only:

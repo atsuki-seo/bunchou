@@ -141,7 +141,7 @@ Observed with `.build/release/bunchou` at `b036ab43`. Probe manuscripts and clas
 | `FrontMatterLayouts` beside `--style-path` | Ignored. Custom title omitted |
 | `CompositionPresets` beside `--style-path` | Ignored. Headings unnumbered |
 | YAML `dedication:` | Ignored |
-| `===` heading | Typeset as a paragraph |
+| `===` heading | Parse error. Grammar allows only `=` and `==` |
 | YAML `block-progression: vertical` | Stayed horizontal |
 
 ## Implementation status

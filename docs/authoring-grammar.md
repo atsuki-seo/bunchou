@@ -40,20 +40,26 @@ Author: `{ name, mark?, affiliation-ref? }`. Affiliation: `{ id, name, mark? }`.
 | `= ` | 1 |
 | `== ` | 2 |
 
+A line that starts with `===` is a parse error. The grammar allows only `=` and `==`.
+
 Profile `authoring.sectionAliases` map localized titles (e.g. `謝辞`) to acknowledgment / references / appendix collectors (rule B5), not generic headings.
 
 ## 4. Inlines
 
 `$…$` and `\(...\)` math; `[n]` citations; `[@id]` xrefs; `[^id]` notes; ruby `｜base《reading》`; kenten `《《…》》`; warichu per profile.
 
+`[n]` must match a references entry. `[0]` and `n` greater than the reference count are errors. `[@id]` must match a registered label. Duplicate labels are errors.
+
 ## 5. Fenced blocks
 
 | Kind | Role |
 | --- | --- |
-| `math` | display math (`label=` optional) |
+| `math` | display math (`label=` optional). Every display math block is numbered, including blocks without `label=` |
 | `bunchou-figure`, `bunchou-table`, theorem kinds, `bunchou-listing`, `bunchou-algorithm` | floats |
 
-Figure fences accept `path`, `picture`, `diagram` / `source`, `caption`, `caption-en`, `id`, `span`, `width`, `height`, `aspect`, and `placement`. `width` is a length (`40mm`, `80pt`), `columnwidth`, or `textwidth`. `height` is a length. `aspect` is height divided by width. `placement` is a subset of `htbp`. The class `floats` record can drop `h`. An omitted `width` keeps the PDF or drawing natural size and shrinks it to the column or text width when it would overflow. Table fences accept `placement` with the same letters.
+An unknown fence info string is a parse error.
+
+Figure fences accept `path`, `picture`, `diagram` / `source`, `caption`, `caption-en`, `id`, `span`, `width`, `height`, `aspect`, and `placement`. A figure needs `path`, `picture`, or `diagram` / `source`. A raster `path` that is missing or does not resolve is an error. `width` is a length (`40mm`, `80pt`), `columnwidth`, or `textwidth`. `height` is a length. `aspect` is height divided by width. `placement` is a subset of `htbp`. The class `floats` record can drop `h`. An omitted `width` keeps the PDF or drawing natural size and shrinks it to the column or text width when it would overflow. Table fences accept `placement` with the same letters. Listing and algorithm fences accept optional `id:` / `label:`. Printed listing captions stay unnumbered. Algorithm cross-references use the printed `Alg. n` form. Listing cross-references use `リストn`.
 | `bunchou-align` | scoped `text-align` |
 
 Pipe tables only inside `bunchou-table`. Root `|` lines are errors.

@@ -38,7 +38,7 @@
     {"id": "G-algorithm", "feature": "Algorithm", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["Input:", "Output:"]},
     {"id": "G-diagram", "feature": "Commutative diagram", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["図フェンスの可換図"]},
     {"id": "G-align", "feature": "bunchou-align left paragraph", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["左揃えの範囲指定"]},
-    {"id": "G-xref", "feature": "Citation and xref", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["Knuth", "図1", "表1"]},
+    {"id": "G-xref", "feature": "Citation and xref", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["Knuth", "式 (1)", "図 1", "表 1", "定理 2"]},
     {"id": "G-back", "feature": "Acknowledgments, references, appendix", "manuscript": "examples/coverage-journal-tight.bch", "needles": ["謝辞", "参考文献", "付録", "W3C"], "absent": ["1981.2."]},
     {"id": "G-list-itemize", "feature": "Itemize list", "manuscript": "examples/coverage-lists.bch", "needles": ["COV_LIST_ITEMIZE"]},
     {"id": "G-list-enumerate", "feature": "Enumerate list", "manuscript": "examples/coverage-lists.bch", "needles": ["COV_LIST_ENUMERATE"]},

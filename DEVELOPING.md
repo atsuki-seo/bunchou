@@ -75,7 +75,7 @@ These files record probes, sources, and judgments. Start from the spec, then ope
 | Topic | Spec / contract | Measurements | Other |
 | --- | --- | --- | --- |
 | Authoring grammar | [authoring-grammar.md](docs/authoring-grammar.md) | — | [authoring/precedence.md](docs/authoring/precedence.md) |
-| Example coverage | [example-coverage-matrix.md](docs/example-coverage-matrix.md) | `python3 tools/verify_example_coverage.py` | [examples/README.md](examples/README.md), [gallery/README.md](docs/gallery/README.md) |
+| Example coverage | [example-coverage-matrix.md](docs/example-coverage-matrix.md) | `python3 tools/verify_example_coverage.py` then `python3 tools/verify_fail_closed.py` | [examples/README.md](examples/README.md), [gallery/README.md](docs/gallery/README.md) |
 | Pipeline system test (SUT) | [pipeline-system-traceability.md](docs/pipeline-system-traceability.md) | `./tools/run_system_verify.sh` | All-page raster + preflight under `output/verify-proof/` |
 | Document class JSON | [document-class-spec.md](docs/document-class-spec.md) | [document-class-measure.md](docs/document-class-measure.md) | [document-class-prototypes.md](docs/document-class-prototypes.md), [document-class-remaining.md](docs/document-class-remaining.md) |
 | Page furniture (`pageStyle`) | [page-furniture-measure.md](docs/page-furniture-measure.md) | (same) | [override-contract.md](docs/override-contract.md), [override-measure.md](docs/override-measure.md), [override-judgment.md](docs/override-judgment.md), [override-prototypes.md](docs/override-prototypes.md), [override-remaining.md](docs/override-remaining.md), [override-sources.md](docs/override-sources.md) |
