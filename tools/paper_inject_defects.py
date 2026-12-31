@@ -44,9 +44,10 @@ def main() -> int:
     scratch.mkdir(exist_ok=True)
 
     typesetter = ROOT / "Sources" / "BunchouCore" / "Typesetter.swift"
+    line = ROOT / "Sources" / "BunchouCore" / "TypesetterLine.swift"
     writer = ROOT / "Sources" / "BunchouPDF" / "PDFWriter.swift"
     math = ROOT / "Sources" / "BunchouCore" / "MathLayout.swift"
-    backups = {p: p.read_text() for p in (typesetter, writer, math)}
+    backups = {p: p.read_text() for p in (typesetter, line, writer, math)}
 
     def restore() -> None:
         for path, text in backups.items():
@@ -62,16 +63,14 @@ def main() -> int:
             "layer": "Typesetter",
             "manuscript": ROOT / "examples" / "paper-sample.bch",
             "file": typesetter,
-            "old": """        flushPage()
-        if pages.isEmpty { pages.append(PlacedPage(glyphs: [], rules: [])) }
+            "old": """        if pages.isEmpty { pages.append(PlacedPage(glyphs: [], rules: [], fills: [], images: [])) }
         return LayoutResult(
             pages: pages,
             pageWidth: pageW,
             pageHeight: pageH,
             columns: cols,
             blockProgression: setup.blockProgression,""",
-            "new": """        flushPage()
-        if pages.isEmpty { pages.append(PlacedPage(glyphs: [], rules: [])) }
+            "new": """        if pages.isEmpty { pages.append(PlacedPage(glyphs: [], rules: [], fills: [], images: [])) }
         if pages[0].glyphs.count > 30 {
             pages[0].glyphs[25].x = pages[0].glyphs[24].x
             pages[0].glyphs[25].y = pages[0].glyphs[24].y
@@ -88,7 +87,7 @@ def main() -> int:
             "oracle": "layout",
             "layer": "Typesetter",
             "manuscript": ROOT / "examples" / "case-c.bch",
-            "file": typesetter,
+            "file": line,
             "old": 'glyphs.append(PlacedGlyph(text: String(rs), x: rx, y: y + size * 0.92, size: rsize, ruby: true))',
             "new": 'glyphs.append(PlacedGlyph(text: String(rs), x: rx, y: y, size: rsize, ruby: true))',
         },
@@ -98,8 +97,8 @@ def main() -> int:
             "layer": "Typesetter",
             "manuscript": ROOT / "examples" / "paper-sample.bch",
             "file": typesetter,
-            "old": "place(prefix, x: colLeft(column), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)",
-            "new": 'place(prefix, x: colLeft(column) + (prefix.hasPrefix("表") ? 220 : 0), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)',
+            "old": "place(prefix, x: flow.colLeft(column), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)",
+            "new": 'place(prefix, x: flow.colLeft(column) + (prefix.hasPrefix("表") ? 220 : 0), y: y, size: size, measurer: measurer, role: .jpSans, into: &glyphs)',
         },
         {
             "name": "cid0",
@@ -116,16 +115,14 @@ def main() -> int:
             "layer": "Typesetter",
             "manuscript": ROOT / "examples" / "paper-sample.bch",
             "file": typesetter,
-            "old": """        flushPage()
-        if pages.isEmpty { pages.append(PlacedPage(glyphs: [], rules: [])) }
+            "old": """        if pages.isEmpty { pages.append(PlacedPage(glyphs: [], rules: [], fills: [], images: [])) }
         return LayoutResult(
             pages: pages,
             pageWidth: pageW,
             pageHeight: pageH,
             columns: cols,
             blockProgression: setup.blockProgression,""",
-            "new": """        flushPage()
-        if pages.isEmpty { pages.append(PlacedPage(glyphs: [], rules: [])) }
+            "new": """        if pages.isEmpty { pages.append(PlacedPage(glyphs: [], rules: [], fills: [], images: [])) }
         if !pages[0].glyphs.isEmpty {
             pages[0].glyphs[0].x = pageW + 40
         }
@@ -142,11 +139,11 @@ def main() -> int:
             "layer": "Typesetter",
             "manuscript": ROOT / "examples" / "paper-sample.bch",
             "file": typesetter,
-            "old": """                    placeCaption(listing.caption, prefix: "", y: &capY)
-                    colY = capY""",
-            "new": """                    placeCaption(listing.caption, prefix: "", y: &capY)
-                    placeCaption(listing.caption, prefix: "", y: &capY)
-                    colY = capY""",
+            "old": """                        placeCaption(listing.caption, prefix: "", y: &capY)
+                        colState.inlineY = capY""",
+            "new": """                        placeCaption(listing.caption, prefix: "", y: &capY)
+                        placeCaption(listing.caption, prefix: "", y: &capY)
+                        colState.inlineY = capY""",
         },
         {
             "name": "historical-foreach-merge",
