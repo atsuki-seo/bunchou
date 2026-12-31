@@ -45,7 +45,7 @@ struct DelimVariant {
     var uni: UInt32?
 }
 
-struct MathConstants {
+public struct MathConstants {
     var upem: Double = 1000
     var values: [String: Double] = [:]
     var italic: [UInt32: Double] = [:]
@@ -82,8 +82,8 @@ struct MathConstants {
     }
 }
 
-enum MathTableLoader {
-    static func load(fontPath: String) -> MathConstants {
+public enum MathTableLoader {
+    public static func load(fontPath: String) -> MathConstants {
         var constants = MathConstants()
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("bunchou-math-\(UUID().uuidString).json")
         let script = helper()
@@ -161,13 +161,13 @@ enum MathTableLoader {
     }
 }
 
-enum MathLayout {
-    static func box(_ source: String, style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
+public enum MathLayout {
+    public static func box(_ source: String, style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
         let noads = (try? MathParse.parse(source)) ?? []
         return layout(noads, style: style, size: size, fonts: fonts, constants: constants)
     }
 
-    static func layout(_ noads: [Noad], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
+    public static func layout(_ noads: [Noad], style: MathStyle, size: Double, fonts: FontSetMeasurer, constants: MathConstants) -> MathBox {
         if noads.count == 1, case .diagram(let spec) = noads[0] {
             return layoutDiagram(spec, size: size, fonts: fonts, constants: constants)
         }

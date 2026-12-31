@@ -1,12 +1,23 @@
 import Foundation
 
 public enum Parser {
-    public static func parse(_ source: String, path: String? = nil) throws -> Manuscript {
-        ParserContext.begin(path: path)
-        defer { ParserContext.end() }
+    public static func parse(
+        _ source: String,
+        path: String? = nil,
+        styles: StyleCatalog? = nil,
+        resources: ResourceLocator? = nil
+    ) throws -> Manuscript {
+        var locator = resources ?? ResourceLocator.current
         if let path {
-            ResourceLocator.setManuscriptPath(path)
+            locator.manuscriptDirectory = URL(fileURLWithPath: path).deletingLastPathComponent().path
+            ResourceLocator.current = locator
         }
+        ParserContext.begin(
+            path: path,
+            styles: styles ?? StyleRegistry.catalog,
+            resources: locator
+        )
+        defer { ParserContext.end() }
         guard source.hasPrefix("---") else {
             throw ParseError.message("原稿は先頭が --- の YAML front matter")
         }
@@ -67,7 +78,7 @@ public enum Parser {
         case "style":
             setup.style = value
             flags.style = true
-            if let bundle = StyleRegistry.bundle(named: value) {
+            if let bundle = ParserContext.styles.bundle(named: value) {
                 notesPolicy = bundle.notesPolicy
             }
         case "font-size": setup.fontSize = try ptValue(value, key: key)

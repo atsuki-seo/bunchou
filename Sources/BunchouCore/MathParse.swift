@@ -1,10 +1,10 @@
 import Foundation
 
-enum MathClass {
+public enum MathClass: Sendable {
     case ord, op, bin, rel, open, close, punct, inner
 }
 
-indirect enum Noad: Sendable {
+public indirect enum Noad: Sendable {
     case atom(Atom)
     case list([Noad])
     case frac(num: [Noad], den: [Noad], style: MathStyle?)
@@ -18,7 +18,7 @@ indirect enum Noad: Sendable {
     case accent(kind: String, base: [Noad])
 }
 
-struct Atom: Sendable {
+public struct Atom: Sendable {
     var cls: MathClass
     var text: String
     var upright: Bool
@@ -27,14 +27,14 @@ struct Atom: Sendable {
     var limits: Bool
 }
 
-struct MathStyle: Sendable, Equatable {
-    enum Level: UInt8, Sendable { case display, text, script, scriptScript }
+public struct MathStyle: Sendable, Equatable {
+    public enum Level: UInt8, Sendable { case display, text, script, scriptScript }
 
     var level: Level
     var isCramped: Bool
 
-    static let display = MathStyle(level: .display, isCramped: false)
-    static let text = MathStyle(level: .text, isCramped: false)
+    public static let display = MathStyle(level: .display, isCramped: false)
+    public static let text = MathStyle(level: .text, isCramped: false)
     static let script = MathStyle(level: .script, isCramped: false)
     static let scriptScript = MathStyle(level: .scriptScript, isCramped: false)
 
@@ -80,12 +80,12 @@ struct MathStyle: Sendable, Equatable {
     }
 }
 
-struct DiagramSpec: Sendable {
+public struct DiagramSpec: Sendable {
     var rows: [[DiagramCell]]
     var paths: [DiagramPath]
 }
 
-struct DiagramPath: Sendable {
+public struct DiagramPath: Sendable {
     var fromRow: Int
     var fromCol: Int
     var toRow: Int
@@ -93,12 +93,12 @@ struct DiagramPath: Sendable {
     var dashed: Bool
 }
 
-struct DiagramCell: Sendable {
+public struct DiagramCell: Sendable {
     var body: [Noad]
     var arrows: [DiagramArrow]
 }
 
-struct DiagramArrow: Sendable {
+public struct DiagramArrow: Sendable {
     var direction: String
     var label: [Noad]
     var swap: Bool
@@ -106,8 +106,8 @@ struct DiagramArrow: Sendable {
     var hook: String?
 }
 
-enum MathParse {
-    static func parse(_ source: String) throws -> [Noad] {
+public enum MathParse {
+    public static func parse(_ source: String) throws -> [Noad] {
         var p = Parser(chars: Array(source))
         let nodes = try p.parseList(stop: nil)
         return nodes

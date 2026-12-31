@@ -92,7 +92,7 @@ extension Parser {
         if let profile = stringScalar(root["profile"]) {
             setup.style = profile
             flags.style = true
-            if let bundle = StyleRegistry.bundle(named: profile) {
+            if let bundle = ParserContext.styles.bundle(named: profile) {
                 notesPolicy = bundle.notesPolicy
             }
         }
@@ -372,7 +372,7 @@ extension Parser {
     ]
 
     private static func backMatterKind(_ title: String, profileStyle: String) -> BackMatterKind? {
-        let aliases = StyleRegistry.bundle(named: profileStyle)?.sectionAliases ?? [:]
+        let aliases = ParserContext.styles.bundle(named: profileStyle)?.sectionAliases ?? [:]
         switch aliases[title] ?? defaultSectionAliases[title] {
         case "acknowledgments": return .acknowledgment
         case "references": return .references

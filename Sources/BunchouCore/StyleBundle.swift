@@ -55,9 +55,41 @@ public struct StyleBundle: Sendable {
     public var floats: FloatHouseStyle
 }
 
+public struct StyleCatalog: Sendable {
+    public var bundles: [String: StyleBundle]
+
+    public init(bundles: [String: StyleBundle]) {
+        self.bundles = bundles
+    }
+
+    public static func load(extraDirectories: [URL] = []) -> StyleCatalog {
+        StyleCatalog(bundles: DocumentClassLoader.loadAll(extraDirectories: extraDirectories))
+    }
+
+    public static let userAgentDefaultStyleName = "article"
+
+    public func canonicalName(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespaces)
+        if bundles[trimmed] != nil { return trimmed }
+        return trimmed
+    }
+
+    public func bundle(named raw: String) -> StyleBundle? {
+        bundles[canonicalName(raw)]
+    }
+
+    public func resolvedBundle(for manuscriptStyle: String) -> StyleBundle? {
+        let trimmed = manuscriptStyle.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty {
+            return bundle(named: Self.userAgentDefaultStyleName)
+        }
+        return bundle(named: trimmed)
+    }
+}
+
 public enum StyleRegistry {
     private static let lock = NSLock()
-    private nonisolated(unsafe) static var cachedBundles: [String: StyleBundle]?
+    private nonisolated(unsafe) static var cachedCatalog: StyleCatalog?
     private nonisolated(unsafe) static var storedExtraStyleDirectories: [URL] = []
 
     public static var extraStyleDirectories: [URL] {
@@ -73,41 +105,36 @@ public enum StyleRegistry {
         }
     }
 
-    public static var bundles: [String: StyleBundle] {
+    public static var catalog: StyleCatalog {
         lock.lock()
         defer { lock.unlock() }
-        if let cachedBundles { return cachedBundles }
-        let loaded = DocumentClassLoader.loadAll(extraDirectories: storedExtraStyleDirectories)
-        cachedBundles = loaded
+        if let cachedCatalog { return cachedCatalog }
+        let loaded = StyleCatalog.load(extraDirectories: storedExtraStyleDirectories)
+        cachedCatalog = loaded
         return loaded
     }
 
+    public static var bundles: [String: StyleBundle] { catalog.bundles }
+
     public static func resetCaches() {
         lock.lock()
-        cachedBundles = nil
+        cachedCatalog = nil
         lock.unlock()
     }
 
     public static func canonicalName(_ raw: String) -> String {
-        let trimmed = raw.trimmingCharacters(in: .whitespaces)
-        if bundles[trimmed] != nil { return trimmed }
-        return trimmed
+        catalog.canonicalName(raw)
     }
 
     public static func bundle(named raw: String) -> StyleBundle? {
-        bundles[canonicalName(raw)]
+        catalog.bundle(named: raw)
     }
 
-    public static let userAgentDefaultStyleName = "article"
+    public static let userAgentDefaultStyleName = StyleCatalog.userAgentDefaultStyleName
 
     public static func resolvedBundle(for manuscriptStyle: String) -> StyleBundle? {
-        let trimmed = manuscriptStyle.trimmingCharacters(in: .whitespaces)
-        if trimmed.isEmpty {
-            return bundle(named: userAgentDefaultStyleName)
-        }
-        return bundle(named: trimmed)
+        catalog.resolvedBundle(for: manuscriptStyle)
     }
-
 }
 
 public enum BunchouConfig {
@@ -142,7 +169,12 @@ public enum BunchouConfig {
 }
 
 public enum StyleResolution {
-    public static func resolve(_ ms: inout Manuscript, cliStyle: String?, configDefaultStyle: String?) throws {
+    public static func resolve(
+        _ ms: inout Manuscript,
+        cliStyle: String?,
+        configDefaultStyle: String?,
+        styles: StyleCatalog = StyleRegistry.catalog
+    ) throws {
         let fromMs = ms.setup.style.trimmingCharacters(in: .whitespaces)
         let chosen: String
         if !fromMs.isEmpty {
@@ -156,12 +188,12 @@ public enum StyleResolution {
         }
         let bundle: StyleBundle
         if chosen.isEmpty {
-            guard let ua = StyleRegistry.resolvedBundle(for: "") else {
+            guard let ua = styles.resolvedBundle(for: "") else {
                 throw ParseError.message("style がない")
             }
             bundle = ua
         } else {
-            guard let named = StyleRegistry.bundle(named: chosen) else {
+            guard let named = styles.bundle(named: chosen) else {
                 throw ParseError.message("未知の style: \(chosen)")
             }
             bundle = named

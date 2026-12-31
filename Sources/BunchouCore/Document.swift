@@ -254,40 +254,52 @@ public struct Manuscript: Sendable {
     }
 }
 
-enum ParserContext {
-    private static let pathKey = "bunchou.parse.path"
-    private static let lineKey = "bunchou.parse.line"
+public final class ParserContext: @unchecked Sendable {
+    public var path: String?
+    public var line: Int?
+    public var styles: StyleCatalog
+    public var resources: ResourceLocator
 
-    static var path: String? {
-        get { Thread.current.threadDictionary[pathKey] as? String }
+    private static let key = "bunchou.parse.context"
+
+    public static var current: ParserContext? {
+        get { Thread.current.threadDictionary[key] as? ParserContext }
         set {
             if let newValue {
-                Thread.current.threadDictionary[pathKey] = newValue
+                Thread.current.threadDictionary[key] = newValue
             } else {
-                Thread.current.threadDictionary.removeObject(forKey: pathKey)
+                Thread.current.threadDictionary.removeObject(forKey: key)
             }
         }
+    }
+
+    public init(path: String?, styles: StyleCatalog, resources: ResourceLocator) {
+        self.path = path
+        self.line = path == nil ? nil : 1
+        self.styles = styles
+        self.resources = resources
+    }
+
+    static var path: String? {
+        get { current?.path }
+        set { current?.path = newValue }
     }
 
     static var line: Int? {
-        get { Thread.current.threadDictionary[lineKey] as? Int }
-        set {
-            if let newValue {
-                Thread.current.threadDictionary[lineKey] = newValue
-            } else {
-                Thread.current.threadDictionary.removeObject(forKey: lineKey)
-            }
-        }
+        get { current?.line }
+        set { current?.line = newValue }
     }
 
-    static func begin(path: String?) {
-        self.path = path
-        self.line = path == nil ? nil : 1
+    static var styles: StyleCatalog {
+        current?.styles ?? StyleRegistry.catalog
+    }
+
+    static func begin(path: String?, styles: StyleCatalog, resources: ResourceLocator) {
+        current = ParserContext(path: path, styles: styles, resources: resources)
     }
 
     static func end() {
-        path = nil
-        line = nil
+        current = nil
     }
 }
 

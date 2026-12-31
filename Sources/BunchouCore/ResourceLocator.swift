@@ -1,17 +1,35 @@
 import Foundation
 
 /// Finds fonts, helper scripts, and figure files without a machine-specific checkout path.
-public enum ResourceLocator {
-    private static let manuscriptKey = "bunchou.manuscriptDirectory"
+public struct ResourceLocator: Sendable {
+    public var manuscriptDirectory: String?
+
+    public init(manuscriptDirectory: String? = nil) {
+        self.manuscriptDirectory = manuscriptDirectory
+    }
+
+    private static let lock = NSLock()
+    private nonisolated(unsafe) static var storedCurrent = ResourceLocator()
+
+    public static var current: ResourceLocator {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            return storedCurrent
+        }
+        set {
+            lock.lock()
+            storedCurrent = newValue
+            lock.unlock()
+        }
+    }
 
     public static var manuscriptDirectory: String? {
-        get { Thread.current.threadDictionary[manuscriptKey] as? String }
+        get { current.manuscriptDirectory }
         set {
-            if let newValue {
-                Thread.current.threadDictionary[manuscriptKey] = newValue
-            } else {
-                Thread.current.threadDictionary.removeObject(forKey: manuscriptKey)
-            }
+            var locator = current
+            locator.manuscriptDirectory = newValue
+            current = locator
         }
     }
 
@@ -20,14 +38,25 @@ public enum ResourceLocator {
     }
 
     public static func resolve(_ path: String) -> String? {
-        candidates(for: path).first { FileManager.default.fileExists(atPath: $0) }
+        if let resources = ParserContext.current?.resources {
+            return resources.resolve(path)
+        }
+        return current.resolve(path)
     }
 
     public static func resolveURL(_ path: String) -> URL? {
         resolve(path).map { URL(fileURLWithPath: $0) }
     }
 
-    static func candidates(for path: String) -> [String] {
+    public func resolve(_ path: String) -> String? {
+        candidates(for: path).first { FileManager.default.fileExists(atPath: $0) }
+    }
+
+    public func resolveURL(_ path: String) -> URL? {
+        resolve(path).map { URL(fileURLWithPath: $0) }
+    }
+
+    func candidates(for path: String) -> [String] {
         var out: [String] = []
         func add(_ candidate: String) {
             if !candidate.isEmpty, !out.contains(candidate) {
@@ -41,11 +70,11 @@ public enum ResourceLocator {
         if let manuscriptDirectory {
             add((manuscriptDirectory as NSString).appendingPathComponent(path))
         }
-        if let executableDirectory = executableDirectory() {
+        if let executableDirectory = Self.executableDirectory() {
             add((executableDirectory as NSString).appendingPathComponent(path))
             var dir = URL(fileURLWithPath: executableDirectory, isDirectory: true)
             for _ in 0 ..< 12 {
-                if directoryContainsFontsOrTools(dir) {
+                if Self.directoryContainsFontsOrTools(dir) {
                     add(dir.appendingPathComponent(path).path)
                 }
                 let parent = dir.deletingLastPathComponent()
