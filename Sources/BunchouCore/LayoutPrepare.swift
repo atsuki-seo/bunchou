@@ -1,0 +1,108 @@
+import Foundation
+
+/// Resolved manuscript, class bundle, and page geometry for one layout pass.
+struct LayoutPrepare {
+    var manuscript: Manuscript
+    var bundle: StyleBundle
+    var setup: PageSetup
+    var pageBoxes: PageBoxSet
+    var trimIsFinal: Bool
+    var pageW: Double
+    var pageH: Double
+    var left: Double
+    var right: Double
+    var top: Double
+    var bottom: Double
+    var cols: Int
+    var gap: Double
+    var colW: Double
+    var fontSize: Double
+    var lineH: Double
+    var defaultHeadingSize: Double
+    var textProfile: TextLayoutProfile
+    var hyphenOpts: EnglishHyphenator.Options
+    var kihon: KihonFrame
+    var constants: MathConstants
+    var noteReserve: Double
+    var bottomBandLift: Double
+
+    static func make(
+        _ ms: Manuscript,
+        fonts: FontSetMeasurer?,
+        options: LayoutOptions,
+        styles: StyleCatalog,
+        logHyphenSource: Bool
+    ) throws -> LayoutPrepare {
+        let numbered = try RefResolver.resolveFigurePaths(try RefResolver.resolve(ms, styles: styles))
+        guard let bundle = styles.resolvedBundle(for: numbered.setup.style) else {
+            let label = numbered.setup.style.trimmingCharacters(in: .whitespaces)
+            throw ParseError.message(label.isEmpty ? "style がない" : "未知の style: \(label)")
+        }
+        let body = bundle.body
+        var setup = numbered.setup
+        if let v = options.paper { setup.paper = v }
+        if let v = options.columns { setup.columns = v }
+        if let v = options.marginTopMM { setup.marginTopMM = v }
+        if let v = options.marginBottomMM { setup.marginBottomMM = v }
+        if let v = options.marginLeftMM { setup.marginLeftMM = v }
+        if let v = options.marginRightMM { setup.marginRightMM = v }
+        if let v = options.columnGapMM { setup.columnGapMM = v }
+
+        let pageBoxes = PageBoxSetResolve.resolve(bundle: bundle, trimMode: setup.trim)
+        let trimIsFinal = PageBoxSetResolve.useTrimAnchorsForPageReferences(trimMode: setup.trim)
+        let pageW = pageBoxes.trimWidthPt
+        let pageH = pageBoxes.trimHeightPt
+        let left = setup.marginLeftMM * Typesetter.mm
+        let right = pageW - setup.marginRightMM * Typesetter.mm
+        let top = pageH - setup.marginTopMM * Typesetter.mm
+        let bottom = setup.marginBottomMM * Typesetter.mm
+        let cols = max(1, setup.columns)
+        let gap = setup.columnGapMM * Typesetter.mm
+        let colW = (right - left - gap * Double(cols - 1)) / Double(cols)
+        let fontSize = setup.fontSize ?? body.fontSize
+        let lineH = setup.lineHeight ?? body.lineHeight
+        let ink = fontSize * 1.08
+        if ink >= lineH {
+            throw ParseError.message("字面が行送り以上")
+        }
+        let defaultHeadingSize = bundle.headingLevel1SizePt ?? (body.fontSize * 1.15)
+        let textProfile = setup.textLayoutProfile
+        let hyphenOpts: EnglishHyphenator.Options = {
+            guard setup.hyphenationEnabled, textProfile != .jlreq else { return .off }
+            if ProcessInfo.processInfo.environment["BUNCHOU_HYPHENATION"] == "0" {
+                return .off
+            }
+            if logHyphenSource {
+                EnglishHyphenator.logSourceOnce()
+            }
+            return EnglishHyphenator.Options(enabled: true)
+        }()
+        let kihon = KihonFrame(left: left, right: right, top: top, bottom: bottom)
+        let constants = MathTableLoader.load(fontPath: fonts?.measurer(.math).path ?? FontLocator.defaultSet()?.path(.math) ?? "")
+        return LayoutPrepare(
+            manuscript: numbered,
+            bundle: bundle,
+            setup: setup,
+            pageBoxes: pageBoxes,
+            trimIsFinal: trimIsFinal,
+            pageW: pageW,
+            pageH: pageH,
+            left: left,
+            right: right,
+            top: top,
+            bottom: bottom,
+            cols: cols,
+            gap: gap,
+            colW: colW,
+            fontSize: fontSize,
+            lineH: lineH,
+            defaultHeadingSize: defaultHeadingSize,
+            textProfile: textProfile,
+            hyphenOpts: hyphenOpts,
+            kihon: kihon,
+            constants: constants,
+            noteReserve: Double(numbered.footnotes.count) * 12,
+            bottomBandLift: bundle.pageBands.bodyFloorLiftForBottomBandsPt()
+        )
+    }
+}
