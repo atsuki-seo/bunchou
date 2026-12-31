@@ -8,7 +8,7 @@ public enum VerticalGlyphOrientation: Sendable {
 
 public enum VerticalTypography {
   public static func orientation(for scalar: Unicode.Scalar, profile: TextLayoutProfile) -> VerticalGlyphOrientation {
-        let cls = Classes.classify(scalar)
+        let cls = Classes.classify(scalar, japanese: profile != .western)
         let mode = TextLayoutProfileResolution.layoutMode(for: cls, profile: profile)
         switch mode {
         case .western:

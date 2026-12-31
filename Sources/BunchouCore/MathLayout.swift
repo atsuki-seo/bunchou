@@ -264,9 +264,9 @@ enum MathLayout {
     }
 
     static func mathRole(upright: Bool, scalar: Unicode.Scalar) -> FontRole {
+        if scalar.value < 0x80 { return upright ? .latinRoman : .math }
         if Classes.usesJapaneseFont(scalar) { return .jpSerif }
         if !upright { return .math }
-        if scalar.value < 0x80 { return .latinRoman }
         return .math
     }
 

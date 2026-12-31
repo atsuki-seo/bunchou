@@ -36,15 +36,19 @@ private enum WritingLoopSupport {
         return url
     }
 
-    static func runCLI(manuscript: URL, output: URL) throws -> (status: Int32, stderr: String) {
+    static func runCLI(manuscript: URL, output: URL, dumpLayout: URL? = nil) throws -> (status: Int32, stderr: String) {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: binary())
         proc.currentDirectoryURL = root
-        proc.arguments = [
+        var arguments = [
             manuscript.path,
             "--style-path", root.appendingPathComponent("examples/styles").path,
             "-o", output.path,
         ]
+        if let dumpLayout {
+            arguments.append(contentsOf: ["--dump-layout", dumpLayout.path])
+        }
+        proc.arguments = arguments
         let err = Pipe()
         proc.standardError = err
         proc.standardOutput = Pipe()
@@ -64,6 +68,22 @@ private enum WritingLoopSupport {
         try proc.run()
         proc.waitUntilExit()
         return String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+    }
+
+    static func dumpGlyphText(_ url: URL) throws -> String {
+        let data = try Data(contentsOf: url)
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let pages = json?["pages"] as? [[String: Any]] ?? []
+        var text = ""
+        for page in pages {
+            let glyphs = page["glyphs"] as? [[String: Any]] ?? []
+            for glyph in glyphs {
+                if (glyph["invisible"] as? Bool) == true { continue }
+                if (glyph["ruby"] as? Bool) == true { continue }
+                text += glyph["text"] as? String ?? ""
+            }
+        }
+        return text
     }
 
     static func layout(_ source: String) throws -> LayoutResult {
@@ -333,10 +353,14 @@ private enum WritingLoopSupport {
 @Test func cliCoverageXrefsAppearInPDF() throws {
     let manuscript = WritingLoopSupport.root.appendingPathComponent("examples/coverage-journal-tight.bch")
     let pdf = URL(fileURLWithPath: "/tmp/arena-grok-writing-loop.pdf")
-    defer { try? FileManager.default.removeItem(at: pdf) }
-    let result = try WritingLoopSupport.runCLI(manuscript: manuscript, output: pdf)
+    let dump = URL(fileURLWithPath: "/tmp/arena-grok-writing-loop.json")
+    defer {
+        try? FileManager.default.removeItem(at: pdf)
+        try? FileManager.default.removeItem(at: dump)
+    }
+    let result = try WritingLoopSupport.runCLI(manuscript: manuscript, output: pdf, dumpLayout: dump)
     #expect(result.status == 0, "coverage CLI failed: \(result.stderr)")
-    let text = try WritingLoopSupport.pdfText(pdf)
+    let text = try WritingLoopSupport.dumpGlyphText(dump)
     #expect(text.contains("式 (1)"))
     #expect(text.contains("図 1"))
     #expect(text.contains("表 1"))

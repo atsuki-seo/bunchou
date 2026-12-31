@@ -1,4 +1,4 @@
-/// JLREQ 付録 B の文字クラス。空きの正本は付録のクラス対。
+/// JLREQ Appendix A character classes. Spacing comes from Appendix B cells.
 public enum CharClass: Sendable {
     case open
     case close
@@ -13,74 +13,125 @@ public enum CharClass: Sendable {
     case smallKana
     case prefixed
     case postfixed
+    case ideographicSpace
     case hiragana
     case katakana
+    case mathSymbol
+    case mathOperator
     case ideograph
+    case referenceMark
+    case ornamented
+    case simpleRuby
+    case jukugoRuby
+    case groupedNumeral
+    case unitSymbol
+    case westernSpace
     case western
+    case warichuOpen
+    case warichuClose
+    case tateChuYoko
     case space
 }
 
 public enum Classes {
-    static let open = Set("‘“〈《「『【〔〖〘〝（［｛｟«".unicodeScalars)
-    static let close = Set("’”〉》」』】〕〗〙〟）］｝｠»".unicodeScalars)
-    static let hyphen = Set("‐〜゠–".unicodeScalars)
-    static let divide = Set("？！‼⁇⁈⁉".unicodeScalars)
-    static let middle = Set("・：；".unicodeScalars)
-    static let period = Set("。．".unicodeScalars)
-    static let comma = Set("、，".unicodeScalars)
-    static let inseparable = Set("—…‥〳〴〵".unicodeScalars)
-    static let iteration = Set("ヽヾゝゞ々〻".unicodeScalars)
-    static let prolonged = Set("ー".unicodeScalars)
-    static let smallKana = Set("ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ".unicodeScalars)
-    static let prefixed = Set("￥＄￡＃".unicodeScalars)
-    static let postfixed = Set("°′″℃￠％‰ℓ".unicodeScalars)
+    /// Compatibility punctuation used in Japanese manuscripts. Appendix A lists the UCS counterparts.
+    static let compatibilityClass: [UInt32: CharClass] = [
+        0xFF08: .open, 0xFF09: .close,
+        0xFF3B: .open, 0xFF3D: .close,
+        0xFF5B: .open, 0xFF5D: .close,
+        0xFF01: .divide, 0xFF1F: .divide,
+        0xFF1A: .middle, 0xFF1B: .middle,
+        0xFF0E: .period, 0xFF61: .period,
+        0xFF0C: .comma, 0xFF64: .comma,
+        0x3001: .comma, 0x3002: .period,
+        0x30FB: .middle, 0x30A0: .hyphen,
+        0x30FC: .prolonged,
+    ]
 
-    public static func classify(_ s: Unicode.Scalar) -> CharClass {
-        if s == " " || s == "\u{3000}" { return .space }
-        if open.contains(s) { return .open }
-        if close.contains(s) { return .close }
-        if hyphen.contains(s) { return .hyphen }
-        if divide.contains(s) { return .divide }
-        if middle.contains(s) { return .middle }
-        if period.contains(s) { return .period }
-        if comma.contains(s) { return .comma }
-        if inseparable.contains(s) { return .inseparable }
-        if iteration.contains(s) { return .iteration }
-        if prolonged.contains(s) { return .prolonged }
-        if smallKana.contains(s) { return .smallKana }
-        if prefixed.contains(s) { return .prefixed }
-        if postfixed.contains(s) { return .postfixed }
+    /// ASCII marks that Appendix A lists in both a Japanese punctuation class and cl-27.
+    /// U+0028 and U+0029 stay on the adopted Japanese bracket classes.
+    static let westernRunPunctuation: Set<UInt32> = [
+        0x21, 0x2C, 0x2E, 0x3A, 0x3B, 0x3F, 0x5B, 0x5D, 0x7B, 0x7D,
+    ]
+
+    public static func classify(_ s: Unicode.Scalar, japanese: Bool = true) -> CharClass {
+        classify(s, japanese: japanese, prev: nil, next: nil)
+    }
+
+    public static func classify(
+        _ s: Unicode.Scalar,
+        japanese: Bool,
+        prev: Unicode.Scalar?,
+        next: Unicode.Scalar?
+    ) -> CharClass {
+        let base = classifyScalar(s, japanese: japanese)
+        guard japanese, westernRunPunctuation.contains(s.value) else { return base }
+        if japaneseLetter(prev) || japaneseLetter(next) { return base }
+        if prev == nil && next == nil { return base }
+        return .western
+    }
+
+    static func classifyScalar(_ s: Unicode.Scalar, japanese: Bool) -> CharClass {
+        if s == " " { return japanese ? .westernSpace : .space }
+        if s == "\u{3000}" { return .ideographicSpace }
+        if japanese {
+            if let cls = compatibilityClass[s.value] { return cls }
+            if let cls = JLREQTables.punctuationClass[s.value] { return cls }
+            if let cls = JLREQTables.mathClass[s.value] { return cls }
+        }
         let v = s.value
         if (0x3041...0x3096).contains(v) { return .hiragana }
-        if (0x30A1...0x30FA).contains(v) || v == 0x30FC { return .katakana }
+        if (0x30A1...0x30FA).contains(v) { return .katakana }
+        if (0xFF10...0xFF19).contains(v) || (0xFF21...0xFF3A).contains(v) || (0xFF41...0xFF5A).contains(v) {
+            return .ideograph
+        }
         if v < 0x2E80 { return .western }
         return .ideograph
     }
 
+    static func japaneseLetter(_ s: Unicode.Scalar?) -> Bool {
+        guard let s else { return false }
+        switch classifyScalar(s, japanese: true) {
+        case .hiragana, .katakana, .ideograph, .smallKana, .iteration, .prolonged:
+            return true
+        default:
+            return false
+        }
+    }
+
+    public static func jlreqId(_ c: CharClass) -> String {
+        JLREQTables.classId[c] ?? "cl-19"
+    }
+
     public static func isWaji(_ c: CharClass) -> Bool {
         switch c {
-        case .western, .space: return false
-        default: return true
+        case .western, .space, .westernSpace, .groupedNumeral, .unitSymbol:
+            return false
+        default:
+            return true
         }
     }
 
     public static func usesJapaneseFont(_ s: Unicode.Scalar) -> Bool {
         if s == "\u{3000}" || s == "\u{25A1}" { return true }
         if (0x1D400...0x1D7FF).contains(s.value) { return false }
+        if s.value < 0x80 && s != "(" && s != ")" { return false }
         return isWaji(classify(s))
     }
 
     /// 約物の箱幅（em）。JLREQ: 句読点・括弧・中点は半角。
     public static func boxEm(_ c: CharClass) -> Double? {
         switch c {
-        case .open, .close, .middle, .period, .comma: return 0.5
-        default: return nil
+        case .open, .close, .middle, .period, .comma, .warichuOpen, .warichuClose:
+            return 0.5
+        default:
+            return nil
         }
     }
 
     public static func glyphOffsetEm(_ c: CharClass) -> Double {
         switch c {
-        case .open: return -0.5
+        case .open, .warichuOpen: return -0.5
         case .middle: return -0.25
         default: return 0
         }
@@ -102,49 +153,38 @@ public enum Spacing {
     public static let kanji = GlueSpec(width: 0, stretch: 0.25, shrink: 0, kind: .kanji)
     public static let waou = GlueSpec(width: 0.25, stretch: 0.25, shrink: 0.125, kind: .waou)
 
-    /// JLREQ 付録のクラス対。値は em。JisCore の9クラスとの差は docs に記録する。
     public static func glue(_ a: CharClass, _ b: CharClass) -> GlueSpec? {
-        let halfEm = 0.5
-        let quarterEm = 0.25
-        func br(_ w: Double) -> GlueSpec { GlueSpec(width: w, stretch: 0, shrink: w, kind: .bracket) }
-        func md(_ w: Double) -> GlueSpec { GlueSpec(width: w, stretch: 0, shrink: w, kind: .middle) }
-        func fx(_ w: Double) -> GlueSpec { GlueSpec(width: w, stretch: 0, shrink: 0, kind: .fixed) }
-
-        if a == .space || b == .space { return nil }
+        if a == .space || b == .space || a == .westernSpace || b == .westernSpace { return nil }
+        if a == .ideographicSpace || b == .ideographicSpace { return nil }
         if a == .western && b == .western { return nil }
-        if (a == .western && Classes.isWaji(b)) || (Classes.isWaji(a) && b == .western) {
-            return waou
+
+        let row = Classes.jlreqId(a)
+        let col = Classes.jlreqId(b)
+        let cell = JLREQTables.table1[row]?[col] ?? ""
+        let width = tableWidth(cell)
+        let stretch = tableStretch(JLREQTables.table6[row]?[col] ?? "")
+        let shrink = tableShrink(JLREQTables.table3[row]?[col] ?? "")
+        if width == 0 && stretch == 0 && shrink == 0 {
+            if Classes.isWaji(a) && Classes.isWaji(b) {
+                let solidStretch = tableStretch(JLREQTables.table6[row]?[col] ?? "")
+                return GlueSpec(width: 0, stretch: solidStretch > 0 ? solidStretch : 0.25, shrink: 0, kind: .kanji)
+            }
+            if (a == .western && Classes.isWaji(b)) || (Classes.isWaji(a) && b == .western) {
+                return waou
+            }
+            return nil
         }
-
-        if b == .open && a != .open { return br(halfEm) }
-        if a == .open { return b == .middle ? md(quarterEm) : nil }
-
-        if a == .close || a == .comma {
-            if b == .close || b == .comma || b == .period { return nil }
-            if b == .middle { return md(quarterEm) }
-            if b == .open { return br(halfEm) }
-            return br(halfEm)
+        let kind: GlueKind
+        if a == .middle || b == .middle {
+            kind = .middle
+        } else if a == .open || a == .close || b == .open || b == .close || a == .period || a == .comma {
+            kind = .bracket
+        } else if (a == .western && Classes.isWaji(b)) || (Classes.isWaji(a) && b == .western) {
+            kind = .waou
+        } else {
+            kind = .fixed
         }
-
-        if a == .middle {
-            if b == .middle { return md(halfEm) }
-            return md(quarterEm)
-        }
-        if b == .middle { return md(quarterEm) }
-
-        if a == .period {
-            if b == .close || b == .period || b == .comma { return nil }
-            if b == .middle { return GlueSpec(width: halfEm + quarterEm, stretch: 0, shrink: quarterEm, kind: .middle) }
-            return fx(halfEm)
-        }
-
-        if a == .divide {
-            if b == .middle { return GlueSpec(width: halfEm + quarterEm, stretch: 0, shrink: quarterEm, kind: .middle) }
-            if Classes.isWaji(b) || b == .western { return fx(halfEm) }
-        }
-
-        if Classes.isWaji(a) && Classes.isWaji(b) { return kanji }
-        return nil
+        return GlueSpec(width: width, stretch: stretch, shrink: shrink, kind: kind)
     }
 
     public static func breakPenalty(prev: CharClass, next: CharClass, nextScalar: Unicode.Scalar) -> Double {
@@ -153,12 +193,15 @@ public enum Spacing {
             p = max(p, next == .smallKana ? 150 : Breaker.infinity)
         }
         if forbidsLineEnd(prev) { p = max(p, Breaker.infinity) }
+        if inseparables(prev, next) { p = max(p, Breaker.infinity) }
         return p
     }
 
     static func forbidsLineStart(_ next: CharClass) -> Bool {
+        let cell = JLREQTables.table1["line-head"]?[Classes.jlreqId(next)] ?? ""
+        if cell == "×" { return true }
         switch next {
-        case .close, .period, .comma, .middle, .divide, .hyphen, .iteration, .prolonged, .smallKana:
+        case .close, .period, .comma, .middle, .divide, .hyphen, .iteration, .prolonged, .smallKana, .referenceMark, .warichuOpen:
             return true
         default:
             return false
@@ -166,6 +209,55 @@ public enum Spacing {
     }
 
     static func forbidsLineEnd(_ prev: CharClass) -> Bool {
-        prev == .open
+        let row = Classes.jlreqId(prev)
+        let cell = JLREQTables.table1[row]?["line-end"] ?? ""
+        return cell == "×" || prev == .open || prev == .warichuOpen
+    }
+
+    static func inseparables(_ prev: CharClass, _ next: CharClass) -> Bool {
+        let cell = JLREQTables.table2[Classes.jlreqId(prev)]?[Classes.jlreqId(next)] ?? ""
+        return cell == "not" || cell == "×"
+    }
+
+    static func tableWidth(_ cell: String) -> Double {
+        if cell.isEmpty || cell == "×" || cell.hasPrefix("注") { return 0 }
+        if cell.contains("1/2") { return 0.5 }
+        if cell.contains("1/4") { return 0.25 }
+        if cell.contains("1/3") { return 1.0 / 3.0 }
+        return 0
+    }
+
+    static func tableStretch(_ cell: String) -> Double {
+        if cell.isEmpty || cell == "×" || cell.hasPrefix("注") { return 0 }
+        if cell.contains("1/2") { return 0.5 }
+        if cell.contains("1/4") { return 0.25 }
+        return 0
+    }
+
+    static func tableShrink(_ cell: String) -> Double {
+        if cell.isEmpty || cell == "×" || cell.hasPrefix("注") { return 0 }
+        if cell.contains("-") {
+            let parts = cell.split(separator: "-")
+            if parts.count == 2 {
+                return max(0, fraction(String(parts[0])) - fraction(String(parts[1])))
+            }
+        }
+        if cell.contains("=") {
+            let parts = cell.split(separator: "=")
+            if parts.count == 2 {
+                return max(0, fraction(String(parts[0])) - fraction(String(parts[1])))
+            }
+        }
+        return fraction(cell)
+    }
+
+    static func fraction(_ raw: String) -> Double {
+        let t = raw.trimmingCharacters(in: .whitespaces)
+        if t == "0" { return 0 }
+        if t.contains("1/2") { return 0.5 }
+        if t.contains("1/4") { return 0.25 }
+        if t.contains("1/8") { return 0.125 }
+        if t.contains("1/3") { return 1.0 / 3.0 }
+        return 0
     }
 }

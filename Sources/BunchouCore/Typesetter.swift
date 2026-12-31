@@ -1064,14 +1064,18 @@ public enum Typesetter {
             items.append(BoxItem(kind: .box, width: size, glyph: GlyphRun(text: "", size: size, offsetEm: 0, ruby: nil, rubySize: 0, rubySpan: 0, kenten: false, note: false, rise: 0)))
         }
         var prevClass: CharClass? = nil
-        func addScalar(_ s: Unicode.Scalar, ruby: String?, kenten: Bool, note: Bool, rubySize: Double, rubySpan: Int = 1, glyphSize: Double? = nil, rise: Double = 0) {
-            let cls = Classes.classify(s)
+        var prevScalar: Unicode.Scalar? = nil
+        func addScalar(_ s: Unicode.Scalar, ruby: String?, kenten: Bool, note: Bool, rubySize: Double, rubySpan: Int = 1, glyphSize: Double? = nil, rise: Double = 0, next: Unicode.Scalar? = nil) {
+            let cls = Classes.classify(s, japanese: textProfile != .western, prev: prevScalar, next: next)
             let drawSize = glyphSize ?? size
             var startPen = 0.0
             let charMode = TextLayoutProfileResolution.layoutMode(for: cls, profile: textProfile)
             if prevClass != nil, charMode == .jlreq {
                 if Spacing.forbidsLineStart(cls) || s == "ー" || s == "々" {
                     startPen = cls == .smallKana ? 150 : Breaker.infinity
+                }
+                if let p = prevClass, Spacing.inseparables(p, cls) {
+                    startPen = max(startPen, Breaker.infinity)
                 }
                 if cls == .western && (s == "." || s == "," || s == ";" || s == ":") {
                     startPen = max(startPen, Breaker.infinity)
@@ -1086,32 +1090,49 @@ public enum Typesetter {
             if let p = prevClass, let g = Spacing.glue(p, cls) {
                 items.append(BoxItem(kind: .glue, width: g.width * size, stretch: g.stretch * size, shrink: g.shrink * size))
             }
-            let em = Classes.boxEm(cls) ?? (measurer.advance(of: s, size: drawSize) / drawSize)
+            let role: FontRole = Classes.usesJapaneseFont(s) && Classes.isWaji(cls) ? .jpSerif : .latinRoman
+            let adv: Double
+            if let fonts {
+                adv = fonts.advance(of: s, size: drawSize, role: role)
+            } else {
+                adv = measurer.advance(of: s, size: drawSize)
+            }
+            let em = Classes.boxEm(cls) ?? (adv / drawSize)
             let w = em * drawSize
-            items.append(BoxItem(kind: .box, width: w, glyph: GlyphRun(text: String(s), size: drawSize, offsetEm: Classes.glyphOffsetEm(cls), ruby: ruby, rubySize: rubySize, rubySpan: rubySpan, kenten: kenten, note: note, rise: rise)))
-            if let p = prevClass {
-                let prevMode = TextLayoutProfileResolution.layoutMode(for: p, profile: textProfile)
+            var glyph = GlyphRun(text: String(s), size: drawSize, offsetEm: Classes.glyphOffsetEm(cls), ruby: ruby, rubySize: rubySize, rubySpan: rubySpan, kenten: kenten, note: note, rise: rise)
+            glyph.role = role
+            items.append(BoxItem(kind: .box, width: w, glyph: glyph))
+            if charMode == .jlreq, Spacing.forbidsLineEnd(cls) {
+                items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
+            } else if let p = prevClass {
                 var pen = 0.0
-                if prevMode == .jlreq, Spacing.forbidsLineEnd(p) {
-                    pen = Breaker.infinity
-                }
                 if westernWordContinues(prev: p, next: cls, scalar: s) {
                     pen = max(pen, Breaker.infinity)
                 }
                 if pen > 0 {
                     items.append(BoxItem(kind: .penalty, penalty: pen))
-                } else if startPen == 0 && (cls == .space || s == "-" || s == "‐" || Classes.isWaji(cls)) {
+                } else if startPen == 0 && (cls == .space || cls == .westernSpace || s == "-" || s == "‐" || Classes.isWaji(cls)) {
                     items.append(BoxItem(kind: .penalty, penalty: 0))
                 }
             }
             prevClass = cls
+            prevScalar = s
+        }
+
+        func addScalars(_ scalars: [Unicode.Scalar], ruby: String?, kenten: Bool, note: Bool, rubySize: Double) {
+            for (i, s) in scalars.enumerated() {
+                let next = i + 1 < scalars.count ? scalars[i + 1] : nil
+                addScalar(s, ruby: ruby, kenten: kenten, note: note, rubySize: rubySize, next: next)
+            }
         }
 
         func emitWesternWord(_ word: String) {
             let breaks = hyphen.enabled ? Set(EnglishHyphenator.breakIndices(in: word, options: hyphen)) : []
+            let scalars = Array(word.unicodeScalars)
             var charIndex = 0
-            for s in word.unicodeScalars {
-                addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
+            for (i, s) in scalars.enumerated() {
+                let next = i + 1 < scalars.count ? scalars[i + 1] : nil
+                addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0, next: next)
                 charIndex += 1
                 if breaks.contains(charIndex) {
                     items.append(BoxItem(kind: .penalty, penalty: 50, flagged: true))
@@ -1120,23 +1141,25 @@ public enum Typesetter {
         }
 
         func emitText(_ t: String) {
+            let scalars = Array(t.unicodeScalars)
             let useWesternWords = textProfile == .western || textProfile == .mixed
             guard useWesternWords else {
-                for s in t.unicodeScalars {
-                    addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
-                }
+                addScalars(scalars, ruby: nil, kenten: false, note: false, rubySize: 0)
                 return
             }
-            let scalars = Array(t.unicodeScalars)
             var i = 0
             while i < scalars.count {
                 let s = scalars[i]
-                let cls = Classes.classify(s)
+                let prev = i > 0 ? scalars[i - 1] : prevScalar
+                let next = i + 1 < scalars.count ? scalars[i + 1] : nil
+                let cls = Classes.classify(s, japanese: textProfile != .western, prev: prev, next: next)
                 if cls == .western, s != "-", s != "‐" {
                     var j = i
                     while j < scalars.count {
                         let sj = scalars[j]
-                        if Classes.classify(sj) == .western, sj != "-", sj != "‐" {
+                        let p = j > 0 ? scalars[j - 1] : prevScalar
+                        let n = j + 1 < scalars.count ? scalars[j + 1] : nil
+                        if Classes.classify(sj, japanese: textProfile != .western, prev: p, next: n) == .western, sj != "-", sj != "‐" {
                             j += 1
                         } else {
                             break
@@ -1145,7 +1168,7 @@ public enum Typesetter {
                     emitWesternWord(String(String.UnicodeScalarView(scalars[i ..< j])))
                     i = j
                 } else {
-                    addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0)
+                    addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0, next: next)
                     i += 1
                 }
             }
@@ -1203,23 +1226,10 @@ public enum Typesetter {
                 case .jukugo:
                     let parts = ruby.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
                     let bases = Array(base)
-                    let longRuby = parts.contains { $0.unicodeScalars.count >= 3 }
-                    if longRuby {
-                        let joined = parts.joined()
-                        let scalars = Array(base.unicodeScalars)
-                        for (i, s) in scalars.enumerated() {
-                            addScalar(s, ruby: i == 0 ? joined : nil, kenten: false, note: false, rubySize: rubySize, rubySpan: i == 0 ? scalars.count : 0)
-                            if i + 1 < scalars.count {
-                                items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
-                            }
-                        }
-                        widenIfRubyLonger(joined, rubySize: rubySize, baseCount: scalars.count)
-                    } else {
-                        for (i, ch) in bases.enumerated() {
-                            let r = i < parts.count ? parts[i] : ""
-                            addScalar(ch.unicodeScalars.first!, ruby: r, kenten: false, note: false, rubySize: rubySize, rubySpan: 1)
-                            widenIfRubyLonger(r, rubySize: rubySize, baseCount: 1)
-                        }
+                    for (i, ch) in bases.enumerated() {
+                        let r = i < parts.count ? parts[i] : ""
+                        addScalar(ch.unicodeScalars.first!, ruby: r, kenten: false, note: false, rubySize: rubySize, rubySpan: 1)
+                        widenIfRubyLonger(r, rubySize: rubySize, baseCount: 1)
                     }
                 }
             case .kenten(let t):
@@ -1275,9 +1285,7 @@ public enum Typesetter {
                 prevClass = .western
             case .citation(let id):
                 items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
-                for s in ("[" + id + "]").unicodeScalars {
-                    addScalar(s, ruby: nil, kenten: false, note: true, rubySize: size * 0.6)
-                }
+                addScalars(Array(("[" + id + "]").unicodeScalars), ruby: nil, kenten: false, note: true, rubySize: size * 0.6)
             case .xref(let id):
                 items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
                 for s in id.unicodeScalars {
@@ -1366,9 +1374,11 @@ public enum Typesetter {
                     ux += colW
                 }
                 cx += it.width
+            } else if it.kind == .box, let g = it.glyph, g.text.isEmpty, g.math == nil, g.warichuUpper == nil, g.warichuLower == nil {
+                cx += it.width
             } else if it.kind == .box, let g = it.glyph, !g.text.isEmpty {
                 let gx = cx + g.offsetEm * size
-                let role: FontRole = Classes.usesJapaneseFont(g.text.unicodeScalars.first ?? " ") ? .jpSerif : .latinRoman
+                let role: FontRole = g.role == .latinRoman ? .latinRoman : (Classes.usesJapaneseFont(g.text.unicodeScalars.first ?? " ") ? .jpSerif : .latinRoman)
                 if g.note {
                     glyphs.append(PlacedGlyph(text: g.text, x: gx, y: y + size * 0.35, size: size * 0.6, ruby: false, role: role))
                 } else {

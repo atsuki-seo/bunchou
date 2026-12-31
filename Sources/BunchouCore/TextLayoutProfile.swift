@@ -34,7 +34,8 @@ public enum TextLayoutProfileResolution {
         case .jlreq, .western:
             return profile
         case .mixed:
-            if charClass == .western || charClass == .space {
+            if charClass == .western || charClass == .space || charClass == .westernSpace
+                || charClass == .groupedNumeral || charClass == .unitSymbol {
                 return .western
             }
             return .jlreq
