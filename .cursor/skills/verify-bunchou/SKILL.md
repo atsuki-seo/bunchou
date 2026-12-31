@@ -1,13 +1,13 @@
 ---
 name: verify-bunchou
-description: Drive the Bunchou CLI to typeset real manuscripts into PDFs and prove journal-quality output with verify_paper.py and observe_paper.py. Use after layout, math, ruby, figure, or PDF pipeline changes, or when README examples must be shown working.
+description: Drive the Bunchou CLI to typeset real manuscripts into PDFs and prove journal-quality output with the paper gate oracles. Use after layout, math, ruby, figure, or PDF pipeline changes, or when README examples must be shown working.
 ---
 
 # Verify Bunchou
 
-Bunchou is a **CLI** typesetter: there is no long-lived server. Verification **builds** the `bunchou` binary, **typesets** example manuscripts into disposable PDFs, and **observes** PDF bytes and geometry with the Python tools in `tools/`.
+Bunchou is a CLI typesetter. There is no long-lived server. Verification builds the `bunchou` binary, typesets example manuscripts into disposable PDFs, and judges PDF bytes and geometry with the Python tools in `tools/`.
 
-This skill drives **feature-level** proofs: one behavior, the manuscript named in `features/`, and the matching `verify_paper.py` or `observe_paper.py` recipe. For the item-level system campaign (traceability matrix, all-page raster, preflight, geometry, differential lanes, human oracle, same-corpus rerun), use [coverage-system-campaign](../coverage-system-campaign/SKILL.md).
+This skill drives feature-level proofs and the post-change oracle gate. For the item-level system campaign, use [coverage-system-campaign](../coverage-system-campaign/SKILL.md).
 
 Helper (all commands assume repo root):
 
@@ -80,11 +80,19 @@ After layout, math, ruby, figure, or PDF pipeline changes, run the oracle gate. 
 
 ```bash
 swift build -c release
-RUN_ID=<fresh> python3 tools/paper_gate.py --proof output/verify-proof/$RUN_ID
+python3 tools/paper_gate.py --proof output/verify-proof/$RUN_ID
 python3 tools/paper_inject_defects.py output/verify-proof/$RUN_ID
 ```
 
-`paper_gate.py` typesets every `examples/*.bch` manuscript with `--dump-layout`, then runs preflight (`pdfinfo -box`, `pdffonts`, extracted text, U+FFFD, CID 0), the layout oracle (glyph boxes, ruby above base, page overflow, `overfullBoxes` recorded), and the render oracle (`pdftotext -bbox`, AABB overlap, overflow, `foreachbreakpoint`). It rasterizes every page at 150 DPI and draws bbox rectangles on the PNG. Math and TikZ keep LuaLaTeX differential lanes (`tools/math_dual_render.py`, `tools/tikz_dual_render.py`). Pixel-identical visual regression is not the primary oracle.
+`paper_gate.py` typesets every `examples/*.bch` manuscript with `--dump-layout`. It then runs these oracles:
+
+- Preflight: `pdfinfo -box`, `pdffonts`, extracted text, U+FFFD, CID 0 in the content stream
+- Layout: glyph boxes, ruby above its base, page overflow, table caption beside its cell, listing caption once, fence size, `overfullBoxes` recorded
+- Render: `pdftotext -bbox` word boxes, AABB overlap, overflow, `foreachbreakpoint`, the same caption, Entry, and fence checks
+- Overlay: every page rasterized at 150 DPI, bbox rectangles drawn in the same coordinate system, each word box required to hit ink
+- Differential: LuaLaTeX lanes in `tools/math_dual_render.py` and `tools/tikz_dual_render.py` for math and TikZ only
+
+Pixel-identical visual regression is not the primary oracle.
 
 Completion requires all of the following in `output/verify-proof/$RUN_ID/`:
 
@@ -93,13 +101,14 @@ Completion requires all of the following in `output/verify-proof/$RUN_ID/`:
 | `pdf/*.pdf` | One PDF per corpus manuscript |
 | `png/<stem>/*.png` | Every page of every PDF |
 | `overlay/<stem>/*.png` | Same pages with bbox rectangles on the ink |
-| `layout/<stem>.json` | `Typesetter.layout` dump: glyphs and `overfullBoxes` |
+| `layout/<stem>.json` | `Typesetter.layout` dump with glyphs and `overfullBoxes` |
 | `geometry/<stem>.json` | Preflight, layout oracle, render oracle, overlay ink hits |
 | `inject-results.json` | Body, ruby, caption, CID, overflow, and historical injects each turned the matching oracle red |
 | `human-oracle.json` | Paths of every page PNG |
 | `manifest.json` | Per-manuscript verdict and fault layer `Parser`, `Typesetter`, or `PDFWriter` |
+| `exceptions.json` | Documented overlaps that the known-good corpus may keep |
 
-Open every PNG under `png/` and `overlay/`. Judge reading order, collisions, and collapsed layout. Known-good corpus pages stay green except documented exceptions in `exceptions.json`. CID 0 is a PDFWriter failure even when the layout dump still holds Unicode. Layout-only overflow fails Typesetter. A typeset error fails Parser. On failure, fix that layer and rerun the same corpus.
+Open every PNG under `png/`. Judge reading order, collisions, and collapsed layout. Confirm overlay rectangles sit on ink from `geometry/*.json` ink hits, and open overlay PNGs for the manuscripts you changed. Known-good corpus pages stay green except the documented exceptions. CID 0 is a PDFWriter failure even when the layout dump still holds Unicode. Layout-only overflow fails Typesetter. A typeset error fails Parser. A paint-spacing defect can leave the layout dump green and fail render, which the gate records as PDFWriter. On failure, fix that layer and rerun the same corpus.
 
 ## Cleanup
 
@@ -107,4 +116,4 @@ Remove only the scratch tree you created, e.g. `rm -rf "/tmp/bunchou-verify-$RUN
 
 ## Maintenance
 
-When user-facing examples or checks change, run `/maintain-verification-skill` or update `features/` by hand so recipes stay aligned with `tools/verify_paper.py` and `tools/observe_paper.py`.
+When user-facing examples or checks change, run `/maintain-verification-skill` or update `features/` by hand so recipes stay aligned with `tools/paper_gate.py`, `tools/paper_inject_defects.py`, `tools/verify_paper.py`, and `tools/observe_paper.py`.
