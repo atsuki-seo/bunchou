@@ -16,6 +16,7 @@ Official platform promise stays `platform_closure_ids` in `docs/house-style-exec
 
 - Item matrix: `docs/pipeline-system-traceability.json` (`items`)
 - Human index: `docs/pipeline-system-traceability.md`
+- JLREQ requirement rows: `docs/jlreq-traceability.json`
 - Example rows: `docs/example-coverage-matrix.json`
 - CLI manuscripts added for math and TikZ items: `examples/coverage-math.bch`, `examples/coverage-tikz.bch`
 
@@ -47,12 +48,14 @@ The pipeline runner also executes:
 - `python3 tools/verify_paper.py`
 - `./tools/run_math_verify.sh` (includes `tools/math_dual_render.py`)
 - `./tools/run_tikz_verify.sh` (includes `tools/tikz_dual_render.py`)
+- `python3 tools/measure_jlreq.py --skip-build --out <proof>/jlreq`
+- `python3 tools/check_jlreq_oracles.py <proof>/jlreq/measure.json`
 
 Math and TikZ differential lanes compare against LuaLaTeX reference boxes. They do not use pixel equality.
 
 ## Geometry notes
 
-`tools/probe_pdf_geometry.py` records column word counts on every multi-column page. Vertical pages fail when body text packs into one line. Overlap fails only when one word center lies inside the other box.
+`tools/probe_pdf_geometry.py` records column word counts on every multi-column page. Vertical pages fail when body text packs into one line. Overlap fails only when one word center lies inside the other box. `coverage-tikz` allows the documented `N`/`S` pair that LuaLaTeX `node-anchor-border.pdf` also places in one 1 cm box.
 
 ## Feature-level drive
 

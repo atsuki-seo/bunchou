@@ -32,3 +32,4 @@ Each feature file has H1, one summary paragraph, then H2 sections: `Sub-features
 - [Journal paper sample](./paper-journal-sample.md) — `examples/paper-sample.bch` through `verify_paper.py` and paper observe checks.
 - [National convention case C](./case-c-ruby-table.md) — `examples/case-c.bch` ruby, table caption, kenten.
 - [Omitted style UA default](./style-ua-default.md) — CLI typesets without `style:` using the `article` UA default.
+- [JLREQ NOTE measurement](./jlreq-note.md) — frozen `fixtures/jlreq` manuscripts against Appendix A, Table 1, and Japanese figures.

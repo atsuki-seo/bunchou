@@ -76,12 +76,14 @@ Capture for each proof:
 
 ## Post-change gate
 
-After layout, math, ruby, figure, or PDF pipeline changes, run the oracle gate. A script that exits 0 is not completion.
+After layout, math, ruby, figure, Japanese spacing, kinsoku, or PDF pipeline changes, run the oracle gate. A script that exits 0 is not completion.
 
 ```bash
 swift build -c release
 python3 tools/paper_gate.py --proof output/verify-proof/$RUN_ID
 python3 tools/paper_inject_defects.py output/verify-proof/$RUN_ID
+python3 tools/measure_jlreq.py --skip-build --out output/verify-proof/$RUN_ID/jlreq
+python3 tools/check_jlreq_oracles.py output/verify-proof/$RUN_ID/jlreq/measure.json
 ```
 
 `paper_gate.py` typesets every `examples/*.bch` manuscript with `--dump-layout`. It then runs these oracles:

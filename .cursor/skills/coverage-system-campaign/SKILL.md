@@ -13,7 +13,7 @@ disable-model-invocation: true
 
 System-test a CLI whose output is a PDF. Drive the real binary. Judge the PDF with named oracles. Close every coverage item. A gallery first page, a track-level pass, or a script that exits 0 is not completion.
 
-Read [references/matrix.md](references/matrix.md) before you write or edit the matrix. If the repository is Bunchou, also read [references/bunchou.md](references/bunchou.md) and follow those commands.
+Read [references/matrix.md](references/matrix.md) before you write or edit the matrix. If the repository is Bunchou, also read [references/bunchou.md](references/bunchou.md) and follow those commands. JLREQ rows live in `docs/jlreq-traceability.json` and stay separate from `platform_closure_ids`.
 
 Feature-level proofs (one behavior, one manuscript, one observe recipe) belong to the project verification skill. For Bunchou that skill is [verify-bunchou](../verify-bunchou/SKILL.md).
 
