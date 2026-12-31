@@ -126,6 +126,39 @@ import Testing
     }
 }
 
+@Test func tikzsetNamedStyleDashesLaterPath() throws {
+    let styled = try PictureParse.parsePictureSource(
+        "\\tikzset{linestyle/.style={dashed}}\n\\draw[linestyle] (0,0) -- (2,0);"
+    )
+    let styledDashed = PictureLower.lower(styled).commands.contains { command in
+        if case .strokePolyline(_, _, let dashed) = command { return dashed }
+        return false
+    }
+    #expect(styledDashed)
+    let solid = try PictureParse.parsePictureSource("\\draw (0,0) -- (2,0);")
+    let solidDashed = PictureLower.lower(solid).commands.contains { command in
+        if case .strokePolyline(_, _, let dashed) = command { return dashed }
+        return false
+    }
+    #expect(!solidDashed)
+}
+
+@Test func hooksArrowDrawsStartHooksAndEndTip() throws {
+    let pic = try PictureParse.parsePictureSource("\\draw[hooks->] (0,0) -- (2,0);")
+    let heads = PictureLower.lower(pic).commands.compactMap { command -> ArrowTipKind? in
+        if case .arrowHead(_, _, let kind, _) = command { return kind }
+        return nil
+    }
+    #expect(heads.count == 2)
+    #expect(heads.contains(.hooks))
+    let plain = try PictureParse.parsePictureSource("\\draw (0,0) -- (2,0);")
+    let plainHeads = PictureLower.lower(plain).commands.contains { command in
+        if case .arrowHead = command { return true }
+        return false
+    }
+    #expect(!plainHeads)
+}
+
 private func bboxFromMathDiagram(_ source: String) throws -> DrawingBBox {
     let nodes = try MathParse.parse(source)
     guard let spec = nodes.compactMap({ node -> DiagramSpec? in
