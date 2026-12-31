@@ -921,6 +921,9 @@ public enum Typesetter {
                     startPen = max(startPen, Breaker.infinity)
                 }
                 if startPen > 0 {
+                    if let last = items.last, last.kind == .penalty, last.penalty == 0, !last.flagged {
+                        items.removeLast()
+                    }
                     items.append(BoxItem(kind: .penalty, penalty: startPen))
                 }
             }
