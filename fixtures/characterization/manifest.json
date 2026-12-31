@@ -1,0 +1,139 @@
+{
+  "manuscripts": [
+    {
+      "stem": "coverage-journal-tight",
+      "manuscript": "examples/coverage-journal-tight.bch",
+      "pages": 4,
+      "glyphs": 2283,
+      "overfullBoxes": [],
+      "blockProgression": "horizontal",
+      "dumpSha256": "406b8895fd8e7320c35c33ed5170c2a53dc13bc1f976a74c87ec81164dd0b011",
+      "stderr": ""
+    },
+    {
+      "stem": "coverage-vertical",
+      "manuscript": "examples/coverage-vertical.bch",
+      "pages": 6,
+      "glyphs": 882,
+      "overfullBoxes": [
+        {
+          "pageIndex": 0,
+          "x": 516.1639,
+          "y": 480.2789,
+          "width": 507.4335,
+          "measureMax": 506.1741,
+          "kind": "paragraph"
+        }
+      ],
+      "blockProgression": "vertical",
+      "dumpSha256": "0e2709528a8bc0e2092d8ea3645825cfd7eb6abc56d56c6f4e877a6d2e210454",
+      "stderr": "warning: overfull paragraph on page 1 (width 507.4335000000001 > 506.1741338582677)\n"
+    },
+    {
+      "stem": "coverage-math",
+      "manuscript": "examples/coverage-math.bch",
+      "pages": 1,
+      "glyphs": 326,
+      "overfullBoxes": [],
+      "blockProgression": "horizontal",
+      "dumpSha256": "07f546487fe84c1f920d01a4dae7129bd25d046840884fcbf113512251a628f3",
+      "stderr": ""
+    },
+    {
+      "stem": "coverage-tikz",
+      "manuscript": "examples/coverage-tikz.bch",
+      "pages": 6,
+      "glyphs": 6098,
+      "overfullBoxes": [],
+      "blockProgression": "horizontal",
+      "dumpSha256": "89daaac60dc3070f7ed928fbc6b9c95d3fff9e1512d7a2c01b9b026c27d19398",
+      "stderr": ""
+    },
+    {
+      "stem": "coverage-uml",
+      "manuscript": "examples/coverage-uml.bch",
+      "pages": 2,
+      "glyphs": 668,
+      "overfullBoxes": [],
+      "blockProgression": "horizontal",
+      "dumpSha256": "2ed22d79bfa44e765db9e4c3af54245ceb1312fc01a18d346d84c2689b7034eb",
+      "stderr": ""
+    },
+    {
+      "stem": "case-c",
+      "manuscript": "examples/case-c.bch",
+      "pages": 1,
+      "glyphs": 300,
+      "overfullBoxes": [],
+      "blockProgression": "horizontal",
+      "dumpSha256": "f1bad8dff9874b696fbfaddaeab4fb270132f64ab789d325a2553e26d1e6a213",
+      "stderr": ""
+    },
+    {
+      "stem": "torture-page-boundary",
+      "manuscript": "examples/torture-page-boundary.bch",
+      "pages": 3,
+      "glyphs": 1158,
+      "overfullBoxes": [],
+      "blockProgression": "horizontal",
+      "dumpSha256": "eb5b606b25118f3db5f8dbbe30d3607d31f6e858e61f955f1ef370777066dfd3",
+      "stderr": ""
+    },
+    {
+      "stem": "torture-vertical-boundary",
+      "manuscript": "examples/torture-vertical-boundary.bch",
+      "pages": 5,
+      "glyphs": 627,
+      "overfullBoxes": [],
+      "blockProgression": "vertical",
+      "dumpSha256": "7078b7cc9619b85db1521cae4b6154cb853d4f9178eef465722624435c0175c0",
+      "stderr": ""
+    },
+    {
+      "stem": "coverage-western",
+      "manuscript": "examples/coverage-western.bch",
+      "pages": 1,
+      "glyphs": 1474,
+      "overfullBoxes": [],
+      "blockProgression": "horizontal",
+      "dumpSha256": "3c2d2bebad47f9ea2588c7e1e7fc39d683dc2a513456e1ac099fcab9149dd715",
+      "stderr": ""
+    },
+    {
+      "stem": "coverage-article-ua",
+      "manuscript": "examples/coverage-article-ua.bch",
+      "pages": 1,
+      "glyphs": 349,
+      "overfullBoxes": [],
+      "blockProgression": "horizontal",
+      "dumpSha256": "8c28c192b75126cf4ff27e500200cec6886f2e987f27770d589738b476571e07",
+      "stderr": ""
+    }
+  ],
+  "diagnostics": [
+    {
+      "name": "no-front-matter",
+      "manuscript": "fixtures/characterization/diagnostics/no-front-matter.bch",
+      "exit": 1,
+      "stderr": "no-front-matter.bch:1: 原稿は先頭が --- の YAML front matter"
+    },
+    {
+      "name": "unknown-fence",
+      "manuscript": "fixtures/characterization/diagnostics/unknown-fence.bch",
+      "exit": 1,
+      "stderr": "unknown-fence.bch:5: 未知のフェンス: python"
+    },
+    {
+      "name": "deep-heading",
+      "manuscript": "fixtures/characterization/diagnostics/deep-heading.bch",
+      "exit": 1,
+      "stderr": "deep-heading.bch:5: 見出しは = と == だけ"
+    },
+    {
+      "name": "unknown-style",
+      "manuscript": "fixtures/characterization/diagnostics/unknown-style.bch",
+      "exit": 1,
+      "stderr": "未知の style: no-such-style"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "textSha256": "dc9592c676b20afd4015ad1f2b901b1af628091049156befc0a8d9b588b6260f",
+  "bboxSha256": "2e5d6fbf37e238e062bee85a9529aea6a7a7caa722044f5c7039ec3d0aebfc9e",
+  "boxes": {
+    "Pages": "6",
+    "MediaBox": "0.00 0.00 612.29 858.90",
+    "CropBox": "0.00 0.00 612.29 858.90",
+    "BleedBox": "0.00 0.00 612.29 858.90",
+    "TrimBox": "8.50 8.50 603.78 850.39",
+    "ArtBox": "0.00 0.00 612.29 858.90"
+  }
+}

@@ -1,0 +1,7 @@
+---
+profile: article-2col-tight
+title: t
+---
+```python
+print(1)
+```
