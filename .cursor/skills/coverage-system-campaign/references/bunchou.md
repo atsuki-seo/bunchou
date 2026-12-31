@@ -53,7 +53,7 @@ The pipeline runner also executes:
 - `python3 tools/measure_jlreq.py --skip-build --out <proof>/jlreq`
 - `python3 tools/check_jlreq_oracles.py <proof>/jlreq/measure.json`
 
-Math and TikZ differential lanes compare against LuaLaTeX reference boxes. They do not use pixel equality. UML primary judgment is CLI PDF drawing semantics. PlantUML is an optional secondary observer.
+Math and TikZ differential lanes compare against LuaLaTeX reference boxes. They do not use pixel equality. UML primary judgment is CLI PDF drawing semantics. PlantUML is an optional secondary observer. Graphviz is not used. UM-X01 through UM-X16 stay skipped.
 
 ## Geometry notes
 

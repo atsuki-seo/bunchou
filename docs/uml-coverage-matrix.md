@@ -12,7 +12,7 @@ Each live row in `uml-coverage-matrix.json` carries `spec_quote`, `manuscript`, 
 | 実装済み | Named oracle green |
 | 意図的スキップ | Documented rationale in `skip_reason` |
 
-The primary oracle is CLI PDF drawing semantics and fail-closed exit codes. PlantUML SVG geometry is a secondary observation. Image difference is not a primary oracle.
+The primary oracle is CLI PDF drawing semantics and fail-closed exit codes. PlantUML SVG geometry is an optional secondary observation. Graphviz is not used. Image difference is not a primary oracle. UM-X01 through UM-X16 stay skipped.
 
 ## annex_a
 

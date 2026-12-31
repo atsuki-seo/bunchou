@@ -48,7 +48,7 @@ Machine-readable item rows live in [`pipeline-system-traceability.json`](pipelin
 | TikZ | [tikz-coverage-matrix.json](tikz-coverage-matrix.json) | `run_tikz_verify.sh` (CLI PDF drawing semantics; LuaLaTeX page size secondary) |
 | UML | [uml-coverage-matrix.json](uml-coverage-matrix.json) | `run_uml_verify.sh` (CLI PDF drawing semantics and fail-closed exits; PlantUML SVG secondary) |
 
-Math and TikZ rows use **differential testing** against LuaLaTeX / reference PDF lanes (`math_dual_render.py`, `tikz_dual_render.py`), not pixel equality. UML has no official renderer. PlantUML SVG geometry is an optional secondary observation. UML 2.5.1 stays normative.
+Math and TikZ rows use **differential testing** against LuaLaTeX / reference PDF lanes (`math_dual_render.py`, `tikz_dual_render.py`), not pixel equality. UML has no official renderer. Live UML rows close on CLI PDF drawing semantics. PlantUML SVG geometry is an optional secondary observation. Graphviz is not used. UML 2.5.1 stays normative. UM-X01 through UM-X16 stay skipped.
 
 ## System campaign
 

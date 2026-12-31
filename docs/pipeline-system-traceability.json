@@ -57,7 +57,7 @@
       "matrix": "docs/uml-coverage-matrix.json",
       "summary": "UML 2.5.1 notation figures via CLI PDF drawing semantics and fail-closed exits",
       "oracle": "./tools/run_uml_verify.sh",
-      "differential": "optional PlantUML SVG geometry (tools/uml_ref_observe.py); UML 2.5.1 wins on disagreement; adoption is not frozen"
+      "differential": "optional PlantUML SVG geometry (tools/uml_ref_observe.py); UML 2.5.1 wins on disagreement; Graphviz is not used"
     }
   ],
   "geometry_profiles": [

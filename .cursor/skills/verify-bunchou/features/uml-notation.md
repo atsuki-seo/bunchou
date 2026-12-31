@@ -28,4 +28,5 @@ Preconditions:
 
 - Per-row claim manuscripts omit `style:` and use the UA default. `examples/coverage-uml.bch` still needs `--style-path examples/styles`.
 - Image difference is not the primary oracle.
-- PlantUML SVG is an optional secondary observation. UML 2.5.1 stays normative.
+- PlantUML SVG is an optional secondary observation. Graphviz is not used. UML 2.5.1 stays normative.
+- Do not widen `uml:` input to match PlantUML. Mapping failures stay observer notes.

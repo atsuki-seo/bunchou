@@ -24,8 +24,8 @@ def apply(family: str) -> None:
     claims = {row["id"]: row for row in json.loads(claims_path.read_text(encoding="utf-8"))}
     if family == "uml":
         matrix["reference_impl"] = (
-            "optional PlantUML observation; UML 2.5.1 remains normative; "
-            "final reference_impl adoption is not frozen"
+            "none; UML 2.5.1 is normative. PlantUML SVG is an optional "
+            "secondary observation. Graphviz is not used."
         )
         matrix["primary_oracle"] = "CLI PDF drawing semantics and fail-closed exit codes"
         matrix["secondary_oracle"] = "PlantUML SVG geometry when the observer runs"

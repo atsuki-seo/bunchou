@@ -227,7 +227,7 @@ def write_index(items: list[dict]) -> None:
         "| 実装済み | Named oracle green |",
         "| 意図的スキップ | Documented rationale in `skip_reason` |",
         "",
-        "The primary oracle is CLI PDF drawing semantics and fail-closed exit codes. PlantUML SVG geometry is a secondary observation. Image difference is not a primary oracle.",
+        "The primary oracle is CLI PDF drawing semantics and fail-closed exit codes. PlantUML SVG geometry is an optional secondary observation. Graphviz is not used. Image difference is not a primary oracle. UM-X01 through UM-X16 stay skipped.",
         "",
     ]
     for group, rows in groups.items():
@@ -276,8 +276,8 @@ def main() -> None:
         "version": 1,
         "normative": "OMG UML 2.5.1 formal/2017-12-05 Annex A and Notation subclauses",
         "reference_impl": (
-            "optional PlantUML observation; UML 2.5.1 remains normative; "
-            "final reference_impl adoption is not frozen"
+            "none; UML 2.5.1 is normative. PlantUML SVG is an optional "
+            "secondary observation. Graphviz is not used."
         ),
         "status_values": ["未実装", "実装済み", "意図的スキップ", "進行中"],
         "dependency_order": [

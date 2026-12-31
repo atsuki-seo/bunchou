@@ -1,7 +1,7 @@
 {
   "version": 1,
   "normative": "OMG UML 2.5.1 formal/2017-12-05 Annex A and Notation subclauses",
-  "reference_impl": "optional PlantUML observation; UML 2.5.1 remains normative; final reference_impl adoption is not frozen",
+  "reference_impl": "none; UML 2.5.1 is normative. PlantUML SVG is an optional secondary observation. Graphviz is not used.",
   "status_values": [
     "未実装",
     "実装済み",
