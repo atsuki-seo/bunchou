@@ -96,6 +96,7 @@ enum DiagramLower {
             out.append(contentsOf: compartmentLabels(node: node, box: box))
         case .port:
             out.append(rect(box: box, fill: false))
+            out.append(labelNode(text: node.label, x: (box.minX + box.maxX) / 2, y: box.minY - 0.14, align: .center))
         case .provided:
             out.append(circle(box: box, fill: false))
             out.append(labelNode(text: node.label, x: (box.minX + box.maxX) / 2, y: box.minY - 0.12, align: .center))

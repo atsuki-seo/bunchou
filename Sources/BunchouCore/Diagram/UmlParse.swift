@@ -326,12 +326,16 @@ public enum UmlParse {
             return DiagramNode(id: ident(name), label: name, stereotype: stereotype ?? "component", shape: .component, parentId: parentId)
         case .deploymentDiagram:
             if head == "node" || head == "device" {
-                return DiagramNode(id: ident(rest), label: rest, stereotype: stereotype ?? head, shape: .node3d, parentId: parentId)
+                let name = rest.hasPrefix(":") ? String(rest.dropFirst()) : rest
+                let labeled = rest.hasPrefix(":") ? rest : ":\(rest)"
+                return DiagramNode(id: ident(name), label: labeled, stereotype: stereotype, shape: .node3d, parentId: parentId)
             }
             if head == "artifact" {
                 return DiagramNode(id: ident(rest), label: rest, stereotype: "artifact", shape: .rectangle, parentId: parentId)
             }
-            return DiagramNode(id: ident(text), label: text, stereotype: stereotype, shape: .node3d, parentId: parentId)
+            let name = text.hasPrefix(":") ? String(text.dropFirst()) : text
+            let labeled = text.hasPrefix(":") ? text : ":\(text)"
+            return DiagramNode(id: ident(name), label: labeled, stereotype: stereotype, shape: .node3d, parentId: parentId)
         case .packageDiagram:
             if head == "class" || head == "interface" {
                 return DiagramNode(id: ident(rest), label: rest, stereotype: stereotype, shape: .rectangle, parentId: parentId)
