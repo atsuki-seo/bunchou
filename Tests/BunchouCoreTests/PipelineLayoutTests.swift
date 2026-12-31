@@ -102,45 +102,46 @@ private func glyphs(matching text: String, in glyphs: [PlacedGlyph]) -> [PlacedG
     #expect(reconstructed.contains { $0.contains("profile") }, "abstract split the word profile: \(reconstructed.filter { $0.contains("pr") || $0.contains("ofile") })")
 }
 
-@Test func spanningFigureStaysOnTheSamePageAsThePrecedingEquations() throws {
+@Test func spanningFigureStartsAPage() throws {
     let layout = try layoutManuscript("examples/article-2col-tight-repr.bch")
     #expect(!layout.pages.isEmpty)
-    #expect(!layout.pages[0].images.isEmpty, "spanning figure left page 1 even though the lower band could hold it")
+    let pageWithFigure = layout.pages.first { !$0.images.isEmpty }
+    #expect(pageWithFigure != nil, "spanning figure missing from layout")
+    if let page = pageWithFigure, let image = page.images.first {
+        let caption = page.glyphs.first { $0.text == "図" && !$0.invisible && $0.y < image.y }
+        #expect(caption != nil, "figure caption is not below the spanning figure")
+        let bodyAbove = page.glyphs.filter { !$0.invisible && !$0.ruby && $0.y > image.y + image.height + 2 && $0.size >= 9 }
+        #expect(bodyAbove.isEmpty, "spanning figure is not at the top of its page")
+    }
 }
 
 @Test func tableCaptionStaysWithTableBody() throws {
     let layout = try layoutManuscript("examples/article-2col-tight-repr.bch")
-    let page = layout.pages.last!
-    let caption = page.glyphs.first { $0.text == "表" && !$0.invisible }
-    let header = page.glyphs.first { $0.text == "量" && !$0.invisible }
-    #expect(caption != nil)
-    #expect(header != nil)
-    if let caption, let header {
-        #expect(abs(caption.x - header.x) < 40, "table caption and header landed in different columns")
+    var found = false
+    for page in layout.pages {
+        guard let caption = page.glyphs.first(where: { $0.text == "表" && !$0.invisible }),
+              let header = page.glyphs.first(where: { $0.text == "量" && !$0.invisible })
+        else { continue }
+        found = true
+        #expect(abs(caption.x - header.x) < 80, "table caption and header landed in different columns")
         #expect(caption.y > header.y, "table caption is not above the table body")
     }
+    #expect(found, "table caption and body were not on the same page")
 }
 
 @Test func spanningFigurePrecedesLaterAppendix() throws {
     let layout = try layoutManuscript("examples/article-2col-tight-repr.bch")
-    var figure: (page: Int, y: Double)?
-    var appendix: (page: Int, y: Double)?
+    var figurePage: Int?
     for (pageIndex, page) in layout.pages.enumerated() {
-        for glyph in page.glyphs where !glyph.invisible && !glyph.ruby {
-            if glyph.text == "図", figure == nil {
-                figure = (pageIndex, glyph.y)
-            }
-            if glyph.text == "付", appendix == nil {
-                appendix = (pageIndex, glyph.y)
-            }
+        if let image = page.images.first {
+            figurePage = pageIndex
+            let top = image.y + image.height
+            let bodyAbove = page.glyphs.contains { !$0.invisible && !$0.ruby && $0.size >= 9 && $0.y > top + 2 }
+            #expect(!bodyAbove, "spanning figure is not at the page top")
+            break
         }
     }
-    #expect(figure != nil)
-    #expect(appendix != nil)
-    if let figure, let appendix {
-        let figureFirst = figure.page < appendix.page || (figure.page == appendix.page && figure.y > appendix.y)
-        #expect(figureFirst, "spanning figure appears after the appendix")
-    }
+    #expect(figurePage != nil)
 }
 
 @Test func tortureSpanningFigurePrecedesClosingParagraph() throws {

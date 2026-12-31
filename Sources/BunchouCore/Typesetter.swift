@@ -294,7 +294,8 @@ public enum Typesetter {
         let bottomBandLift = bundle.pageBands.bodyFloorLiftForBottomBandsPt()
 
         func colLeft(_ c: Int) -> Double { left + Double(c) * (colW + gap) }
-        func colBottom() -> Double { bottom + noteReserve + 8 + bottomBandLift }
+        var bottomFloatLift = 0.0
+        func colBottom() -> Double { bottom + noteReserve + 8 + bottomBandLift + bottomFloatLift }
 
         func columnTop() -> Double {
             if let floor = spanFloor { return floor }
@@ -303,7 +304,11 @@ public enum Typesetter {
 
         var leftColumnEndY: Double? = nil
 
+        var holding: [HeldFloat] = []
+        var placingFloat = false
+
         func newColumn() {
+            drainBottomFloats()
             if col == 0 { leftColumnEndY = colY }
             col += 1
             if col >= cols {
@@ -314,6 +319,8 @@ public enum Typesetter {
             } else {
                 colY = columnTop()
             }
+            bottomFloatLift = 0
+            drainTopFloats()
         }
 
         func occupiedFloor() -> Double {
@@ -324,36 +331,17 @@ public enum Typesetter {
         }
 
         func startNextPage() {
+            drainBottomFloats()
             flushPage()
             col = 0
             colY = top
             leftColumnEndY = nil
+            bottomFloatLift = 0
+            drainTopFloats()
         }
 
         func ensure(_ h: Double) {
             if colY - h < colBottom() { newColumn() }
-        }
-
-        func emitSpanFigure(_ fig: FigureBlock, number: Int, spanW: Double, capH: Double) {
-            let px = ImageMetrics.pixels(of: fig.path)
-            let aspect = px.map { Double($0.height) / Double(max($0.width, 1)) } ?? 0.5
-            var figW = spanW
-            var figH = spanW * aspect
-            col = 0
-            leftColumnEndY = nil
-            let room = max(colY - colBottom() - capH - 8, lineH)
-            if figH > room {
-                figH = room
-                figW = aspect > 0 ? figH / aspect : spanW
-            }
-            colY -= figH
-            let figX = left + max(0, (spanW - figW) / 2)
-            images.append(PlacedImage(path: fig.path, x: figX, y: colY, width: figW, height: figH, pdf: ImageMetrics.isPDF(fig.path)))
-            var capY = colY
-            placeCaption(fig.caption, prefix: "図\(number)　", y: &capY)
-            colY = capY - 8
-            spanFloor = colY
-            col = 0
         }
 
         func gridOrigin() -> Double { columnTop() }
@@ -421,6 +409,188 @@ public enum Typesetter {
             }
         }
 
+        func measureFigureBox(_ fig: FigureBlock) -> LayoutBox {
+            let textW = right - left
+            if let picture = fig.pictureSource,
+               !picture.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                do {
+                    let pic = try PictureParse.parsePictureSource(picture)
+                    let program = PictureLower.lower(pic)
+                    let math = PicturePaint.mathBox(from: program)
+                    return FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: textW)
+                } catch { }
+            }
+            if let diagram = fig.diagramSource, !diagram.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let fonts {
+                let figPol = ms.notesPolicy.figure
+                let env = figPol.diagramEnvironment
+                let wrapped = "\\begin{\(env)}\n\(diagram)\n\\end{\(env)}"
+                let src = diagram.contains("\\begin{\(env)}") ? diagram : (figPol.wrapBareSource ? wrapped : diagram)
+                let math = MathLayout.box(src, style: .display, size: fontSize, fonts: fonts, constants: constants)
+                return FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: textW)
+            }
+            return FigureMeasure.rasterBox(figure: fig, columnWidth: colW, textWidth: textW)
+        }
+
+        func paintHeldFloat(_ item: HeldFloat, restoreY: Bool) {
+            let savedY = colY
+            let savedCol = col
+            let span = item.span && cols > 1
+            let bandW = span ? (right - left) : colW
+            let x0 = span ? left : colLeft(col)
+            if span {
+                col = 0
+                leftColumnEndY = nil
+            }
+            let captionSide: CaptionSide = item.kind == .figure ? bundle.floats.figureCaption : bundle.floats.tableCaption
+            if captionSide == .above {
+                var capY = colY
+                placeCaption(item.caption, prefix: item.prefix, y: &capY, pinnedColumn: span ? 0 : col)
+                colY = capY - 4
+            }
+            switch item.box.content {
+            case .raster(let path):
+                colY -= item.box.height
+                let figX = x0 + max(0, (bandW - item.box.width) / 2)
+                images.append(PlacedImage(path: path, x: figX, y: colY, width: item.box.width, height: item.box.height, pdf: ImageMetrics.isPDF(path)))
+            case .drawing(let math, let scale):
+                colY -= item.box.height
+                let fx = x0 + max(0, (bandW - item.box.width) / 2)
+                paintMath(math, x: fx, y: colY, scale: scale, into: &glyphs, rules: &rules, fills: &fills)
+                colY -= item.box.depth
+            case .table(let geometry):
+                if let table = item.table {
+                    TableLayout.place(
+                        table: table, geometry: geometry, x: x0, yTop: &colY, lineH: lineH, measurer: measurer,
+                        glyphs: &glyphs, rules: &rules, fills: &fills,
+                        rows: 0..<geometry.rowPlans.count, repeatHeaderFrom: nil, headerRows: 0
+                    )
+                }
+            }
+            if captionSide == .below {
+                var capY = colY
+                placeCaption(item.caption, prefix: item.prefix, y: &capY, pinnedColumn: span ? 0 : col)
+                colY = capY
+            }
+            colY -= 8
+            if span {
+                spanFloor = colY
+                col = 0
+            } else if restoreY {
+                colY = savedY
+                col = savedCol
+            } else {
+                snapGrid()
+            }
+        }
+
+        func atColumnTop() -> Bool {
+            abs(colY - columnTop()) < 1.5
+        }
+
+        func canPlaceTop(_ item: HeldFloat) -> Bool {
+            if item.span && cols > 1 {
+                let pageTop = pages.isEmpty && ms.title.title != nil ? bodyTop : top
+                return col == 0 && leftColumnEndY == nil && colY >= pageTop - 1.5 && (colY - colBottom()) >= item.totalHeight
+            }
+            return item.areas.top && (colY - colBottom()) >= item.totalHeight
+        }
+
+        func canPlaceBottom(_ item: HeldFloat) -> Bool {
+            !item.span && item.areas.bottom && (colY - colBottom()) >= item.totalHeight
+        }
+
+        func drainTopFloats() {
+            guard !placingFloat else { return }
+            placingFloat = true
+            defer { placingFloat = false }
+            var progressed = true
+            while progressed {
+                progressed = false
+                for kind in [FloatKind.figure, FloatKind.table] {
+                    if let idx = FloatQueue.firstPlaceableIndex(in: holding, kind: kind, where: { canPlaceTop($0) }) {
+                        let item = holding.remove(at: idx)
+                        paintHeldFloat(item, restoreY: false)
+                        progressed = true
+                        break
+                    }
+                }
+            }
+        }
+
+        func drainBottomFloats() {
+            guard !placingFloat else { return }
+            placingFloat = true
+            defer { placingFloat = false }
+            var batch: [HeldFloat] = []
+            var progressed = true
+            while progressed {
+                progressed = false
+                for kind in [FloatKind.figure, FloatKind.table] {
+                    if let idx = FloatQueue.firstPlaceableIndex(in: holding, kind: kind, where: { candidate in
+                        guard canPlaceBottom(candidate) else { return false }
+                        let used = batch.reduce(0.0) { $0 + $1.totalHeight }
+                        return (colY - colBottom() - used) >= candidate.totalHeight
+                    }) {
+                        batch.append(holding.remove(at: idx))
+                        progressed = true
+                        break
+                    }
+                }
+            }
+            guard !batch.isEmpty else { return }
+            let saved = colY
+            let floor = colBottom()
+            let stackH = batch.reduce(0.0) { $0 + $1.totalHeight }
+            var cursor = floor + stackH
+            for item in batch {
+                colY = cursor
+                paintHeldFloat(item, restoreY: true)
+                cursor -= item.totalHeight
+            }
+            bottomFloatLift += stackH
+            colY = saved
+        }
+
+        func offerFloat(_ item: HeldFloat) {
+            let blocked = holding.contains { $0.kind == item.kind }
+            if !blocked, canPlaceTop(item), atColumnTop() || item.span {
+                paintHeldFloat(item, restoreY: false)
+                return
+            }
+            if !blocked, !item.span, item.areas.here, (colY - colBottom()) >= item.totalHeight {
+                paintHeldFloat(item, restoreY: false)
+                return
+            }
+            holding.append(item)
+        }
+
+        func flushHoldingFloats() {
+            var guardCount = 0
+            while !holding.isEmpty, guardCount < 32 {
+                guardCount += 1
+                let before = holding.count
+                drainBottomFloats()
+                if holding.isEmpty { break }
+                if holding.contains(where: { $0.span && cols > 1 }) {
+                    startNextPage()
+                } else {
+                    newColumn()
+                }
+                drainTopFloats()
+                if holding.count == before, !holding.isEmpty {
+                    let item = holding.removeFirst()
+                    if item.span && cols > 1 {
+                        startNextPage()
+                    } else if (colY - colBottom()) < item.totalHeight {
+                        newColumn()
+                    }
+                    paintHeldFloat(item, restoreY: false)
+                }
+            }
+        }
+
+        drainTopFloats()
+
         for block in ms.blocks {
             if !bodyLayoutStarted {
                 bodyLayoutStarted = true
@@ -485,84 +655,24 @@ public enum Typesetter {
             case .figure(let fig):
                 figNo += 1
                 leaveOccupiedBaseline()
-                let spanW = fig.span ? (right - left) : colW
-                let capH = lineH * 2
-                if let picture = fig.pictureSource,
-                   !picture.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    do {
-                        let pic = try PictureParse.parsePictureSource(picture)
-                        let program = PictureLower.lower(pic)
-                        let box = PicturePaint.mathBox(from: program)
-                        let need = max(lineH, box.height + box.depth + 10) + capH + 8
-                        if colY - need < colBottom() { newColumn() }
-                        ensure(min(need, colY - colBottom()))
-                        colY -= box.height + 6
-                        let fx = colLeft(col) + max(0, (spanW - box.width) / 2)
-                        paintMath(box, x: fx, y: colY, into: &glyphs, rules: &rules, fills: &fills)
-                        colY -= box.depth + 8
-                        var capY = colY
-                        placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
-                        colY = capY - 8
-                        snapGrid()
-                        break
-                    } catch { }
-                }
-                if let diagram = fig.diagramSource, !diagram.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let fonts {
-                    let figPol = ms.notesPolicy.figure
-                    let env = figPol.diagramEnvironment
-                    let wrapped = "\\begin{\(env)}\n\(diagram)\n\\end{\(env)}"
-                    let src = diagram.contains("\\begin{\(env)}") ? diagram : (figPol.wrapBareSource ? wrapped : diagram)
-                    let box = MathLayout.box(src, style: .display, size: fontSize, fonts: fonts, constants: constants)
-                    let need = max(lineH, box.height + box.depth + 10) + capH + 8
-                    if colY - need < colBottom() { newColumn() }
-                    ensure(min(need, colY - colBottom()))
-                    colY -= box.height + 6
-                    let fx = colLeft(col) + max(0, (spanW - box.width) / 2)
-                    paintMath(box, x: fx, y: colY, into: &glyphs, rules: &rules, fills: &fills)
-                    colY -= box.depth + 8
-                    var capY = colY
-                    placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
-                    colY = capY - 8
-                    snapGrid()
-                    break
-                }
-                let px = ImageMetrics.pixels(of: fig.path)
-                let aspect = px.map { Double($0.height) / Double(max($0.width, 1)) } ?? 0.5
-                var figW = spanW
-                var figH = spanW * aspect
-                if fig.span, cols > 1 {
-                    let pageTop = pages.isEmpty && ms.title.title != nil ? bodyTop : top
-                    if col == 0, leftColumnEndY == nil, colY >= pageTop - 1 {
-                        emitSpanFigure(fig, number: figNo, spanW: spanW, capH: capH)
-                        continue
-                    }
-                    let floor = occupiedFloor()
-                    let room = floor - 8 - colBottom()
-                    let minFig = max(lineH * 6, 72)
-                    if room >= capH + minFig + 8 {
-                        colY = floor - 8
-                        emitSpanFigure(fig, number: figNo, spanW: spanW, capH: capH)
-                        continue
-                    }
-                    startNextPage()
-                    emitSpanFigure(fig, number: figNo, spanW: spanW, capH: capH)
-                    continue
-                }
-                if colY - (figH + capH + 8) < colBottom() { newColumn() }
-                ensure(min(figH + capH + 8, colY - colBottom()))
-                let room = max(colY - colBottom() - capH - 8, lineH)
-                if figH > room {
-                    figH = room
-                    figW = aspect > 0 ? figH / aspect : spanW
-                }
-                colY -= figH
-                let figX = colLeft(col) + max(0, (spanW - figW) / 2)
-                images.append(PlacedImage(path: fig.path, x: figX, y: colY, width: figW, height: figH, pdf: ImageMetrics.isPDF(fig.path)))
-                var capY = colY
-                placeCaption(fig.caption, prefix: "図\(figNo)　", y: &capY)
-                colY = capY
-                colY -= 8
-                snapGrid()
+                let box = measureFigureBox(fig)
+                let prefix = "図\(figNo)　"
+                let capH = FigureMeasure.captionHeight(caption: fig.caption, prefix: prefix, lineH: lineH, columns: cols)
+                let span = fig.span && cols > 1
+                let areas = bundle.floats.allowedAreas(kind: .figure, span: span, manuscript: fig.placement)
+                offerFloat(HeldFloat(
+                    kind: .figure,
+                    number: figNo,
+                    span: span,
+                    areas: areas,
+                    box: box,
+                    caption: fig.caption,
+                    captionHeight: capH,
+                    callOutPage: pages.count,
+                    callOutColumn: col,
+                    figure: fig,
+                    table: nil
+                ))
             case .displayMath(let dm):
                 eqNo += 1
                 let box: MathBox
@@ -622,16 +732,38 @@ public enum Typesetter {
                 colY -= 6
             case .table(let table):
                 tblNo += 1
-                if table.span, cols > 1, col > 0 { newColumn() }
                 leaveOccupiedBaseline()
-                let spanW = table.span ? (right - left) : colW
+                let span = table.span && cols > 1
+                let spanW = span ? (right - left) : colW
                 let tableGeo = TableLayout.prepareGeometry(table: table, width: spanW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
+                let box = FigureMeasure.tableBox(table: table, geometry: tableGeo, span: span)
+                let prefix = "表\(tblNo)　"
+                let capH = FigureMeasure.captionHeight(caption: table.caption, prefix: prefix, lineH: lineH, columns: cols)
+                let columnH = columnTop() - (bottom + noteReserve + 8 + bottomBandLift)
+                if box.totalHeight + capH + 16 <= columnH {
+                    let areas = bundle.floats.allowedAreas(kind: .table, span: span, manuscript: table.placement)
+                    offerFloat(HeldFloat(
+                        kind: .table,
+                        number: tblNo,
+                        span: span,
+                        areas: areas,
+                        box: box,
+                        caption: table.caption,
+                        captionHeight: capH,
+                        callOutPage: pages.count,
+                        callOutColumn: col,
+                        figure: nil,
+                        table: table
+                    ))
+                    break
+                }
+                if span, col > 0 { newColumn() }
                 let headerRows = min(table.headerRows, tableGeo.rowPlans.count)
                 let firstRows = min(max(headerRows, 1) + 1, tableGeo.rowPlans.count)
                 let minTableH = TableLayout.height(of: tableGeo, rows: 0..<firstRows) + lineH * 2 + 16
                 if colY - minTableH < colBottom() { newColumn() }
                 var capY = colY
-                placeCaption(table.caption, prefix: "表\(tblNo)　", y: &capY)
+                placeCaption(table.caption, prefix: prefix, y: &capY)
                 colY = capY
                 colY -= 8
                 var row = 0
@@ -654,8 +786,8 @@ public enum Typesetter {
                         continue
                     }
                     if sliceH > 0 { ensure(sliceH + headerExtra + 4) }
-                    if table.span, cols > 1, firstSlice { colY -= 4 }
-                    let sliceX = table.span ? left : colLeft(col)
+                    if span, firstSlice { colY -= 4 }
+                    let sliceX = span ? left : colLeft(col)
                     TableLayout.place(
                         table: table,
                         geometry: tableGeo,
@@ -674,7 +806,7 @@ public enum Typesetter {
                     firstSlice = false
                     if row < totalRows { newColumn() }
                 }
-                if table.span, cols > 1 { spanFloor = colY }
+                if span { spanFloor = colY }
                 colY -= 6
                 snapGrid()
             case .theorem(let kind, let body, _):
@@ -805,6 +937,8 @@ public enum Typesetter {
                 colY -= 6
             }
         }
+
+        flushHoldingFloats()
 
         if ms.notesPolicy.endnote.placement == .document, !documentEndnoteOrder.isEmpty {
             placeEndnotes(documentEndnoteOrder)
@@ -1265,21 +1399,21 @@ public enum Typesetter {
         }
     }
 
-    static func paintMath(_ box: MathBox, x: Double, y: Double, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule], fills: inout [PlacedFill]) {
+    static func paintMath(_ box: MathBox, x: Double, y: Double, scale: Double = 1, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule], fills: inout [PlacedFill]) {
         for fill in box.fills where fill.points.count >= 3 {
             fills.append(PlacedFill(
-                points: fill.points.map { (x: x + $0.x, y: y + $0.y) },
+                points: fill.points.map { (x: x + $0.x * scale, y: y + $0.y * scale) },
                 paint: fill.paint
             ))
         }
         for d in box.draws {
             switch d.kind {
             case .glyph(let text, let role, let size):
-                glyphs.append(PlacedGlyph(text: text, x: x + d.x, y: y + d.y, size: size, ruby: false, role: role))
+                glyphs.append(PlacedGlyph(text: text, x: x + d.x * scale, y: y + d.y * scale, size: size * scale, ruby: false, role: role))
             case .rule(let width, let thickness):
-                rules.append(PlacedRule(x1: x + d.x, y: y + d.y, x2: x + d.x + width, y2: y + d.y, thickness: thickness))
+                rules.append(PlacedRule(x1: x + d.x * scale, y: y + d.y * scale, x2: x + (d.x + width) * scale, y2: y + d.y * scale, thickness: thickness * scale))
             case .line(let x2, let y2, let thickness, let dashed):
-                rules.append(PlacedRule(x1: x + d.x, y: y + d.y, x2: x + x2, y2: y + y2, thickness: thickness, dashed: dashed))
+                rules.append(PlacedRule(x1: x + d.x * scale, y: y + d.y * scale, x2: x + x2 * scale, y2: y + y2 * scale, thickness: thickness * scale, dashed: dashed))
             }
         }
     }

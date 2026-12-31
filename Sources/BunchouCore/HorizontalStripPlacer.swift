@@ -66,42 +66,76 @@ enum HorizontalStripPlacer {
             case .table(let table):
                 tblNo += 1
                 let tableGeo = TableLayout.prepareGeometry(table: table, width: colW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
-                placeCaption(
-                    caption: table.caption, prefix: "表\(tblNo)　", bundle: bundle,
-                    left: left, colW: colW, lineH: lineH, y: &y,
-                    glyphs: &glyphs, rules: &rules, fills: &fills,
-                    measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
-                )
-                y -= 8
+                _ = FigureMeasure.tableBox(table: table, geometry: tableGeo, span: false)
+                if bundle.floats.tableCaption == .above {
+                    placeCaption(
+                        caption: table.caption, prefix: "表\(tblNo)　", bundle: bundle,
+                        left: left, colW: colW, lineH: lineH, y: &y,
+                        glyphs: &glyphs, rules: &rules, fills: &fills,
+                        measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
+                    )
+                    y -= 8
+                }
                 TableLayout.place(
                     table: table, geometry: tableGeo, x: left, yTop: &y, lineH: lineH, measurer: measurer,
                     glyphs: &glyphs, rules: &rules, fills: &fills,
                     rows: 0..<tableGeo.rowPlans.count, repeatHeaderFrom: nil, headerRows: 0
                 )
+                if bundle.floats.tableCaption == .below {
+                    placeCaption(
+                        caption: table.caption, prefix: "表\(tblNo)　", bundle: bundle,
+                        left: left, colW: colW, lineH: lineH, y: &y,
+                        glyphs: &glyphs, rules: &rules, fills: &fills,
+                        measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
+                    )
+                }
                 y -= 6
             case .figure(let fig):
                 figNo += 1
+                let box: LayoutBox
                 if let picture = fig.pictureSource, !picture.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     let pic = try PictureParse.parsePictureSource(picture)
                     let program = PictureLower.lower(pic)
-                    let box = PicturePaint.mathBox(from: program)
-                    y -= box.height + 6
-                    Typesetter.paintMath(box, x: left + max(0, (colW - box.width) / 2), y: y, into: &glyphs, rules: &rules, fills: &fills)
-                    y -= box.depth + 8
-                } else if !fig.path.isEmpty {
-                    let px = ImageMetrics.pixels(of: fig.path)
-                    let aspect = px.map { Double($0.height) / Double(max($0.width, 1)) } ?? 0.5
-                    let figW = colW
-                    let figH = figW * aspect
-                    y -= figH
-                    images.append(PlacedImage(path: fig.path, x: left + max(0, (colW - figW) / 2), y: y, width: figW, height: figH, pdf: ImageMetrics.isPDF(fig.path)))
+                    let math = PicturePaint.mathBox(from: program)
+                    box = FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: colW)
+                } else if let diagram = fig.diagramSource, !diagram.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let fonts {
+                    let figPol = manuscript.notesPolicy.figure
+                    let env = figPol.diagramEnvironment
+                    let wrapped = "\\begin{\(env)}\n\(diagram)\n\\end{\(env)}"
+                    let src = diagram.contains("\\begin{\(env)}") ? diagram : (figPol.wrapBareSource ? wrapped : diagram)
+                    let math = MathLayout.box(src, style: .display, size: fontSize, fonts: fonts, constants: constants)
+                    box = FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: colW)
+                } else {
+                    box = FigureMeasure.rasterBox(figure: fig, columnWidth: colW, textWidth: colW)
                 }
-                placeCaption(
-                    caption: fig.caption, prefix: "図\(figNo)　", bundle: bundle,
-                    left: left, colW: colW, lineH: lineH, y: &y,
-                    glyphs: &glyphs, rules: &rules, fills: &fills,
-                    measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
-                )
+                if bundle.floats.figureCaption == .above {
+                    placeCaption(
+                        caption: fig.caption, prefix: "図\(figNo)　", bundle: bundle,
+                        left: left, colW: colW, lineH: lineH, y: &y,
+                        glyphs: &glyphs, rules: &rules, fills: &fills,
+                        measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
+                    )
+                }
+                switch box.content {
+                case .drawing(let math, let scale):
+                    y -= box.height + 6
+                    Typesetter.paintMath(math, x: left + max(0, (colW - box.width) / 2), y: y, scale: scale, into: &glyphs, rules: &rules, fills: &fills)
+                    y -= box.depth + 8
+                case .raster(let path):
+                    y -= box.height
+                    images.append(PlacedImage(path: path, x: left + max(0, (colW - box.width) / 2), y: y, width: box.width, height: box.height, pdf: ImageMetrics.isPDF(path)))
+                    y -= 8
+                case .table:
+                    break
+                }
+                if bundle.floats.figureCaption == .below {
+                    placeCaption(
+                        caption: fig.caption, prefix: "図\(figNo)　", bundle: bundle,
+                        left: left, colW: colW, lineH: lineH, y: &y,
+                        glyphs: &glyphs, rules: &rules, fills: &fills,
+                        measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
+                    )
+                }
             case .list(let list):
                 let listCursor = ListBaselineCursor(y)
                 ListLayout.paint(
