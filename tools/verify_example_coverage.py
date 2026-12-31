@@ -85,7 +85,8 @@ def text_has(text: str, needle: str) -> bool:
     if needle in text:
         return True
     compact = re.sub(r"[\s•]+", "", text)
-    return needle in compact
+    compact_needle = re.sub(r"[\s•]+", "", needle)
+    return compact_needle in compact
 
 
 def words_of(pdf: Path) -> list[dict]:

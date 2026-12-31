@@ -347,6 +347,16 @@ def main() -> int:
         ),
         ("math_verify", ["./tools/run_math_verify.sh"], "math"),
         ("tikz_verify", ["./tools/run_tikz_verify.sh"], "tikz"),
+        (
+            "measure_jlreq",
+            [sys.executable, str(ROOT / "tools/measure_jlreq.py"), "--skip-build", "--out", str(proof / "jlreq")],
+            "coverage",
+        ),
+        (
+            "check_jlreq_oracles",
+            [sys.executable, str(ROOT / "tools/check_jlreq_oracles.py"), str(proof / "jlreq" / "measure.json")],
+            "coverage",
+        ),
     ):
         if not gate_subprocess(gate[0], gate[1], manifest, gate[2]):
             manifest["ok"] = False

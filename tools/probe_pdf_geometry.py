@@ -9,6 +9,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+# LuaLaTeX node-anchor-border.pdf places N and S in one 1 cm box.
+# paper_gate.py documents the same pair for coverage-tikz.
+DOCUMENTED_OVERLAPS = {"coverage-tikz": {frozenset({"N", "S"})}}
+
 
 class BBoxParser(html.parser.HTMLParser):
     def __init__(self) -> None:
@@ -69,6 +73,7 @@ def find_word(words: list[dict], needle: str) -> dict | None:
 def probe_pdf(pdf: Path, *, vertical: bool = False, columns: int = 1) -> dict:
     words, pages = words_of(pdf)
     errors: list[str] = []
+    allowed = DOCUMENTED_OVERLAPS.get(pdf.stem, set())
     page_rows: list[dict] = []
     by_page: dict[int, list[dict]] = {}
     for word in words:
@@ -107,6 +112,8 @@ def probe_pdf(pdf: Path, *, vertical: bool = False, columns: int = 1) -> dict:
                     a_holds_b = a["xMin"] < bcx < a["xMax"] and a["yMin"] < bcy < a["yMax"]
                     b_holds_a = b["xMin"] < acx < b["xMax"] and b["yMin"] < acy < b["yMax"]
                     if not (a_holds_b or b_holds_a):
+                        continue
+                    if frozenset({a["text"], b["text"]}) in allowed:
                         continue
                     overlaps += 1
                     if overlaps <= 3:
