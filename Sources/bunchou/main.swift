@@ -22,7 +22,7 @@ if args.isEmpty { usage() }
 var input: String?
 var output = "output.pdf"
 var options = LayoutOptions()
-var fontPath = FontLocator.serifJP()
+var jpSerifOverride: String?
 var cliStyle: String?
 var stylePaths: [String] = []
 var dumpLayoutPath: String?
@@ -46,7 +46,7 @@ while i < args.count {
     case "--margin-left": options.marginLeftMM = parseMM(next())
     case "--margin-right": options.marginRightMM = parseMM(next())
     case "--column-gap": options.columnGapMM = parseMM(next())
-    case "--font": fontPath = next()
+    case "--font": jpSerifOverride = next()
     case "--dump-layout": dumpLayoutPath = next()
     case "-h", "--help": usage()
     default:
@@ -58,8 +58,11 @@ while i < args.count {
 
 guard let input else { usage() }
 ResourceLocator.setManuscriptPath(input)
-guard let set = FontLocator.defaultSet(japanese: fontPath) else {
-    err("フォントが見つからない。fonts/NotoSerifJP-Regular.otf を置くか --font を指定する。\n")
+let fontResolve = FontLocator.resolve(jpSerifOverride: jpSerifOverride)
+guard case .success(let set) = fontResolve else {
+    if case .failure(let failure) = fontResolve {
+        err("フォントが見つからない（\(failure.role.rawValue)）。\(failure.message)\n")
+    }
     exit(1)
 }
 
@@ -83,7 +86,7 @@ do {
         }
     }
     if let dumpLayoutPath {
-        try dumpLayout(layout, fonts: measurer, to: dumpLayoutPath)
+        try dumpLayout(layout, fontSet: set, fonts: measurer, to: dumpLayoutPath)
     }
     try PDFWriter.write(layout, fonts: set, to: URL(fileURLWithPath: output))
     print(output)
@@ -120,12 +123,21 @@ func jsonEscape(_ s: String) -> String {
     return out
 }
 
-func dumpLayout(_ layout: LayoutResult, fonts: FontSetMeasurer, to path: String) throws {
+func dumpLayout(_ layout: LayoutResult, fontSet: FontSet, fonts: FontSetMeasurer, to path: String) throws {
     var lines: [String] = ["{"]
     lines.append(String(format: "  \"pageWidth\": %.4f,", layout.pageWidth))
     lines.append(String(format: "  \"pageHeight\": %.4f,", layout.pageHeight))
     lines.append("  \"columns\": \(layout.columns),")
     lines.append("  \"blockProgression\": \"\(layout.blockProgression)\",")
+    lines.append("  \"fonts\": {")
+    for (ri, role) in FontRole.allCases.enumerated() {
+        guard let face = fontSet.face(role) else { continue }
+        let comma = ri + 1 < FontRole.allCases.count ? "," : ""
+        lines.append(
+            "    \"\(role.rawValue)\": {\"path\": \"\(jsonEscape(face.path))\", \"faceIndex\": \(face.faceIndex), \"family\": \"\(jsonEscape(face.family))\", \"style\": \"\(jsonEscape(face.style))\", \"sha256\": \"\(face.sha256)\"}\(comma)"
+        )
+    }
+    lines.append("  },")
     lines.append("  \"overfullBoxes\": [")
     for (i, box) in layout.overfullBoxes.enumerated() {
         let comma = i + 1 < layout.overfullBoxes.count ? "," : ""

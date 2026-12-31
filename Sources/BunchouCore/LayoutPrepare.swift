@@ -78,7 +78,12 @@ struct LayoutPrepare {
             return EnglishHyphenator.Options(enabled: true)
         }()
         let kihon = KihonFrame(left: left, right: right, top: top, bottom: bottom)
-        let constants = MathTableLoader.load(fontPath: fonts?.measurer(.math).path ?? FontLocator.defaultSet()?.path(.math) ?? "")
+        let mathMeasurer = fonts?.measurer(.math)
+        let defaultMath = FontLocator.defaultSet()?.face(.math)
+        let constants = MathTableLoader.load(
+            fontPath: mathMeasurer?.path ?? defaultMath?.path ?? "",
+            faceIndex: mathMeasurer?.faceIndex ?? defaultMath?.faceIndex ?? 0
+        )
         return LayoutPrepare(
             manuscript: numbered,
             bundle: bundle,

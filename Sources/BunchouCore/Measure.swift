@@ -28,11 +28,13 @@ public struct RecordedMeasurer: TextMeasuring {
 
 public final class FontMeasurer: TextMeasuring, @unchecked Sendable {
     public let path: String
+    public let faceIndex: Int
     private let font: OpaquePointer
 
-    public init?(path: String) {
-        guard let f = cf_font_open(path) else { return nil }
+    public init?(path: String, faceIndex: Int = 0) {
+        guard let f = cf_font_open_face(path, Int32(faceIndex)) else { return nil }
         self.path = path
+        self.faceIndex = faceIndex
         self.font = f
     }
 

@@ -83,13 +83,13 @@ public struct MathConstants {
 }
 
 public enum MathTableLoader {
-    public static func load(fontPath: String) -> MathConstants {
+    public static func load(fontPath: String, faceIndex: Int = 0) -> MathConstants {
         var constants = MathConstants()
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("bunchou-math-\(UUID().uuidString).json")
         let script = helper()
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        proc.arguments = [script, fontPath, work.path]
+        proc.arguments = [script, fontPath, work.path, String(faceIndex)]
         proc.standardOutput = Pipe()
         proc.standardError = Pipe()
         do {

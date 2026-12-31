@@ -1,59 +1,217 @@
+import CFont
 import Foundation
 
-public struct FontSet: Sendable {
-    public var paths: [FontRole: String]
+public struct FontFace: Sendable, Equatable {
+    public var path: String
+    public var faceIndex: Int
+    public var family: String
+    public var style: String
+    public var sha256: String
 
-    public init(paths: [FontRole: String]) {
-        self.paths = paths
+    public init(path: String, faceIndex: Int, family: String, style: String, sha256: String) {
+        self.path = path
+        self.faceIndex = faceIndex
+        self.family = family
+        self.style = style
+        self.sha256 = sha256
+    }
+}
+
+public struct FontSet: Sendable {
+    public var faces: [FontRole: FontFace]
+
+    public init(faces: [FontRole: FontFace]) {
+        self.faces = faces
     }
 
-    public func path(_ role: FontRole) -> String? { paths[role] }
+    public func face(_ role: FontRole) -> FontFace? { faces[role] }
+
+    public func path(_ role: FontRole) -> String? { face(role)?.path }
+}
+
+public struct FontLocateError: Error, Sendable, Equatable {
+    public var role: FontRole
+    public var message: String
 }
 
 public enum FontLocator {
     public static func serifJP() -> String? {
-        ResourceLocator.resolve("fonts/NotoSerifJP-Regular.otf")
+        defaultSet()?.path(.jpSerif)
     }
 
-    public static func defaultSet(japanese: String? = nil) -> FontSet? {
-        guard let jp = japanese ?? serifJP() else { return nil }
-        var paths: [FontRole: String] = [.jpSerif: jp]
-        let pairs: [(FontRole, [String])] = [
-            (.jpSans, [
-                "fonts/NotoSansJP-Regular.otf",
-            ]),
-            (.latinRoman, [
-                "/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-regular.otf",
-                "/usr/share/fonts/liberation/LiberationSerif-Regular.ttf",
-            ]),
-            (.latinItalic, [
-                "/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-italic.otf",
-                "/usr/share/fonts/liberation/LiberationSerif-Italic.ttf",
-            ]),
-            (.latinBold, [
-                "/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-bold.otf",
-                "/usr/share/fonts/liberation/LiberationSerif-Bold.ttf",
-            ]),
-            (.math, [
-                "/usr/share/texmf-dist/fonts/opentype/public/lm-math/latinmodern-math.otf",
-            ]),
-            (.mono, [
-                "/usr/share/texmf-dist/fonts/opentype/public/lm/lmmono10-regular.otf",
-                "/usr/share/fonts/liberation/LiberationMono-Regular.ttf",
-            ]),
-        ]
-        for (role, cands) in pairs {
-            if role == .jpSans {
-                if let p = ResourceLocator.resolve("fonts/NotoSansJP-Regular.otf") { paths[role] = p }
-                continue
-            }
-            if let p = firstExisting(cands) { paths[role] = p }
+    public static func defaultSet(jpSerifOverride: String? = nil) -> FontSet? {
+        switch resolve(jpSerifOverride: jpSerifOverride) {
+        case .success(let set): return set
+        case .failure: return nil
         }
-        return FontSet(paths: paths)
     }
 
-    static func firstExisting(_ candidates: [String]) -> String? {
-        candidates.first { FileManager.default.fileExists(atPath: $0) }
+    public static func resolve(jpSerifOverride: String? = nil) -> Result<FontSet, FontLocateError> {
+        var faces: [FontRole: FontFace] = [:]
+        for role in FontRole.allCases {
+            let pin = pins[role]!
+            switch resolveRole(role, pin: pin, jpSerifOverride: role == .jpSerif ? jpSerifOverride : nil) {
+            case .success(let face):
+                faces[role] = face
+            case .failure(let err):
+                return .failure(err)
+            }
+        }
+        return .success(FontSet(faces: faces))
+    }
+
+    private static let pins: [FontRole: FontPin] = [
+        .jpSerif: FontPin(
+            family: "Noto Serif JP",
+            styleContains: "Regular",
+            fileName: "NotoSerifJP-Regular.otf",
+            sha256: "2c9a12dbd4f2408c4610c7ee84a108b62d7236c3775baed618c64d9cb44b2f04",
+            requiresMath: false
+        ),
+        .jpSans: FontPin(
+            family: "Noto Sans JP",
+            styleContains: "Regular",
+            fileName: "NotoSansJP-Regular.otf",
+            sha256: "dff723ba59d57d136764a04b9b2d03205544f7cd785a711442d6d2d085ac5073",
+            requiresMath: false
+        ),
+        .latinRoman: FontPin(
+            family: "Latin Modern Roman",
+            styleContains: "Regular",
+            fileName: "lmroman10-regular.otf",
+            sha256: nil,
+            requiresMath: false,
+            texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-regular.otf"]
+        ),
+        .latinItalic: FontPin(
+            family: "Latin Modern Roman",
+            styleContains: "Italic",
+            fileName: "lmroman10-italic.otf",
+            sha256: nil,
+            requiresMath: false,
+            texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-italic.otf"]
+        ),
+        .latinBold: FontPin(
+            family: "Latin Modern Roman",
+            styleContains: "Bold",
+            fileName: "lmroman10-bold.otf",
+            sha256: nil,
+            requiresMath: false,
+            texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-bold.otf"]
+        ),
+        .math: FontPin(
+            family: "Latin Modern Math",
+            styleContains: "Regular",
+            fileName: "latinmodern-math.otf",
+            sha256: nil,
+            requiresMath: true,
+            texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm-math/latinmodern-math.otf"]
+        ),
+        .mono: FontPin(
+            family: "Latin Modern Mono",
+            styleContains: "Regular",
+            fileName: "lmmono10-regular.otf",
+            sha256: nil,
+            requiresMath: false,
+            texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmmono10-regular.otf"]
+        ),
+    ]
+
+    private struct FontPin {
+        var family: String
+        var styleContains: String
+        var fileName: String
+        var sha256: String?
+        var requiresMath: Bool
+        var texPaths: [String] = []
+    }
+
+    private static func resolveRole(
+        _ role: FontRole,
+        pin: FontPin,
+        jpSerifOverride: String?
+    ) -> Result<FontFace, FontLocateError> {
+        if let override = jpSerifOverride {
+            if let face = matchPin(at: override, pin: pin) {
+                return .success(face)
+            }
+            return .failure(FontLocateError(
+                role: role,
+                message: "pin mismatch for \(override)"
+            ))
+        }
+        var candidates: [String] = []
+        if let bundled = ResourceLocator.resolve("fonts/\(pin.fileName)") {
+            candidates.append(bundled)
+        }
+        if let user = userFontPath(pin.fileName) {
+            candidates.append(user)
+        }
+        for tex in pin.texPaths where FileManager.default.fileExists(atPath: tex) {
+            candidates.append(tex)
+        }
+        var seen = Set<String>()
+        for path in candidates {
+            guard seen.insert(path).inserted else { continue }
+            if let face = matchPin(at: path, pin: pin) {
+                return .success(face)
+            }
+        }
+        return .failure(FontLocateError(role: role, message: "no matching font for \(pin.fileName)"))
+    }
+
+    private static func userFontPath(_ fileName: String) -> String? {
+        let rel = "bunchou/fonts/\(fileName)"
+        if let xdg = ProcessInfo.processInfo.environment["XDG_DATA_HOME"], !xdg.isEmpty {
+            let path = (xdg as NSString).appendingPathComponent(rel)
+            if FileManager.default.fileExists(atPath: path) { return path }
+        }
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let path = home.appendingPathComponent(".local/share/\(rel)").path
+        return FileManager.default.fileExists(atPath: path) ? path : nil
+    }
+
+    private static func matchPin(at path: String, pin: FontPin) -> FontFace? {
+        guard FileManager.default.fileExists(atPath: path) else { return nil }
+        let count = Int(cf_font_face_count(path))
+        guard count > 0 else { return nil }
+        guard let fileHash = sha256Hex(ofFile: path) else { return nil }
+        if let expected = pin.sha256, fileHash != expected { return nil }
+        for idx in 0..<count {
+            guard let font = cf_font_open_face(path, Int32(idx)) else { continue }
+            defer { cf_font_close(font) }
+            let family = String(cString: cf_font_family_name(font))
+            let style = String(cString: cf_font_style_name(font))
+            guard family == pin.family else { continue }
+            guard style.localizedCaseInsensitiveContains(pin.styleContains) else { continue }
+            if pin.requiresMath, cf_font_has_math(font) == 0 { continue }
+            return FontFace(
+                path: absolutePath(path),
+                faceIndex: idx,
+                family: family,
+                style: style,
+                sha256: fileHash
+            )
+        }
+        return nil
+    }
+
+    private static func sha256Hex(ofFile path: String) -> String? {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/sha256sum")
+        proc.arguments = [path]
+        let out = Pipe()
+        proc.standardOutput = out
+        proc.standardError = Pipe()
+        guard (try? proc.run()) != nil else { return nil }
+        proc.waitUntilExit()
+        guard proc.terminationStatus == 0 else { return nil }
+        let text = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        return text.split(whereSeparator: \.isWhitespace).first.map(String.init)
+    }
+
+    private static func absolutePath(_ path: String) -> String {
+        URL(fileURLWithPath: path).standardizedFileURL.path
     }
 }
 
@@ -62,18 +220,24 @@ public final class FontSetMeasurer: TextMeasuring, @unchecked Sendable {
     public let fallback: FontMeasurer
 
     public init?(set: FontSet) {
+        guard set.faces.count == FontRole.allCases.count else { return nil }
         var fonts: [FontRole: FontMeasurer] = [:]
-        for (role, path) in set.paths {
-            guard let m = FontMeasurer(path: path) else { continue }
+        for role in FontRole.allCases {
+            guard let face = set.face(role),
+                  let m = FontMeasurer(path: face.path, faceIndex: face.faceIndex)
+            else { return nil }
             fonts[role] = m
         }
-        guard let fb = fonts[.jpSerif] ?? fonts.values.first else { return nil }
+        guard let jp = fonts[.jpSerif] else { return nil }
         self.fonts = fonts
-        self.fallback = fb
+        self.fallback = jp
     }
 
     public func measurer(_ role: FontRole) -> FontMeasurer {
-        fonts[role] ?? fallback
+        guard let m = fonts[role] else {
+            preconditionFailure("missing measurer for \(role)")
+        }
+        return m
     }
 
     public func advance(of scalar: Unicode.Scalar, size: Double) -> Double {

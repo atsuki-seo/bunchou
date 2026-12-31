@@ -3,7 +3,7 @@ import Foundation
 
 public enum PDFWriter {
     public static func write(_ layout: LayoutResult, fontPath: String, to url: URL) throws {
-        guard let set = FontLocator.defaultSet(japanese: fontPath) else {
+        guard let set = FontLocator.defaultSet(jpSerifOverride: fontPath) else {
             throw ParseError.message("フォントセットを作れない")
         }
         try write(layout, fonts: set, to: url)
@@ -51,12 +51,12 @@ public enum PDFWriter {
         var embedded: [FontRole: EmbeddedFont] = [:]
         var fontIndex = 1
         for role in FontRole.allCases {
-            guard let path = fonts.path(role) else { continue }
+            guard let face = fonts.face(role) else { continue }
             let scalars = (used[role] ?? [:]).keys.sorted().compactMap { used[role]?[$0] }
             if scalars.isEmpty && role != .jpSerif { continue }
             let subsetURL = work.appendingPathComponent("subset-\(role.rawValue).otf")
             let mapURL = work.appendingPathComponent("map-\(role.rawValue).json")
-            try subsetFont(fontPath: path, scalars: scalars.isEmpty ? [Unicode.Scalar(0x20)!] : scalars, outFont: subsetURL, outMap: mapURL)
+            try subsetFont(fontPath: face.path, faceIndex: face.faceIndex, scalars: scalars.isEmpty ? [Unicode.Scalar(0x20)!] : scalars, outFont: subsetURL, outMap: mapURL)
             let fontData = try Data(contentsOf: subsetURL)
             let loaded = try loadMap(mapURL)
             var cidForScalar: [UInt32: Int] = [:]
@@ -336,12 +336,12 @@ public enum PDFWriter {
         return String(chars.reversed())
     }
 
-    static func subsetFont(fontPath: String, scalars: [Unicode.Scalar], outFont: URL, outMap: URL) throws {
+    static func subsetFont(fontPath: String, faceIndex: Int, scalars: [Unicode.Scalar], outFont: URL, outMap: URL) throws {
         let unicodes = scalars.map { String(format: "U+%04X", $0.value) }.joined(separator: ",")
         let script = helperPath("tools/subset_map.py")
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        proc.arguments = [script, fontPath, unicodes.isEmpty ? "U+0020" : unicodes, outFont.path, outMap.path]
+        proc.arguments = [script, fontPath, unicodes.isEmpty ? "U+0020" : unicodes, outFont.path, outMap.path, String(faceIndex)]
         let err = Pipe()
         proc.standardError = err
         proc.standardOutput = Pipe()
