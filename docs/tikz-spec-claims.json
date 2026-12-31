@@ -1,0 +1,822 @@
+[
+  {
+    "id": "TZ-C01",
+    "live": true,
+    "spec_section": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems",
+    "quote": "By default, the \\(x\\)-vector points 1cm to the right, the \\(y\\)-vector points 1cm upwards, but this can be changed arbitrarily as explained in Section 25.2.",
+    "claim": "A dimensionless Cartesian coordinate (x,y) is placed at x centimetres right and y centimetres up from the picture origin.",
+    "input_hint": "coord-cartesian-line",
+    "observation": "The stroke from (0,0) to (2,1) runs 2 cm right and 1 cm up.",
+    "fail_if": "The line endpoint is not 2 cm right and 1 cm up from the start, within drawing tolerance."
+  },
+  {
+    "id": "TZ-C02",
+    "live": true,
+    "spec_section": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems",
+    "quote": "The implicit version of this option is the same as the implicit version of canvas polar, only you do not provide a unit.",
+    "claim": "The polar form (angle:radius) with a dimensionless radius uses the xy polar system, where angle 0 is along the x-vector and radius 1 is one x-vector.",
+    "input_hint": "coord-polar-ray",
+    "observation": "The stroke (0,0) -- (0:2) is a horizontal ray of length 2 cm to the right.",
+    "fail_if": "The ray is not horizontal, or its length is not 2 cm under the default 1 cm x-vector."
+  },
+  {
+    "id": "TZ-C03",
+    "live": true,
+    "spec_section": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems",
+    "quote": "The position on the canvas is located at the position that is \\(d_x\\) to the right and \\(d_y\\) above the origin.",
+    "claim": "A canvas coordinate is an absolute canvas offset in dimensions, independent of the current x- and y-vectors.",
+    "input_hint": "coord-canvas-clip",
+    "observation": "The clip rectangle from (canvas cs:x=0.5,y=0.5) to (canvas cs:x=2.5,y=1.5) is a 2 cm by 1 cm window whose lower-left corner is 0.5 cm right and 0.5 cm up from the origin.",
+    "fail_if": "The clipped blue fill is not confined to that 2 cm by 1 cm canvas window."
+  },
+  {
+    "id": "TZ-C04",
+    "live": true,
+    "spec_section": "TikZ §13.4.1 Specifying Relative Coordinates",
+    "quote": "A coordinate such as ++(1cm,0pt) means “1cm to the right of the previous position, making this the new current position”.",
+    "claim": "Prefix ++ offsets from the current point and updates the current point; prefix + offsets without updating the current point.",
+    "input_hint": "coord-relative-chain",
+    "observation": "The chain (0,0) -- ++(2,0) -- ++(0,1) ends at (2,1). The companion input (0,0) -- +(1,0) -- ++(0,1) goes to (1,0) then from (0,0) up to (0,1).",
+    "fail_if": "++ does not advance the current point, or + updates the current point."
+  },
+  {
+    "id": "TZ-C05",
+    "live": true,
+    "spec_section": "TikZ §13.2.2 Barycentric Systems",
+    "quote": "In the barycentric coordinate system a point is expressed as the linear combination of multiple vectors.",
+    "claim": "A barycentric coordinate is the weighted average of the named nodes' center anchors, with weights normalized by their sum.",
+    "input_hint": "coord-barycentric",
+    "observation": "Equal weights on A=(0,0), B=(3,0), and C=(1.5,2) place the filled circle at the centroid (1.5, 2/3).",
+    "fail_if": "The filled mark is not at the centroid of A, B, and C."
+  },
+  {
+    "id": "TZ-C06",
+    "live": true,
+    "spec_section": "TikZ §13.3.2 Intersections of Arbitrary Paths",
+    "quote": "A coordinate is created at each intersection, which by default, will be named intersection-1, intersection-2, and so on.",
+    "claim": "Named-path intersection creates coordinates at the geometric crossing points of the two named paths.",
+    "input_hint": "coord-intersection",
+    "observation": "Paths (0,0)--(2,2) and (0,2)--(2,0) cross at (1,1), and the drawn circle is centred there.",
+    "fail_if": "intersection-1 is not at the crossing (1,1)."
+  },
+  {
+    "id": "TZ-C07",
+    "live": true,
+    "spec_section": "TikZ §13.5.3 The Syntax of Partway Modifiers",
+    "quote": "In general, ⟨coordinate x⟩!⟨number⟩!⟨coordinate y⟩ yields the coordinate \\((1 - \\textit {number})\\textit {coordinate x} + \\textit {number} \\textit {coordinate y}\\).",
+    "claim": "The calc partway modifier places a point the given fraction of the way from the first coordinate to the second.",
+    "input_hint": "calc-midpoint",
+    "observation": "$(0,0)!0.5!(2,0)$ lies at (1,0), the midpoint of the drawn segment.",
+    "fail_if": "The partway point is not halfway from (0,0) to (2,0)."
+  },
+  {
+    "id": "TZ-C08",
+    "live": true,
+    "spec_section": "TikZ §13.5.5 The Syntax of Projection Modifiers",
+    "quote": "We project the ⟨projection coordinate⟩ orthogonally onto the line from ⟨coordinate⟩ to ⟨second coordinate⟩.",
+    "claim": "The calc projection modifier yields the orthogonal projection of the middle coordinate onto the line through the other two.",
+    "input_hint": "calc-projection",
+    "observation": "$(1,1)!(0,0)!(2,0)$ is the foot of the perpendicular from (1,1) onto the x-axis, namely (1,0).",
+    "fail_if": "The projected point is not (1,0)."
+  },
+  {
+    "id": "TZ-C09",
+    "live": true,
+    "spec_section": "TikZ §17.8 Placing Nodes on a Line or Curve Explicitly",
+    "quote": "A ⟨fraction⟩ of 0 is the previous coordinate, 1 is the current one, everything else is in between. In particular, 0.5 is the middle.",
+    "claim": "A node or coordinate with pos=0.5 sits at the midpoint of the preceding path segment, including a cubic Bézier.",
+    "input_hint": "calc-along-path",
+    "observation": "coordinate[pos=0.5] on the cubic from (0,0) with controls (1,1) and (2,1) to (3,0) places (m) at the curve midpoint, and the filled circle is centred there.",
+    "fail_if": "The mark at (m) is not at the midpoint of that cubic."
+  },
+  {
+    "id": "TZ-P01",
+    "live": true,
+    "spec_section": "TikZ §14.1 The Move-To Operation; §14.2.1 Straight Lines",
+    "quote": "The line-to operation extends the current path from the current point in a straight line to the given ⟨coordinate⟩ (the “or cycle” part is explained in a moment).",
+    "claim": "A bare coordinate starts a subpath; -- draws a straight segment from the current point to the next coordinate.",
+    "input_hint": "path-moveto-lineto",
+    "observation": "The path (0,0) -- (1,0) -- (1,1) is an L of two straight segments meeting at (1,0).",
+    "fail_if": "The stroke is not two straight segments from (0,0) to (1,0) to (1,1)."
+  },
+  {
+    "id": "TZ-P02",
+    "live": true,
+    "spec_section": "TikZ §14.2.2 Horizontal and Vertical Lines",
+    "quote": "This operation means “first horizontal, then vertical”.",
+    "claim": "The -| operation draws a horizontal segment then a vertical segment to the target coordinate.",
+    "input_hint": "path-hv-rect",
+    "observation": "(0,0) -| (2,1) -- cycle draws the axis-aligned rectangle with corners (0,0), (2,0), and (2,1).",
+    "fail_if": "The path is not the axis-aligned rectangle of width 2 cm and height 1 cm."
+  },
+  {
+    "id": "TZ-P03",
+    "live": true,
+    "spec_section": "TikZ §14.3 The Curve-To Operation",
+    "quote": "The curve is a cubic Bézier curve.",
+    "claim": "The .. controls c and d .. y operation draws the cubic Bézier from the current point to y with control points c and d.",
+    "input_hint": "path-bezier",
+    "observation": "The stroke from (0,0) to (3,0) with controls (1,1) and (2,1) is a cubic arch whose endpoints are those two points.",
+    "fail_if": "The curve does not start at (0,0), end at (3,0), or follow the cubic with those controls."
+  },
+  {
+    "id": "TZ-P04",
+    "live": true,
+    "spec_section": "TikZ §14.7 The Arc Operation",
+    "quote": "There also exists a shorter syntax for the arc operation, namely arc begin directly followed by (⟨start angle⟩:⟨end angle⟩:⟨radius⟩).",
+    "claim": "arc (start:end:radius) adds a circular arc that starts at the current point and sweeps from the start angle to the end angle at the given radius.",
+    "input_hint": "path-arc-ellipse",
+    "observation": "(0,0) arc (0:90:1) starts at (0,0) and ends at (-1,1), tracing the quarter circle of radius 1 cm.",
+    "fail_if": "The arc does not start at (0,0) or does not end at (-1,1)."
+  },
+  {
+    "id": "TZ-P05",
+    "live": true,
+    "spec_section": "TikZ §14.4 The Rectangle Operation; §14.6 The Circle and Ellipse Operations; §14.8 The Grid Operation",
+    "quote": "When this operation is used, one corner will be the current point, another corner is given by ⟨corner⟩, which becomes the new current point.",
+    "claim": "rectangle, circle, and grid are path helpers: rectangle uses the current point and a corner, circle is centred on the current point, and grid fills the rectangle between two corners.",
+    "input_hint": "path-fill-rectangle",
+    "observation": "\\fill (0,0) rectangle (2,1) fills the 2 cm by 1 cm rectangle. Companion inputs draw a circle of radius 0.5 cm at (1,1) and a grid from (0,0) to (2,2).",
+    "fail_if": "The filled rectangle is not 2 cm by 1 cm, or the circle and grid companions miss their documented geometry."
+  },
+  {
+    "id": "TZ-P06",
+    "live": true,
+    "spec_section": "TikZ §14.9 The Parabola Operation; Angle Library §41",
+    "quote": "By default, the bend is at the old current point.",
+    "claim": "parabola continues the path with a parabolic arc whose default bend is the start point; the angles pic draws a wedge at the middle named point.",
+    "input_hint": "path-angle-parabola",
+    "observation": "(0,0) parabola (2,1) is a parabola from (0,0) to (2,1) bending at the start. The pic angle = A--B--C draws a circular mark of radius 6 pt at B.",
+    "fail_if": "The parabola does not run from (0,0) to (2,1), or the angle mark is not centred at B."
+  },
+  {
+    "id": "TZ-P07",
+    "live": true,
+    "spec_section": "TikZ §14.12 The Plot Operation; §22.5 Plotting a Function",
+    "quote": "The plot operation can be used to append a line or curve to the path that goes through a large number of coordinates.",
+    "claim": "plot with a coordinate expression samples the function across the domain and appends the polyline of those samples.",
+    "input_hint": "plot-domain-sin",
+    "observation": "plot[domain=0:3.1415,samples=10] (\\x,{sin(\\x r)}) traces a sine arch from x=0 to x=3.1415 with peak near y=1.",
+    "fail_if": "The plot does not start near (0,0), end near (3.1415,0), or rise toward y=1."
+  },
+  {
+    "id": "TZ-P08",
+    "live": true,
+    "spec_section": "TikZ §15.3 Drawing a Path; §15.3.2 Graphic Parameters: Dash Pattern",
+    "quote": "Shorthand for setting a dashed dash pattern.",
+    "claim": "\\draw strokes the path; dashed replaces a solid stroke with the predefined dashed pattern.",
+    "input_hint": "path-draw-styles",
+    "observation": "\\draw[dashed] (0,0) -- (2,0) is a dashed horizontal stroke of length 2 cm.",
+    "fail_if": "The stroke is solid, or it is not a 2 cm horizontal segment."
+  },
+  {
+    "id": "TZ-P09",
+    "live": true,
+    "spec_section": "TikZ §15.5 Filling a Path; §15.5.2 Graphic Parameters: Interior Rules",
+    "quote": "This option causes the path to be filled. All unclosed parts of the path are first closed, if necessary.",
+    "claim": "\\fill closes the path if needed and paints the interior; the default interior rule is the nonzero winding number rule.",
+    "input_hint": "path-fill-rectangle",
+    "observation": "\\fill (0,0) rectangle (2,1) paints the interior of the 2 cm by 1 cm rectangle.",
+    "fail_if": "The rectangle interior is not filled, or the filled region is not that rectangle."
+  },
+  {
+    "id": "TZ-P10",
+    "live": true,
+    "spec_section": "TikZ §15.1 Overview; §15.5 Filling a Path",
+    "quote": "If the fill option is used together with the draw option (either because both are given as options or because a \\filldraw command is used), the path is filled first, then the path is drawn second.",
+    "claim": "\\filldraw fills the path and then strokes its boundary.",
+    "input_hint": "path-filldraw",
+    "observation": "\\filldraw (0,0) rectangle (2,1) shows a filled 2 cm by 1 cm rectangle with a visible outline.",
+    "fail_if": "The rectangle is filled without a stroke, or stroked without a fill."
+  },
+  {
+    "id": "TZ-P11",
+    "live": true,
+    "spec_section": "TikZ §15.9 Clipping and Fading (Soft Clipping)",
+    "quote": "This option causes all subsequent drawings to be clipped against the current path and the size of subsequent paths will not be important for the picture size.",
+    "claim": "\\clip restricts later painting to the clip path, and the clip is local to the current scope.",
+    "input_hint": "path-clip-mask",
+    "observation": "After \\clip (0,0) rectangle (1,1), the stroke (0,0.5) -- (2,0.5) is visible only from x=0 to x=1.",
+    "fail_if": "Ink from that stroke appears to the right of x=1."
+  },
+  {
+    "id": "TZ-P12",
+    "live": true,
+    "spec_section": "TikZ §15.7 Shading a Path; Shadings Library §69",
+    "quote": "In this always-defined shading the colors change gradually between three horizontal lines. The top line is at the top (uppermost) point of the path, the middle is in the middle, the bottom line is at the bottom of the path.",
+    "claim": "\\shade paints a smooth colour transition; top color and bottom color select an axis shading that runs vertically across the path.",
+    "input_hint": "path-shade-axial",
+    "observation": "\\shade[top color=yellow, bottom color=red] (0,0) rectangle (2,1) is yellow at the top edge and red at the bottom edge.",
+    "fail_if": "The rectangle is a flat fill, or the top and bottom colours are swapped or missing."
+  },
+  {
+    "id": "TZ-P13",
+    "live": true,
+    "spec_section": "TikZ §15.7 Shading a Path",
+    "quote": "If this option is used together with the draw option, then the path is first shaded, then drawn.",
+    "claim": "\\shadedraw shades the path and then strokes its boundary.",
+    "input_hint": "path-shadedraw",
+    "observation": "\\shadedraw[top color=blue, bottom color=white, draw=black] (0,0) rectangle (2,1) shows a vertical blue-to-white shade inside a black outline.",
+    "fail_if": "The shade or the black outline is missing."
+  },
+  {
+    "id": "TZ-P14",
+    "live": true,
+    "spec_section": "TikZ §15.5.1 Graphic Parameters: Fill Pattern; Pattern Library §62",
+    "quote": "This option causes the path to be filled with a pattern.",
+    "claim": "\\pattern fills the path with a named tiling pattern; north east lines is a built-in form-only pattern.",
+    "input_hint": "path-pattern-fill",
+    "observation": "\\pattern[pattern=north east lines] (0,0) rectangle (2,1) fills the rectangle with diagonal lines running north-east.",
+    "fail_if": "The rectangle is empty, solid-filled, or filled with a pattern other than north-east lines."
+  },
+  {
+    "id": "TZ-P15",
+    "live": true,
+    "spec_section": "TikZ §15.3.4 Graphic Parameters: Double Lines and Bordered Lines",
+    "quote": "This option causes “two” lines to be drawn instead of a single one.",
+    "claim": "double draws the path twice so the stroke appears as two parallel lines separated by the core colour.",
+    "input_hint": "path-double-complex",
+    "observation": "\\draw[double] (0,0) -- (2,0) -- (2,1) shows a double stroke along the L-shaped polyline.",
+    "fail_if": "The path is a single stroke rather than a double line."
+  },
+  {
+    "id": "TZ-P16",
+    "live": true,
+    "spec_section": "TikZ §15.4 Adding Arrow Tips to a Path; §16.2 Where and When Arrow Tips Are Placed",
+    "quote": "TikZ allows you to add (multiple) arrow tips to the end of lines as in or in .",
+    "claim": "The -> shorthand attaches an end arrow tip to an open stroked path.",
+    "input_hint": "path-arrow-tips-basic",
+    "observation": "\\draw[->] (0,0) -- (2,0) is a 2 cm horizontal stroke with an arrow tip at (2,0) and no tip at (0,0).",
+    "fail_if": "The end tip is missing, or a start tip is present."
+  },
+  {
+    "id": "TZ-A01",
+    "live": true,
+    "spec_section": "TikZ §16.5.3 Geometric Arrow Tips",
+    "quote": "This arrow tip is the same as the arrow tip used in LaTeX’s standard pictures (via the \\vec command), if you set the length to 4pt.",
+    "claim": "Latex and Stealth are distinct geometric tips: Latex matches the classical LaTeX picture arrow; Stealth is a kite with an inward inset.",
+    "input_hint": "tips-latex-stealth",
+    "observation": "stealth-stealth on the upper line and latex-latex on the lower line attach those tip shapes at both ends of each 2 cm stroke.",
+    "fail_if": "Either line lacks the named tip geometry at both ends."
+  },
+  {
+    "id": "TZ-A02",
+    "live": true,
+    "spec_section": "TikZ §16.5 Reference: Arrow Tips",
+    "quote": "This arrow tip attaches two “hooks” to the end of the line.",
+    "claim": "Hooks, To, Triangle, and Bracket are catalogued arrow tips with distinct outlines.",
+    "input_hint": "tips-catalog-samples",
+    "observation": "hooks-> draws hook tips; Bracket-Bracket draws bracket tips at both ends of the lower line.",
+    "fail_if": "The upper line lacks hook tips, or the lower line lacks bracket tips."
+  },
+  {
+    "id": "TZ-A03",
+    "live": true,
+    "spec_section": "TikZ §16.4.3 Specifying the Line End; §16.3.8 Bending and Flexing",
+    "quote": "Shorten the path by ⟨length⟩ in the direction of the end point.",
+    "claim": "shorten >= retracts the visible stroke toward the start so the tip sits on a shortened line; bending follows a curved path.",
+    "input_hint": "tips-shorten-bend",
+    "observation": "\\draw[->,shorten >=3pt] (0,0) -- (2,0) stops the shaft 3 pt before x=2 cm, with the tip occupying that gap.",
+    "fail_if": "The shaft still reaches x=2 cm, or the tip is missing."
+  },
+  {
+    "id": "TZ-A04",
+    "live": true,
+    "spec_section": "TikZ §16.4 Arrow Tip Specifications; §16.3.2 Scaling",
+    "quote": "Note that in the example I had to surround the end specification by braces.",
+    "claim": "arrows.meta tip options such as Stealth[scale=1.5] scale that tip independently of the shaft.",
+    "input_hint": "tips-meta-edge",
+    "observation": "\\draw[-{Stealth[scale=1.5]}] (0,0) -- (2,0) ends in a Stealth tip 1.5 times the default size.",
+    "fail_if": "The tip is the default Stealth size, or the tip is not Stealth."
+  },
+  {
+    "id": "TZ-N01",
+    "live": true,
+    "spec_section": "TikZ §17.2.1 Syntax of the Node Command",
+    "quote": "Inside {tikzpicture} this is an abbreviation for \\path node.",
+    "claim": "\\node places a shaped text box at a coordinate; \\coordinate places a coordinate-shaped node.",
+    "input_hint": "node-basic-at",
+    "observation": "\\node at (1,1) {A} centres the glyph A on (1,1).",
+    "fail_if": "The glyph A is not centred on (1,1)."
+  },
+  {
+    "id": "TZ-N02",
+    "live": true,
+    "spec_section": "TikZ §17.8 Placing Nodes on a Line or Curve Explicitly",
+    "quote": "This option causes the node to be rotated such that a horizontal line becomes a tangent to the curve.",
+    "claim": "pos places a node along the previous segment; sloped rotates it to the local tangent; above offsets it to the left of the direction of travel.",
+    "input_hint": "node-pos-sloped",
+    "observation": "node[midway, sloped, above] {M} sits at the midpoint of (0,0)--(2,1), rotated to the slope of that line, on the upper side.",
+    "fail_if": "M is not at the midpoint, not rotated to the line, or not on the above side."
+  },
+  {
+    "id": "TZ-N03",
+    "live": true,
+    "spec_section": "TikZ §17.2.3 Common Options: Separations, Margins, Padding and Border Rotation",
+    "quote": "Sets both the minimum height and width at the same time.",
+    "claim": "inner sep pads the text inside the shape; minimum size forces both width and height to at least that dimension.",
+    "input_hint": "node-sep-minsize",
+    "observation": "\\node[inner sep=0.5cm, minimum size=2cm] at (1,1) {A} occupies a 2 cm square centred on (1,1).",
+    "fail_if": "The node box is smaller than 2 cm in either dimension."
+  },
+  {
+    "id": "TZ-N04",
+    "live": true,
+    "spec_section": "TikZ §17.4.3 Text Parameters: Alignment and Width for Multi-Line Text",
+    "quote": "align=right Works like left, only for right alignment.",
+    "claim": "align=right right-aligns the node text inside the text box.",
+    "input_hint": "node-text-align",
+    "observation": "\\node[align=right, minimum size=2cm] at (1,1) {ABC} places ABC toward the right side of the 2 cm box.",
+    "fail_if": "ABC is centred or left-aligned inside the 2 cm box."
+  },
+  {
+    "id": "TZ-N05",
+    "live": true,
+    "spec_section": "TikZ §17.2.2 Predefined Shapes",
+    "quote": "By loading library packages, you can define more shapes like ellipses or diamonds; see Section 71 for the complete list of shapes.",
+    "claim": "rectangle and circle are the built-in node shapes; a drawn rectangle node has a rectangular border and a drawn circle node has a circular border.",
+    "input_hint": "shapes-standard-set",
+    "observation": "The node at (0,0) is a 1 cm square; the node at (2,0) is a circle of diameter 1 cm.",
+    "fail_if": "Either node lacks its named shape, or the sizes are not 1 cm."
+  },
+  {
+    "id": "TZ-N06",
+    "live": true,
+    "spec_section": "TikZ §17.5.1 Positioning Nodes Using Anchors; §17.11 Connecting Nodes: Using Nodes as Coordinates",
+    "quote": "Causes the node to be shifted such that its anchor ⟨anchor name⟩ lies on the current coordinate.",
+    "claim": "anchor=north puts the node's north anchor on the at-coordinate; a line to a named node meets the shape border rather than the centre.",
+    "input_hint": "node-anchor-border",
+    "observation": "anchor=north at (1,1) hangs the 1 cm node below y=1; anchor=south at (1,0) sits the node above y=0.",
+    "fail_if": "The north node is centred on (1,1), or the south node is centred on (1,0)."
+  },
+  {
+    "id": "TZ-N07",
+    "live": true,
+    "spec_section": "TikZ §17.5.3 Advanced Placement Options",
+    "quote": "The net effect of all this is that the new node will be placed in such a way that the distance between its south border and ⟨node name⟩’s north border is exactly the given distance.",
+    "claim": "With the positioning library, above=of name places the new node so its south border is node distance above the named node's north border.",
+    "input_hint": "node-positioning-lib",
+    "observation": "Node B with above=of a sits 1 cm above node A's north border, using the default node distance of 1 cm.",
+    "fail_if": "The gap between A's north border and B's south border is not 1 cm."
+  },
+  {
+    "id": "TZ-T01",
+    "live": true,
+    "spec_section": "TikZ §25.3 Coordinate Transformations",
+    "quote": "Adds the ⟨coordinate⟩ to all coordinates.",
+    "claim": "shift, scale, and slant change subsequent coordinates; xshift=1cm moves later points 1 cm to the right.",
+    "input_hint": "xfm-scope-shift",
+    "observation": "The unshifted stroke is (0,0)--(1,0); the scoped xshift=1cm stroke is (1,0)--(2,0).",
+    "fail_if": "The second stroke is not shifted 1 cm to the right of the first."
+  },
+  {
+    "id": "TZ-T02",
+    "live": true,
+    "spec_section": "TikZ §25.3 Coordinate Transformations; TikZ §17.7 Transformations",
+    "quote": "Causes the current “external” transformation matrix to be applied to the shape.",
+    "claim": "rotate turns subsequent coordinates; transform shape applies that matrix to node shapes as well as positions.",
+    "input_hint": "xfm-rotate-shape",
+    "observation": "rotate=90 maps (0,0)--(2,0) onto a vertical stroke from (0,0) to (0,2).",
+    "fail_if": "The rotated stroke is not vertical with length 2 cm."
+  },
+  {
+    "id": "TZ-T03",
+    "live": true,
+    "spec_section": "TikZ §12.3.1 The Scope Environment; §25.3 Coordinate Transformations",
+    "quote": "All ⟨options⟩ are local to the ⟨environment contents⟩.",
+    "claim": "A scope pushes a local transform stack; transforms inside the scope do not affect drawing after the scope ends.",
+    "input_hint": "xfm-scope-shift",
+    "observation": "Only the stroke inside [xshift=1cm] is shifted; the first stroke stays on y=0 from x=0 to x=1.",
+    "fail_if": "The first stroke is shifted, or the scoped shift leaks past \\end{scope}."
+  },
+  {
+    "id": "TZ-T04",
+    "live": true,
+    "spec_section": "TikZ §12.4.2 Using Styles to Manage How Pictures Look",
+    "quote": "A style is a key that, when used, causes a set of graphic options to be processed.",
+    "claim": "A style defined with \\tikzset is inherited by later paths that name the style, applying the stored options.",
+    "input_hint": "xfm-tikzset-inherit",
+    "observation": "After \\tikzset{linestyle/.style={dashed}}, \\draw[linestyle] (0,0)--(2,0) is a dashed 2 cm stroke.",
+    "fail_if": "The stroke is solid, so the named style was not applied."
+  },
+  {
+    "id": "TZ-M01",
+    "live": true,
+    "spec_section": "TikZ §20.1 Overview; Matrix Library §59.1 Matrices of Nodes",
+    "quote": "A matrix of nodes is a TikZ matrix in which each cell contains a node.",
+    "claim": "matrix of nodes lays cells out in rows and columns, each cell a node, with automatic cell sizing.",
+    "input_hint": "matrix-of-nodes",
+    "observation": "The 2 by 2 matrix places A and B on the first row and C and D on the second row.",
+    "fail_if": "The four labels are not arranged as a two-by-two grid."
+  },
+  {
+    "id": "TZ-M02",
+    "live": true,
+    "spec_section": "TikZ §20.3.2 Setting and Adjusting Column and Row Spacing; §20.4 Anchoring a Matrix",
+    "quote": "This option sets a default space that is added between every two columns.",
+    "claim": "column sep inserts the given gap between columns; matrix anchor places the matrix without forcing that anchor on every cell.",
+    "input_hint": "matrix-spacing-anchor",
+    "observation": "\\matrix[column sep=2cm] { A & B \\\\ } places A and B with 2 cm between columns.",
+    "fail_if": "The gap between the A and B cells is not 2 cm."
+  },
+  {
+    "id": "TZ-M03",
+    "live": true,
+    "spec_section": "TikZ §21.5.2 Default Growth Function",
+    "quote": "These children will be placed on a line with their centers (or, more generally, with their anchors) spaced apart by the current sibling distance.",
+    "claim": "child places children on a line orthogonal to the growth direction, spaced by sibling distance and offset by level distance, with an automatic edge from parent.",
+    "input_hint": "tree-child-growth",
+    "observation": "\\node {r} child { node {l} } child { node {x} } places l and x as siblings below r, with edges from r to each child.",
+    "fail_if": "The two children are not siblings under r, or the parent-child edges are missing."
+  },
+  {
+    "id": "TZ-M04",
+    "live": true,
+    "spec_section": "TikZ §19.1 Overview",
+    "quote": "TikZ offers a powerful path command for specifying how the nodes in a graph are connected by edges and arcs: The graph path command, which becomes available when you load the graphs library.",
+    "claim": "\\graph creates named nodes and directed edges from the graph syntax; a -> b -> c places three nodes joined by two arrows.",
+    "input_hint": "graph-decl-edges",
+    "observation": "\\graph [nodes={draw}] { a -> b -> c } draws three boxed nodes in a chain with arrows from a to b and from b to c.",
+    "fail_if": "Any of a, b, or c is missing, or either arrow is missing."
+  },
+  {
+    "id": "TZ-M05",
+    "live": true,
+    "spec_section": "tikz-cd manual §1.1 Creating a diagram; §1.2 Inserting arrows",
+    "quote": "The environment contents should describe a matrix, as in LaTeX’s familiar {tabular} environment.",
+    "claim": "A tikzcd diagram is a matrix of math cells with arrows between cells; \\arrow{r} draws a rightward arrow to the next cell.",
+    "input_hint": "frontend-tikzcd-adapter",
+    "observation": "The diagram places A B on the first row and C D on the second, with a right arrow A to B and an up arrow C to A.",
+    "fail_if": "The four cells are not in a 2 by 2 matrix, or either arrow is missing."
+  },
+  {
+    "id": "TZ-D01",
+    "live": true,
+    "spec_section": "TikZ §24.1 Overview; Decoration Library §50.3 Path Morphing Decorations",
+    "quote": "This decoration replaces the path by a line that looks like a snake seen from above.",
+    "claim": "decorate with decoration=snake replaces a straight path by a sine-like snake whose amplitude and segment length are the decoration parameters.",
+    "input_hint": "deco-path-snake",
+    "observation": "The 3 cm horizontal path becomes a snake of amplitude 0.4 mm and segment length 2 mm.",
+    "fail_if": "The path remains a straight line, or the snake amplitude is not about 0.4 mm."
+  },
+  {
+    "id": "TZ-D02",
+    "live": true,
+    "spec_section": "Decoration Library §50.4 Path Replacing Decorations; TikZ §17.8",
+    "quote": "This decoration replaces a straight line path by a long brace.",
+    "claim": "The brace decoration replaces a straight path by a brace; mirror and raise move that brace; a midway node can sit beside it.",
+    "input_hint": "deco-brace-text",
+    "observation": "The brace runs from (0,0) to (3,0), mirrored and raised 6 pt, with the label x above the midpoint.",
+    "fail_if": "The brace is missing, not mirrored, or the label x is missing."
+  },
+  {
+    "id": "TZ-PL01",
+    "live": true,
+    "spec_section": "TikZ §22.2 The Plot Path Operation; §22.5 Plotting a Function",
+    "quote": "Sets the domain from which the samples are taken.",
+    "claim": "\\draw plot samples a function across domain with the given samples count and strokes the resulting polyline.",
+    "input_hint": "plot-domain-sin",
+    "observation": "Ten samples of sin from 0 to 3.1415 produce a polyline arch of width about pi and height about 1.",
+    "fail_if": "The sample count or domain does not match, or the stroke is not a sine arch."
+  },
+  {
+    "id": "TZ-PL02",
+    "live": true,
+    "spec_section": "TikZ §22.4 Plotting Points Read From an External File",
+    "quote": "Each line of the ⟨filename⟩ should contain one line starting with two numbers, separated by a space.",
+    "claim": "plot file reads whitespace-separated x y pairs from a file and strokes the polyline through those points.",
+    "input_hint": "plot-table-file",
+    "observation": "The file rows 0 0, 2 0, and 1 1.5 produce a polyline through those three points.",
+    "fail_if": "The stroke does not pass through (0,0), (2,0), and (1,1.5)."
+  },
+  {
+    "id": "TZ-PL03",
+    "live": true,
+    "spec_section": "Data Visualization §80.1 Overview; §82 Axes",
+    "quote": "The scientific axes create two axes, called x axis and y axis, respectively.",
+    "claim": "scientific axes draws an x axis and a y axis; ticks={step=1} places ticks at integer steps inside the axis range.",
+    "input_hint": "datavis-axes-ticks",
+    "observation": "The visualization shows x and y axes from 0 to 2 with ticks at 0, 1, and 2, plus a line through the three data points.",
+    "fail_if": "Either axis is missing, or ticks are not at the integer steps."
+  },
+  {
+    "id": "TZ-PL04",
+    "live": true,
+    "spec_section": "Data Visualization §83.3.1 Visualizing Data Points Using Lines; §83.3.2 Visualizing Data Points Using Marks",
+    "quote": "Basically, this visualizer connects all data points for which the /data point/set attribute equals ⟨visualizer name⟩ by a line that is styled by the visualizer’s style.",
+    "claim": "visualize as line strokes a polyline through the data points; visualize as scatter draws marks at those points.",
+    "input_hint": "datavis-charts",
+    "observation": "The chart shows both scatter marks and a connecting line through (0,1), (1,2), and (2,2.5).",
+    "fail_if": "The scatter marks or the connecting line are missing."
+  },
+  {
+    "id": "TZ-GD01",
+    "live": true,
+    "spec_section": "Graph Drawing §31 Graph Drawing Algorithms: Layered Layouts",
+    "quote": "A “layered” layout of a graph tries to arrange the nodes in consecutive horizontal layers (naturally, by rotating the graph, this can be changed in to vertical layers) such that edges tend to be only between nodes on adjacent layers.",
+    "claim": "layered layout assigns nodes to successive layers so that a -> {b,c} -> d puts a on one layer, b and c on the next, and d on the last.",
+    "input_hint": "gd-layered-coords",
+    "observation": "Node a is on one layer, b and c share the next layer as siblings, and d is on the following layer, with edges between adjacent layers.",
+    "fail_if": "b and c are not on the same layer, or d is not on a later layer than b and c."
+  },
+  {
+    "id": "TZ-GD02",
+    "live": true,
+    "spec_section": "Graph Drawing §33 Graph Drawing Algorithms: Circular Layouts",
+    "quote": "For a simple necklace layout, the centers of the nodes are placed on a counter-clockwise circle, starting with the first node at the grow direction (for grow', the circle is clockwise).",
+    "claim": "simple necklace layout places node centres on a circle in the order they appear in the graph.",
+    "input_hint": "gd-layout-suite",
+    "observation": "Nodes u, v, and w lie on a circle, with edges u-v, v-w, and w-u.",
+    "fail_if": "The three node centres are not concyclic, or the cycle edges are missing."
+  },
+  {
+    "id": "TZ-F01",
+    "live": true,
+    "spec_section": "Utilities §88 Repeating Things: The Foreach Statement",
+    "quote": "Again, in the easiest case, ⟨list⟩ is either a comma-separated list of values surrounded by curly braces or it is the name of a macro that contain such a list of values.",
+    "claim": "\\foreach binds each list item to the variable and executes the body once per item.",
+    "input_hint": "foreach-simple-list",
+    "observation": "\\foreach \\x in {1,2} draws vertical strokes at x=1 and x=2 from y=0 to y=1.",
+    "fail_if": "Either vertical stroke is missing."
+  },
+  {
+    "id": "TZ-F02",
+    "live": true,
+    "spec_section": "Utilities §88 Repeating Things: The Foreach Statement",
+    "quote": "Instead, it can also be a list of variables separated by slashes (/). In this case the list items can also be lists of values separated by slashes.",
+    "claim": "Slash-separated variables bind corresponding slash-separated list parts; the dots notation expands numeric ranges.",
+    "input_hint": "foreach-range-multi",
+    "observation": "\\foreach \\x/\\y in {1/0,2/1,3/0} draws a vertical stroke at each (x,y) up to y=1.",
+    "fail_if": "Any of the three strokes is missing or starts at the wrong y."
+  },
+  {
+    "id": "TZ-F03",
+    "live": true,
+    "spec_section": "Utilities §88 Repeating Things: The Foreach Statement",
+    "quote": "If a \\foreach statement is directly followed by another \\foreach statement, this second foreach statement is collected as ⟨commands⟩.",
+    "claim": "A nested \\foreach runs the inner list once for every outer item.",
+    "input_hint": "foreach-nested",
+    "observation": "The nested loops draw vertical strokes at x=1 and x=2 for inner y in {0,1}.",
+    "fail_if": "Any of the nested iterations fails to draw its stroke."
+  },
+  {
+    "id": "TZ-LIB-angles",
+    "live": true,
+    "spec_section": "Angle Library §41",
+    "quote": "This pic adds a drawing of an angle to the current path.",
+    "claim": "The angle pic draws a wedge at B whose sides lie toward A and C, with side length set by angle radius.",
+    "input_hint": "lib-angles",
+    "observation": "The drawn angle mark sits at B=(0,0) with radius 6 pt, spanning the rays toward A and C.",
+    "fail_if": "The angle mark is not at B, or its radius is not 6 pt."
+  },
+  {
+    "id": "TZ-LIB-arrows.meta",
+    "live": true,
+    "spec_section": "Arrow Tip Library §42; TikZ §16.5",
+    "quote": "The standard arrow tips, which are loaded by the library arrows.meta, are documented in Section 16.5.",
+    "claim": "Loading arrows.meta makes the configurable Latex tip available; Latex[scale=1.2] draws that tip at 1.2 times default size.",
+    "input_hint": "lib-arrows-meta",
+    "observation": "\\draw[-{Latex[scale=1.2]}] (0,0) -- (2,0) ends in a Latex tip scaled by 1.2.",
+    "fail_if": "The tip is missing, not Latex, or not scaled by 1.2."
+  },
+  {
+    "id": "TZ-LIB-backgrounds",
+    "live": true,
+    "spec_section": "Background Library §45",
+    "quote": "This key can (only) be used with a {scope} or \\scoped. It will cause everything inside the scope to be typeset on a background layer.",
+    "claim": "on background layer paints the scoped material behind the main picture.",
+    "input_hint": "lib-backgrounds",
+    "observation": "The filled background rectangle lies behind the stroked rectangle and the fg node.",
+    "fail_if": "The background fill covers the foreground rectangle or node."
+  },
+  {
+    "id": "TZ-LIB-bbox",
+    "live": true,
+    "spec_section": "Basic Layer §106 Nodes and Shapes (local bounding box)",
+    "quote": "This defines a new node ⟨node name⟩ whose size is the bounding box around all objects in the current scope starting at the position where this option was given.",
+    "claim": "local bounding box=name creates a node whose rectangle is the bounding box of the scoped drawing, still available after the scope.",
+    "input_hint": "lib-bbox",
+    "observation": "After the scope that draws (0,0)--(2,1), the fit node around (bb) frames that line with 2 pt inner sep.",
+    "fail_if": "The fit rectangle does not enclose the line from (0,0) to (2,1)."
+  },
+  {
+    "id": "TZ-LIB-calc",
+    "live": true,
+    "spec_section": "Calc Library §46; TikZ §13.5",
+    "quote": "The library allows advanced Coordinate Calculations. It is documented in all detail in Section 13.5.",
+    "claim": "Loading calc enables the $...$ coordinate syntax, including partway midpoints.",
+    "input_hint": "calc-midpoint",
+    "observation": "The midpoint $(0,0)!0.5!(2,0)$ is used as a path coordinate on the line from (0,0) to (2,0).",
+    "fail_if": "The calc midpoint is not on the line at x=1 cm."
+  },
+  {
+    "id": "TZ-LIB-decorations",
+    "live": true,
+    "spec_section": "Decoration Library §50.3 Path Morphing Decorations",
+    "quote": "This decoration looks like a zigzag line.",
+    "claim": "decoration=zigzag replaces the path by a zigzag whose amplitude and segment length are the decoration parameters.",
+    "input_hint": "lib-decorations",
+    "observation": "The 2 cm horizontal path becomes a zigzag of amplitude 2 pt and segment length 3 pt.",
+    "fail_if": "The path remains straight, or the zigzag amplitude is not 2 pt."
+  },
+  {
+    "id": "TZ-LIB-fit",
+    "live": true,
+    "spec_section": "Fitting Library §54",
+    "quote": "For this sequence of coordinates, a minimal bounding box is computed that encompasses all the listed ⟨coordinates or nodes⟩.",
+    "claim": "fit sizes and places a node so that its text box covers the listed nodes, including their compass anchors.",
+    "input_hint": "lib-fit",
+    "observation": "The fit node encloses nodes A at (0,0) and B at (2,1), with 2 pt inner sep.",
+    "fail_if": "The fit rectangle does not enclose both A and B."
+  },
+  {
+    "id": "TZ-LIB-intersections",
+    "live": true,
+    "spec_section": "TikZ §13.3.2 Intersections of Arbitrary Paths",
+    "quote": "This library enables the calculation of intersections of two arbitrary paths.",
+    "claim": "name intersections finds the crossings of two named paths and stores them as intersection-1 and following.",
+    "input_hint": "lib-intersections",
+    "observation": "The horizontal path (-1,0)--(1,0) and the vertical path (0,-1)--(0,1) cross at (0,0), where the circle is drawn.",
+    "fail_if": "The circle is not centred on the origin."
+  },
+  {
+    "id": "TZ-LIB-mindmap",
+    "live": true,
+    "spec_section": "Mindmap Drawing Library §60",
+    "quote": "Basically, this style makes the concept node circular and installs a uniform color called concept color, see below.",
+    "claim": "mindmap with concept nodes draws circular concepts; child concepts attach to the root.",
+    "input_hint": "lib-mindmap",
+    "observation": "The root concept core is a circle, with circular children a and b attached as tree children.",
+    "fail_if": "The concepts are not circular, or the two children are missing."
+  },
+  {
+    "id": "TZ-LIB-patterns",
+    "live": true,
+    "spec_section": "Pattern Library §62.1 Form-Only Patterns",
+    "quote": "The package defines patterns for filling areas.",
+    "claim": "The patterns library installs built-in names such as dots, which tile the filled path.",
+    "input_hint": "lib-patterns",
+    "observation": "\\pattern[pattern=dots] (0,0) circle (1) fills the circle of radius 1 cm with the dots pattern.",
+    "fail_if": "The circle is empty or filled with a pattern other than dots."
+  },
+  {
+    "id": "TZ-LIB-patterns-meta",
+    "live": true,
+    "spec_section": "Pattern Library §62 (patterns.meta)",
+    "quote": "The Hatch pattern replaces the grid and crosshatch patterns.",
+    "claim": "patterns.meta provides parameterized tiles; Hatch fills with a hatch, and Lines[distance,angle,line width] draws rotated parallel lines.",
+    "input_hint": "lib-patterns-meta",
+    "observation": "The upper rectangle is a blue Hatch fill; the lower rectangle is red Lines at distance 6 pt, angle 21, line width 2 pt.",
+    "fail_if": "Either rectangle lacks its named meta pattern, or the Lines parameters are not applied."
+  },
+  {
+    "id": "TZ-LIB-positioning",
+    "live": true,
+    "spec_section": "TikZ §17.5.3 Advanced Placement Options",
+    "quote": "This key is redefined in the same manner as above, only all vertical shifts are replaced by horizontal shifts.",
+    "claim": "left=of name places the new node so its east border is node distance left of the named node's west border.",
+    "input_hint": "lib-positioning",
+    "observation": "Node L with left=of r sits 1 cm left of node R's west border.",
+    "fail_if": "The gap between L's east border and R's west border is not 1 cm."
+  },
+  {
+    "id": "TZ-LIB-quotes",
+    "live": true,
+    "spec_section": "TikZ §17.12.2 Nodes on Edges: Quotes Syntax; §19 Specifying Graphs",
+    "quote": "Using the quotes syntax, see Section 17.10.4, you can even add labels to the edges easily by putting the labels in quotes:",
+    "claim": "With the quotes library, a quoted string on a graph edge becomes a node on that edge.",
+    "input_hint": "lib-quotes",
+    "observation": "a ->[\"hi\"] b draws an arrow from a to b with the label hi on the edge.",
+    "fail_if": "The label hi is missing from the edge."
+  },
+  {
+    "id": "TZ-LIB-shadings",
+    "live": true,
+    "spec_section": "Shadings Library §69",
+    "quote": "The three shadings axis, ball, and radial are always defined, even when this library is not used.",
+    "claim": "shading=axis paints a vertical axis shading; inner color and outer color select a radial shading.",
+    "input_hint": "lib-shadings",
+    "observation": "The rectangle uses an axis shading; the circle uses a radial shading from white in the centre to blue at the border.",
+    "fail_if": "The rectangle is not axis-shaded, or the circle is not radially shaded white to blue."
+  },
+  {
+    "id": "TZ-LIB-shadows",
+    "live": true,
+    "spec_section": "Shadows Library §70.3.1 Drop Shadows",
+    "quote": "This option adds a drop shadow to a \\path or a node.",
+    "claim": "drop shadow paints a shifted shadow copy behind the node.",
+    "input_hint": "lib-shadows",
+    "observation": "The 1 cm drawn node X has a drop shadow offset down and to the right of the node.",
+    "fail_if": "No shadow appears behind the node."
+  },
+  {
+    "id": "TZ-LIB-shapes",
+    "live": true,
+    "spec_section": "Shape Library §71.3 Geometric Shapes",
+    "quote": "This shape is a diamond tightly fitting the text box.",
+    "claim": "shapes.geometric provides diamond and star node shapes with those outlines.",
+    "input_hint": "lib-shapes",
+    "observation": "The node at (0,0) is a diamond of minimum size 1 cm; the node at (2,0) is a star of minimum size 1 cm.",
+    "fail_if": "Either node lacks its named geometric outline."
+  },
+  {
+    "id": "TZ-LIB-spy",
+    "live": true,
+    "spec_section": "Spy Library §72.3 The Spy Command",
+    "quote": "Following the optional ⟨options⟩, you must write on, followed by a coordinate. This coordinate will be the center of the area that is to be magnified.",
+    "claim": "\\spy on <coord> in node at <coord> draws a magnified copy of the picture around the on-coordinate inside the in-node.",
+    "input_hint": "lib-spy",
+    "observation": "The spy lens at (3,1) shows a magnified view of the picture around (0.5,0.5).",
+    "fail_if": "The spy-in node is missing, or it does not show a magnified view of the on-coordinate."
+  },
+  {
+    "id": "TZ-LIB-svg.path",
+    "live": true,
+    "spec_section": "TikZ §14.11 The SVG Operation; SVG-Path Library §73",
+    "quote": "This operation adds the path specified in the ⟨path data⟩ in svg 1.1 path data syntax to the current path.",
+    "claim": "svg \"...\" appends an SVG path; with scale=1cm, SVG user units map to centimetres.",
+    "input_hint": "lib-svg-path",
+    "observation": "svg \"M 0 0 L 2 0 L 2 1 z\" with scale=1cm draws the triangle-like closed path with corners (0,0), (2,0), and (2,1).",
+    "fail_if": "The path does not visit those three corners at centimetre scale."
+  },
+  {
+    "id": "TZ-LIB-through",
+    "live": true,
+    "spec_section": "Through Library §75",
+    "quote": "The minimum size is set such that the circle around the center of the node (which is specified using at), goes through ⟨coordinate⟩.",
+    "claim": "circle through sets a circular node whose circumference passes through the named coordinate.",
+    "input_hint": "lib-through",
+    "observation": "The circle centred at (1,1) passes through node a at (2,1.5).",
+    "fail_if": "The drawn circle does not pass through (2,1.5)."
+  },
+  {
+    "id": "TZ-LIB-trees",
+    "live": true,
+    "spec_section": "TikZ §21.5 Placing Child Nodes; Tree Library §76",
+    "quote": "This key is used to define the ⟨direction⟩ in which the tree will grow.",
+    "claim": "grow=down places children below the parent; level distance and sibling distance set the vertical and horizontal spacing.",
+    "input_hint": "lib-trees",
+    "observation": "With grow=down, level distance=1cm, sibling distance=1.5cm, children a and b sit 1 cm below root and 1.5 cm apart.",
+    "fail_if": "The children are not below the root, or the sibling gap is not 1.5 cm."
+  },
+  {
+    "id": "TZ-LIB-graphs",
+    "live": true,
+    "spec_section": "TikZ §19.1 Overview",
+    "quote": "The package must be loaded to use the graph path command.",
+    "claim": "The graphs library enables \\graph; nodes={draw, circle} draws each graph node as a circle.",
+    "input_hint": "lib-graphs",
+    "observation": "\\graph [nodes={draw, circle}] { x -> y -> z } draws three circular nodes in a chain with arrows.",
+    "fail_if": "Any node is not a circle, or either arrow is missing."
+  },
+  {
+    "id": "TZ-LIB-graphdrawing",
+    "live": true,
+    "spec_section": "Graph Drawing §28 Using Graph Drawing in TikZ",
+    "quote": "The graph drawing engine is initialized when you load the library graphdrawing.",
+    "claim": "Loading graphdrawing and a layout library lets \\graph apply that layout; layered layout stacks a chain vertically.",
+    "input_hint": "lib-graphdrawing",
+    "observation": "\\graph [layered layout, nodes={draw}] { p -> q -> r } places p, q, and r on successive layers.",
+    "fail_if": "The three nodes are not on successive layers of a layered layout."
+  },
+  {
+    "id": "TZ-LIB-datavis",
+    "live": true,
+    "spec_section": "Data Visualization §80.1 Overview",
+    "quote": "This library must be loaded if you wish to use the \\datavisualization command.",
+    "claim": "The datavisualization library provides \\datavisualization, scientific axes, and visualizers that paint the supplied data.",
+    "input_hint": "lib-datavis",
+    "observation": "The corpus asks for scientific axes and visualize as rectangles through points (0,0.4) and (1,0.8).",
+    "fail_if": "The visualization has no axes, or the two data points are not shown."
+  },
+  {
+    "id": "TZ-LIB-fadings",
+    "live": true,
+    "spec_section": "TikZ §23.4 Fadings; Fading Library §53",
+    "quote": "This option tells TikZ that the current path should be faded with the fading ⟨name⟩.",
+    "claim": "path fading=south fades the fill so the named south fading controls opacity across the path.",
+    "input_hint": "lib-fadings",
+    "observation": "\\fill[red, path fading=south] (0,0) rectangle (2,1) is a red rectangle whose opacity follows the south fading.",
+    "fail_if": "The rectangle is a uniform opaque red fill with no south fade."
+  },
+  {
+    "id": "TZ-LIB-perspective",
+    "live": true,
+    "spec_section": "Three Point Perspective Library §63.1 Coordinate Systems",
+    "quote": "The three point perspective coordinate system is very similar to the xyz coordinate system, save that it will display the provided coordinates with a perspective projection.",
+    "claim": "With the perspective library, a three-component coordinate is projected onto the 2D page by the current perspective view.",
+    "input_hint": "lib-perspective",
+    "observation": "\\draw (0,0,0) -- (2,0,1) is a 2D stroke whose end point is the perspective projection of (2,0,1).",
+    "fail_if": "The stroke ignores the z component, or the end point is the unprojected xyz point."
+  },
+  {
+    "id": "TZ-LIB-3d",
+    "live": true,
+    "spec_section": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems; Three Dimensional Drawing Library §40",
+    "quote": "The default \\(z\\)-vector points to (-3.85mm,-3.85mm).",
+    "claim": "A three-component xyz coordinate is projected to 2D by adding the z multiple of the default z-vector.",
+    "input_hint": "lib-3d-projection",
+    "observation": "\\draw (0,0,0) -- (2,1,0) has z=0, so the stroke runs 2 cm right and 1 cm up, matching the default x and y vectors.",
+    "fail_if": "The stroke is not the 2D segment from (0,0) to (2 cm, 1 cm)."
+  }
+]

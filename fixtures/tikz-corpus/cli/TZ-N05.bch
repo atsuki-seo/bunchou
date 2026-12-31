@@ -1,0 +1,9 @@
+---
+title: TZ-N05
+---
+```bunchou-figure
+picture:
+\node[draw,rectangle,minimum size=1cm] at (0,0) {A};
+\node[draw,circle,minimum size=1cm] at (2,0) {B};
+caption: TZ-N05
+```

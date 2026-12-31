@@ -1,0 +1,11 @@
+---
+title: UM-P03
+---
+```bunchou-figure
+uml:
+package
+package Sales
+package Inventory
+Sales ..> Inventory : «merge»
+caption: UM-P03
+```

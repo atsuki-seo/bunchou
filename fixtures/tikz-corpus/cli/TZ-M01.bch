@@ -1,0 +1,8 @@
+---
+title: TZ-M01
+---
+```bunchou-figure
+picture:
+\matrix[matrix of nodes] { A & B \\ C & D \\ };
+caption: TZ-M01
+```

@@ -1,0 +1,9 @@
+---
+title: UM-F02
+---
+```bunchou-figure
+uml:
+profile
+profile SalesProfile
+caption: UM-F02
+```

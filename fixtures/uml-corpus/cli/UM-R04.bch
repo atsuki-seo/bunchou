@@ -1,0 +1,11 @@
+---
+title: UM-R04
+---
+```bunchou-figure
+uml:
+class
+class Order
+class Line
+Order o-- Line
+caption: UM-R04
+```

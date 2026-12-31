@@ -1,0 +1,11 @@
+---
+title: UM-Q03
+---
+```bunchou-figure
+uml:
+sequence
+participant Alice
+participant Bob
+Alice ->> Bob : ping
+caption: UM-Q03
+```

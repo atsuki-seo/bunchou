@@ -1,0 +1,8 @@
+---
+title: TZ-F03
+---
+```bunchou-figure
+picture:
+\foreach \x in {1,2} { \foreach \y in {0,1} { \draw (\x,\y) -- (\x,1); } };
+caption: TZ-F03
+```

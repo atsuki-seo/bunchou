@@ -1,0 +1,8 @@
+---
+title: TZ-P08
+---
+```bunchou-figure
+picture:
+\draw[dashed] (0,0) -- (2,0);
+caption: TZ-P08
+```

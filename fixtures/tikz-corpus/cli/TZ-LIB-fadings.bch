@@ -1,0 +1,8 @@
+---
+title: TZ-LIB-fadings
+---
+```bunchou-figure
+picture:
+\fill[red, path fading=south] (0,0) rectangle (2,1);
+caption: TZ-LIB-fadings
+```

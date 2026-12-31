@@ -1,0 +1,10 @@
+---
+title: TZ-LIB-graphs
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\graph [nodes={draw, circle}] { x -> y -> z };
+\end{tikzpicture}
+caption: TZ-LIB-graphs
+```

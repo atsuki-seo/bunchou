@@ -1,0 +1,11 @@
+---
+title: TZ-A02
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\draw[hooks->] (0,1) -- (2,1);
+\draw[Bracket-Bracket] (0,0) -- (2,0);
+\end{tikzpicture}
+caption: TZ-A02
+```

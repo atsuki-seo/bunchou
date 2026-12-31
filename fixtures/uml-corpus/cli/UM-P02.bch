@@ -1,0 +1,11 @@
+---
+title: UM-P02
+---
+```bunchou-figure
+uml:
+package
+package Sales {
+  class Order
+}
+caption: UM-P02
+```

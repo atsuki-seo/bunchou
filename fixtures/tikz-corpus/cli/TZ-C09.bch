@@ -1,0 +1,11 @@
+---
+title: TZ-C09
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\draw (0,0) .. controls (1,1) and (2,1) .. (3,0) coordinate[pos=0.5] (m);
+\fill (m) circle[radius=1pt];
+\end{tikzpicture}
+caption: TZ-C09
+```

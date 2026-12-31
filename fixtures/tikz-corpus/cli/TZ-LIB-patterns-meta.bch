@@ -1,0 +1,10 @@
+---
+title: TZ-LIB-patterns-meta
+---
+```bunchou-figure
+picture:
+\usetikzlibrary{patterns.meta}
+\pattern[pattern={Hatch},pattern color=blue] (0,0) rectangle (2,1);
+\pattern[pattern={Lines[distance=6pt,angle=21,line width=2pt]},pattern color=red] (0,-1.2) rectangle (2,-0.2);
+caption: TZ-LIB-patterns-meta
+```

@@ -1,0 +1,9 @@
+---
+title: TZ-LIB-shapes
+---
+```bunchou-figure
+picture:
+\node[draw,diamond,minimum size=1cm] at (0,0) {};
+\node[draw,star,minimum size=1cm] at (2,0) {};
+caption: TZ-LIB-shapes
+```

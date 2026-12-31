@@ -1,0 +1,11 @@
+---
+title: UM-A14
+---
+```bunchou-figure
+uml:
+timing
+signal Clock
+  0: low
+  10: high
+caption: UM-A14
+```

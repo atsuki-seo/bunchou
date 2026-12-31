@@ -1,7 +1,7 @@
 {
   "version": 1,
   "normative": "https://tikz.dev/",
-  "reference_impl": "TeX Live pgf/tikz sources",
+  "reference_impl": "TeX Live pgf/tikz via LuaLaTeX standalone",
   "status_values": [
     "未実装",
     "実装済み",
@@ -26,998 +26,1574 @@
       "id": "TZ-C01",
       "group": "coordinates_calc",
       "feature": "Cartesian coordinates with default cm unit",
-      "manual": "TikZ §3.1",
+      "manual": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems",
       "test_id": "coord-cartesian-line",
       "depends": [],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "By default, the \\(x\\)-vector points 1cm to the right, the \\(y\\)-vector points 1cm upwards, but this can be changed arbitrarily as explained in Section 25.2.",
+      "spec_clause": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems",
+      "observation": "The stroke from (0,0) to (2,1) runs 2 cm right and 1 cm up.",
+      "fail_if": "The line endpoint is not 2 cm right and 1 cm up from the start, within drawing tolerance.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-C01.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-C02",
       "group": "coordinates_calc",
       "feature": "Polar coordinates (angle:radius)",
-      "manual": "TikZ §3.1",
+      "manual": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems",
       "test_id": "coord-polar-ray",
       "depends": [
         "TZ-C01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The implicit version of this option is the same as the implicit version of canvas polar, only you do not provide a unit.",
+      "spec_clause": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems",
+      "observation": "The stroke (0,0) -- (0:2) is a horizontal ray of length 2 cm to the right.",
+      "fail_if": "The ray is not horizontal, or its length is not 2 cm under the default 1 cm x-vector.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-C02.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-C03",
       "group": "coordinates_calc",
       "feature": "Canvas coordinates",
-      "manual": "TikZ §3.1",
+      "manual": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems",
       "test_id": "coord-canvas-clip",
       "depends": [
         "TZ-C01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The position on the canvas is located at the position that is \\(d_x\\) to the right and \\(d_y\\) above the origin.",
+      "spec_clause": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems",
+      "observation": "The clip rectangle from (canvas cs:x=0.5,y=0.5) to (canvas cs:x=2.5,y=1.5) is a 2 cm by 1 cm window whose lower-left corner is 0.5 cm right and 0.5 cm up from the origin.",
+      "fail_if": "The clipped blue fill is not confined to that 2 cm by 1 cm canvas window.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-C03.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-C04",
       "group": "coordinates_calc",
       "feature": "Relative ++ and + offsets",
-      "manual": "TikZ §3.1",
+      "manual": "TikZ §13.4.1 Specifying Relative Coordinates",
       "test_id": "coord-relative-chain",
       "depends": [
         "TZ-C01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "A coordinate such as ++(1cm,0pt) means “1cm to the right of the previous position, making this the new current position”.",
+      "spec_clause": "TikZ §13.4.1 Specifying Relative Coordinates",
+      "observation": "The chain (0,0) -- ++(2,0) -- ++(0,1) ends at (2,1). The companion input (0,0) -- +(1,0) -- ++(0,1) goes to (1,0) then from (0,0) up to (0,1).",
+      "fail_if": "++ does not advance the current point, or + updates the current point.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-C04.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-C05",
       "group": "coordinates_calc",
       "feature": "Barycentric coordinates",
-      "manual": "TikZ §3.1",
+      "manual": "TikZ §13.2.2 Barycentric Systems",
       "test_id": "coord-barycentric",
       "depends": [
         "TZ-C01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "In the barycentric coordinate system a point is expressed as the linear combination of multiple vectors.",
+      "spec_clause": "TikZ §13.2.2 Barycentric Systems",
+      "observation": "Equal weights on A=(0,0), B=(3,0), and C=(1.5,2) place the filled circle at the centroid (1.5, 2/3).",
+      "fail_if": "The filled mark is not at the centroid of A, B, and C.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-C05.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-C06",
       "group": "coordinates_calc",
       "feature": "Intersection coordinate computations",
-      "manual": "TikZ §3.1; intersections library",
+      "manual": "TikZ §13.3.2 Intersections of Arbitrary Paths",
       "test_id": "coord-intersection",
       "depends": [
         "TZ-C01",
         "TZ-P10"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "A coordinate is created at each intersection, which by default, will be named intersection-1, intersection-2, and so on.",
+      "spec_clause": "TikZ §13.3.2 Intersections of Arbitrary Paths",
+      "observation": "Paths (0,0)--(2,2) and (0,2)--(2,0) cross at (1,1), and the drawn circle is centred there.",
+      "fail_if": "intersection-1 is not at the crossing (1,1).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-C06.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-C07",
       "group": "coordinates_calc",
       "feature": "calc: linear combinations ($(A)!0.5!(B)$)",
-      "manual": "calc library",
+      "manual": "TikZ §13.5.3 The Syntax of Partway Modifiers",
       "test_id": "calc-midpoint",
       "depends": [
         "TZ-C01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "In general, ⟨coordinate x⟩!⟨number⟩!⟨coordinate y⟩ yields the coordinate \\((1 - \\textit {number})\\textit {coordinate x} + \\textit {number} \\textit {coordinate y}\\).",
+      "spec_clause": "TikZ §13.5.3 The Syntax of Partway Modifiers",
+      "observation": "$(0,0)!0.5!(2,0)$ lies at (1,0), the midpoint of the drawn segment.",
+      "fail_if": "The partway point is not halfway from (0,0) to (2,0).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-C07.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-C08",
       "group": "coordinates_calc",
       "feature": "calc: projections onto lines",
-      "manual": "calc library",
+      "manual": "TikZ §13.5.5 The Syntax of Projection Modifiers",
       "test_id": "calc-projection",
       "depends": [
         "TZ-C07"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "We project the ⟨projection coordinate⟩ orthogonally onto the line from ⟨coordinate⟩ to ⟨second coordinate⟩.",
+      "spec_clause": "TikZ §13.5.5 The Syntax of Projection Modifiers",
+      "observation": "$(1,1)!(0,0)!(2,0)$ is the foot of the perpendicular from (1,1) onto the x-axis, namely (1,0).",
+      "fail_if": "The projected point is not (1,0).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-C08.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-C09",
       "group": "coordinates_calc",
       "feature": "calc: coordinate along a path",
-      "manual": "calc library",
+      "manual": "TikZ §17.8 Placing Nodes on a Line or Curve Explicitly",
       "test_id": "calc-along-path",
       "depends": [
         "TZ-C07",
         "TZ-P05"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "A ⟨fraction⟩ of 0 is the previous coordinate, 1 is the current one, everything else is in between. In particular, 0.5 is the middle.",
+      "spec_clause": "TikZ §17.8 Placing Nodes on a Line or Curve Explicitly",
+      "observation": "coordinate[pos=0.5] on the cubic from (0,0) with controls (1,1) and (2,1) to (3,0) places (m) at the curve midpoint, and the filled circle is centred there.",
+      "fail_if": "The mark at (m) is not at the midpoint of that cubic.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-C09.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P01",
       "group": "paths_actions",
       "feature": "moveto and lineto",
-      "manual": "TikZ §14",
+      "manual": "TikZ §14.1 The Move-To Operation; §14.2.1 Straight Lines",
       "test_id": "path-moveto-lineto",
       "depends": [
         "TZ-C01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The line-to operation extends the current path from the current point in a straight line to the given ⟨coordinate⟩ (the “or cycle” part is explained in a moment).",
+      "spec_clause": "TikZ §14.1 The Move-To Operation; §14.2.1 Straight Lines",
+      "observation": "The path (0,0) -- (1,0) -- (1,1) is an L of two straight segments meeting at (1,0).",
+      "fail_if": "The stroke is not two straight segments from (0,0) to (1,0) to (1,1).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P01.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P02",
       "group": "paths_actions",
       "feature": "horizontal and vertical lineto (h/v)",
-      "manual": "TikZ §14",
+      "manual": "TikZ §14.2.2 Horizontal and Vertical Lines",
       "test_id": "path-hv-rect",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This operation means “first horizontal, then vertical”.",
+      "spec_clause": "TikZ §14.2.2 Horizontal and Vertical Lines",
+      "observation": "(0,0) -| (2,1) -- cycle draws the axis-aligned rectangle with corners (0,0), (2,0), and (2,1).",
+      "fail_if": "The path is not the axis-aligned rectangle of width 2 cm and height 1 cm.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P02.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P03",
       "group": "paths_actions",
-      "feature": "cubic and quadratic Bézier curves",
-      "manual": "TikZ §14",
+      "feature": "cubic Bézier curves",
+      "manual": "TikZ §14.3 The Curve-To Operation",
       "test_id": "path-bezier",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The curve is a cubic Bézier curve.",
+      "spec_clause": "TikZ §14.3 The Curve-To Operation",
+      "observation": "The stroke from (0,0) to (3,0) with controls (1,1) and (2,1) is a cubic arch whose endpoints are those two points.",
+      "fail_if": "The curve does not start at (0,0), end at (3,0), or follow the cubic with those controls.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P03.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P04",
       "group": "paths_actions",
       "feature": "arc and ellipse segments",
-      "manual": "TikZ §14",
+      "manual": "TikZ §14.7 The Arc Operation",
       "test_id": "path-arc-ellipse",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "There also exists a shorter syntax for the arc operation, namely arc begin directly followed by (⟨start angle⟩:⟨end angle⟩:⟨radius⟩).",
+      "spec_clause": "TikZ §14.7 The Arc Operation",
+      "observation": "(0,0) arc (0:90:1) starts at (0,0) and ends at (-1,1), tracing the quarter circle of radius 1 cm.",
+      "fail_if": "The arc does not start at (0,0) or does not end at (-1,1).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P04.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P05",
       "group": "paths_actions",
       "feature": "rectangle, grid, circle helpers",
-      "manual": "TikZ §14",
+      "manual": "TikZ §14.4 The Rectangle Operation; §14.6 The Circle and Ellipse Operations; §14.8 The Grid Operation",
       "test_id": "path-fill-rectangle",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "When this operation is used, one corner will be the current point, another corner is given by ⟨corner⟩, which becomes the new current point.",
+      "spec_clause": "TikZ §14.4 The Rectangle Operation; §14.6 The Circle and Ellipse Operations; §14.8 The Grid Operation",
+      "observation": "\\fill (0,0) rectangle (2,1) fills the 2 cm by 1 cm rectangle. Companion inputs draw a circle of radius 0.5 cm at (1,1) and a grid from (0,0) to (2,2).",
+      "fail_if": "The filled rectangle is not 2 cm by 1 cm, or the circle and grid companions miss their documented geometry.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P05.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P06",
       "group": "paths_actions",
       "feature": "angle and parabola helpers",
-      "manual": "TikZ §14",
+      "manual": "TikZ §14.9 The Parabola Operation; Angle Library §41",
       "test_id": "path-angle-parabola",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "By default, the bend is at the old current point.",
+      "spec_clause": "TikZ §14.9 The Parabola Operation; Angle Library §41",
+      "observation": "(0,0) parabola (2,1) is a parabola from (0,0) to (2,1) bending at the start. The pic angle = A--B--C draws a circular mark of radius 6 pt at B.",
+      "fail_if": "The parabola does not run from (0,0) to (2,1), or the angle mark is not centred at B.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P06.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P07",
       "group": "paths_actions",
       "feature": "sin/cos plot segments",
-      "manual": "TikZ §14",
+      "manual": "TikZ §14.12 The Plot Operation; §22.5 Plotting a Function",
       "test_id": "plot-domain-sin",
       "depends": [
         "TZ-P01",
         "TZ-PL01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The plot operation can be used to append a line or curve to the path that goes through a large number of coordinates.",
+      "spec_clause": "TikZ §14.12 The Plot Operation; §22.5 Plotting a Function",
+      "observation": "plot[domain=0:3.1415,samples=10] (\\x,{sin(\\x r)}) traces a sine arch from x=0 to x=3.1415 with peak near y=1.",
+      "fail_if": "The plot does not start near (0,0), end near (3.1415,0), or rise toward y=1.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P07.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P08",
       "group": "paths_actions",
       "feature": "\\draw stroke styling",
-      "manual": "TikZ §15",
+      "manual": "TikZ §15.3 Drawing a Path; §15.3.2 Graphic Parameters: Dash Pattern",
       "test_id": "path-draw-styles",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Shorthand for setting a dashed dash pattern.",
+      "spec_clause": "TikZ §15.3 Drawing a Path; §15.3.2 Graphic Parameters: Dash Pattern",
+      "observation": "\\draw[dashed] (0,0) -- (2,0) is a dashed horizontal stroke of length 2 cm.",
+      "fail_if": "The stroke is solid, or it is not a 2 cm horizontal segment.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P08.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P09",
       "group": "paths_actions",
       "feature": "\\fill and fill rule",
-      "manual": "TikZ §15",
+      "manual": "TikZ §15.5 Filling a Path; §15.5.2 Graphic Parameters: Interior Rules",
       "test_id": "path-fill-rectangle",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This option causes the path to be filled. All unclosed parts of the path are first closed, if necessary.",
+      "spec_clause": "TikZ §15.5 Filling a Path; §15.5.2 Graphic Parameters: Interior Rules",
+      "observation": "\\fill (0,0) rectangle (2,1) paints the interior of the 2 cm by 1 cm rectangle.",
+      "fail_if": "The rectangle interior is not filled, or the filled region is not that rectangle.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P09.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P10",
       "group": "paths_actions",
       "feature": "\\filldraw combined",
-      "manual": "TikZ §15",
+      "manual": "TikZ §15.1 Overview; §15.5 Filling a Path",
       "test_id": "path-filldraw",
       "depends": [
         "TZ-P08",
         "TZ-P09"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "If the fill option is used together with the draw option (either because both are given as options or because a \\filldraw command is used), the path is filled first, then the path is drawn second.",
+      "spec_clause": "TikZ §15.1 Overview; §15.5 Filling a Path",
+      "observation": "\\filldraw (0,0) rectangle (2,1) shows a filled 2 cm by 1 cm rectangle with a visible outline.",
+      "fail_if": "The rectangle is filled without a stroke, or stroked without a fill.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P10.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P11",
       "group": "paths_actions",
       "feature": "\\clip path stack",
-      "manual": "TikZ §15",
+      "manual": "TikZ §15.9 Clipping and Fading (Soft Clipping)",
       "test_id": "path-clip-mask",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This option causes all subsequent drawings to be clipped against the current path and the size of subsequent paths will not be important for the picture size.",
+      "spec_clause": "TikZ §15.9 Clipping and Fading (Soft Clipping)",
+      "observation": "After \\clip (0,0) rectangle (1,1), the stroke (0,0.5) -- (2,0.5) is visible only from x=0 to x=1.",
+      "fail_if": "Ink from that stroke appears to the right of x=1.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P11.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P12",
       "group": "paths_actions",
       "feature": "\\shade axial/radial",
-      "manual": "TikZ §15; shadings",
+      "manual": "TikZ §15.7 Shading a Path; Shadings Library §69",
       "test_id": "path-shade-axial",
       "depends": [
         "TZ-P01",
         "TZ-LIB-shadings"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "In this always-defined shading the colors change gradually between three horizontal lines. The top line is at the top (uppermost) point of the path, the middle is in the middle, the bottom line is at the bottom of the path.",
+      "spec_clause": "TikZ §15.7 Shading a Path; Shadings Library §69",
+      "observation": "\\shade[top color=yellow, bottom color=red] (0,0) rectangle (2,1) is yellow at the top edge and red at the bottom edge.",
+      "fail_if": "The rectangle is a flat fill, or the top and bottom colours are swapped or missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P12.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P13",
       "group": "paths_actions",
       "feature": "\\shadedraw",
-      "manual": "TikZ §15",
+      "manual": "TikZ §15.7 Shading a Path",
       "test_id": "path-shadedraw",
       "depends": [
         "TZ-P12"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "If this option is used together with the draw option, then the path is first shaded, then drawn.",
+      "spec_clause": "TikZ §15.7 Shading a Path",
+      "observation": "\\shadedraw[top color=blue, bottom color=white, draw=black] (0,0) rectangle (2,1) shows a vertical blue-to-white shade inside a black outline.",
+      "fail_if": "The shade or the black outline is missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P13.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P14",
       "group": "paths_actions",
       "feature": "\\pattern fills (built-in pattern names)",
-      "manual": "TikZ §15",
+      "manual": "TikZ §15.5.1 Graphic Parameters: Fill Pattern; Pattern Library §62",
       "test_id": "path-pattern-fill",
       "depends": [
         "TZ-P09",
         "TZ-LIB-patterns"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This option causes the path to be filled with a pattern.",
+      "spec_clause": "TikZ §15.5.1 Graphic Parameters: Fill Pattern; Pattern Library §62",
+      "observation": "\\pattern[pattern=north east lines] (0,0) rectangle (2,1) fills the rectangle with diagonal lines running north-east.",
+      "fail_if": "The rectangle is empty, solid-filled, or filled with a pattern other than north-east lines.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P14.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P15",
       "group": "paths_actions",
       "feature": "Double paths and overly complex paths",
-      "manual": "TikZ §14–15",
+      "manual": "TikZ §15.3.4 Graphic Parameters: Double Lines and Bordered Lines",
       "test_id": "path-double-complex",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This option causes “two” lines to be drawn instead of a single one.",
+      "spec_clause": "TikZ §15.3.4 Graphic Parameters: Double Lines and Bordered Lines",
+      "observation": "\\draw[double] (0,0) -- (2,0) -- (2,1) shows a double stroke along the L-shaped polyline.",
+      "fail_if": "The path is a single stroke rather than a double line.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P15.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-P16",
       "group": "paths_actions",
       "feature": "Path arrows (->, <->) as tip-attached segments",
-      "manual": "TikZ §17",
+      "manual": "TikZ §15.4 Adding Arrow Tips to a Path; §16.2 Where and When Arrow Tips Are Placed",
       "test_id": "path-arrow-tips-basic",
       "depends": [
         "TZ-P08",
         "TZ-A01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "TikZ allows you to add (multiple) arrow tips to the end of lines as in or in .",
+      "spec_clause": "TikZ §15.4 Adding Arrow Tips to a Path; §16.2 Where and When Arrow Tips Are Placed",
+      "observation": "\\draw[->] (0,0) -- (2,0) is a 2 cm horizontal stroke with an arrow tip at (2,0) and no tip at (0,0).",
+      "fail_if": "The end tip is missing, or a start tip is present.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-P16.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-A01",
       "group": "arrow_tips",
       "feature": "latex and stealth tip geometry",
-      "manual": "TikZ §23; arrows.meta",
+      "manual": "TikZ §16.5.3 Geometric Arrow Tips",
       "test_id": "tips-latex-stealth",
       "depends": [
         "TZ-P08"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This arrow tip is the same as the arrow tip used in LaTeX’s standard pictures (via the \\vec command), if you set the length to 4pt.",
+      "spec_clause": "TikZ §16.5.3 Geometric Arrow Tips",
+      "observation": "stealth-stealth on the upper line and latex-latex on the lower line attach those tip shapes at both ends of each 2 cm stroke.",
+      "fail_if": "Either line lacks the named tip geometry at both ends.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-A01.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-A02",
       "group": "arrow_tips",
-      "feature": "Triangle, Hooks, To, Barrett, Bracket tips",
-      "manual": "TikZ §23",
+      "feature": "Hooks and Bracket tips",
+      "manual": "TikZ §16.5 Reference: Arrow Tips",
       "test_id": "tips-catalog-samples",
       "depends": [
         "TZ-A01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This arrow tip attaches two “hooks” to the end of the line.",
+      "spec_clause": "TikZ §16.5 Reference: Arrow Tips",
+      "observation": "hooks-> draws hook tips; Bracket-Bracket draws bracket tips at both ends of the lower line.",
+      "fail_if": "The upper line lacks hook tips, or the lower line lacks bracket tips.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-A02.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-A03",
       "group": "arrow_tips",
       "feature": "Tip shortening and bending",
-      "manual": "arrows.meta",
+      "manual": "TikZ §16.4.3 Specifying the Line End; §16.3.8 Bending and Flexing",
       "test_id": "tips-shorten-bend",
       "depends": [
         "TZ-A01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Shorten the path by ⟨length⟩ in the direction of the end point.",
+      "spec_clause": "TikZ §16.4.3 Specifying the Line End; §16.3.8 Bending and Flexing",
+      "observation": "\\draw[->,shorten >=3pt] (0,0) -- (2,0) stops the shaft 3 pt before x=2 cm, with the tip occupying that gap.",
+      "fail_if": "The shaft still reaches x=2 cm, or the tip is missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-A03.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-A04",
       "group": "arrow_tips",
       "feature": "arrows.meta edge cases",
-      "manual": "arrows.meta",
+      "manual": "TikZ §16.4 Arrow Tip Specifications; §16.3.2 Scaling",
       "test_id": "tips-meta-edge",
       "depends": [
         "TZ-A01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Note that in the example I had to surround the end specification by braces.",
+      "spec_clause": "TikZ §16.4 Arrow Tip Specifications; §16.3.2 Scaling",
+      "observation": "\\draw[-{Stealth[scale=1.5]}] (0,0) -- (2,0) ends in a Stealth tip 1.5 times the default size.",
+      "fail_if": "The tip is the default Stealth size, or the tip is not Stealth.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-A04.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-N01",
       "group": "nodes_shapes_anchors",
       "feature": "\\node and \\coordinate",
-      "manual": "TikZ §17",
+      "manual": "TikZ §17.2.1 Syntax of the Node Command",
       "test_id": "node-basic-at",
       "depends": [
         "TZ-C01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Inside {tikzpicture} this is an abbreviation for \\path node.",
+      "spec_clause": "TikZ §17.2.1 Syntax of the Node Command",
+      "observation": "\\node at (1,1) {A} centres the glyph A on (1,1).",
+      "fail_if": "The glyph A is not centred on (1,1).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-N01.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-N02",
       "group": "nodes_shapes_anchors",
       "feature": "pos, sloped, anchor on paths",
-      "manual": "TikZ §17",
+      "manual": "TikZ §17.8 Placing Nodes on a Line or Curve Explicitly",
       "test_id": "node-pos-sloped",
       "depends": [
         "TZ-N01",
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This option causes the node to be rotated such that a horizontal line becomes a tangent to the curve.",
+      "spec_clause": "TikZ §17.8 Placing Nodes on a Line or Curve Explicitly",
+      "observation": "node[midway, sloped, above] {M} sits at the midpoint of (0,0)--(2,1), rotated to the slope of that line, on the upper side.",
+      "fail_if": "M is not at the midpoint, not rotated to the line, or not on the above side.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-N02.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-N03",
       "group": "nodes_shapes_anchors",
       "feature": "inner sep, outer sep, minimum size",
-      "manual": "TikZ §17",
+      "manual": "TikZ §17.2.3 Common Options: Separations, Margins, Padding and Border Rotation",
       "test_id": "node-sep-minsize",
       "depends": [
         "TZ-N01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Sets both the minimum height and width at the same time.",
+      "spec_clause": "TikZ §17.2.3 Common Options: Separations, Margins, Padding and Border Rotation",
+      "observation": "\\node[inner sep=0.5cm, minimum size=2cm] at (1,1) {A} occupies a 2 cm square centred on (1,1).",
+      "fail_if": "The node box is smaller than 2 cm in either dimension.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-N03.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-N04",
       "group": "nodes_shapes_anchors",
       "feature": "Text alignment in nodes",
-      "manual": "TikZ §17",
+      "manual": "TikZ §17.4.3 Text Parameters: Alignment and Width for Multi-Line Text",
       "test_id": "node-text-align",
       "depends": [
         "TZ-N01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "align=right Works like left, only for right alignment.",
+      "spec_clause": "TikZ §17.4.3 Text Parameters: Alignment and Width for Multi-Line Text",
+      "observation": "\\node[align=right, minimum size=2cm] at (1,1) {ABC} places ABC toward the right side of the 2 cm box.",
+      "fail_if": "ABC is centred or left-aligned inside the 2 cm box.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-N04.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-N05",
       "group": "nodes_shapes_anchors",
       "feature": "Standard shapes catalog",
-      "manual": "shapes.*",
+      "manual": "TikZ §17.2.2 Predefined Shapes",
       "test_id": "shapes-standard-set",
       "depends": [
         "TZ-N01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "By loading library packages, you can define more shapes like ellipses or diamonds; see Section 71 for the complete list of shapes.",
+      "spec_clause": "TikZ §17.2.2 Predefined Shapes",
+      "observation": "The node at (0,0) is a 1 cm square; the node at (2,0) is a circle of diameter 1 cm.",
+      "fail_if": "Either node lacks its named shape, or the sizes are not 1 cm.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-N05.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-N06",
       "group": "nodes_shapes_anchors",
       "feature": "Shape and border anchors",
-      "manual": "TikZ §17",
+      "manual": "TikZ §17.5.1 Positioning Nodes Using Anchors; §17.11 Connecting Nodes: Using Nodes as Coordinates",
       "test_id": "node-anchor-border",
       "depends": [
         "TZ-N05"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Causes the node to be shifted such that its anchor ⟨anchor name⟩ lies on the current coordinate.",
+      "spec_clause": "TikZ §17.5.1 Positioning Nodes Using Anchors; §17.11 Connecting Nodes: Using Nodes as Coordinates",
+      "observation": "anchor=north at (1,1) hangs the 1 cm node below y=1; anchor=south at (1,0) sits the node above y=0.",
+      "fail_if": "The north node is centred on (1,1), or the south node is centred on (1,0).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-N06.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-N07",
       "group": "nodes_shapes_anchors",
       "feature": "positioning library (above=of …)",
-      "manual": "positioning",
+      "manual": "TikZ §17.5.3 Advanced Placement Options",
       "test_id": "node-positioning-lib",
       "depends": [
         "TZ-N01",
         "TZ-LIB-positioning"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The net effect of all this is that the new node will be placed in such a way that the distance between its south border and ⟨node name⟩’s north border is exactly the given distance.",
+      "spec_clause": "TikZ §17.5.3 Advanced Placement Options",
+      "observation": "Node B with above=of a sits 1 cm above node A's north border, using the default node distance of 1 cm.",
+      "fail_if": "The gap between A's north border and B's south border is not 1 cm.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-N07.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-T01",
       "group": "transforms",
       "feature": "shift, scale, slant",
-      "manual": "TikZ §12",
+      "manual": "TikZ §25.3 Coordinate Transformations",
       "test_id": "xfm-scope-shift",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Adds the ⟨coordinate⟩ to all coordinates.",
+      "spec_clause": "TikZ §25.3 Coordinate Transformations",
+      "observation": "The unshifted stroke is (0,0)--(1,0); the scoped xshift=1cm stroke is (1,0)--(2,0).",
+      "fail_if": "The second stroke is not shifted 1 cm to the right of the first.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-T01.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-T02",
       "group": "transforms",
       "feature": "rotate and transform shape",
-      "manual": "TikZ §12",
+      "manual": "TikZ §25.3 Coordinate Transformations; TikZ §17.7 Transformations",
       "test_id": "xfm-rotate-shape",
       "depends": [
         "TZ-T01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Causes the current “external” transformation matrix to be applied to the shape.",
+      "spec_clause": "TikZ §25.3 Coordinate Transformations; TikZ §17.7 Transformations",
+      "observation": "rotate=90 maps (0,0)--(2,0) onto a vertical stroke from (0,0) to (0,2).",
+      "fail_if": "The rotated stroke is not vertical with length 2 cm.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-T02.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-T03",
       "group": "transforms",
       "feature": "Scoped transform stacks",
-      "manual": "TikZ §12",
+      "manual": "TikZ §12.3.1 The Scope Environment; §25.3 Coordinate Transformations",
       "test_id": "xfm-scope-shift",
       "depends": [
         "TZ-T01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "All ⟨options⟩ are local to the ⟨environment contents⟩.",
+      "spec_clause": "TikZ §12.3.1 The Scope Environment; §25.3 Coordinate Transformations",
+      "observation": "Only the stroke inside [xshift=1cm] is shifted; the first stroke stays on y=0 from x=0 to x=1.",
+      "fail_if": "The first stroke is shifted, or the scoped shift leaks past \\end{scope}.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-T03.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-T04",
       "group": "transforms",
       "feature": "\\tikzset / inherited styles on transforms",
-      "manual": "TikZ §12",
+      "manual": "TikZ §12.4.2 Using Styles to Manage How Pictures Look",
       "test_id": "xfm-tikzset-inherit",
       "depends": [
         "TZ-T03"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "A style is a key that, when used, causes a set of graphic options to be processed.",
+      "spec_clause": "TikZ §12.4.2 Using Styles to Manage How Pictures Look",
+      "observation": "After \\tikzset{linestyle/.style={dashed}}, \\draw[linestyle] (0,0)--(2,0) is a dashed 2 cm stroke.",
+      "fail_if": "The stroke is solid, so the named style was not applied.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-T04.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-M01",
       "group": "matrix_tree_graph",
       "feature": "matrix of nodes layout",
-      "manual": "TikZ §20",
+      "manual": "TikZ §20.1 Overview; Matrix Library §59.1 Matrices of Nodes",
       "test_id": "matrix-of-nodes",
       "depends": [
         "TZ-N01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "A matrix of nodes is a TikZ matrix in which each cell contains a node.",
+      "spec_clause": "TikZ §20.1 Overview; Matrix Library §59.1 Matrices of Nodes",
+      "observation": "The 2 by 2 matrix places A and B on the first row and C and D on the second row.",
+      "fail_if": "The four labels are not arranged as a two-by-two grid.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-M01.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-M02",
       "group": "matrix_tree_graph",
       "feature": "Matrix spacing and cell anchors",
-      "manual": "TikZ §20",
+      "manual": "TikZ §20.3.2 Setting and Adjusting Column and Row Spacing; §20.4 Anchoring a Matrix",
       "test_id": "matrix-spacing-anchor",
       "depends": [
         "TZ-M01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This option sets a default space that is added between every two columns.",
+      "spec_clause": "TikZ §20.3.2 Setting and Adjusting Column and Row Spacing; §20.4 Anchoring a Matrix",
+      "observation": "\\matrix[column sep=2cm] { A & B \\\\ } places A and B with 2 cm between columns.",
+      "fail_if": "The gap between the A and B cells is not 2 cm.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-M02.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-M03",
       "group": "matrix_tree_graph",
       "feature": "Child / tree growth",
-      "manual": "trees library",
+      "manual": "TikZ §21.5.2 Default Growth Function",
       "test_id": "tree-child-growth",
       "depends": [
         "TZ-N01",
         "TZ-LIB-trees"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "These children will be placed on a line with their centers (or, more generally, with their anchors) spaced apart by the current sibling distance.",
+      "spec_clause": "TikZ §21.5.2 Default Growth Function",
+      "observation": "\\node {r} child { node {l} } child { node {x} } places l and x as siblings below r, with edges from r to each child.",
+      "fail_if": "The two children are not siblings under r, or the parent-child edges are missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-M03.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-M04",
       "group": "matrix_tree_graph",
       "feature": "graph syntax nodes and edges",
-      "manual": "graphs library",
+      "manual": "TikZ §19.1 Overview",
       "test_id": "graph-decl-edges",
       "depends": [
         "TZ-N01",
         "TZ-LIB-graphs"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "TikZ offers a powerful path command for specifying how the nodes in a graph are connected by edges and arcs: The graph path command, which becomes available when you load the graphs library.",
+      "spec_clause": "TikZ §19.1 Overview",
+      "observation": "\\graph [nodes={draw}] { a -> b -> c } draws three boxed nodes in a chain with arrows from a to b and from b to c.",
+      "fail_if": "Any of a, b, or c is missing, or either arrow is missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-M04.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-M05",
       "group": "matrix_tree_graph",
       "feature": "Commutative diagram frontend → matrix AST",
-      "manual": "tikzcd",
+      "manual": "tikz-cd manual §1.1 Creating a diagram; §1.2 Inserting arrows",
       "test_id": "frontend-tikzcd-adapter",
       "depends": [
         "TZ-M01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The environment contents should describe a matrix, as in LaTeX’s familiar {tabular} environment.",
+      "spec_clause": "tikz-cd manual §1.1 Creating a diagram; §1.2 Inserting arrows",
+      "observation": "The diagram places A B on the first row and C D on the second, with a right arrow A to B and an up arrow C to A.",
+      "fail_if": "The four cells are not in a 2 by 2 matrix, or either arrow is missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-M05.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-D01",
       "group": "decorations",
       "feature": "Path decorations (snake, zigzag, …)",
-      "manual": "decorations.*",
+      "manual": "TikZ §24.1 Overview; Decoration Library §50.3 Path Morphing Decorations",
       "test_id": "deco-path-snake",
       "depends": [
         "TZ-P01",
         "TZ-LIB-decorations"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This decoration replaces the path by a line that looks like a snake seen from above.",
+      "spec_clause": "TikZ §24.1 Overview; Decoration Library §50.3 Path Morphing Decorations",
+      "observation": "The 3 cm horizontal path becomes a snake of amplitude 0.4 mm and segment length 2 mm.",
+      "fail_if": "The path remains a straight line, or the snake amplitude is not about 0.4 mm.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-D01.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-D02",
       "group": "decorations",
       "feature": "Brace, markings, text along path",
-      "manual": "decorations.*",
+      "manual": "Decoration Library §50.4 Path Replacing Decorations; TikZ §17.8",
       "test_id": "deco-brace-text",
       "depends": [
         "TZ-D01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This decoration replaces a straight line path by a long brace.",
+      "spec_clause": "Decoration Library §50.4 Path Replacing Decorations; TikZ §17.8",
+      "observation": "The brace runs from (0,0) to (3,0), mirrored and raised 6 pt, with the label x above the midpoint.",
+      "fail_if": "The brace is missing, not mirrored, or the label x is missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-D02.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-PL01",
       "group": "plot_datavis",
       "feature": "\\draw plot and domain sampling",
-      "manual": "TikZ §22",
+      "manual": "TikZ §22.2 The Plot Path Operation; §22.5 Plotting a Function",
       "test_id": "plot-domain-sin",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Sets the domain from which the samples are taken.",
+      "spec_clause": "TikZ §22.2 The Plot Path Operation; §22.5 Plotting a Function",
+      "observation": "Ten samples of sin from 0 to 3.1415 produce a polyline arch of width about pi and height about 1.",
+      "fail_if": "The sample count or domain does not match, or the stroke is not a sine arch.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-PL01.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-PL02",
       "group": "plot_datavis",
       "feature": "plot file / table input",
-      "manual": "TikZ §22",
+      "manual": "TikZ §22.4 Plotting Points Read From an External File",
       "test_id": "plot-table-file",
       "depends": [
         "TZ-PL01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Each line of the ⟨filename⟩ should contain one line starting with two numbers, separated by a space.",
+      "spec_clause": "TikZ §22.4 Plotting Points Read From an External File",
+      "observation": "The file rows 0 0, 2 0, and 1 1.5 produce a polyline through those three points.",
+      "fail_if": "The stroke does not pass through (0,0), (2,0), and (1,1.5).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-PL02.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-PL03",
       "group": "plot_datavis",
       "feature": "datavisualization axes and ticks",
-      "manual": "datavisualization",
+      "manual": "Data Visualization §80.1 Overview; §82 Axes",
       "test_id": "datavis-axes-ticks",
       "depends": [
         "TZ-PL01",
         "TZ-LIB-datavis"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The scientific axes create two axes, called x axis and y axis, respectively.",
+      "spec_clause": "Data Visualization §80.1 Overview; §82 Axes",
+      "observation": "The visualization shows x and y axes from 0 to 2 with ticks at 0, 1, and 2, plus a line through the three data points.",
+      "fail_if": "Either axis is missing, or ticks are not at the integer steps.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-PL03.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-PL04",
       "group": "plot_datavis",
-      "feature": "scatter, barchart, line datavisualization",
-      "manual": "datavisualization",
+      "feature": "scatter and line datavisualization",
+      "manual": "Data Visualization §83.3.1 Visualizing Data Points Using Lines; §83.3.2 Visualizing Data Points Using Marks",
       "test_id": "datavis-charts",
       "depends": [
         "TZ-PL03"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Basically, this visualizer connects all data points for which the /data point/set attribute equals ⟨visualizer name⟩ by a line that is styled by the visualizer’s style.",
+      "spec_clause": "Data Visualization §83.3.1 Visualizing Data Points Using Lines; §83.3.2 Visualizing Data Points Using Marks",
+      "observation": "The chart shows both scatter marks and a connecting line through (0,1), (1,2), and (2,2.5).",
+      "fail_if": "The scatter marks or the connecting line are missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-PL04.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-GD01",
       "group": "graph_drawing",
       "feature": "Layered layout (documented specs)",
-      "manual": "graphdrawing",
+      "manual": "Graph Drawing §31 Graph Drawing Algorithms: Layered Layouts",
       "test_id": "gd-layered-coords",
       "depends": [
         "TZ-M04",
         "TZ-LIB-graphdrawing"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "A “layered” layout of a graph tries to arrange the nodes in consecutive horizontal layers (naturally, by rotating the graph, this can be changed in to vertical layers) such that edges tend to be only between nodes on adjacent layers.",
+      "spec_clause": "Graph Drawing §31 Graph Drawing Algorithms: Layered Layouts",
+      "observation": "Node a is on one layer, b and c share the next layer as siblings, and d is on the following layer, with edges between adjacent layers.",
+      "fail_if": "b and c are not on the same layer, or d is not on a later layer than b and c.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-GD01.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-GD02",
       "group": "graph_drawing",
       "feature": "Force, circular, tree layouts",
-      "manual": "graphdrawing",
+      "manual": "Graph Drawing §33 Graph Drawing Algorithms: Circular Layouts",
       "test_id": "gd-layout-suite",
       "depends": [
         "TZ-GD01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "For a simple necklace layout, the centers of the nodes are placed on a counter-clockwise circle, starting with the first node at the grow direction (for grow', the circle is clockwise).",
+      "spec_clause": "Graph Drawing §33 Graph Drawing Algorithms: Circular Layouts",
+      "observation": "Nodes u, v, and w lie on a circle, with edges u-v, v-w, and w-u.",
+      "fail_if": "The three node centres are not concyclic, or the cycle edges are missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-GD02.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-F01",
       "group": "foreach",
       "feature": "foreach list parsing",
-      "manual": "TikZ §36",
+      "manual": "Utilities §88 Repeating Things: The Foreach Statement",
       "test_id": "foreach-simple-list",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Again, in the easiest case, ⟨list⟩ is either a comma-separated list of values surrounded by curly braces or it is the name of a macro that contain such a list of values.",
+      "spec_clause": "Utilities §88 Repeating Things: The Foreach Statement",
+      "observation": "\\foreach \\x in {1,2} draws vertical strokes at x=1 and x=2 from y=0 to y=1.",
+      "fail_if": "Either vertical stroke is missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-F01.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-F02",
       "group": "foreach",
       "feature": "Ranges and multiple variables",
-      "manual": "TikZ §36",
+      "manual": "Utilities §88 Repeating Things: The Foreach Statement",
       "test_id": "foreach-range-multi",
       "depends": [
         "TZ-F01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Instead, it can also be a list of variables separated by slashes (/). In this case the list items can also be lists of values separated by slashes.",
+      "spec_clause": "Utilities §88 Repeating Things: The Foreach Statement",
+      "observation": "\\foreach \\x/\\y in {1/0,2/1,3/0} draws a vertical stroke at each (x,y) up to y=1.",
+      "fail_if": "Any of the three strokes is missing or starts at the wrong y.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-F02.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-F03",
       "group": "foreach",
       "feature": "Nested foreach loops",
-      "manual": "TikZ §36",
+      "manual": "Utilities §88 Repeating Things: The Foreach Statement",
       "test_id": "foreach-nested",
       "depends": [
         "TZ-F02"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "If a \\foreach statement is directly followed by another \\foreach statement, this second foreach statement is collected as ⟨commands⟩.",
+      "spec_clause": "Utilities §88 Repeating Things: The Foreach Statement",
+      "observation": "The nested loops draw vertical strokes at x=1 and x=2 for inner y in {0,1}.",
+      "fail_if": "Any of the nested iterations fails to draw its stroke.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-F03.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-angles",
       "group": "libraries",
       "feature": "angles library drawing semantics",
-      "manual": "angles",
+      "manual": "Angle Library §41",
       "test_id": "lib-angles",
       "depends": [
         "TZ-P06"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This pic adds a drawing of an angle to the current path.",
+      "spec_clause": "Angle Library §41",
+      "observation": "The drawn angle mark sits at B=(0,0) with radius 6 pt, spanning the rays toward A and C.",
+      "fail_if": "The angle mark is not at B, or its radius is not 6 pt.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-angles.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-arrows.meta",
       "group": "libraries",
       "feature": "arrows.meta builtin",
-      "manual": "arrows.meta",
+      "manual": "Arrow Tip Library §42; TikZ §16.5",
       "test_id": "lib-arrows-meta",
       "depends": [
         "TZ-A01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The standard arrow tips, which are loaded by the library arrows.meta, are documented in Section 16.5.",
+      "spec_clause": "Arrow Tip Library §42; TikZ §16.5",
+      "observation": "\\draw[-{Latex[scale=1.2]}] (0,0) -- (2,0) ends in a Latex tip scaled by 1.2.",
+      "fail_if": "The tip is missing, not Latex, or not scaled by 1.2.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-arrows.meta.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-backgrounds",
       "group": "libraries",
       "feature": "backgrounds / layers on pictures",
-      "manual": "backgrounds",
+      "manual": "Background Library §45",
       "test_id": "lib-backgrounds",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This key can (only) be used with a {scope} or \\scoped. It will cause everything inside the scope to be typeset on a background layer.",
+      "spec_clause": "Background Library §45",
+      "observation": "The filled background rectangle lies behind the stroked rectangle and the fg node.",
+      "fail_if": "The background fill covers the foreground rectangle or node.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-backgrounds.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-bbox",
       "group": "libraries",
-      "feature": "bbox library semantics",
-      "manual": "bbox",
+      "feature": "local bounding box",
+      "manual": "Basic Layer §106 Nodes and Shapes (local bounding box)",
       "test_id": "lib-bbox",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This defines a new node ⟨node name⟩ whose size is the bounding box around all objects in the current scope starting at the position where this option was given.",
+      "spec_clause": "Basic Layer §106 Nodes and Shapes (local bounding box)",
+      "observation": "After the scope that draws (0,0)--(2,1), the fit node around (bb) frames that line with 2 pt inner sep.",
+      "fail_if": "The fit rectangle does not enclose the line from (0,0) to (2,1).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-bbox.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-calc",
       "group": "libraries",
       "feature": "calc library",
-      "manual": "calc",
+      "manual": "Calc Library §46; TikZ §13.5",
       "test_id": "calc-midpoint",
       "depends": [
         "TZ-C07"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The library allows advanced Coordinate Calculations. It is documented in all detail in Section 13.5.",
+      "spec_clause": "Calc Library §46; TikZ §13.5",
+      "observation": "The midpoint $(0,0)!0.5!(2,0)$ is used as a path coordinate on the line from (0,0) to (2,0).",
+      "fail_if": "The calc midpoint is not on the line at x=1 cm.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-calc.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-decorations",
       "group": "libraries",
       "feature": "decorations.* builtin",
-      "manual": "decorations.*",
+      "manual": "Decoration Library §50.3 Path Morphing Decorations",
       "test_id": "lib-decorations",
       "depends": [
         "TZ-D01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This decoration looks like a zigzag line.",
+      "spec_clause": "Decoration Library §50.3 Path Morphing Decorations",
+      "observation": "The 2 cm horizontal path becomes a zigzag of amplitude 2 pt and segment length 3 pt.",
+      "fail_if": "The path remains straight, or the zigzag amplitude is not 2 pt.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-decorations.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-fit",
       "group": "libraries",
       "feature": "fit library",
-      "manual": "fit",
+      "manual": "Fitting Library §54",
       "test_id": "lib-fit",
       "depends": [
         "TZ-N01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "For this sequence of coordinates, a minimal bounding box is computed that encompasses all the listed ⟨coordinates or nodes⟩.",
+      "spec_clause": "Fitting Library §54",
+      "observation": "The fit node encloses nodes A at (0,0) and B at (2,1), with 2 pt inner sep.",
+      "fail_if": "The fit rectangle does not enclose both A and B.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-fit.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-intersections",
       "group": "libraries",
       "feature": "intersections library",
-      "manual": "intersections",
+      "manual": "TikZ §13.3.2 Intersections of Arbitrary Paths",
       "test_id": "lib-intersections",
       "depends": [
         "TZ-C06"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This library enables the calculation of intersections of two arbitrary paths.",
+      "spec_clause": "TikZ §13.3.2 Intersections of Arbitrary Paths",
+      "observation": "The horizontal path (-1,0)--(1,0) and the vertical path (0,-1)--(0,1) cross at (0,0), where the circle is drawn.",
+      "fail_if": "The circle is not centred on the origin.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-intersections.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-mindmap",
       "group": "libraries",
       "feature": "mindmap library",
-      "manual": "mindmap",
+      "manual": "Mindmap Drawing Library §60",
       "test_id": "lib-mindmap",
       "depends": [
         "TZ-M03"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Basically, this style makes the concept node circular and installs a uniform color called concept color, see below.",
+      "spec_clause": "Mindmap Drawing Library §60",
+      "observation": "The root concept core is a circle, with circular children a and b attached as tree children.",
+      "fail_if": "The concepts are not circular, or the two children are missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-mindmap.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-patterns",
       "group": "libraries",
       "feature": "patterns library (built-in names)",
-      "manual": "patterns",
+      "manual": "Pattern Library §62.1 Form-Only Patterns",
       "test_id": "lib-patterns",
       "depends": [
         "TZ-P14"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The package defines patterns for filling areas.",
+      "spec_clause": "Pattern Library §62.1 Form-Only Patterns",
+      "observation": "\\pattern[pattern=dots] (0,0) circle (1) fills the circle of radius 1 cm with the dots pattern.",
+      "fail_if": "The circle is empty or filled with a pattern other than dots.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-patterns.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-patterns-meta",
       "group": "libraries",
       "feature": "patterns.meta custom pattern tiles",
-      "manual": "patterns.meta",
+      "manual": "Pattern Library §62 (patterns.meta)",
       "test_id": "lib-patterns-meta",
       "depends": [
         "TZ-P14",
         "TZ-LIB-patterns"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The Hatch pattern replaces the grid and crosshatch patterns.",
+      "spec_clause": "Pattern Library §62 (patterns.meta)",
+      "observation": "The upper rectangle is a blue Hatch fill; the lower rectangle is red Lines at distance 6 pt, angle 21, line width 2 pt.",
+      "fail_if": "Either rectangle lacks its named meta pattern, or the Lines parameters are not applied.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-patterns-meta.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-positioning",
       "group": "libraries",
       "feature": "positioning library",
-      "manual": "positioning",
+      "manual": "TikZ §17.5.3 Advanced Placement Options",
       "test_id": "lib-positioning",
       "depends": [
         "TZ-N07"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This key is redefined in the same manner as above, only all vertical shifts are replaced by horizontal shifts.",
+      "spec_clause": "TikZ §17.5.3 Advanced Placement Options",
+      "observation": "Node L with left=of r sits 1 cm left of node R's west border.",
+      "fail_if": "The gap between L's east border and R's west border is not 1 cm.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-positioning.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-quotes",
       "group": "libraries",
       "feature": "quotes on edges",
-      "manual": "quotes",
+      "manual": "TikZ §17.12.2 Nodes on Edges: Quotes Syntax; §19 Specifying Graphs",
       "test_id": "lib-quotes",
       "depends": [
         "TZ-M04"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Using the quotes syntax, see Section 17.10.4, you can even add labels to the edges easily by putting the labels in quotes:",
+      "spec_clause": "TikZ §17.12.2 Nodes on Edges: Quotes Syntax; §19 Specifying Graphs",
+      "observation": "a ->[\"hi\"] b draws an arrow from a to b with the label hi on the edge.",
+      "fail_if": "The label hi is missing from the edge.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-quotes.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-shadings",
       "group": "libraries",
       "feature": "shadings library",
-      "manual": "shadings",
+      "manual": "Shadings Library §69",
       "test_id": "lib-shadings",
       "depends": [
         "TZ-P12"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The three shadings axis, ball, and radial are always defined, even when this library is not used.",
+      "spec_clause": "Shadings Library §69",
+      "observation": "The rectangle uses an axis shading; the circle uses a radial shading from white in the centre to blue at the border.",
+      "fail_if": "The rectangle is not axis-shaded, or the circle is not radially shaded white to blue.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-shadings.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-shadows",
       "group": "libraries",
       "feature": "shadows",
-      "manual": "shadows",
+      "manual": "Shadows Library §70.3.1 Drop Shadows",
       "test_id": "lib-shadows",
       "depends": [
         "TZ-N01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This option adds a drop shadow to a \\path or a node.",
+      "spec_clause": "Shadows Library §70.3.1 Drop Shadows",
+      "observation": "The 1 cm drawn node X has a drop shadow offset down and to the right of the node.",
+      "fail_if": "No shadow appears behind the node.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-shadows.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-shapes",
       "group": "libraries",
       "feature": "shapes.* libraries",
-      "manual": "shapes.*",
+      "manual": "Shape Library §71.3 Geometric Shapes",
       "test_id": "lib-shapes",
       "depends": [
         "TZ-N05"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This shape is a diamond tightly fitting the text box.",
+      "spec_clause": "Shape Library §71.3 Geometric Shapes",
+      "observation": "The node at (0,0) is a diamond of minimum size 1 cm; the node at (2,0) is a star of minimum size 1 cm.",
+      "fail_if": "Either node lacks its named geometric outline.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-shapes.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-spy",
       "group": "libraries",
       "feature": "spy library",
-      "manual": "spy",
+      "manual": "Spy Library §72.3 The Spy Command",
       "test_id": "lib-spy",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "Following the optional ⟨options⟩, you must write on, followed by a coordinate. This coordinate will be the center of the area that is to be magnified.",
+      "spec_clause": "Spy Library §72.3 The Spy Command",
+      "observation": "The spy lens at (3,1) shows a magnified view of the picture around (0.5,0.5).",
+      "fail_if": "The spy-in node is missing, or it does not show a magnified view of the on-coordinate.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-spy.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-svg.path",
       "group": "libraries",
       "feature": "svg.path import",
-      "manual": "svg.path",
+      "manual": "TikZ §14.11 The SVG Operation; SVG-Path Library §73",
       "test_id": "lib-svg-path",
       "depends": [
         "TZ-P01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This operation adds the path specified in the ⟨path data⟩ in svg 1.1 path data syntax to the current path.",
+      "spec_clause": "TikZ §14.11 The SVG Operation; SVG-Path Library §73",
+      "observation": "svg \"M 0 0 L 2 0 L 2 1 z\" with scale=1cm draws the triangle-like closed path with corners (0,0), (2,0), and (2,1).",
+      "fail_if": "The path does not visit those three corners at centimetre scale.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-svg.path.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-through",
       "group": "libraries",
       "feature": "through library",
-      "manual": "through",
+      "manual": "Through Library §75",
       "test_id": "lib-through",
       "depends": [
         "TZ-C01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The minimum size is set such that the circle around the center of the node (which is specified using at), goes through ⟨coordinate⟩.",
+      "spec_clause": "Through Library §75",
+      "observation": "The circle centred at (1,1) passes through node a at (2,1.5).",
+      "fail_if": "The drawn circle does not pass through (2,1.5).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-through.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-trees",
       "group": "libraries",
       "feature": "trees library",
-      "manual": "trees",
+      "manual": "TikZ §21.5 Placing Child Nodes; Tree Library §76",
       "test_id": "lib-trees",
       "depends": [
         "TZ-M03"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This key is used to define the ⟨direction⟩ in which the tree will grow.",
+      "spec_clause": "TikZ §21.5 Placing Child Nodes; Tree Library §76",
+      "observation": "With grow=down, level distance=1cm, sibling distance=1.5cm, children a and b sit 1 cm below root and 1.5 cm apart.",
+      "fail_if": "The children are not below the root, or the sibling gap is not 1.5 cm.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-trees.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-graphs",
       "group": "libraries",
       "feature": "graphs library",
-      "manual": "graphs",
+      "manual": "TikZ §19.1 Overview",
       "test_id": "lib-graphs",
       "depends": [
         "TZ-M04"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The package must be loaded to use the graph path command.",
+      "spec_clause": "TikZ §19.1 Overview",
+      "observation": "\\graph [nodes={draw, circle}] { x -> y -> z } draws three circular nodes in a chain with arrows.",
+      "fail_if": "Any node is not a circle, or either arrow is missing.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-graphs.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-graphdrawing",
       "group": "libraries",
       "feature": "graphdrawing library",
-      "manual": "graphdrawing",
+      "manual": "Graph Drawing §28 Using Graph Drawing in TikZ",
       "test_id": "lib-graphdrawing",
       "depends": [
         "TZ-GD01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The graph drawing engine is initialized when you load the library graphdrawing.",
+      "spec_clause": "Graph Drawing §28 Using Graph Drawing in TikZ",
+      "observation": "\\graph [layered layout, nodes={draw}] { p -> q -> r } places p, q, and r on successive layers.",
+      "fail_if": "The three nodes are not on successive layers of a layered layout.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-graphdrawing.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-datavis",
       "group": "libraries",
       "feature": "datavisualization library",
-      "manual": "datavisualization",
+      "manual": "Data Visualization §80.1 Overview",
       "test_id": "lib-datavis",
       "depends": [
         "TZ-PL03"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This library must be loaded if you wish to use the \\datavisualization command.",
+      "spec_clause": "Data Visualization §80.1 Overview",
+      "observation": "The corpus asks for scientific axes and visualize as rectangles through points (0,0.4) and (1,0.8).",
+      "fail_if": "The visualization has no axes, or the two data points are not shown.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-datavis.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-fadings",
       "group": "libraries",
       "feature": "fadings",
-      "manual": "fadings",
+      "manual": "TikZ §23.4 Fadings; Fading Library §53",
       "test_id": "lib-fadings",
       "depends": [
         "TZ-P12"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "This option tells TikZ that the current path should be faded with the fading ⟨name⟩.",
+      "spec_clause": "TikZ §23.4 Fadings; Fading Library §53",
+      "observation": "\\fill[red, path fading=south] (0,0) rectangle (2,1) is a red rectangle whose opacity follows the south fading.",
+      "fail_if": "The rectangle is a uniform opaque red fill with no south fade.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-fadings.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-perspective",
       "group": "libraries",
       "feature": "perspective (2D projection)",
-      "manual": "perspective",
+      "manual": "Three Point Perspective Library §63.1 Coordinate Systems",
       "test_id": "lib-perspective",
       "depends": [
         "TZ-C01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The three point perspective coordinate system is very similar to the xyz coordinate system, save that it will display the provided coordinates with a perspective projection.",
+      "spec_clause": "Three Point Perspective Library §63.1 Coordinate Systems",
+      "observation": "\\draw (0,0,0) -- (2,0,1) is a 2D stroke whose end point is the perspective projection of (2,0,1).",
+      "fail_if": "The stroke ignores the z component, or the end point is the unprojected xyz point.",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-perspective.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     },
     {
       "id": "TZ-LIB-3d",
       "group": "libraries",
       "feature": "3d coords projected to 2D",
-      "manual": "3d",
+      "manual": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems; Three Dimensional Drawing Library §40",
       "test_id": "lib-3d-projection",
       "depends": [
         "TZ-C01"
       ],
       "status": "実装済み",
-      "skip_reason": null
+      "skip_reason": null,
+      "spec_quote": "The default \\(z\\)-vector points to (-3.85mm,-3.85mm).",
+      "spec_clause": "TikZ §13.2.1 Canvas, XYZ, and Polar Coordinate Systems; Three Dimensional Drawing Library §40",
+      "observation": "\\draw (0,0,0) -- (2,1,0) has z=0, so the stroke runs 2 cm right and 1 cm up, matching the default x and y vectors.",
+      "fail_if": "The stroke is not the 2D segment from (0,0) to (2 cm, 1 cm).",
+      "manuscript": "fixtures/tikz-corpus/cli/TZ-LIB-3d.bch",
+      "primary_oracle": "cli-pdf-semantics",
+      "secondary_oracle": "lualatex-page-size"
     }
-  ]
+  ],
+  "primary_oracle": "CLI PDF drawing semantics and fail-closed exit codes",
+  "secondary_oracle": "LuaLaTeX standalone page size; manual wins on disagreement"
 }

@@ -1,0 +1,8 @@
+---
+title: TZ-A04
+---
+```bunchou-figure
+picture:
+\draw[-{Stealth[scale=1.5]}] (0,0) -- (2,0);
+caption: TZ-A04
+```

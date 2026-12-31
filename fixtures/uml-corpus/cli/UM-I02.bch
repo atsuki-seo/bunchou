@@ -1,0 +1,11 @@
+---
+title: UM-I02
+---
+```bunchou-figure
+uml:
+interaction
+ref Login
+ref Dashboard
+Login --> Dashboard
+caption: UM-I02
+```

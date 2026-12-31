@@ -1,0 +1,11 @@
+---
+title: UM-A05
+---
+```bunchou-figure
+uml:
+composite
+class Car {
+  part Wheel
+}
+caption: UM-A05
+```

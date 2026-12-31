@@ -1,0 +1,8 @@
+---
+title: TZ-P10
+---
+```bunchou-figure
+picture:
+\filldraw (0,0) rectangle (2,1);
+caption: TZ-P10
+```

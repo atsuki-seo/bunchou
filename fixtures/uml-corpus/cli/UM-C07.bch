@@ -1,0 +1,9 @@
+---
+title: UM-C07
+---
+```bunchou-figure
+uml:
+class
+abstract class Shape
+caption: UM-C07
+```

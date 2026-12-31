@@ -1,0 +1,15 @@
+---
+title: TZ-P06
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\draw (0,0) parabola (2,1);
+\coordinate (A) at (2,0);
+\coordinate (B) at (0,0);
+\coordinate (C) at (0,1.5);
+\draw (A) -- (B) -- (C);
+\pic [draw, angle radius=6pt] {angle = A--B--C};
+\end{tikzpicture}
+caption: TZ-P06
+```

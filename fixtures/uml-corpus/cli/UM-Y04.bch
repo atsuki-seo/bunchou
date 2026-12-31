@@ -1,0 +1,9 @@
+---
+title: UM-Y04
+---
+```bunchou-figure
+uml:
+activity
+decision Valid?
+caption: UM-Y04
+```

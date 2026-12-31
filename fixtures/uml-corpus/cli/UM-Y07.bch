@@ -1,0 +1,11 @@
+---
+title: UM-Y07
+---
+```bunchou-figure
+uml:
+activity
+action Receive
+action Ship
+Receive --> Ship : [ok]
+caption: UM-Y07
+```

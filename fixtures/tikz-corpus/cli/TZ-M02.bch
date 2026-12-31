@@ -1,0 +1,8 @@
+---
+title: TZ-M02
+---
+```bunchou-figure
+picture:
+\matrix[column sep=2cm] { A & B \\ };
+caption: TZ-M02
+```

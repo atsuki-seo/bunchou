@@ -1,0 +1,8 @@
+---
+title: TZ-LIB-decorations
+---
+```bunchou-figure
+picture:
+\draw [decorate,decoration={zigzag,amplitude=2pt,segment length=3pt}] (0,0) -- (2,0);
+caption: TZ-LIB-decorations
+```

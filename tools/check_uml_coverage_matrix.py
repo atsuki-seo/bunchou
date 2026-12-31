@@ -35,6 +35,22 @@ def main() -> int:
         if not item.get("oracle"):
             print("FAIL empty oracle", item["id"])
             failed += 1
+        for key in ("spec_quote", "manuscript", "observation", "fail_if", "primary_oracle"):
+            if item["id"] in {"UM-N02", "UM-N03", "UM-N04"} and key == "spec_quote":
+                if not item.get("fail_if"):
+                    print("FAIL missing fail_if", item["id"])
+                    failed += 1
+                continue
+            if not item.get(key):
+                print("FAIL missing", key, item["id"])
+                failed += 1
+        if item.get("manuscript"):
+            manuscript = ROOT / item["manuscript"]
+            if item["id"] != "UM-L01" and not manuscript.is_file() and "cli" not in str(manuscript):
+                pass
+            if not manuscript.is_file():
+                print("FAIL missing manuscript", manuscript)
+                failed += 1
         spec = expected.get(item["test_id"])
         if spec is None:
             print("FAIL missing expected", item["test_id"])

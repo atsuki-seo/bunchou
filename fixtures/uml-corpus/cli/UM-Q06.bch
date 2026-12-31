@@ -1,0 +1,13 @@
+---
+title: UM-Q06
+---
+```bunchou-figure
+uml:
+sequence
+participant Alice
+participant Bob
+activate Bob
+Alice -> Bob : hello
+deactivate Bob
+caption: UM-Q06
+```

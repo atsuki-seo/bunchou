@@ -1,0 +1,10 @@
+---
+title: TZ-LIB-trees
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}[grow=down, level distance=1cm, sibling distance=1.5cm]
+\node {root} child { node {a} } child { node {b} };
+\end{tikzpicture}
+caption: TZ-LIB-trees
+```

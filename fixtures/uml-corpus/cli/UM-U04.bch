@@ -1,0 +1,11 @@
+---
+title: UM-U04
+---
+```bunchou-figure
+uml:
+usecase
+usecase (PlaceOrder)
+usecase (Help)
+Help ..> PlaceOrder : «extend»
+caption: UM-U04
+```

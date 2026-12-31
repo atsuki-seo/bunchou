@@ -1,0 +1,8 @@
+---
+title: TZ-LIB-patterns
+---
+```bunchou-figure
+picture:
+\pattern[pattern=dots] (0,0) circle (1);
+caption: TZ-LIB-patterns
+```

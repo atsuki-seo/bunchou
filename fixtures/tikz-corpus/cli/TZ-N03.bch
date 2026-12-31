@@ -1,0 +1,8 @@
+---
+title: TZ-N03
+---
+```bunchou-figure
+picture:
+\node[inner sep=0.5cm, minimum size=2cm] at (1,1) {A};
+caption: TZ-N03
+```

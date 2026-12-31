@@ -1,0 +1,11 @@
+---
+title: UM-S02
+---
+```bunchou-figure
+uml:
+composite
+class Car {
+  port Axle
+}
+caption: UM-S02
+```

@@ -1,0 +1,8 @@
+---
+title: TZ-M05
+---
+```bunchou-figure
+diagram:
+\begin{diagram} A \arrow{r} & B \\ C \arrow{u} & D \end{diagram}
+caption: TZ-M05
+```

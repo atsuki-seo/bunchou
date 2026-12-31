@@ -1,0 +1,10 @@
+---
+title: TZ-M03
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\node {r} child { node {l} } child { node {x} };
+\end{tikzpicture}
+caption: TZ-M03
+```

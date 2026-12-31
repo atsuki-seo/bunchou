@@ -1,0 +1,12 @@
+---
+title: TZ-LIB-intersections
+---
+```bunchou-figure
+picture:
+\path[name path=A] (-1,0) -- (1,0);
+\path[name path=B] (0,-1) -- (0,1);
+\path[name intersections={of=A and B}];
+\coordinate (ix) at (intersection-1);
+\draw (ix) circle (0.06);
+caption: TZ-LIB-intersections
+```

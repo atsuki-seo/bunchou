@@ -1,0 +1,11 @@
+---
+title: TZ-T01
+---
+```bunchou-figure
+picture:
+\draw (0,0) -- (1,0);
+\begin{scope}[xshift=1cm]
+\draw (0,0) -- (1,0);
+\end{scope}
+caption: TZ-T01
+```

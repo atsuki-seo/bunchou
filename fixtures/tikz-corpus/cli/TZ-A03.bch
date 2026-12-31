@@ -1,0 +1,8 @@
+---
+title: TZ-A03
+---
+```bunchou-figure
+picture:
+\draw[->,shorten >=3pt] (0,0) -- (2,0);
+caption: TZ-A03
+```

@@ -1,0 +1,9 @@
+---
+title: UM-T04
+---
+```bunchou-figure
+uml:
+state
+Idle --> Running : start
+caption: UM-T04
+```

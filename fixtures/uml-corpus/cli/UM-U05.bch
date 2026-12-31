@@ -1,0 +1,11 @@
+---
+title: UM-U05
+---
+```bunchou-figure
+uml:
+usecase
+subject Sales {
+  usecase (PlaceOrder)
+}
+caption: UM-U05
+```

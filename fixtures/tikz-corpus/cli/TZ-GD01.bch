@@ -1,0 +1,10 @@
+---
+title: TZ-GD01
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\graph [layered layout, nodes={draw}] { a -> {b,c} -> d };
+\end{tikzpicture}
+caption: TZ-GD01
+```

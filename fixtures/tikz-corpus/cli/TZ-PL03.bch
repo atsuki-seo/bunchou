@@ -1,0 +1,21 @@
+---
+title: TZ-PL03
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\datavisualization [
+  scientific axes,
+  x axis={min value=0, max value=2, ticks={step=1}},
+  y axis={min value=0, max value=2, ticks={step=1}},
+  visualize as line
+]
+data {
+x, y
+0, 0.5
+1, 1.5
+2, 1
+};
+\end{tikzpicture}
+caption: TZ-PL03
+```

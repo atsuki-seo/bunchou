@@ -1,0 +1,11 @@
+---
+title: UM-R07
+---
+```bunchou-figure
+uml:
+class
+class Order
+class Payment
+Order ..> Payment
+caption: UM-R07
+```

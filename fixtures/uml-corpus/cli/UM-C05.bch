@@ -1,0 +1,9 @@
+---
+title: UM-C05
+---
+```bunchou-figure
+uml:
+class
+«entity» class Order
+caption: UM-C05
+```

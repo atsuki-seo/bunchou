@@ -1,0 +1,8 @@
+---
+title: TZ-P02
+---
+```bunchou-figure
+picture:
+\draw (0,0) -| (2,1) -- cycle;
+caption: TZ-P02
+```

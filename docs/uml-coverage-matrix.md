@@ -3,7 +3,7 @@
 Normative semantics: OMG UML 2.5.1 (`formal/2017-12-05`), Annex A and the Notation subclauses named there.
 Machine-readable rows live in `uml-coverage-matrix.json`.
 
-Each row tracks one notation obligation. PlantUML and Mermaid input are outside the test basis.
+Each live row in `uml-coverage-matrix.json` carries `spec_quote`, `manuscript`, `observation`, and `fail_if`. PlantUML and Mermaid input are outside the test basis. The SUT is `bunchou <manuscript> -o <pdf>`.
 
 | Verdict | Meaning |
 | --- | --- |
@@ -12,8 +12,7 @@ Each row tracks one notation obligation. PlantUML and Mermaid input are outside 
 | 実装済み | Named oracle green |
 | 意図的スキップ | Documented rationale in `skip_reason` |
 
-Oracles are IR, layout invariants, PDF glyphs and geometry, CLI manuscript, and fail-closed rejection.
-Image difference is not a primary oracle.
+The primary oracle is CLI PDF drawing semantics and fail-closed exit codes. PlantUML SVG geometry is a secondary observation. Image difference is not a primary oracle.
 
 ## annex_a
 

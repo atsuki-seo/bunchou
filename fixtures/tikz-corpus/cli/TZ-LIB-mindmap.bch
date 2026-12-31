@@ -1,0 +1,12 @@
+---
+title: TZ-LIB-mindmap
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}[mindmap]
+\node [concept] {core}
+  child { node [concept] {a} }
+  child { node [concept] {b} };
+\end{tikzpicture}
+caption: TZ-LIB-mindmap
+```

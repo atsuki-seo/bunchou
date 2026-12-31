@@ -1,0 +1,11 @@
+---
+title: UM-A09
+---
+```bunchou-figure
+uml:
+activity
+start
+action Receive
+start --> Receive
+caption: UM-A09
+```

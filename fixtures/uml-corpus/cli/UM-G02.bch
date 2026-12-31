@@ -1,0 +1,12 @@
+---
+title: UM-G02
+---
+```bunchou-figure
+uml:
+timing
+signal Clock
+  0: low
+  10: high
+  20: low
+caption: UM-G02
+```

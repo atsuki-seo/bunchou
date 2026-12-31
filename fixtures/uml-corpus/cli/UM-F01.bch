@@ -1,0 +1,9 @@
+---
+title: UM-F01
+---
+```bunchou-figure
+uml:
+profile
+stereotype Entity
+caption: UM-F01
+```

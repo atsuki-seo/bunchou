@@ -1,0 +1,11 @@
+---
+title: UM-C08
+---
+```bunchou-figure
+uml:
+class
+class Order
+class Document
+Order --|> Document
+caption: UM-C08
+```

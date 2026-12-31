@@ -1,0 +1,13 @@
+---
+title: UM-S03
+---
+```bunchou-figure
+uml:
+composite
+class Car {
+  part Left
+  part Right
+  Left -- Right
+}
+caption: UM-S03
+```

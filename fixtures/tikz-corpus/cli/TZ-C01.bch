@@ -1,0 +1,8 @@
+---
+title: TZ-C01
+---
+```bunchou-figure
+picture:
+\draw (0,0) -- (2,1);
+caption: TZ-C01
+```

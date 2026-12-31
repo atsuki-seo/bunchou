@@ -1,0 +1,8 @@
+---
+title: TZ-PL02
+---
+```bunchou-figure
+picture:
+\draw plot file {plot-table-file.dat};
+caption: TZ-PL02
+```

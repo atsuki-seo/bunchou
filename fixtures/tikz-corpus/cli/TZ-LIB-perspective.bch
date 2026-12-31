@@ -1,0 +1,8 @@
+---
+title: TZ-LIB-perspective
+---
+```bunchou-figure
+picture:
+\draw (0,0,0) -- (2,0,1);
+caption: TZ-LIB-perspective
+```

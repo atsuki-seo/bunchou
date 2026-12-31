@@ -1,0 +1,11 @@
+---
+title: UM-O02
+---
+```bunchou-figure
+uml:
+object
+order1 : Order {
+  id = 7
+}
+caption: UM-O02
+```

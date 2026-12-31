@@ -1,0 +1,9 @@
+---
+title: UM-U02
+---
+```bunchou-figure
+uml:
+usecase
+actor Customer
+caption: UM-U02
+```

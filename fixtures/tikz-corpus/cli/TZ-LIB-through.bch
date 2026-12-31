@@ -1,0 +1,11 @@
+---
+title: TZ-LIB-through
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\node (a) at (2,1.5) {$a$};
+\node [draw] at (1,1) [circle through={(a)}] {$c$};
+\end{tikzpicture}
+caption: TZ-LIB-through
+```

@@ -1,0 +1,11 @@
+---
+title: UM-R08
+---
+```bunchou-figure
+uml:
+class
+class Order
+interface Payable
+Order ..|> Payable
+caption: UM-R08
+```

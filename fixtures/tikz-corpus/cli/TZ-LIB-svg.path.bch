@@ -1,0 +1,8 @@
+---
+title: TZ-LIB-svg.path
+---
+```bunchou-figure
+picture:
+\draw[scale=1cm] svg "M 0 0 L 2 0 L 2 1 z";
+caption: TZ-LIB-svg.path
+```

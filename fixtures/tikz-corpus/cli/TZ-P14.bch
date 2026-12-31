@@ -1,0 +1,8 @@
+---
+title: TZ-P14
+---
+```bunchou-figure
+picture:
+\pattern[pattern=north east lines] (0,0) rectangle (2,1);
+caption: TZ-P14
+```

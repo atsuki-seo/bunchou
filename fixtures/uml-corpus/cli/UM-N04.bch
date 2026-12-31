@@ -1,0 +1,9 @@
+---
+title: UM-N04
+---
+```bunchou-figure
+uml:
+sequence
+this is not a message
+caption: UM-N04
+```

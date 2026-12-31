@@ -1,0 +1,9 @@
+---
+title: UM-A06
+---
+```bunchou-figure
+uml:
+deployment
+node AppServer
+caption: UM-A06
+```

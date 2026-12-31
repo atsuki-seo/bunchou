@@ -1,0 +1,8 @@
+---
+title: TZ-N04
+---
+```bunchou-figure
+picture:
+\node[align=right, minimum size=2cm] at (1,1) {ABC};
+caption: TZ-N04
+```

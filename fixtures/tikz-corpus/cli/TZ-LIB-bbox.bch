@@ -1,0 +1,12 @@
+---
+title: TZ-LIB-bbox
+---
+```bunchou-figure
+picture:
+\usetikzlibrary{bbox,fit}
+\begin{scope}[local bounding box=bb]
+\draw (0,0) -- (2,1);
+\end{scope}
+\node[draw,fit=(bb), inner sep=2pt] {};
+caption: TZ-LIB-bbox
+```

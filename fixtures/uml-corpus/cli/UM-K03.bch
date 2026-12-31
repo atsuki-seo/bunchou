@@ -1,0 +1,10 @@
+---
+title: UM-K03
+---
+```bunchou-figure
+uml:
+component
+[OrderService]
+required OrderService IPay
+caption: UM-K03
+```

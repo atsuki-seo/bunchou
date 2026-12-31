@@ -1,0 +1,8 @@
+---
+title: TZ-P12
+---
+```bunchou-figure
+picture:
+\shade[top color=yellow, bottom color=red] (0,0) rectangle (2,1);
+caption: TZ-P12
+```

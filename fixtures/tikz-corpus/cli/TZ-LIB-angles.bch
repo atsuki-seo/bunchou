@@ -1,0 +1,12 @@
+---
+title: TZ-LIB-angles
+---
+```bunchou-figure
+picture:
+\coordinate (A) at (2,0);
+\coordinate (B) at (0,0);
+\coordinate (C) at (0,1.5);
+\draw (A) -- (B) -- (C);
+\pic [draw, angle radius=6pt] {angle = A--B--C};
+caption: TZ-LIB-angles
+```

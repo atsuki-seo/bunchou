@@ -1,0 +1,10 @@
+---
+title: TZ-LIB-graphdrawing
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\graph [layered layout, nodes={draw}] { p -> q -> r };
+\end{tikzpicture}
+caption: TZ-LIB-graphdrawing
+```

@@ -218,7 +218,7 @@ def write_index(items: list[dict]) -> None:
         "Normative semantics: OMG UML 2.5.1 (`formal/2017-12-05`), Annex A and the Notation subclauses named there.",
         "Machine-readable rows live in `uml-coverage-matrix.json`.",
         "",
-        "Each row tracks one notation obligation. PlantUML and Mermaid input are outside the test basis.",
+        "Each live row in `uml-coverage-matrix.json` carries `spec_quote`, `manuscript`, `observation`, and `fail_if`. PlantUML and Mermaid input are outside the test basis. The SUT is `bunchou <manuscript> -o <pdf>`.",
         "",
         "| Verdict | Meaning |",
         "| --- | --- |",
@@ -227,8 +227,7 @@ def write_index(items: list[dict]) -> None:
         "| 実装済み | Named oracle green |",
         "| 意図的スキップ | Documented rationale in `skip_reason` |",
         "",
-        "Oracles are IR, layout invariants, PDF glyphs and geometry, CLI manuscript, and fail-closed rejection.",
-        "Image difference is not a primary oracle.",
+        "The primary oracle is CLI PDF drawing semantics and fail-closed exit codes. PlantUML SVG geometry is a secondary observation. Image difference is not a primary oracle.",
         "",
     ]
     for group, rows in groups.items():
@@ -257,14 +256,29 @@ def main() -> None:
     for r in ROWS:
         item = matrix_item(r)
         old = previous.get(r["id"])
-        if old and not r["skip_reason"]:
-            item["status"] = old.get("status", item["status"])
-            item["skip_reason"] = old.get("skip_reason")
+        if old:
+            if not r["skip_reason"]:
+                item["status"] = old.get("status", item["status"])
+                item["skip_reason"] = old.get("skip_reason")
+            for key in (
+                "spec_quote",
+                "spec_clause",
+                "observation",
+                "fail_if",
+                "manuscript",
+                "primary_oracle",
+                "secondary_oracle",
+            ):
+                if key in old:
+                    item[key] = old[key]
         items.append(item)
     payload = {
         "version": 1,
         "normative": "OMG UML 2.5.1 formal/2017-12-05 Annex A and Notation subclauses",
-        "reference_impl": "none; image difference is not the oracle",
+        "reference_impl": (
+            "optional PlantUML observation; UML 2.5.1 remains normative; "
+            "final reference_impl adoption is not frozen"
+        ),
         "status_values": ["未実装", "実装済み", "意図的スキップ", "進行中"],
         "dependency_order": [
             "annex_a",

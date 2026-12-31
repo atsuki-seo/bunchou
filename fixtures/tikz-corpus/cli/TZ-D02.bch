@@ -1,0 +1,8 @@
+---
+title: TZ-D02
+---
+```bunchou-figure
+picture:
+\draw [decoration={brace,mirror,raise=6pt},decorate] (0,0) -- (3,0) node[midway,above=6pt] {$x$};
+caption: TZ-D02
+```

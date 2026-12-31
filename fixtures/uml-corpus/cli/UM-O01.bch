@@ -1,0 +1,9 @@
+---
+title: UM-O01
+---
+```bunchou-figure
+uml:
+object
+order1 : Order
+caption: UM-O01
+```

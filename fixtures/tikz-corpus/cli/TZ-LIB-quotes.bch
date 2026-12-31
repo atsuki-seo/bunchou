@@ -1,0 +1,10 @@
+---
+title: TZ-LIB-quotes
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\graph [nodes={draw}] { a ->["hi"] b };
+\end{tikzpicture}
+caption: TZ-LIB-quotes
+```

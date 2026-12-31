@@ -1,0 +1,11 @@
+---
+title: UM-U03
+---
+```bunchou-figure
+uml:
+usecase
+usecase (PlaceOrder)
+usecase (Pay)
+PlaceOrder ..> Pay : «include»
+caption: UM-U03
+```

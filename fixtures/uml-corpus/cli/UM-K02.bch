@@ -1,0 +1,10 @@
+---
+title: UM-K02
+---
+```bunchou-figure
+uml:
+component
+[OrderService]
+provided OrderService IOrder
+caption: UM-K02
+```

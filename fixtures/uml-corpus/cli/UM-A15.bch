@@ -1,0 +1,9 @@
+---
+title: UM-A15
+---
+```bunchou-figure
+uml:
+class
+class Order
+caption: UM-A15
+```

@@ -1,0 +1,11 @@
+---
+title: UM-A10
+---
+```bunchou-figure
+uml:
+state
+Idle
+Running
+Idle --> Running
+caption: UM-A10
+```

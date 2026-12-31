@@ -1,0 +1,11 @@
+---
+title: UM-A13
+---
+```bunchou-figure
+uml:
+interaction
+ref Login
+ref Dashboard
+Login --> Dashboard
+caption: UM-A13
+```

@@ -1,0 +1,11 @@
+---
+title: UM-Q04
+---
+```bunchou-figure
+uml:
+sequence
+participant Alice
+participant Bob
+Bob --> Alice : hi
+caption: UM-Q04
+```

@@ -1,0 +1,8 @@
+---
+title: TZ-LIB-shadows
+---
+```bunchou-figure
+picture:
+\node[draw,drop shadow,minimum size=1cm] at (0,0) {X};
+caption: TZ-LIB-shadows
+```

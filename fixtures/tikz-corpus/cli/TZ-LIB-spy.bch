@@ -1,0 +1,9 @@
+---
+title: TZ-LIB-spy
+---
+```bunchou-figure
+picture:
+\draw (0,0) rectangle (2,2);
+\spy on (0.5,0.5) in node at (3,1);
+caption: TZ-LIB-spy
+```

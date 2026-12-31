@@ -1,0 +1,10 @@
+---
+title: UM-A08
+---
+```bunchou-figure
+uml:
+usecase
+actor Customer
+usecase (PlaceOrder)
+caption: UM-A08
+```

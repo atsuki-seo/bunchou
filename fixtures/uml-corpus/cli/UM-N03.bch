@@ -1,0 +1,10 @@
+---
+title: UM-N03
+---
+```bunchou-figure
+uml:
+class
+class Order {
+  +id: String
+caption: UM-N03
+```

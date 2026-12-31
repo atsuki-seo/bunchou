@@ -1,0 +1,10 @@
+---
+title: TZ-N07
+---
+```bunchou-figure
+picture:
+\usetikzlibrary{positioning}
+\node[minimum size=1cm, draw] (a) at (0.52,0.52) {A};
+\node[minimum size=1cm, draw, above=of a] (b) {B};
+caption: TZ-N07
+```

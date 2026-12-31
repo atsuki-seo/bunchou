@@ -1,0 +1,9 @@
+---
+title: TZ-T04
+---
+```bunchou-figure
+picture:
+\tikzset{linestyle/.style={dashed}}
+\draw[linestyle] (0,0) -- (2,0);
+caption: TZ-T04
+```

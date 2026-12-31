@@ -1,0 +1,9 @@
+---
+title: UM-T01
+---
+```bunchou-figure
+uml:
+state
+Idle
+caption: UM-T01
+```

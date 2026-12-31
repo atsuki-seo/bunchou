@@ -1,0 +1,12 @@
+---
+title: UM-T05
+---
+```bunchou-figure
+uml:
+state
+state Active {
+  Idle
+  Running
+}
+caption: UM-T05
+```

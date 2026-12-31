@@ -1,0 +1,9 @@
+---
+title: UM-U01
+---
+```bunchou-figure
+uml:
+usecase
+usecase (PlaceOrder)
+caption: UM-U01
+```

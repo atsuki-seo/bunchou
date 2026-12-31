@@ -1,0 +1,8 @@
+---
+title: TZ-P07
+---
+```bunchou-figure
+picture:
+\draw plot[domain=0:3.1415,samples=10] (\x,{sin(\x r)});
+caption: TZ-P07
+```

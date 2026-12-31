@@ -1,0 +1,10 @@
+---
+title: TZ-LIB-positioning
+---
+```bunchou-figure
+picture:
+\usetikzlibrary{positioning}
+\node[minimum size=1cm, draw] (r) at (2.545,0.52) {R};
+\node[minimum size=1cm, draw, left=of r] (l) {L};
+caption: TZ-LIB-positioning
+```

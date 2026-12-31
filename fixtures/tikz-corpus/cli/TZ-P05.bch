@@ -1,0 +1,8 @@
+---
+title: TZ-P05
+---
+```bunchou-figure
+picture:
+\fill (0,0) rectangle (2,1);
+caption: TZ-P05
+```

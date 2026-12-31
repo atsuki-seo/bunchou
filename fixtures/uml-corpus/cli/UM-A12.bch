@@ -1,0 +1,9 @@
+---
+title: UM-A12
+---
+```bunchou-figure
+uml:
+communication
+Alice -> Bob : 1: request
+caption: UM-A12
+```

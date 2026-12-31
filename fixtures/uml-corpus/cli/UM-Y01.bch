@@ -1,0 +1,9 @@
+---
+title: UM-Y01
+---
+```bunchou-figure
+uml:
+activity
+action Receive
+caption: UM-Y01
+```

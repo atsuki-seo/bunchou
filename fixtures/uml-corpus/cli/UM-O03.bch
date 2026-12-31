@@ -1,0 +1,11 @@
+---
+title: UM-O03
+---
+```bunchou-figure
+uml:
+object
+order1 : Order
+line1 : Line
+order1 -- line1
+caption: UM-O03
+```

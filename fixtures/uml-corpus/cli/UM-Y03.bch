@@ -1,0 +1,10 @@
+---
+title: UM-Y03
+---
+```bunchou-figure
+uml:
+activity
+action Receive
+Receive --> end
+caption: UM-Y03
+```

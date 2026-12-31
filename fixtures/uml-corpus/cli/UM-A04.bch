@@ -1,0 +1,9 @@
+---
+title: UM-A04
+---
+```bunchou-figure
+uml:
+component
+[OrderService]
+caption: UM-A04
+```

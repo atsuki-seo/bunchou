@@ -1,0 +1,10 @@
+---
+title: TZ-M04
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\graph [nodes={draw}] { a -> b -> c };
+\end{tikzpicture}
+caption: TZ-M04
+```

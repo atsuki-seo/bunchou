@@ -1,0 +1,9 @@
+---
+title: UM-A03
+---
+```bunchou-figure
+uml:
+package
+package Sales
+caption: UM-A03
+```

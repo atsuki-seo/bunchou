@@ -1,0 +1,11 @@
+---
+title: UM-D03
+---
+```bunchou-figure
+uml:
+deployment
+artifact app.war
+node AppServer
+app.war ..> AppServer : «deploy»
+caption: UM-D03
+```

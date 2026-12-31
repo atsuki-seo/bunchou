@@ -1,0 +1,9 @@
+---
+title: UM-D02
+---
+```bunchou-figure
+uml:
+deployment
+artifact app.war
+caption: UM-D02
+```

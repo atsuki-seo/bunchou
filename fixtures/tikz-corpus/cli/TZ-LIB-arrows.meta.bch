@@ -1,0 +1,8 @@
+---
+title: TZ-LIB-arrows.meta
+---
+```bunchou-figure
+picture:
+\draw[-{Latex[scale=1.2]}] (0,0) -- (2,0);
+caption: TZ-LIB-arrows.meta
+```

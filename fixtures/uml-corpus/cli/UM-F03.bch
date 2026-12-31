@@ -1,0 +1,11 @@
+---
+title: UM-F03
+---
+```bunchou-figure
+uml:
+profile
+stereotype Entity
+class Order
+Entity --|> Order : extension
+caption: UM-F03
+```

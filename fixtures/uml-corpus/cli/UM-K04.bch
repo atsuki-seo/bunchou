@@ -1,0 +1,11 @@
+---
+title: UM-K04
+---
+```bunchou-figure
+uml:
+component
+[OrderService]
+class OrderServiceImpl
+OrderServiceImpl ..|> OrderService
+caption: UM-K04
+```

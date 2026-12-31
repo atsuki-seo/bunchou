@@ -1,0 +1,8 @@
+---
+title: TZ-N01
+---
+```bunchou-figure
+picture:
+\node at (1,1) {A};
+caption: TZ-N01
+```

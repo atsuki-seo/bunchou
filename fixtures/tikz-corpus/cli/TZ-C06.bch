@@ -1,0 +1,12 @@
+---
+title: TZ-C06
+---
+```bunchou-figure
+picture:
+\path[name path=aa] (0,0) -- (2,2);
+\path[name path=bb] (0,2) -- (2,0);
+\path[name intersections={of=aa and bb}];
+\coordinate (ix) at (intersection-1);
+\draw (ix) circle (0.05);
+caption: TZ-C06
+```

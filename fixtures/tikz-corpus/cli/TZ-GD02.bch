@@ -1,0 +1,10 @@
+---
+title: TZ-GD02
+---
+```bunchou-figure
+picture:
+\begin{tikzpicture}
+\graph [simple necklace layout, nodes={draw}] { u -> v -> w -> u };
+\end{tikzpicture}
+caption: TZ-GD02
+```

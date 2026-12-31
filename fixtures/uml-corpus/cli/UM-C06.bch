@@ -1,0 +1,9 @@
+---
+title: UM-C06
+---
+```bunchou-figure
+uml:
+class
+interface Payable
+caption: UM-C06
+```

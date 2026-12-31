@@ -1,0 +1,9 @@
+---
+title: TZ-LIB-shadings
+---
+```bunchou-figure
+picture:
+\shade[shading=axis] (0,0) rectangle (2,1);
+\shade[inner color=white, outer color=blue] (2.5,0.5) circle (0.5);
+caption: TZ-LIB-shadings
+```

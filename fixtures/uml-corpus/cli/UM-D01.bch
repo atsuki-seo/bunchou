@@ -1,0 +1,9 @@
+---
+title: UM-D01
+---
+```bunchou-figure
+uml:
+deployment
+node AppServer
+caption: UM-D01
+```
