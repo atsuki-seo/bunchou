@@ -588,6 +588,19 @@ public enum Typesetter {
                 }
                 colY -= box.depth + 8
                 snapGrid()
+            case .list(let list):
+                let listCursor = ListBaselineCursor(colY)
+                ListLayout.paint(
+                    list, left: colLeft(col), colW: colW, cursor: listCursor, advanceLine: {
+                        if cols > 1 { takeGrid(lineH); listCursor.y = colY }
+                        else { ensure(lineH); listCursor.y -= lineH; colY = listCursor.y }
+                    },
+                    fontSize: fontSize, lineH: lineH, textProfile: textProfile, language: setup.language,
+                    hyphen: hyphenOpts, fonts: fonts, constants: constants, measurer: measurer,
+                    glyphs: &glyphs, rules: &rules, fills: &fills
+                )
+                colY = listCursor.y - 4
+                snapGrid()
             case .references(let refs):
                 ensure(lineH * 2)
                 colY -= lineH
@@ -1366,14 +1379,29 @@ public enum Typesetter {
                 return inline
             }
         }
-        blocks = blocks.map { block in
+        func rewriteBlock(_ block: Block) -> Block {
             switch block {
             case .paragraph(let i, let align): return .paragraph(rewrite(i), align: align)
             case .theorem(let k, let b, let l): return .theorem(kind: k, body: rewrite(b), label: l)
             case .acknowledgment(let paras): return .acknowledgment(paras.map(rewrite))
+            case .list(let list): return .list(rewriteList(list))
             default: return block
             }
         }
+        func rewriteList(_ list: ListBlock) -> ListBlock {
+            ListBlock(
+                kind: list.kind,
+                tightness: list.tightness,
+                items: list.items.map { item in
+                    let marker: ListMarker = {
+                        if case .term(let t) = item.marker { return .term(rewrite(t)) }
+                        return item.marker
+                    }()
+                    return ListItem(marker: marker, blocks: item.blocks.map(rewriteBlock))
+                }
+            )
+        }
+        blocks = blocks.map(rewriteBlock)
         return Manuscript(
             setup: ms.setup,
             title: ms.title,

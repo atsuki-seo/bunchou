@@ -150,6 +150,31 @@ public struct DisplayMath: Sendable {
     public var label: String?
 }
 
+public enum ListKind: String, Sendable {
+    case itemize, enumerate, description
+}
+
+public enum ListTightness: Sendable {
+    case tight, loose
+}
+
+public enum ListMarker: Sendable {
+    case bullet
+    case ordinal(Int)
+    case term([Inline])
+}
+
+public struct ListItem: Sendable {
+    public var marker: ListMarker
+    public var blocks: [Block]
+}
+
+public struct ListBlock: Sendable {
+    public var kind: ListKind
+    public var tightness: ListTightness
+    public var items: [ListItem]
+}
+
 public enum Block: Sendable {
     case heading(level: Int, text: String, align: TextAlign, fontSizePt: Double?)
     case paragraph([Inline], align: TextAlign)
@@ -163,6 +188,7 @@ public enum Block: Sendable {
     case algorithm(AlgorithmBlock)
     case acknowledgment([[Inline]])
     case appendix
+    case list(ListBlock)
 }
 
 public struct Manuscript: Sendable {

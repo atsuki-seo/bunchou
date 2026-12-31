@@ -102,6 +102,19 @@ enum HorizontalStripPlacer {
                     glyphs: &glyphs, rules: &rules, fills: &fills,
                     measurer: measurer, fonts: fonts, constants: constants, textProfile: textProfile, hyphen: hyphenOpts
                 )
+            case .list(let list):
+                let listCursor = ListBaselineCursor(y)
+                ListLayout.paint(
+                    list, left: left, colW: colW, cursor: listCursor, advanceLine: {
+                        ensure(lineH)
+                        listCursor.y -= lineH
+                        y = listCursor.y
+                    },
+                    fontSize: fontSize, lineH: lineH, textProfile: textProfile, language: manuscript.setup.language,
+                    hyphen: hyphenOpts, fonts: fonts, constants: constants, measurer: measurer,
+                    glyphs: &glyphs, rules: &rules, fills: &fills
+                )
+                y = listCursor.y - 4
             case .references(let refs):
                 ensure(lineH * 2)
                 y -= lineH

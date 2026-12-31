@@ -230,8 +230,28 @@ public enum StyleResolution {
                 if level != 1, size != nil {
                     throw ParseError.message("heading-font-size は 1 段見出しだけ")
                 }
+            case .list(let list):
+                try validateListBlock(list, allowed: allowed)
             default:
                 break
+            }
+        }
+    }
+
+    private static func validateListBlock(_ list: ListBlock, allowed: Set<String>) throws {
+        for item in list.items {
+            if case .term = item.marker { continue }
+            for block in item.blocks {
+                switch block {
+                case .paragraph(_, let align):
+                    if align != .justify, !allowed.contains("text-align") {
+                        throw ParseError.message("この style では text-align は使えない")
+                    }
+                case .list(let nested):
+                    try validateListBlock(nested, allowed: allowed)
+                default:
+                    break
+                }
             }
         }
     }

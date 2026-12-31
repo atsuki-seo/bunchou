@@ -329,6 +329,18 @@ enum ParserV2 {
             if t.hasPrefix("|") {
                 throw ParseError.message("ルートの表は許可されない。bunchou-table フェンス内に置く")
             }
+            if let list = try ParserV2List.parseListIfPresent(
+                lines: lines,
+                start: &i,
+                profileStyle: profileStyle,
+                notesPolicy: notesPolicy,
+                defaultAlign: pendingAlign ?? defaultAlign
+            ) {
+                try flushPara(align: pendingAlign ?? defaultAlign)
+                pendingAlign = nil
+                blocks.append(.list(list))
+                continue
+            }
             para.append(raw)
             i += 1
         }
@@ -417,6 +429,7 @@ enum ParserV2 {
         if let (k, v) = Parser.keyValue(t), (try? Parser.blockDirective(k, v)) != nil {
             return true
         }
+        if ParserV2List.trimmedLineStartsItemizeMarker(t) { return true }
         return false
     }
 

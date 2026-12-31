@@ -474,6 +474,8 @@ extension Typesetter {
                 try emitEmbedded([.table(table)])
             case .figure(let fig):
                 try emitEmbedded([.figure(fig)])
+            case .list(let list):
+                try emitEmbedded([.list(list)])
             case .references(let refs):
                 try emitEmbedded([.references(refs)])
             case .theorem(let kind, let bodyInlines, let label):
