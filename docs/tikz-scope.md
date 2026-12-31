@@ -150,7 +150,7 @@ Syntax that looks like TeX (backslashes, braces) is allowed as **authoring sugar
 | Picture AST + Drawing IR | **Started** (`Sources/BunchouCore/Picture/`); parse/lowers Cartesian `\draw` segment chains; flat `DrawingCommand` stream |
 | Coverage tracking | `docs/tikz-coverage-matrix.{md,json}`; corpus `fixtures/tikz-corpus/`; verify `tools/run_tikz_verify.sh` |
 | Figure `picture:` field | `FigureBlock.pictureSource` parsed; basic `\draw` polylines paint via `PicturePaint` → `paintMath` |
-| Full TikZ scope above | **Goal B closed** plus **TZ-LIB-patterns-meta** follow-up: no 意図的スキップ rows; corpus **80** cases. Sloped path labels / border anchors beyond compass: see row notes. |
+| Full TikZ scope above | Live page-size oracle at 0.20 cm, Bunchou PDF paint checks, and CLI campaign of 82 matrix rows passed. Corpus **81** cases. Graph drawing uses the same 0.20 cm band. |
 
 New figure work should extend Picture AST and Drawing IR, not add special-case grid types beside the commutative frontend’s lowering path.
 

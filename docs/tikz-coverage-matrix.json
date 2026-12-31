@@ -3,10 +3,10 @@
   "normative": "https://tikz.dev/",
   "reference_impl": "TeX Live pgf/tikz sources",
   "status_values": [
-    "\u672a\u5b9f\u88c5",
-    "\u5b9f\u88c5\u6e08\u307f",
-    "\u610f\u56f3\u7684\u30b9\u30ad\u30c3\u30d7",
-    "\u9032\u884c\u4e2d"
+    "未実装",
+    "実装済み",
+    "意図的スキップ",
+    "進行中"
   ],
   "dependency_order": [
     "coordinates_calc",
@@ -26,71 +26,71 @@
       "id": "TZ-C01",
       "group": "coordinates_calc",
       "feature": "Cartesian coordinates with default cm unit",
-      "manual": "TikZ \u00a73.1",
+      "manual": "TikZ §3.1",
       "test_id": "coord-cartesian-line",
       "depends": [],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-C02",
       "group": "coordinates_calc",
       "feature": "Polar coordinates (angle:radius)",
-      "manual": "TikZ \u00a73.1",
+      "manual": "TikZ §3.1",
       "test_id": "coord-polar-ray",
       "depends": [
         "TZ-C01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-C03",
       "group": "coordinates_calc",
       "feature": "Canvas coordinates",
-      "manual": "TikZ \u00a73.1",
+      "manual": "TikZ §3.1",
       "test_id": "coord-canvas-clip",
       "depends": [
         "TZ-C01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-C04",
       "group": "coordinates_calc",
       "feature": "Relative ++ and + offsets",
-      "manual": "TikZ \u00a73.1",
+      "manual": "TikZ §3.1",
       "test_id": "coord-relative-chain",
       "depends": [
         "TZ-C01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-C05",
       "group": "coordinates_calc",
       "feature": "Barycentric coordinates",
-      "manual": "TikZ \u00a73.1",
+      "manual": "TikZ §3.1",
       "test_id": "coord-barycentric",
       "depends": [
         "TZ-C01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-C06",
       "group": "coordinates_calc",
       "feature": "Intersection coordinate computations",
-      "manual": "TikZ \u00a73.1; intersections library",
+      "manual": "TikZ §3.1; intersections library",
       "test_id": "coord-intersection",
       "depends": [
         "TZ-C01",
         "TZ-P10"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -102,7 +102,7 @@
       "depends": [
         "TZ-C01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -114,7 +114,7 @@
       "depends": [
         "TZ-C07"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -127,228 +127,228 @@
         "TZ-C07",
         "TZ-P05"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P01",
       "group": "paths_actions",
       "feature": "moveto and lineto",
-      "manual": "TikZ \u00a714",
+      "manual": "TikZ §14",
       "test_id": "path-moveto-lineto",
       "depends": [
         "TZ-C01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P02",
       "group": "paths_actions",
       "feature": "horizontal and vertical lineto (h/v)",
-      "manual": "TikZ \u00a714",
+      "manual": "TikZ §14",
       "test_id": "path-hv-rect",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P03",
       "group": "paths_actions",
-      "feature": "cubic and quadratic B\u00e9zier curves",
-      "manual": "TikZ \u00a714",
+      "feature": "cubic and quadratic Bézier curves",
+      "manual": "TikZ §14",
       "test_id": "path-bezier",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P04",
       "group": "paths_actions",
       "feature": "arc and ellipse segments",
-      "manual": "TikZ \u00a714",
+      "manual": "TikZ §14",
       "test_id": "path-arc-ellipse",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P05",
       "group": "paths_actions",
       "feature": "rectangle, grid, circle helpers",
-      "manual": "TikZ \u00a714",
+      "manual": "TikZ §14",
       "test_id": "path-fill-rectangle",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P06",
       "group": "paths_actions",
       "feature": "angle and parabola helpers",
-      "manual": "TikZ \u00a714",
+      "manual": "TikZ §14",
       "test_id": "path-angle-parabola",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P07",
       "group": "paths_actions",
       "feature": "sin/cos plot segments",
-      "manual": "TikZ \u00a714",
+      "manual": "TikZ §14",
       "test_id": "plot-domain-sin",
       "depends": [
         "TZ-P01",
         "TZ-PL01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P08",
       "group": "paths_actions",
       "feature": "\\draw stroke styling",
-      "manual": "TikZ \u00a715",
+      "manual": "TikZ §15",
       "test_id": "path-draw-styles",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P09",
       "group": "paths_actions",
       "feature": "\\fill and fill rule",
-      "manual": "TikZ \u00a715",
+      "manual": "TikZ §15",
       "test_id": "path-fill-rectangle",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P10",
       "group": "paths_actions",
       "feature": "\\filldraw combined",
-      "manual": "TikZ \u00a715",
+      "manual": "TikZ §15",
       "test_id": "path-filldraw",
       "depends": [
         "TZ-P08",
         "TZ-P09"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P11",
       "group": "paths_actions",
       "feature": "\\clip path stack",
-      "manual": "TikZ \u00a715",
+      "manual": "TikZ §15",
       "test_id": "path-clip-mask",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P12",
       "group": "paths_actions",
       "feature": "\\shade axial/radial",
-      "manual": "TikZ \u00a715; shadings",
+      "manual": "TikZ §15; shadings",
       "test_id": "path-shade-axial",
       "depends": [
         "TZ-P01",
         "TZ-LIB-shadings"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P13",
       "group": "paths_actions",
       "feature": "\\shadedraw",
-      "manual": "TikZ \u00a715",
+      "manual": "TikZ §15",
       "test_id": "path-shadedraw",
       "depends": [
         "TZ-P12"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P14",
       "group": "paths_actions",
       "feature": "\\pattern fills (built-in pattern names)",
-      "manual": "TikZ \u00a715",
+      "manual": "TikZ §15",
       "test_id": "path-pattern-fill",
       "depends": [
         "TZ-P09",
         "TZ-LIB-patterns"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P15",
       "group": "paths_actions",
       "feature": "Double paths and overly complex paths",
-      "manual": "TikZ \u00a714\u201315",
+      "manual": "TikZ §14–15",
       "test_id": "path-double-complex",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-P16",
       "group": "paths_actions",
       "feature": "Path arrows (->, <->) as tip-attached segments",
-      "manual": "TikZ \u00a717",
+      "manual": "TikZ §17",
       "test_id": "path-arrow-tips-basic",
       "depends": [
         "TZ-P08",
         "TZ-A01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-A01",
       "group": "arrow_tips",
       "feature": "latex and stealth tip geometry",
-      "manual": "TikZ \u00a723; arrows.meta",
+      "manual": "TikZ §23; arrows.meta",
       "test_id": "tips-latex-stealth",
       "depends": [
         "TZ-P08"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-A02",
       "group": "arrow_tips",
       "feature": "Triangle, Hooks, To, Barrett, Bracket tips",
-      "manual": "TikZ \u00a723",
+      "manual": "TikZ §23",
       "test_id": "tips-catalog-samples",
       "depends": [
         "TZ-A01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -360,7 +360,7 @@
       "depends": [
         "TZ-A01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -372,56 +372,56 @@
       "depends": [
         "TZ-A01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-N01",
       "group": "nodes_shapes_anchors",
       "feature": "\\node and \\coordinate",
-      "manual": "TikZ \u00a717",
+      "manual": "TikZ §17",
       "test_id": "node-basic-at",
       "depends": [
         "TZ-C01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-N02",
       "group": "nodes_shapes_anchors",
       "feature": "pos, sloped, anchor on paths",
-      "manual": "TikZ \u00a717",
+      "manual": "TikZ §17",
       "test_id": "node-pos-sloped",
       "depends": [
         "TZ-N01",
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-N03",
       "group": "nodes_shapes_anchors",
       "feature": "inner sep, outer sep, minimum size",
-      "manual": "TikZ \u00a717",
+      "manual": "TikZ §17",
       "test_id": "node-sep-minsize",
       "depends": [
         "TZ-N01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-N04",
       "group": "nodes_shapes_anchors",
       "feature": "Text alignment in nodes",
-      "manual": "TikZ \u00a717",
+      "manual": "TikZ §17",
       "test_id": "node-text-align",
       "depends": [
         "TZ-N01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -433,104 +433,104 @@
       "depends": [
         "TZ-N01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-N06",
       "group": "nodes_shapes_anchors",
       "feature": "Shape and border anchors",
-      "manual": "TikZ \u00a717",
+      "manual": "TikZ §17",
       "test_id": "node-anchor-border",
       "depends": [
         "TZ-N05"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-N07",
       "group": "nodes_shapes_anchors",
-      "feature": "positioning library (above=of \u2026)",
+      "feature": "positioning library (above=of …)",
       "manual": "positioning",
       "test_id": "node-positioning-lib",
       "depends": [
         "TZ-N01",
         "TZ-LIB-positioning"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-T01",
       "group": "transforms",
       "feature": "shift, scale, slant",
-      "manual": "TikZ \u00a712",
+      "manual": "TikZ §12",
       "test_id": "xfm-scope-shift",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-T02",
       "group": "transforms",
       "feature": "rotate and transform shape",
-      "manual": "TikZ \u00a712",
+      "manual": "TikZ §12",
       "test_id": "xfm-rotate-shape",
       "depends": [
         "TZ-T01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-T03",
       "group": "transforms",
       "feature": "Scoped transform stacks",
-      "manual": "TikZ \u00a712",
+      "manual": "TikZ §12",
       "test_id": "xfm-scope-shift",
       "depends": [
         "TZ-T01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-T04",
       "group": "transforms",
       "feature": "\\tikzset / inherited styles on transforms",
-      "manual": "TikZ \u00a712",
+      "manual": "TikZ §12",
       "test_id": "xfm-tikzset-inherit",
       "depends": [
         "TZ-T03"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-M01",
       "group": "matrix_tree_graph",
       "feature": "matrix of nodes layout",
-      "manual": "TikZ \u00a720",
+      "manual": "TikZ §20",
       "test_id": "matrix-of-nodes",
       "depends": [
         "TZ-N01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-M02",
       "group": "matrix_tree_graph",
       "feature": "Matrix spacing and cell anchors",
-      "manual": "TikZ \u00a720",
+      "manual": "TikZ §20",
       "test_id": "matrix-spacing-anchor",
       "depends": [
         "TZ-M01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -543,7 +543,7 @@
         "TZ-N01",
         "TZ-LIB-trees"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -556,32 +556,32 @@
         "TZ-N01",
         "TZ-LIB-graphs"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-M05",
       "group": "matrix_tree_graph",
-      "feature": "Commutative diagram frontend \u2192 matrix AST",
+      "feature": "Commutative diagram frontend → matrix AST",
       "manual": "tikzcd",
       "test_id": "frontend-tikzcd-adapter",
       "depends": [
         "TZ-M01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-D01",
       "group": "decorations",
-      "feature": "Path decorations (snake, zigzag, \u2026)",
+      "feature": "Path decorations (snake, zigzag, …)",
       "manual": "decorations.*",
       "test_id": "deco-path-snake",
       "depends": [
         "TZ-P01",
         "TZ-LIB-decorations"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -593,31 +593,31 @@
       "depends": [
         "TZ-D01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-PL01",
       "group": "plot_datavis",
       "feature": "\\draw plot and domain sampling",
-      "manual": "TikZ \u00a722",
+      "manual": "TikZ §22",
       "test_id": "plot-domain-sin",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-PL02",
       "group": "plot_datavis",
       "feature": "plot file / table input",
-      "manual": "TikZ \u00a722",
+      "manual": "TikZ §22",
       "test_id": "plot-table-file",
       "depends": [
         "TZ-PL01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -630,7 +630,7 @@
         "TZ-PL01",
         "TZ-LIB-datavis"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -642,7 +642,7 @@
       "depends": [
         "TZ-PL03"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -655,7 +655,7 @@
         "TZ-M04",
         "TZ-LIB-graphdrawing"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -667,43 +667,43 @@
       "depends": [
         "TZ-GD01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-F01",
       "group": "foreach",
       "feature": "foreach list parsing",
-      "manual": "TikZ \u00a736",
+      "manual": "TikZ §36",
       "test_id": "foreach-simple-list",
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-F02",
       "group": "foreach",
       "feature": "Ranges and multiple variables",
-      "manual": "TikZ \u00a736",
+      "manual": "TikZ §36",
       "test_id": "foreach-range-multi",
       "depends": [
         "TZ-F01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
       "id": "TZ-F03",
       "group": "foreach",
       "feature": "Nested foreach loops",
-      "manual": "TikZ \u00a736",
+      "manual": "TikZ §36",
       "test_id": "foreach-nested",
       "depends": [
         "TZ-F02"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -715,7 +715,7 @@
       "depends": [
         "TZ-P06"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -727,7 +727,7 @@
       "depends": [
         "TZ-A01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -739,7 +739,7 @@
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -751,7 +751,7 @@
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -763,7 +763,7 @@
       "depends": [
         "TZ-C07"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -775,7 +775,7 @@
       "depends": [
         "TZ-D01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -787,7 +787,7 @@
       "depends": [
         "TZ-N01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -799,7 +799,7 @@
       "depends": [
         "TZ-C06"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -811,7 +811,7 @@
       "depends": [
         "TZ-M03"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -823,7 +823,7 @@
       "depends": [
         "TZ-P14"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -836,7 +836,7 @@
         "TZ-P14",
         "TZ-LIB-patterns"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -848,7 +848,7 @@
       "depends": [
         "TZ-N07"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -860,7 +860,7 @@
       "depends": [
         "TZ-M04"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -872,7 +872,7 @@
       "depends": [
         "TZ-P12"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -884,7 +884,7 @@
       "depends": [
         "TZ-N01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -896,7 +896,7 @@
       "depends": [
         "TZ-N05"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -908,7 +908,7 @@
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -920,7 +920,7 @@
       "depends": [
         "TZ-P01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -932,7 +932,7 @@
       "depends": [
         "TZ-C01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -944,7 +944,7 @@
       "depends": [
         "TZ-M03"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -956,7 +956,7 @@
       "depends": [
         "TZ-M04"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -968,7 +968,7 @@
       "depends": [
         "TZ-GD01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -980,7 +980,7 @@
       "depends": [
         "TZ-PL03"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -992,7 +992,7 @@
       "depends": [
         "TZ-P12"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -1004,7 +1004,7 @@
       "depends": [
         "TZ-C01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     },
     {
@@ -1016,7 +1016,7 @@
       "depends": [
         "TZ-C01"
       ],
-      "status": "\u5b9f\u88c5\u6e08\u307f",
+      "status": "実装済み",
       "skip_reason": null
     }
   ]
