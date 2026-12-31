@@ -96,6 +96,8 @@ python3 tools/check_jlreq_oracles.py output/verify-proof/$RUN_ID/jlreq/measure.j
 
 Pixel-identical visual regression is not the primary oracle.
 
+UML and TikZ coverage use the same judgment. Typeset each live row manuscript with `bunchou <manuscript> -o <pdf>`. Judge PDF glyphs, stroke, fill, clip, and fail-closed exit codes against the spec quote on that matrix row. LuaLaTeX standalone is the TikZ secondary lane. PlantUML SVG is an optional UML secondary observation. Run `./tools/run_uml_verify.sh` and `./tools/run_tikz_verify.sh` after UML or TikZ changes.
+
 Completion requires all of the following in `output/verify-proof/$RUN_ID/`:
 
 | Artifact | Required contents |

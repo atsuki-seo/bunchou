@@ -18,7 +18,8 @@ Official platform promise stays `platform_closure_ids` in `docs/house-style-exec
 - Human index: `docs/pipeline-system-traceability.md`
 - JLREQ requirement rows: `docs/jlreq-traceability.json`
 - Example rows: `docs/example-coverage-matrix.json`
-- CLI manuscripts added for math and TikZ items: `examples/coverage-math.bch`, `examples/coverage-tikz.bch`
+- CLI manuscripts added for math, TikZ, and UML items: `examples/coverage-math.bch`, `examples/coverage-tikz.bch`, `examples/coverage-uml.bch`
+- Per-row claim manuscripts: `fixtures/tikz-corpus/cli/TZ-*.bch`, `fixtures/uml-corpus/cli/UM-*.bch`
 
 ## Campaign command
 
@@ -47,11 +48,12 @@ The pipeline runner also executes:
 - `python3 tools/verify_example_coverage.py`
 - `python3 tools/verify_paper.py`
 - `./tools/run_math_verify.sh` (includes `tools/math_dual_render.py`)
-- `./tools/run_tikz_verify.sh` (includes `tools/tikz_dual_render.py`)
+- `./tools/run_tikz_verify.sh` (CLI PDF claim oracle plus `tools/tikz_dual_render.py`)
+- `./tools/run_uml_verify.sh` (CLI PDF claim oracle plus optional `tools/uml_ref_observe.py`)
 - `python3 tools/measure_jlreq.py --skip-build --out <proof>/jlreq`
 - `python3 tools/check_jlreq_oracles.py <proof>/jlreq/measure.json`
 
-Math and TikZ differential lanes compare against LuaLaTeX reference boxes. They do not use pixel equality.
+Math and TikZ differential lanes compare against LuaLaTeX reference boxes. They do not use pixel equality. UML primary judgment is CLI PDF drawing semantics. PlantUML is an optional secondary observer.
 
 ## Geometry notes
 

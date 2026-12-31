@@ -9,7 +9,8 @@
     {"id": "layout", "feature": "Page layout and fill", "manuscript": "examples/layout-fill-article-2col-tight.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "measure_house"]},
     {"id": "sections", "feature": "Headings and back matter", "manuscript": "examples/coverage-journal-tight.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "needles"]},
     {"id": "columns", "feature": "Two-column packing", "manuscript": "examples/paper-sample.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "observe_paper"]},
-    {"id": "tikz", "feature": "Picture and TikZ subset", "manuscript": "examples/coverage-tikz.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "run_tikz_verify"]},
+    {"id": "tikz", "feature": "Picture and TikZ subset", "manuscript": "examples/coverage-tikz.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "run_tikz_verify", "claim_cli_oracle"]},
+    {"id": "uml", "feature": "UML 2.5.1 notation figures", "manuscript": "examples/coverage-uml.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "run_uml_verify", "claim_cli_oracle"]},
     {"id": "math", "feature": "Math layout", "manuscript": "examples/coverage-math.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "run_math_verify"]},
     {"id": "ruby", "feature": "Ruby and kenten", "manuscript": "examples/case-c.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry", "observe_paper"]},
     {"id": "vertical", "feature": "Vertical writing", "manuscript": "examples/coverage-vertical.bch", "oracles": ["cli-typeset", "all-page-raster", "preflight", "geometry"]},
@@ -47,15 +48,16 @@
     {
       "id": "tikz",
       "matrix": "docs/tikz-coverage-matrix.json",
-      "summary": "Picture/TikZ subset via corpus bbox gates",
+      "summary": "Picture/TikZ subset via CLI PDF drawing semantics; LuaLaTeX page size is secondary",
       "oracle": "./tools/run_tikz_verify.sh",
-      "differential": "fixtures/tikz-corpus reference-bbox (tools/tikz_dual_render.py)"
+      "differential": "LuaLaTeX standalone page size and geometry (tools/tikz_dual_render.py); manual wins on disagreement"
     },
     {
       "id": "uml",
       "matrix": "docs/uml-coverage-matrix.json",
-      "summary": "UML 2.5.1 notation figures via corpus oracles and CLI manuscript",
-      "oracle": "./tools/run_uml_verify.sh"
+      "summary": "UML 2.5.1 notation figures via CLI PDF drawing semantics and fail-closed exits",
+      "oracle": "./tools/run_uml_verify.sh",
+      "differential": "optional PlantUML SVG geometry (tools/uml_ref_observe.py); UML 2.5.1 wins on disagreement; adoption is not frozen"
     }
   ],
   "geometry_profiles": [

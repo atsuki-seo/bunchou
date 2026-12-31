@@ -146,6 +146,7 @@ def fault_layer(kind: str) -> str:
         "house_smoke": "Typesetter",
         "math": "Parser",
         "tikz": "Parser",
+        "uml": "Parser",
     }.get(kind, "Typesetter")
 
 
@@ -347,6 +348,7 @@ def main() -> int:
         ),
         ("math_verify", ["./tools/run_math_verify.sh"], "math"),
         ("tikz_verify", ["./tools/run_tikz_verify.sh"], "tikz"),
+        ("uml_verify", ["./tools/run_uml_verify.sh"], "uml"),
         (
             "measure_jlreq",
             [sys.executable, str(ROOT / "tools/measure_jlreq.py"), "--skip-build", "--out", str(proof / "jlreq")],

@@ -23,6 +23,7 @@ Each row names one system-test item, the CLI manuscript that carries it, and the
 | Sections | `coverage-journal-tight.bch` | heading needles |
 | Columns | `paper-sample.bch` | `observe_paper.py` and column geometry |
 | TikZ / picture | `coverage-tikz.bch` | CLI PDF plus `run_tikz_verify.sh` |
+| UML | `coverage-uml.bch` | CLI PDF plus `run_uml_verify.sh` |
 | Math | `coverage-math.bch` | CLI PDF plus `run_math_verify.sh` |
 | Ruby | `case-c.bch` | `observe_paper.py` ruby box |
 | Vertical writing | `coverage-vertical.bch` | vertical line-span geometry |
@@ -44,10 +45,10 @@ Machine-readable item rows live in [`pipeline-system-traceability.json`](pipelin
 | Example / grammar / pairwise | [example-coverage-matrix.json](example-coverage-matrix.json) | `verify_example_coverage.py` (needles, `minPages`, caption geometry) |
 | House style reference | [house-style-matrix.json](house-style-matrix.json) | `run_house_style_smoke.sh` + embedded `verify_paper` / `pdffonts` |
 | Math | [math-coverage-matrix.json](math-coverage-matrix.json) | `run_math_verify.sh` (plan gate + `swift test` + corpus tolerance) |
-| TikZ | [tikz-coverage-matrix.json](tikz-coverage-matrix.json) | `run_tikz_verify.sh` (corpus bbox + trial PDF structure) |
-| UML | [uml-coverage-matrix.json](uml-coverage-matrix.json) | `run_uml_verify.sh` (IR, layout, PDF glyphs, CLI manuscript) |
+| TikZ | [tikz-coverage-matrix.json](tikz-coverage-matrix.json) | `run_tikz_verify.sh` (CLI PDF drawing semantics; LuaLaTeX page size secondary) |
+| UML | [uml-coverage-matrix.json](uml-coverage-matrix.json) | `run_uml_verify.sh` (CLI PDF drawing semantics and fail-closed exits; PlantUML SVG secondary) |
 
-Math and TikZ rows use **differential testing** against LuaLaTeX / reference PDF lanes (`math_dual_render.py`, `tikz_dual_render.py`), not pixel equality.
+Math and TikZ rows use **differential testing** against LuaLaTeX / reference PDF lanes (`math_dual_render.py`, `tikz_dual_render.py`), not pixel equality. UML has no official renderer. PlantUML SVG geometry is an optional secondary observation. UML 2.5.1 stays normative.
 
 ## System campaign
 

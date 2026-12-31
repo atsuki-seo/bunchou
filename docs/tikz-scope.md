@@ -93,7 +93,7 @@ Commutative diagrams (`diagram`, `tikzcd`, and figure `diagram:`) remain a **fro
 
 ### Plot and data visualization
 
-- Coordinate plots: `\draw plot`, `plot[domain=…]`, function plots, `plot table {…}` and `plot file {…}` (file paths resolve via `PicturePlotResources.dataRoot`).
+- Coordinate plots: `\draw plot`, `plot[domain=…]`, function plots, `plot table {…}` and `plot file {…}` (file paths resolve via `PicturePlotResources.dataRoot`, then the manuscript directory).
 - `\tikzset{name/.style={…}}` with path style inheritance by name (subset: dashed, arrows, double).
 - Node shapes `diamond`, `star` (shapes.geometric subset); `drop shadow` as offset fill.
 - `arrows.meta` tip syntax `-{Tip[scale=…]}` on paths.
@@ -150,7 +150,7 @@ Syntax that looks like TeX (backslashes, braces) is allowed as **authoring sugar
 | Picture AST + Drawing IR | **Started** (`Sources/BunchouCore/Picture/`); parse/lowers Cartesian `\draw` segment chains; flat `DrawingCommand` stream |
 | Coverage tracking | `docs/tikz-coverage-matrix.{md,json}`; corpus `fixtures/tikz-corpus/`; verify `tools/run_tikz_verify.sh` |
 | Figure `picture:` field | `FigureBlock.pictureSource` parsed; basic `\draw` polylines paint via `PicturePaint` → `paintMath` |
-| Full TikZ scope above | Live page-size oracle at 0.20 cm, Bunchou PDF paint checks, and CLI campaign of 82 matrix rows passed. Corpus **81** cases. Graph drawing uses the same 0.20 cm band. |
+| Full TikZ scope above | CLI PDF drawing semantics are the primary oracle. LuaLaTeX standalone page size is secondary. Corpus **82** live matrix rows. Graph drawing uses the same 0.20 cm band for the secondary page-size lane. |
 
 New figure work should extend Picture AST and Drawing IR, not add special-case grid types beside the commutative frontend’s lowering path.
 
@@ -166,9 +166,9 @@ As of 2026-12, `docs/tikz-coverage-matrix.json` has **no** 意図的スキップ
 | ~~`graphdrawing` / `graphs` / `trees` (GD*, M03–04, LIB-*)~~ | **Done:** `\graph` chain/layered/necklace layouts, `\tree` / `child` / `\mindmap` frontends, quotes-on-edge subset. Native layout (no LuaTeX). |
 | ~~`decorations.*` (D01–02, LIB-decorations)~~ | **Done:** `decorate` / `decoration={…}` on paths; snake, zigzag, brace (path morphing/replacing subset); path nodes `above=<dim>`. |
 | ~~`patterns.meta` (TZ-LIB-patterns-meta)~~ | **Done:** catalog names + declare name → builtin tiling; not arbitrary `code={…}` tile DSL. |
-| through (LIB-through) | Through-circle coordinate registry not implemented |
-| `positioning` (N07, LIB-positioning) | `above` / `below` / `left` / `right` / diagonal `=of` with default `node distance` (1cm); compound anchors only as listed in corpus |
-| `tikzset` inheritance (T04) | Global style keys not parsed; scoped transforms only |
+| ~~through (LIB-through)~~ | **Done:** `circle through={(coord)}` sets circle minimum size so the rim passes through the named coordinate. Corpus `lib-through` draws a 2.236 cm circle around `(1,1)` through `(2,1.5)`. |
+| ~~`positioning` (N07, LIB-positioning)~~ | **Done:** `above` / `below` / `left` / `right` / diagonal `=of` with default `node distance` (1cm). N07 stacks two 1 cm nodes with a 1 cm gap. |
+| ~~`tikzset` inheritance (T04)~~ | **Done:** `\tikzset{name/.style={...}}` applies named keys such as `dashed` to later paths. |
 | **backgrounds** | `on background` / `on foreground` layer scopes; background geometry omitted from picture bounding box (matches TikZ overlay). |
 | **bbox** | `local bounding box=<name>` on scopes registers a fit hull for `fit=(name)`. |
 | **spy** | `\spy on <coord> in node at <coord>` with magnification/size; lens outline in bbox. |

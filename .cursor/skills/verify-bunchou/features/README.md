@@ -33,3 +33,5 @@ Each feature file has H1, one summary paragraph, then H2 sections: `Sub-features
 - [National convention case C](./case-c-ruby-table.md) — `examples/case-c.bch` ruby, table caption, kenten.
 - [Omitted style UA default](./style-ua-default.md) — CLI typesets without `style:` using the `article` UA default.
 - [JLREQ NOTE measurement](./jlreq-note.md) — frozen `fixtures/jlreq` manuscripts against Appendix A, Table 1, and Japanese figures.
+- [UML notation figures](./uml-notation.md) — `uml:` manuscripts judged from CLI PDFs against UML 2.5.1.
+- [TikZ picture figures](./tikz-picture.md) — `picture:` manuscripts judged from CLI PDFs against the TikZ manual.

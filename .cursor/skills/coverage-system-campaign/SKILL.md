@@ -96,7 +96,7 @@ A geometry failure assigns `Typesetter` unless preflight already failed.
 
 ### 7. Differential testing
 
-Run differential testing only when a reference implementation exists for that lane. Compare layout boxes or another documented measure. Do not use pixel equality as the primary oracle.
+Run differential testing only when a reference implementation exists for that lane. Compare layout boxes or another documented measure. Do not use pixel equality as the primary oracle. In Bunchou, UML and TikZ follow [references/bunchou.md](references/bunchou.md): CLI PDF drawing semantics are primary, and the reference lane is secondary.
 
 If the lane has no reference implementation, skip this step and keep the other oracles.
 
