@@ -1,10 +1,8 @@
-import XCTest
+import Testing
 @testable import BunchouCore
 
-final class EnglishHyphenatorTests: XCTestCase {
-    func testLongWordHasBreaks() {
-        let opts = EnglishHyphenator.Options(enabled: true)
-        let breaks = EnglishHyphenator.breakIndices(in: "antidisestablishmentarianism", options: opts)
-        XCTAssertGreaterThan(breaks.count, 3)
-    }
+@Test func longWordHasBreaks() {
+    let opts = EnglishHyphenator.Options(enabled: true)
+    let breaks = EnglishHyphenator.breakIndices(in: "antidisestablishmentarianism", options: opts)
+    #expect(breaks.count > 3)
 }
