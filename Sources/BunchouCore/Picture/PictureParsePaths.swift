@@ -110,6 +110,10 @@ extension PictureParse.Parser {
                 guard sub.peek("/.style") else { break }
                 sub.i += "/.style".count
                 sub.skipSpace()
+                if sub.i < sub.chars.count, sub.chars[sub.i] == "=" {
+                    sub.i += 1
+                    sub.skipSpace()
+                }
                 guard sub.i < sub.chars.count, sub.chars[sub.i] == "{" else { break }
                 let inner = try sub.parseBraceContent()
                 let wrapped = "[" + inner + "]"
@@ -118,10 +122,12 @@ extension PictureParse.Parser {
                 let opts = try optParser.parsePathBracketOptions()
                 if !name.isEmpty {
                     inheritedPathStyles[name] = opts
+                    sub.inheritedPathStyles[name] = opts
                 }
                 sub.skipSpace()
                 if sub.i < sub.chars.count, sub.chars[sub.i] == "," { sub.i += 1 }
             }
+            inheritedPathStyles = sub.inheritedPathStyles
         }
 
         static func mergePathOptions(_ base: inout PathDrawOptions, from inherited: PathDrawOptions) {
