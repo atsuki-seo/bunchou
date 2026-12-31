@@ -24,6 +24,12 @@ Quick start:
 .build/release/bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf
 ```
 
+List specimen: [coverage-lists.bch](examples/coverage-lists.bch).
+
+```bash
+.build/release/bunchou examples/coverage-lists.bch --style-path examples/styles -o output/coverage-lists.pdf
+```
+
 This file is the documentation hub. Open the index that matches the question; the full tables stay in those indexes.
 
 | If you want to… | Open |
@@ -37,7 +43,7 @@ This file is the documentation hub. Open the index that matches the question; th
 
 ### Style gallery
 
-Representative layouts (page-one previews). Commands, classes, and verification for each row are in [docs/gallery/README.md](docs/gallery/README.md).
+Page-one previews. Commands, classes, and verification for each row are in [docs/gallery/README.md](docs/gallery/README.md).
 
 | Preview | Axis | Manuscript | Class |
 | --- | --- | --- | --- |
@@ -47,6 +53,7 @@ Representative layouts (page-one previews). Commands, classes, and verification 
 | [<img src="docs/gallery/article-sugaku-1col.png" alt="article-sugaku-1col" width="160" />](docs/gallery/article-sugaku-1col.png) | Horizontal one-column | [article-repr.bch](examples/article-repr.bch) | [article-sugaku.json](examples/styles/article-sugaku.json) |
 | [<img src="docs/gallery/vertical-reference.png" alt="vertical-reference" width="160" />](docs/gallery/vertical-reference.png) | Vertical one-column | [vertical-reference-repr.bch](examples/vertical-reference-repr.bch) | [article-1col-vertical.json](examples/styles/article-1col-vertical.json) |
 | [<img src="docs/gallery/journal-smoke.png" alt="journal-smoke" width="160" />](docs/gallery/journal-smoke.png) | Journal front matter, folio, running marks | [article-2col-tight-journal-smoke.bch](examples/article-2col-tight-journal-smoke.bch) | [article-2col-tight-journal.json](examples/styles/article-2col-tight-journal.json) |
+| [<img src="docs/gallery/coverage-lists.png" alt="coverage-lists" width="160" />](docs/gallery/coverage-lists.png) | List specimen (tight two-column) | [coverage-lists.bch](examples/coverage-lists.bch) | [article-2col-tight.json](examples/styles/article-2col-tight.json) |
 
 ## Platform conformance
 

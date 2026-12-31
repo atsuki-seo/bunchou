@@ -86,6 +86,7 @@ Each in-scope profile is paired with its native writing direction and at least o
 
 | Manuscript | Feature-visible pages | Why |
 | --- | --- | --- |
+| `coverage-lists.bch` | 1 all list features (itemize through JA kinsoku) | Single-page readable specimen for the gallery row |
 | `coverage-journal-tight.bch` | 1 ruby, warichu, notes, math; 2 figure and table; 3 spanning floats; 4 theorems, listing, diagram | Page 1 is the first-page preview; later pages carry the floats |
 | `coverage-vertical.bch` | 2 mixed body; 3 tate-chu-yoko, ruby, kenten, warichu; 8 table; 9 figure | Page 1 currently holds the title block and heading |
 | `coverage-sugaku.bch` | 1 theorems and proofs; 2 figure and table | |

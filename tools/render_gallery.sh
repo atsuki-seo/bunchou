@@ -35,6 +35,7 @@ ENTRIES=(
   "article-sugaku-1col|examples/article-repr.bch|yes|1"
   "vertical-reference|examples/vertical-reference-repr.bch|yes|1"
   "journal-smoke|examples/article-2col-tight-journal-smoke.bch|yes|1"
+  "coverage-lists|examples/coverage-lists.bch|yes|1"
 )
 
 typeset_one() {
