@@ -1,0 +1,1698 @@
+{
+  "version": 1,
+  "normative": "OMG UML 2.5.1 formal/2017-12-05 Annex A and Notation subclauses",
+  "reference_impl": "none; image difference is not the oracle",
+  "status_values": [
+    "未実装",
+    "実装済み",
+    "意図的スキップ",
+    "進行中"
+  ],
+  "dependency_order": [
+    "annex_a",
+    "classifiers",
+    "relationships",
+    "instances",
+    "packages",
+    "components",
+    "composite",
+    "deployment",
+    "profile",
+    "usecase",
+    "activity",
+    "state",
+    "sequence",
+    "communication",
+    "interaction",
+    "timing",
+    "negative",
+    "cli",
+    "skip"
+  ],
+  "items": [
+    {
+      "id": "UM-A01",
+      "group": "annex_a",
+      "feature": "Class diagram primary symbols are class rectangles",
+      "manual": "UML 2.5.1 Annex A",
+      "test_id": "kind-class",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A02",
+      "group": "annex_a",
+      "feature": "Object diagram primary symbols are instance specifications",
+      "manual": "UML 2.5.1 Annex A; 9.8.4",
+      "test_id": "kind-object",
+      "depends": [
+        "UM-A01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A03",
+      "group": "annex_a",
+      "feature": "Package diagram primary symbols are packages",
+      "manual": "UML 2.5.1 Annex A; 12.2.4",
+      "test_id": "kind-package",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A04",
+      "group": "annex_a",
+      "feature": "Component diagram primary symbols are components",
+      "manual": "UML 2.5.1 Annex A; 11.6.4",
+      "test_id": "kind-component",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A05",
+      "group": "annex_a",
+      "feature": "Composite structure diagram shows internal parts",
+      "manual": "UML 2.5.1 Annex A; 11.2.4",
+      "test_id": "kind-composite",
+      "depends": [
+        "UM-A01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A06",
+      "group": "annex_a",
+      "feature": "Deployment diagram primary symbols are nodes",
+      "manual": "UML 2.5.1 Annex A; 19.2.4",
+      "test_id": "kind-deployment",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A07",
+      "group": "annex_a",
+      "feature": "Profile diagram primary symbols are stereotypes",
+      "manual": "UML 2.5.1 Annex A; 12.3.4",
+      "test_id": "kind-profile",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A08",
+      "group": "annex_a",
+      "feature": "Use case diagram primary symbols are use cases and actors",
+      "manual": "UML 2.5.1 Annex A; 18.1.4",
+      "test_id": "kind-usecase",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A09",
+      "group": "annex_a",
+      "feature": "Activity diagram primary symbols are actions and control nodes",
+      "manual": "UML 2.5.1 Annex A; 15.2.4",
+      "test_id": "kind-activity",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A10",
+      "group": "annex_a",
+      "feature": "State machine diagram primary symbols are states",
+      "manual": "UML 2.5.1 Annex A; 14.2.4",
+      "test_id": "kind-state",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A11",
+      "group": "annex_a",
+      "feature": "Sequence diagram primary symbols are lifelines and messages",
+      "manual": "UML 2.5.1 Annex A; 17.8.1",
+      "test_id": "kind-sequence",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A12",
+      "group": "annex_a",
+      "feature": "Communication diagram primary symbols are lifelines and links",
+      "manual": "UML 2.5.1 Annex A; 17.9.1",
+      "test_id": "kind-communication",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A13",
+      "group": "annex_a",
+      "feature": "Interaction overview primary symbols are interaction uses",
+      "manual": "UML 2.5.1 Annex A; 17.10.1",
+      "test_id": "kind-interaction",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A14",
+      "group": "annex_a",
+      "feature": "Timing diagram primary symbols are timelines",
+      "manual": "UML 2.5.1 Annex A; 17.11.1",
+      "test_id": "kind-timing",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-A15",
+      "group": "annex_a",
+      "feature": "Diagram frame may be omitted; contents still paint",
+      "manual": "UML 2.5.1 Annex A",
+      "test_id": "annex-frame-optional",
+      "depends": [
+        "UM-A01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-C01",
+      "group": "classifiers",
+      "feature": "Class uses a solid rectangle with the class name",
+      "manual": "UML 2.5.1 §9.2.4, §11.4.4",
+      "test_id": "class-rectangle-name",
+      "depends": [
+        "UM-A01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-C02",
+      "group": "classifiers",
+      "feature": "Attributes compartment lists properties",
+      "manual": "UML 2.5.1 §9.2.4, §9.5.4",
+      "test_id": "class-attributes",
+      "depends": [
+        "UM-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-C03",
+      "group": "classifiers",
+      "feature": "Operations compartment lists operations below attributes",
+      "manual": "UML 2.5.1 §9.2.4, §11.4.4",
+      "test_id": "class-operations",
+      "depends": [
+        "UM-C02"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-C04",
+      "group": "classifiers",
+      "feature": "Compartments are separated by a horizontal line",
+      "manual": "UML 2.5.1 §9.2.4",
+      "test_id": "class-compartment-separator",
+      "depends": [
+        "UM-C02"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-C05",
+      "group": "classifiers",
+      "feature": "Stereotype is shown in guillemets above the name",
+      "manual": "UML 2.5.1 §9.2.4, §12.3.4",
+      "test_id": "class-stereotype",
+      "depends": [
+        "UM-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-C06",
+      "group": "classifiers",
+      "feature": "Interface uses classifier notation with «interface»",
+      "manual": "UML 2.5.1 §10.4.4",
+      "test_id": "class-interface-keyword",
+      "depends": [
+        "UM-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-C07",
+      "group": "classifiers",
+      "feature": "Abstract classifier shows {abstract} or italic name",
+      "manual": "UML 2.5.1 §9.2.4",
+      "test_id": "class-abstract",
+      "depends": [
+        "UM-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-C08",
+      "group": "classifiers",
+      "feature": "Generalization is a line with a hollow triangle pointing to the general classifier",
+      "manual": "UML 2.5.1 §9.2.4.2",
+      "test_id": "class-generalization-hollow",
+      "depends": [
+        "UM-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-C09",
+      "group": "classifiers",
+      "feature": "Class metaclass needs no «class» keyword",
+      "manual": "UML 2.5.1 §11.4.4",
+      "test_id": "class-no-keyword",
+      "depends": [
+        "UM-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir"
+      ]
+    },
+    {
+      "id": "UM-R01",
+      "group": "relationships",
+      "feature": "Binary association is a solid line between classifiers",
+      "manual": "UML 2.5.1 §11.5.4",
+      "test_id": "assoc-solid-line",
+      "depends": [
+        "UM-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-R02",
+      "group": "relationships",
+      "feature": "Association name is shown near the association",
+      "manual": "UML 2.5.1 §11.5.4",
+      "test_id": "assoc-name",
+      "depends": [
+        "UM-R01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-R03",
+      "group": "relationships",
+      "feature": "Multiplicity is shown near association ends",
+      "manual": "UML 2.5.1 §11.5.4",
+      "test_id": "assoc-multiplicity",
+      "depends": [
+        "UM-R01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-R04",
+      "group": "relationships",
+      "feature": "Shared aggregation uses a hollow diamond at the whole end",
+      "manual": "UML 2.5.1 §11.5.4",
+      "test_id": "assoc-aggregation-hollow",
+      "depends": [
+        "UM-R01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-R05",
+      "group": "relationships",
+      "feature": "Composite aggregation uses a filled diamond at the whole end",
+      "manual": "UML 2.5.1 §11.5.4",
+      "test_id": "assoc-composition-filled",
+      "depends": [
+        "UM-R01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-R06",
+      "group": "relationships",
+      "feature": "Navigable association end uses an open arrowhead",
+      "manual": "UML 2.5.1 §11.5.4",
+      "test_id": "assoc-navigable",
+      "depends": [
+        "UM-R01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-R07",
+      "group": "relationships",
+      "feature": "Dependency is a dashed arrow from client to supplier",
+      "manual": "UML 2.5.1 §7.7.4",
+      "test_id": "dep-dashed-arrow",
+      "depends": [
+        "UM-C01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-R08",
+      "group": "relationships",
+      "feature": "Realization is a dashed line with a hollow triangle",
+      "manual": "UML 2.5.1 §7.7.4, §10.4.4",
+      "test_id": "real-dashed-triangle",
+      "depends": [
+        "UM-C06"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-O01",
+      "group": "instances",
+      "feature": "Instance specification shows underlined name : Classifier",
+      "manual": "UML 2.5.1 §9.8.4",
+      "test_id": "object-underlined-name",
+      "depends": [
+        "UM-A02"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-O02",
+      "group": "instances",
+      "feature": "Slot is shown as feature = value",
+      "manual": "UML 2.5.1 §9.8.4",
+      "test_id": "object-slot",
+      "depends": [
+        "UM-O01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-O03",
+      "group": "instances",
+      "feature": "Link is a solid path between instance specifications",
+      "manual": "UML 2.5.1 §9.8.4",
+      "test_id": "object-link",
+      "depends": [
+        "UM-O01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-P01",
+      "group": "packages",
+      "feature": "Package is a folder icon with a tab",
+      "manual": "UML 2.5.1 §12.2.4",
+      "test_id": "package-folder-tab",
+      "depends": [
+        "UM-A03"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-P02",
+      "group": "packages",
+      "feature": "Package members may be shown inside the large rectangle",
+      "manual": "UML 2.5.1 §12.2.4",
+      "test_id": "package-members-inside",
+      "depends": [
+        "UM-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-P03",
+      "group": "packages",
+      "feature": "Package merge is a dashed line with open arrow and «merge»",
+      "manual": "UML 2.5.1 §12.2.4",
+      "test_id": "package-merge",
+      "depends": [
+        "UM-P01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-K01",
+      "group": "components",
+      "feature": "Component shows «component» or the component icon",
+      "manual": "UML 2.5.1 §11.6.4",
+      "test_id": "component-icon-or-keyword",
+      "depends": [
+        "UM-A04"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-K02",
+      "group": "components",
+      "feature": "Provided interface uses lollipop notation",
+      "manual": "UML 2.5.1 §10.4.4, §11.6.4",
+      "test_id": "component-lollipop",
+      "depends": [
+        "UM-K01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-K03",
+      "group": "components",
+      "feature": "Required interface uses socket notation",
+      "manual": "UML 2.5.1 §10.4.4, §11.6.4",
+      "test_id": "component-socket",
+      "depends": [
+        "UM-K01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-K04",
+      "group": "components",
+      "feature": "Component realization is a dashed hollow triangle",
+      "manual": "UML 2.5.1 §11.6.4",
+      "test_id": "component-realization",
+      "depends": [
+        "UM-K01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-S01",
+      "group": "composite",
+      "feature": "Part is a nested box inside the classifier",
+      "manual": "UML 2.5.1 §11.2.4",
+      "test_id": "composite-part-nested",
+      "depends": [
+        "UM-A05"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-S02",
+      "group": "composite",
+      "feature": "Port is a small square on the classifier boundary",
+      "manual": "UML 2.5.1 §11.2.4",
+      "test_id": "composite-port-square",
+      "depends": [
+        "UM-A05"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-S03",
+      "group": "composite",
+      "feature": "Connector is drawn like an association between parts",
+      "manual": "UML 2.5.1 §11.2.4",
+      "test_id": "composite-connector",
+      "depends": [
+        "UM-S01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-D01",
+      "group": "deployment",
+      "feature": "Node is a perspective cube labeled with the node name",
+      "manual": "UML 2.5.1 §19.2.4",
+      "test_id": "deploy-node-cube",
+      "depends": [
+        "UM-A06"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-D02",
+      "group": "deployment",
+      "feature": "Artifact uses a class rectangle with «artifact»",
+      "manual": "UML 2.5.1 §19.3.4",
+      "test_id": "deploy-artifact",
+      "depends": [
+        "UM-A06"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-D03",
+      "group": "deployment",
+      "feature": "Deployment outside a node uses a dashed dependency, optionally «deploy»",
+      "manual": "UML 2.5.1 §19.2.4",
+      "test_id": "deploy-dashed",
+      "depends": [
+        "UM-D01",
+        "UM-D02"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-D04",
+      "group": "deployment",
+      "feature": "Communication path connects nodes",
+      "manual": "UML 2.5.1 §19.4",
+      "test_id": "deploy-communication-path",
+      "depends": [
+        "UM-D01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-F01",
+      "group": "profile",
+      "feature": "Stereotype uses class notation with «stereotype»",
+      "manual": "UML 2.5.1 §12.3.4",
+      "test_id": "profile-stereotype-keyword",
+      "depends": [
+        "UM-A07"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-F02",
+      "group": "profile",
+      "feature": "Profile uses package notation with «profile»",
+      "manual": "UML 2.5.1 §12.3.4",
+      "test_id": "profile-package-keyword",
+      "depends": [
+        "UM-A07"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-F03",
+      "group": "profile",
+      "feature": "Extension is an arrow with a filled triangle from stereotype to class",
+      "manual": "UML 2.5.1 §12.3.4",
+      "test_id": "profile-extension-filled",
+      "depends": [
+        "UM-F01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-U01",
+      "group": "usecase",
+      "feature": "Use case is an ellipse containing or labeling the name",
+      "manual": "UML 2.5.1 §18.1.4",
+      "test_id": "usecase-ellipse",
+      "depends": [
+        "UM-A08"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-U02",
+      "group": "usecase",
+      "feature": "Actor is a stick figure with the actor name",
+      "manual": "UML 2.5.1 §18.1.4",
+      "test_id": "usecase-actor-stick",
+      "depends": [
+        "UM-A08"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-U03",
+      "group": "usecase",
+      "feature": "Include is a dashed open arrow labeled «include»",
+      "manual": "UML 2.5.1 §18.1.4",
+      "test_id": "usecase-include",
+      "depends": [
+        "UM-U01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-U04",
+      "group": "usecase",
+      "feature": "Extend is a dashed open arrow labeled «extend»",
+      "manual": "UML 2.5.1 §18.1.4",
+      "test_id": "usecase-extend",
+      "depends": [
+        "UM-U01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-U05",
+      "group": "usecase",
+      "feature": "Subject is a rectangle with the name in the top-left and use cases inside",
+      "manual": "UML 2.5.1 §18.1.4",
+      "test_id": "usecase-subject",
+      "depends": [
+        "UM-U01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Y01",
+      "group": "activity",
+      "feature": "Action is a rectangle with rounded corners",
+      "manual": "UML 2.5.1 §15.5.4",
+      "test_id": "activity-rounded-action",
+      "depends": [
+        "UM-A09"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Y02",
+      "group": "activity",
+      "feature": "Initial node is a solid circle",
+      "manual": "UML 2.5.1 §15.3.4.1",
+      "test_id": "activity-initial",
+      "depends": [
+        "UM-A09"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Y03",
+      "group": "activity",
+      "feature": "Activity final node is a bull's eye",
+      "manual": "UML 2.5.1 §15.3.4.1",
+      "test_id": "activity-final",
+      "depends": [
+        "UM-A09"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Y04",
+      "group": "activity",
+      "feature": "Decision and merge nodes are diamonds",
+      "manual": "UML 2.5.1 §15.3.4.3",
+      "test_id": "activity-decision",
+      "depends": [
+        "UM-A09"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Y05",
+      "group": "activity",
+      "feature": "Fork and join nodes are line segments",
+      "manual": "UML 2.5.1 §15.3.4.2",
+      "test_id": "activity-fork-bar",
+      "depends": [
+        "UM-A09"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Y06",
+      "group": "activity",
+      "feature": "Control flow is an open-arrowhead line",
+      "manual": "UML 2.5.1 §15.2.4",
+      "test_id": "activity-control-flow",
+      "depends": [
+        "UM-Y01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Y07",
+      "group": "activity",
+      "feature": "Guard is shown in square brackets near the edge",
+      "manual": "UML 2.5.1 §15.2.4",
+      "test_id": "activity-guard",
+      "depends": [
+        "UM-Y06"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-T01",
+      "group": "state",
+      "feature": "State is a rectangle with rounded corners",
+      "manual": "UML 2.5.1 §14.2.4.4",
+      "test_id": "state-rounded",
+      "depends": [
+        "UM-A10"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-T02",
+      "group": "state",
+      "feature": "Initial pseudostate is a filled circle",
+      "manual": "UML 2.5.1 §14.2.4.6",
+      "test_id": "state-initial",
+      "depends": [
+        "UM-A10"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-T03",
+      "group": "state",
+      "feature": "Final state is a filled circle inside a hollow circle",
+      "manual": "UML 2.5.1 §14.2.4.5",
+      "test_id": "state-final",
+      "depends": [
+        "UM-A10"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-T04",
+      "group": "state",
+      "feature": "Transition is a directed arc that may carry a trigger",
+      "manual": "UML 2.5.1 §14.2.4.8",
+      "test_id": "state-transition-trigger",
+      "depends": [
+        "UM-T01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-T05",
+      "group": "state",
+      "feature": "Composite state shows nested states inside the outer state",
+      "manual": "UML 2.5.1 §14.2.4.4.1",
+      "test_id": "state-composite-nested",
+      "depends": [
+        "UM-T01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Q01",
+      "group": "sequence",
+      "feature": "Lifeline is a head rectangle plus a vertical dashed line",
+      "manual": "UML 2.5.1 §17.3.4",
+      "test_id": "sequence-lifeline",
+      "depends": [
+        "UM-A11"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Q02",
+      "group": "sequence",
+      "feature": "Synchronous call uses a filled arrow head",
+      "manual": "UML 2.5.1 §17.4.4",
+      "test_id": "sequence-sync-filled",
+      "depends": [
+        "UM-Q01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Q03",
+      "group": "sequence",
+      "feature": "Asynchronous message uses an open arrow head",
+      "manual": "UML 2.5.1 §17.4.4",
+      "test_id": "sequence-async-open",
+      "depends": [
+        "UM-Q01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Q04",
+      "group": "sequence",
+      "feature": "Reply message is a dashed line",
+      "manual": "UML 2.5.1 §17.4.4",
+      "test_id": "sequence-reply-dashed",
+      "depends": [
+        "UM-Q01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Q05",
+      "group": "sequence",
+      "feature": "Combined fragment is a solid rectangle with the operator in the upper left",
+      "manual": "UML 2.5.1 §17.6.4.3",
+      "test_id": "sequence-fragment-alt",
+      "depends": [
+        "UM-Q01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Q06",
+      "group": "sequence",
+      "feature": "Execution specification is a thin rectangle covering the lifeline",
+      "manual": "UML 2.5.1 §17.3.4",
+      "test_id": "sequence-activation",
+      "depends": [
+        "UM-Q01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-Q07",
+      "group": "sequence",
+      "feature": "Message line is horizontal from sender to receiver",
+      "manual": "UML 2.5.1 §17.4.4",
+      "test_id": "sequence-horizontal-message",
+      "depends": [
+        "UM-Q01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-M01",
+      "group": "communication",
+      "feature": "Communication diagram places lifeline heads as nodes",
+      "manual": "UML 2.5.1 §17.9.1",
+      "test_id": "comm-lifeline-nodes",
+      "depends": [
+        "UM-A12"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-M02",
+      "group": "communication",
+      "feature": "Message carries a sequence expression",
+      "manual": "UML 2.5.1 §17.9.1.3",
+      "test_id": "comm-sequence-number",
+      "depends": [
+        "UM-M01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-M03",
+      "group": "communication",
+      "feature": "Small arrow shows communication direction",
+      "manual": "UML 2.5.1 §17.4.4",
+      "test_id": "comm-direction-arrow",
+      "depends": [
+        "UM-M01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-I01",
+      "group": "interaction",
+      "feature": "Interaction use is a frame labeled ref",
+      "manual": "UML 2.5.1 §17.7.4, §17.10.1",
+      "test_id": "io-ref-frame",
+      "depends": [
+        "UM-A13"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-I02",
+      "group": "interaction",
+      "feature": "Control flow connects interaction uses",
+      "manual": "UML 2.5.1 §17.10.1",
+      "test_id": "io-control-flow",
+      "depends": [
+        "UM-I01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-G01",
+      "group": "timing",
+      "feature": "State or condition timeline is drawn for a lifeline",
+      "manual": "UML 2.5.1 §17.11.1",
+      "test_id": "timing-timeline",
+      "depends": [
+        "UM-A14"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-G02",
+      "group": "timing",
+      "feature": "Value change is visible as a level change on the timeline",
+      "manual": "UML 2.5.1 §17.11.1",
+      "test_id": "timing-value-change",
+      "depends": [
+        "UM-G01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-G03",
+      "group": "timing",
+      "feature": "Timing diagram shows a linear time axis",
+      "manual": "UML 2.5.1 §17.11",
+      "test_id": "timing-axis",
+      "depends": [
+        "UM-G01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-G04",
+      "group": "timing",
+      "feature": "Messages between timing lifelines use message notation",
+      "manual": "UML 2.5.1 §17.11.1, §17.4.4",
+      "test_id": "timing-message",
+      "depends": [
+        "UM-G01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "ir",
+        "layout",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-N01",
+      "group": "negative",
+      "feature": "Unknown diagram kind is rejected",
+      "manual": "fail-closed; UML 2.5.1 Annex A",
+      "test_id": "neg-unknown-kind",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "fail-closed"
+      ]
+    },
+    {
+      "id": "UM-N02",
+      "group": "negative",
+      "feature": "Empty UML body is rejected",
+      "manual": "fail-closed",
+      "test_id": "neg-empty-body",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "fail-closed"
+      ]
+    },
+    {
+      "id": "UM-N03",
+      "group": "negative",
+      "feature": "Unclosed brace is rejected",
+      "manual": "fail-closed",
+      "test_id": "neg-unclosed-brace",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "fail-closed"
+      ]
+    },
+    {
+      "id": "UM-N04",
+      "group": "negative",
+      "feature": "Broken sequence line is rejected",
+      "manual": "fail-closed",
+      "test_id": "neg-broken-sequence",
+      "depends": [],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "fail-closed"
+      ]
+    },
+    {
+      "id": "UM-L01",
+      "group": "cli",
+      "feature": "Coverage manuscript with fourteen UML kinds typesets through the CLI",
+      "manual": "CLI uml: figure",
+      "test_id": "cli-coverage-manuscript",
+      "depends": [
+        "UM-A01"
+      ],
+      "status": "実装済み",
+      "skip_reason": null,
+      "oracle": [
+        "cli-manuscript",
+        "pdf-glyphs"
+      ]
+    },
+    {
+      "id": "UM-X01",
+      "group": "skip",
+      "feature": "UML Diagram Interchange coordinates",
+      "manual": "UML 2.5.1 Annex B",
+      "test_id": "skip-di",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Annex B interchanges modeler-chosen positions. Notation geometry stays in the UML clauses.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X02",
+      "group": "skip",
+      "feature": "Tabular notation for sequence diagrams",
+      "manual": "UML 2.5.1 Annex D",
+      "test_id": "skip-tabular",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Annex D is an optional alternative to sequence diagram notation.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X03",
+      "group": "skip",
+      "feature": "Stereotype image icons",
+      "manual": "UML 2.5.1 §12.3.4.1",
+      "test_id": "skip-stereotype-icon",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Icon presentation needs attached Image values. Guillemet text is the required notation.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X04",
+      "group": "skip",
+      "feature": "Inherited members in a lighter color",
+      "manual": "UML 2.5.1 §9.2.4.2",
+      "test_id": "skip-inherited-color",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "The clause says a conforming implementation does not need to provide this option.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X05",
+      "group": "skip",
+      "feature": "Visibility grouping of features",
+      "manual": "UML 2.5.1 §9.2.4",
+      "test_id": "skip-visibility-group",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Visibility grouping is optional. A conforming tool need not support it.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X06",
+      "group": "skip",
+      "feature": "Named compartments",
+      "manual": "UML 2.5.1 §9.2.4",
+      "test_id": "skip-compartment-name",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Compartment naming is optional.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X07",
+      "group": "skip",
+      "feature": "N-ary association diamond",
+      "manual": "UML 2.5.1 §11.5.4",
+      "test_id": "skip-nary-diamond",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Binary associations use the solid-line form. The diamond form is required only for more than two ends.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X08",
+      "group": "skip",
+      "feature": "Shared-target generalization style",
+      "manual": "UML 2.5.1 §9.2.4.2",
+      "test_id": "skip-shared-target",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Shared-target style is an alternative to separate-target style.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X09",
+      "group": "skip",
+      "feature": "Use case rectangle with ellipse icon",
+      "manual": "UML 2.5.1 §18.1.4",
+      "test_id": "skip-usecase-rect",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Ellipse notation is the primary use-case symbol. The rectangle form is an alternative.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X10",
+      "group": "skip",
+      "feature": "Actor as «actor» classifier rectangle",
+      "manual": "UML 2.5.1 §18.1.4",
+      "test_id": "skip-actor-rect",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Stick-figure notation is the primary actor symbol. The rectangle form is an alternative.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X11",
+      "group": "skip",
+      "feature": "Non-human actor icons",
+      "manual": "UML 2.5.1 §18.1.4",
+      "test_id": "skip-actor-icon",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Other actor icons may be used. The stick man is the specified default.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X12",
+      "group": "skip",
+      "feature": "Imported package members dimmed",
+      "manual": "UML 2.5.1 §12.2.4",
+      "test_id": "skip-import-dim",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Distinct color or dimming of imported members is optional.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X13",
+      "group": "skip",
+      "feature": "Activity edge connector circles",
+      "manual": "UML 2.5.1 §15.2.4",
+      "test_id": "skip-edge-connector",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "Connector circles are purely notational and do not change the model.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X14",
+      "group": "skip",
+      "feature": "Ball-and-socket assembly connectors",
+      "manual": "UML 2.5.1 §11.2.4",
+      "test_id": "skip-ball-socket-assembly",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "The clause says a conforming tool does not need to implement ball-and-socket assembly.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X15",
+      "group": "skip",
+      "feature": "ISO notation flag",
+      "manual": "UML 2.5.1 Annex B",
+      "test_id": "skip-iso",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "isIso is a diagram-interchange flag, not a second drawing language.",
+      "oracle": []
+    },
+    {
+      "id": "UM-X16",
+      "group": "skip",
+      "feature": "PlantUML or Mermaid input compatibility",
+      "manual": "authoring scope",
+      "test_id": "skip-foreign-syntax",
+      "depends": [],
+      "status": "意図的スキップ",
+      "skip_reason": "The test basis is UML 2.5.1 notation. Foreign input syntax is outside that basis.",
+      "oracle": []
+    }
+  ]
+}

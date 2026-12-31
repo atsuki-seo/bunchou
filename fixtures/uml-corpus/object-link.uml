@@ -1,0 +1,4 @@
+object
+order1 : Order
+line1 : Line
+order1 -- line1

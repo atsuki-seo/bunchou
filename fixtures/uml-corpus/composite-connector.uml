@@ -1,0 +1,6 @@
+composite
+class Car {
+  part Left
+  part Right
+  Left -- Right
+}

@@ -1,0 +1,4 @@
+component
+[OrderService]
+class OrderServiceImpl
+OrderServiceImpl ..|> OrderService

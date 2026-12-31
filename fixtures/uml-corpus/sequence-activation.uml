@@ -1,0 +1,6 @@
+sequence
+participant Alice
+participant Bob
+activate Bob
+Alice -> Bob : hello
+deactivate Bob

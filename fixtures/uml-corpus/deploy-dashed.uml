@@ -1,0 +1,4 @@
+deployment
+artifact app.war
+node AppServer
+app.war ..> AppServer : «deploy»

@@ -1,0 +1,4 @@
+activity
+start
+action Receive
+start --> Receive

@@ -1,0 +1,6 @@
+timing
+signal Clock
+  0: low
+signal Reset
+  0: low
+Clock -> Reset : tick

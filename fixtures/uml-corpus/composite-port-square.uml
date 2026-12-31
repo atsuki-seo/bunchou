@@ -1,0 +1,4 @@
+composite
+class Car {
+  port Axle
+}

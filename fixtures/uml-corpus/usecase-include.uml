@@ -1,0 +1,4 @@
+usecase
+usecase (PlaceOrder)
+usecase (Pay)
+PlaceOrder ..> Pay : «include»

@@ -1,0 +1,4 @@
+object
+order1 : Order {
+  id = 7
+}

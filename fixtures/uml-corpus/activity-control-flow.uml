@@ -1,0 +1,4 @@
+activity
+action Receive
+action Ship
+Receive --> Ship

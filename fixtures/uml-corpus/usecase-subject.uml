@@ -1,0 +1,4 @@
+usecase
+subject Sales {
+  usecase (PlaceOrder)
+}

@@ -1,0 +1,151 @@
+---
+profile: article-2col-tight
+title: UML図の観測原稿
+title-en: UML Coverage Manuscript
+authors:
+  - name: 観測 花子
+abstract: UML 十四図種を uml フェンスで置き，ライブラリ内配置が PDF まで通ることを見る。
+keywords: [UML, 図]
+---
+= 導入
+
+本文の目印は COV_UML_BODY とする。各図は Diagram IR に落ち，配置家族ごとに描く。
+
+```bunchou-figure
+uml:
+class
+class Order {
+  +id: String
+  +place()
+}
+class Line
+Order "1" *-- "*" Line : contains
+caption: クラス図の注文と明細
+```
+
+```bunchou-figure
+uml:
+object
+order1 : Order
+line1 : Line
+order1 --> line1
+caption: オブジェクト図の注文
+```
+
+```bunchou-figure
+uml:
+package
+package Sales {
+  class Order
+}
+package Inventory
+Sales --> Inventory
+caption: パッケージ図の販売
+```
+
+```bunchou-figure
+uml:
+component
+[OrderService]
+[Payment]
+[OrderService] --> [Payment]
+caption: コンポーネント図の注文サービス
+```
+
+```bunchou-figure
+uml:
+deployment
+node AppServer
+node Database
+AppServer -- Database
+caption: 配置図の実行ノード
+```
+
+```bunchou-figure
+uml:
+profile
+stereotype Entity
+class Order
+Entity --> Order
+caption: プロファイル図の Entity
+```
+
+```bunchou-figure
+uml:
+usecase
+actor Customer
+usecase (PlaceOrder)
+Customer --> (PlaceOrder)
+caption: ユースケース図の注文
+```
+
+```bunchou-figure
+uml:
+composite
+class Car {
+  part Wheel
+  port Axle
+}
+caption: 複合構造図の車
+```
+
+```bunchou-figure
+uml:
+communication
+Alice -> Bob : 1: request
+caption: コミュニケーション図の要求
+```
+
+```bunchou-figure
+uml:
+activity
+start
+action Receive
+decision Valid?
+start --> Receive
+Receive --> Valid?
+Valid? --> Ship : yes
+Ship --> end
+caption: アクティビティ図の受付
+```
+
+```bunchou-figure
+uml:
+state
+[*] --> Idle
+Idle --> Running : start
+Running --> [*]
+caption: 状態機械図の稼働
+```
+
+```bunchou-figure
+uml:
+interaction
+ref Login
+ref Dashboard
+Login --> Dashboard
+caption: 相互作用概要図の遷移
+```
+
+```bunchou-figure
+uml:
+sequence
+participant Alice
+participant Bob
+Alice -> Bob : hello
+Bob --> Alice : hi
+alt success
+  Alice -> Bob : ok
+end
+caption: シーケンス図の挨拶
+```
+
+```bunchou-figure
+uml:
+timing
+signal Clock
+  0: low
+  10: high
+  20: low
+caption: タイミング図のクロック
+```

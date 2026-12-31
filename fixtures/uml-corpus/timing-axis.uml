@@ -1,0 +1,4 @@
+timing
+signal Clock
+  0: low
+  10: high

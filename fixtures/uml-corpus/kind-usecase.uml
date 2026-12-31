@@ -1,0 +1,3 @@
+usecase
+actor Customer
+usecase (PlaceOrder)

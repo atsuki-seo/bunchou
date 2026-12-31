@@ -1,0 +1,4 @@
+composite
+class Car {
+  part Wheel
+}

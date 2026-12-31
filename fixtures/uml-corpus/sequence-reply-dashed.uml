@@ -1,0 +1,4 @@
+sequence
+participant Alice
+participant Bob
+Bob --> Alice : hi

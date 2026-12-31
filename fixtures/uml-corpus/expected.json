@@ -1,0 +1,1235 @@
+{
+  "kind-class": {
+    "id": "UM-A01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "classDiagram",
+    "glyphs": [
+      "Order",
+      "Line"
+    ],
+    "node_shapes": {
+      "Order": "rectangle"
+    }
+  },
+  "kind-object": {
+    "id": "UM-A02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "objectDiagram",
+    "glyphs": [
+      "order1"
+    ],
+    "invariants": [
+      "underline-label"
+    ]
+  },
+  "kind-package": {
+    "id": "UM-A03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "packageDiagram",
+    "glyphs": [
+      "Sales"
+    ],
+    "node_shapes": {
+      "Sales": "package"
+    }
+  },
+  "kind-component": {
+    "id": "UM-A04",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "componentDiagram",
+    "glyphs": [
+      "OrderService"
+    ]
+  },
+  "kind-composite": {
+    "id": "UM-A05",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "compositeStructure",
+    "glyphs": [
+      "Car",
+      "Wheel"
+    ]
+  },
+  "kind-deployment": {
+    "id": "UM-A06",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "deploymentDiagram",
+    "glyphs": [
+      "AppServer"
+    ],
+    "node_shapes": {
+      "AppServer": "node3d"
+    }
+  },
+  "kind-profile": {
+    "id": "UM-A07",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "profileDiagram",
+    "glyphs": [
+      "Entity"
+    ]
+  },
+  "kind-usecase": {
+    "id": "UM-A08",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "useCaseDiagram",
+    "glyphs": [
+      "Customer",
+      "PlaceOrder"
+    ]
+  },
+  "kind-activity": {
+    "id": "UM-A09",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "activityDiagram",
+    "glyphs": [
+      "Receive"
+    ]
+  },
+  "kind-state": {
+    "id": "UM-A10",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "stateMachine",
+    "glyphs": [
+      "Idle",
+      "Running"
+    ]
+  },
+  "kind-sequence": {
+    "id": "UM-A11",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "sequenceDiagram",
+    "glyphs": [
+      "Alice",
+      "Bob",
+      "hello"
+    ]
+  },
+  "kind-communication": {
+    "id": "UM-A12",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "communicationDiagram",
+    "glyphs": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "kind-interaction": {
+    "id": "UM-A13",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "interactionOverview",
+    "glyphs": [
+      "Login"
+    ]
+  },
+  "kind-timing": {
+    "id": "UM-A14",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "kind": "timingDiagram",
+    "glyphs": [
+      "Clock"
+    ]
+  },
+  "annex-frame-optional": {
+    "id": "UM-A15",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "Order"
+    ],
+    "invariants": [
+      "has-strokes"
+    ]
+  },
+  "class-rectangle-name": {
+    "id": "UM-C01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "Order"
+    ],
+    "node_shapes": {
+      "Order": "rectangle"
+    },
+    "invariants": [
+      "has-strokes"
+    ]
+  },
+  "class-attributes": {
+    "id": "UM-C02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "+id: String"
+    ],
+    "compartments": {
+      "Order": [
+        "+id: String"
+      ]
+    }
+  },
+  "class-operations": {
+    "id": "UM-C03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "+place()"
+    ],
+    "compartment_count": {
+      "Order": 2
+    }
+  },
+  "class-compartment-separator": {
+    "id": "UM-C04",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "compartment-separator"
+    ]
+  },
+  "class-stereotype": {
+    "id": "UM-C05",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "«entity»",
+      "Order"
+    ],
+    "stereotypes": {
+      "Order": "entity"
+    }
+  },
+  "class-interface-keyword": {
+    "id": "UM-C06",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "Payable"
+    ],
+    "stereotypes": {
+      "Payable": "interface"
+    }
+  },
+  "class-abstract": {
+    "id": "UM-C07",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "Shape",
+      "{abstract}"
+    ],
+    "invariants": [
+      "abstract-mark"
+    ]
+  },
+  "class-generalization-hollow": {
+    "id": "UM-C08",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "Order",
+        "to": "Document",
+        "relation": "generalization"
+      }
+    ],
+    "invariants": [
+      "hollow-triangle-tip"
+    ]
+  },
+  "class-no-keyword": {
+    "id": "UM-C09",
+    "oracle": [
+      "ir"
+    ],
+    "stereotypes": {
+      "Order": null
+    }
+  },
+  "assoc-solid-line": {
+    "id": "UM-R01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "Order",
+        "to": "Line",
+        "relation": "association"
+      }
+    ],
+    "invariants": [
+      "solid-edge"
+    ]
+  },
+  "assoc-name": {
+    "id": "UM-R02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "contains"
+    ]
+  },
+  "assoc-multiplicity": {
+    "id": "UM-R03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "1",
+      "*"
+    ]
+  },
+  "assoc-aggregation-hollow": {
+    "id": "UM-R04",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "Order",
+        "to": "Line",
+        "relation": "aggregation"
+      }
+    ],
+    "invariants": [
+      "hollow-diamond"
+    ]
+  },
+  "assoc-composition-filled": {
+    "id": "UM-R05",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "Order",
+        "to": "Line",
+        "relation": "composition"
+      }
+    ],
+    "invariants": [
+      "filled-diamond"
+    ]
+  },
+  "assoc-navigable": {
+    "id": "UM-R06",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "Order",
+        "to": "Line",
+        "relation": "directed"
+      }
+    ],
+    "invariants": [
+      "open-arrow-tip"
+    ]
+  },
+  "dep-dashed-arrow": {
+    "id": "UM-R07",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "Order",
+        "to": "Payment",
+        "relation": "dependency",
+        "dashed": true
+      }
+    ],
+    "invariants": [
+      "dashed-edge",
+      "open-arrow-tip"
+    ]
+  },
+  "real-dashed-triangle": {
+    "id": "UM-R08",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "Order",
+        "to": "Payable",
+        "relation": "realization",
+        "dashed": true
+      }
+    ],
+    "invariants": [
+      "hollow-triangle-tip",
+      "dashed-edge"
+    ]
+  },
+  "object-underlined-name": {
+    "id": "UM-O01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "order1 : Order"
+    ],
+    "invariants": [
+      "underline-label"
+    ]
+  },
+  "object-slot": {
+    "id": "UM-O02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "id = 7"
+    ]
+  },
+  "object-link": {
+    "id": "UM-O03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "order1",
+        "to": "line1",
+        "relation": "association"
+      }
+    ],
+    "invariants": [
+      "solid-edge"
+    ]
+  },
+  "package-folder-tab": {
+    "id": "UM-P01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "package-tab"
+    ]
+  },
+  "package-members-inside": {
+    "id": "UM-P02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "Sales",
+      "Order"
+    ],
+    "parents": {
+      "Order": "Sales"
+    },
+    "invariants": [
+      "child-inside-parent"
+    ]
+  },
+  "package-merge": {
+    "id": "UM-P03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "«merge»"
+    ],
+    "invariants": [
+      "dashed-edge",
+      "open-arrow-tip"
+    ]
+  },
+  "component-icon-or-keyword": {
+    "id": "UM-K01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "component-icon"
+    ]
+  },
+  "component-lollipop": {
+    "id": "UM-K02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "IOrder"
+    ],
+    "node_shapes": {
+      "IOrder": "provided"
+    },
+    "invariants": [
+      "lollipop"
+    ]
+  },
+  "component-socket": {
+    "id": "UM-K03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "IPay"
+    ],
+    "node_shapes": {
+      "IPay": "required"
+    },
+    "invariants": [
+      "socket"
+    ]
+  },
+  "component-realization": {
+    "id": "UM-K04",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "relation": "realization"
+      }
+    ],
+    "invariants": [
+      "hollow-triangle-tip"
+    ]
+  },
+  "composite-part-nested": {
+    "id": "UM-S01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "parents": {
+      "Wheel": "Car"
+    },
+    "invariants": [
+      "child-inside-parent"
+    ]
+  },
+  "composite-port-square": {
+    "id": "UM-S02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "node_shapes": {
+      "Axle": "port"
+    },
+    "invariants": [
+      "port-on-boundary"
+    ]
+  },
+  "composite-connector": {
+    "id": "UM-S03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "Left",
+        "to": "Right"
+      }
+    ],
+    "invariants": [
+      "solid-edge"
+    ]
+  },
+  "deploy-node-cube": {
+    "id": "UM-D01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "cube-node"
+    ]
+  },
+  "deploy-artifact": {
+    "id": "UM-D02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "app.war"
+    ],
+    "stereotypes": {
+      "app.war": "artifact"
+    }
+  },
+  "deploy-dashed": {
+    "id": "UM-D03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "«deploy»"
+    ],
+    "invariants": [
+      "dashed-edge"
+    ]
+  },
+  "deploy-communication-path": {
+    "id": "UM-D04",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "AppServer",
+        "to": "Database"
+      }
+    ],
+    "invariants": [
+      "solid-edge"
+    ]
+  },
+  "profile-stereotype-keyword": {
+    "id": "UM-F01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "Entity"
+    ],
+    "stereotypes": {
+      "Entity": "stereotype"
+    }
+  },
+  "profile-package-keyword": {
+    "id": "UM-F02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "SalesProfile",
+      "«profile»"
+    ],
+    "invariants": [
+      "package-tab"
+    ]
+  },
+  "profile-extension-filled": {
+    "id": "UM-F03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "filled-triangle-tip"
+    ]
+  },
+  "usecase-ellipse": {
+    "id": "UM-U01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "node_shapes": {
+      "PlaceOrder": "ellipse"
+    },
+    "glyphs": [
+      "PlaceOrder"
+    ]
+  },
+  "usecase-actor-stick": {
+    "id": "UM-U02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "node_shapes": {
+      "Customer": "actor"
+    },
+    "glyphs": [
+      "Customer"
+    ],
+    "invariants": [
+      "actor-stick"
+    ]
+  },
+  "usecase-include": {
+    "id": "UM-U03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "«include»"
+    ],
+    "edges": [
+      {
+        "relation": "include"
+      }
+    ],
+    "invariants": [
+      "dashed-edge",
+      "open-arrow-tip"
+    ]
+  },
+  "usecase-extend": {
+    "id": "UM-U04",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "«extend»"
+    ],
+    "edges": [
+      {
+        "relation": "extend"
+      }
+    ],
+    "invariants": [
+      "dashed-edge",
+      "open-arrow-tip"
+    ]
+  },
+  "usecase-subject": {
+    "id": "UM-U05",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "Sales",
+      "PlaceOrder"
+    ],
+    "invariants": [
+      "child-inside-parent"
+    ]
+  },
+  "activity-rounded-action": {
+    "id": "UM-Y01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "node_shapes": {
+      "Receive": "rounded"
+    },
+    "invariants": [
+      "rounded-rect"
+    ]
+  },
+  "activity-initial": {
+    "id": "UM-Y02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "filled-circle"
+    ]
+  },
+  "activity-final": {
+    "id": "UM-Y03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "bullseye"
+    ]
+  },
+  "activity-decision": {
+    "id": "UM-Y04",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "node_shapes": {
+      "Valid?": "diamond"
+    }
+  },
+  "activity-fork-bar": {
+    "id": "UM-Y05",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "node_shapes": {
+      "fork": "bar"
+    }
+  },
+  "activity-control-flow": {
+    "id": "UM-Y06",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "open-arrow-tip"
+    ]
+  },
+  "activity-guard": {
+    "id": "UM-Y07",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "[ok]"
+    ]
+  },
+  "state-rounded": {
+    "id": "UM-T01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "node_shapes": {
+      "Idle": "rounded"
+    },
+    "invariants": [
+      "rounded-rect"
+    ]
+  },
+  "state-initial": {
+    "id": "UM-T02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "filled-circle"
+    ]
+  },
+  "state-final": {
+    "id": "UM-T03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "bullseye"
+    ]
+  },
+  "state-transition-trigger": {
+    "id": "UM-T04",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "start"
+    ],
+    "edges": [
+      {
+        "from": "Idle",
+        "to": "Running"
+      }
+    ],
+    "invariants": [
+      "open-arrow-tip"
+    ]
+  },
+  "state-composite-nested": {
+    "id": "UM-T05",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "parents": {
+      "Idle": "Active"
+    },
+    "invariants": [
+      "child-inside-parent"
+    ]
+  },
+  "sequence-lifeline": {
+    "id": "UM-Q01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "lifeline-dashed"
+    ]
+  },
+  "sequence-sync-filled": {
+    "id": "UM-Q02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "filled-arrow-tip"
+    ]
+  },
+  "sequence-async-open": {
+    "id": "UM-Q03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "open-arrow-tip"
+    ]
+  },
+  "sequence-reply-dashed": {
+    "id": "UM-Q04",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "dashed-edge"
+    ]
+  },
+  "sequence-fragment-alt": {
+    "id": "UM-Q05",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "alt"
+    ],
+    "invariants": [
+      "fragment-frame"
+    ]
+  },
+  "sequence-activation": {
+    "id": "UM-Q06",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "activation-bar"
+    ]
+  },
+  "sequence-horizontal-message": {
+    "id": "UM-Q07",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "horizontal-message"
+    ]
+  },
+  "comm-lifeline-nodes": {
+    "id": "UM-M01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "comm-sequence-number": {
+    "id": "UM-M02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "1"
+    ]
+  },
+  "comm-direction-arrow": {
+    "id": "UM-M03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "Alice",
+        "to": "Bob",
+        "relation": "message"
+      }
+    ],
+    "invariants": [
+      "open-arrow-tip"
+    ]
+  },
+  "io-ref-frame": {
+    "id": "UM-I01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "ref",
+      "Login"
+    ],
+    "invariants": [
+      "has-strokes"
+    ]
+  },
+  "io-control-flow": {
+    "id": "UM-I02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "edges": [
+      {
+        "from": "Login",
+        "to": "Dashboard"
+      }
+    ],
+    "invariants": [
+      "open-arrow-tip"
+    ]
+  },
+  "timing-timeline": {
+    "id": "UM-G01",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "waveform"
+    ]
+  },
+  "timing-value-change": {
+    "id": "UM-G02",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "invariants": [
+      "waveform-level-change"
+    ]
+  },
+  "timing-axis": {
+    "id": "UM-G03",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "t"
+    ],
+    "invariants": [
+      "time-axis"
+    ]
+  },
+  "timing-message": {
+    "id": "UM-G04",
+    "oracle": [
+      "ir",
+      "layout",
+      "pdf-glyphs"
+    ],
+    "glyphs": [
+      "tick"
+    ]
+  },
+  "neg-unknown-kind": {
+    "id": "UM-N01",
+    "oracle": [
+      "fail-closed"
+    ],
+    "throws": true
+  },
+  "neg-empty-body": {
+    "id": "UM-N02",
+    "oracle": [
+      "fail-closed"
+    ],
+    "throws": true
+  },
+  "neg-unclosed-brace": {
+    "id": "UM-N03",
+    "oracle": [
+      "fail-closed"
+    ],
+    "throws": true
+  },
+  "neg-broken-sequence": {
+    "id": "UM-N04",
+    "oracle": [
+      "fail-closed"
+    ],
+    "throws": true
+  },
+  "cli-coverage-manuscript": {
+    "id": "UM-L01",
+    "oracle": [
+      "cli-manuscript",
+      "pdf-glyphs"
+    ],
+    "manuscript": "examples/coverage-uml.bch",
+    "needles": [
+      "COV_UML_BODY",
+      "クラス図の注文と明細",
+      "シーケンス図の挨拶",
+      "+id: String",
+      "order1 : Order"
+    ]
+  }
+}

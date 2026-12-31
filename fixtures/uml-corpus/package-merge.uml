@@ -1,0 +1,4 @@
+package
+package Sales
+package Inventory
+Sales ..> Inventory : «merge»

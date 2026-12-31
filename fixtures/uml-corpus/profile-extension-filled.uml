@@ -1,0 +1,4 @@
+profile
+stereotype Entity
+class Order
+Entity --|> Order : extension

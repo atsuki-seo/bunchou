@@ -1,0 +1,4 @@
+class
+class Order
+class Document
+Order --|> Document

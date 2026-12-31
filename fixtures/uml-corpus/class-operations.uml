@@ -1,0 +1,5 @@
+class
+class Order {
+  +id: String
+  +place()
+}

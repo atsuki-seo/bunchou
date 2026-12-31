@@ -1,0 +1,7 @@
+sequence
+participant Alice
+participant Bob
+Alice -> Bob : hello
+alt success
+  Alice -> Bob : ok
+end
