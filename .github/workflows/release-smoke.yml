@@ -121,6 +121,11 @@ jobs:
         if: matrix.os == 'windows'
         run: tools/windows_msvc_env.sh
 
+      - name: Probe Windows Swift link and manifest
+        if: matrix.os == 'windows'
+        continue-on-error: true
+        run: tools/probe_windows_swift.sh
+
       - name: Build native binary
         run: |
           if [[ "${{ matrix.os }}" == linux ]]; then
