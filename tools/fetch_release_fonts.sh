@@ -16,13 +16,19 @@ sha256_of() {
   fi
 }
 
+fetch_url() {
+  local dest=$1 url=$2
+  echo "fetch $url"
+  curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors -o "$dest" "$url"
+}
+
 fetch_one() {
   local name=$1 url=$2 expect=$3
   local path="$DEST/$name"
   if [[ -f "$path" ]] && [[ "$(sha256_of "$path")" == "$expect" ]]; then
     return 0
   fi
-  curl -fsSL -o "$path.part" "$url"
+  fetch_url "$path.part" "$url"
   local got
   got=$(sha256_of "$path.part")
   if [[ "$got" != "$expect" ]]; then
@@ -86,8 +92,24 @@ fi
 
 if [[ -z "${LM_ZIP_DIR}" ]] || [[ ! -f "$LM_ZIP_DIR/lm/lmroman10-regular.otf" ]]; then
   TMP=$(mktemp -d)
-  curl -fsSL -o "$TMP/lm.zip" "https://mirrors.ctan.org/fonts/lm.zip"
-  curl -fsSL -o "$TMP/lm-math.zip" "https://mirrors.ctan.org/fonts/lm-math.zip"
+  fetch_ctan_zip() {
+    local dest=$1 name=$2
+    local url
+    for url in \
+      "https://mirrors.ctan.org/fonts/$name" \
+      "https://ftp.jaist.ac.jp/pub/CTAN/fonts/$name" \
+      "https://mirrors.mit.edu/CTAN/fonts/$name"
+    do
+      if fetch_url "$dest" "$url"; then
+        return 0
+      fi
+      echo "fetch failed $url" >&2
+    done
+    echo "could not download $name" >&2
+    exit 1
+  }
+  fetch_ctan_zip "$TMP/lm.zip" lm.zip
+  fetch_ctan_zip "$TMP/lm-math.zip" lm-math.zip
   unzip -q "$TMP/lm.zip" -d "$TMP/lm"
   unzip -q "$TMP/lm-math.zip" -d "$TMP/lm-math"
   LM_OTF=$(find "$TMP/lm" -name 'lmroman10-regular.otf' | head -1)
