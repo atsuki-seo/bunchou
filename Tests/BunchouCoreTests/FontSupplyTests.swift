@@ -56,15 +56,47 @@ private func runCLI(
     #expect(set.face(.jpSerif)?.path.hasPrefix("/") == true)
 }
 
-@Test func cjkSerifIsNotAcceptedAsJpSerif() {
+@Test func cjkSerifIsNotAcceptedAsJpSerif() throws {
     let ttc = "/usr/share/fonts/noto-cjk/NotoSerifCJK-Regular.ttc"
     #expect(FileManager.default.fileExists(atPath: ttc))
-    #expect(FontLocator.defaultSet(jpSerifOverride: ttc) == nil)
-    guard case .failure(let err) = FontLocator.resolve(jpSerifOverride: ttc) else {
-        Issue.record("CJK TTC override succeeded")
-        return
+    let repo = repoRoot()
+    let fonts = FileManager.default.temporaryDirectory
+        .appendingPathComponent("bunchou-fonts-cjk-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: fonts, withIntermediateDirectories: true)
+    for name in [
+        "NotoSansJP-Regular.otf",
+        "lmroman10-regular.otf", "lmroman10-italic.otf", "lmroman10-bold.otf",
+        "lmmono10-regular.otf", "latinmodern-math.otf",
+    ] {
+        try FileManager.default.copyItem(
+            at: repo.appendingPathComponent("fonts/\(name)"),
+            to: fonts.appendingPathComponent(name)
+        )
     }
-    #expect(err.role == .jpSerif)
+    try FileManager.default.copyItem(
+        at: URL(fileURLWithPath: ttc),
+        to: fonts.appendingPathComponent("NotoSerifJP-Regular.otf")
+    )
+    defer { try? FileManager.default.removeItem(at: fonts) }
+    let manuscript = FileManager.default.temporaryDirectory
+        .appendingPathComponent("bunchou-cjk-fonts-\(UUID().uuidString).bch")
+    try "---\ntitle: t\nabstract: a\n---\n本文\n".write(to: manuscript, atomically: true, encoding: .utf8)
+    let pdf = FileManager.default.temporaryDirectory
+        .appendingPathComponent("bunchou-cjk-fonts-\(UUID().uuidString).pdf")
+    defer {
+        try? FileManager.default.removeItem(at: manuscript)
+        try? FileManager.default.removeItem(at: pdf)
+    }
+    let result = try runCLI(
+        arguments: [manuscript.path, "-o", pdf.path],
+        bwrapPrefix: [
+            "--dev-bind", "/", "/",
+            "--bind", fonts.path, repo.appendingPathComponent("fonts").path,
+        ]
+    )
+    #expect(result.status != 0)
+    #expect(!FileManager.default.fileExists(atPath: pdf.path))
+    #expect(result.stderr.contains("jpSerif"))
 }
 
 @Test func liberationIsNotAcceptedAsLatinRoman() throws {
@@ -108,10 +140,16 @@ private func runCLI(
     let fonts = FileManager.default.temporaryDirectory
         .appendingPathComponent("bunchou-fonts-sans-\(UUID().uuidString)", isDirectory: true)
     try FileManager.default.createDirectory(at: fonts, withIntermediateDirectories: true)
-    try FileManager.default.copyItem(
-        at: repo.appendingPathComponent("fonts/NotoSerifJP-Regular.otf"),
-        to: fonts.appendingPathComponent("NotoSerifJP-Regular.otf")
-    )
+    for name in [
+        "NotoSerifJP-Regular.otf",
+        "lmroman10-regular.otf", "lmroman10-italic.otf", "lmroman10-bold.otf",
+        "lmmono10-regular.otf", "latinmodern-math.otf",
+    ] {
+        try FileManager.default.copyItem(
+            at: repo.appendingPathComponent("fonts/\(name)"),
+            to: fonts.appendingPathComponent(name)
+        )
+    }
     defer { try? FileManager.default.removeItem(at: fonts) }
     let manuscript = FileManager.default.temporaryDirectory
         .appendingPathComponent("bunchou-missing-sans-\(UUID().uuidString).bch")
@@ -148,7 +186,11 @@ private func runCLI(
     let fonts = FileManager.default.temporaryDirectory
         .appendingPathComponent("bunchou-fonts-math-\(UUID().uuidString)", isDirectory: true)
     try FileManager.default.createDirectory(at: fonts, withIntermediateDirectories: true)
-    for name in ["NotoSerifJP-Regular.otf", "NotoSansJP-Regular.otf"] {
+    for name in [
+        "NotoSerifJP-Regular.otf", "NotoSansJP-Regular.otf",
+        "lmroman10-regular.otf", "lmroman10-italic.otf", "lmroman10-bold.otf",
+        "lmmono10-regular.otf",
+    ] {
         try FileManager.default.copyItem(
             at: repo.appendingPathComponent("fonts/\(name)"),
             to: fonts.appendingPathComponent(name)
@@ -159,7 +201,6 @@ private func runCLI(
         arguments: [manuscript.path, "-o", pdf.path],
         bwrapPrefix: [
             "--dev-bind", "/", "/",
-            "--tmpfs", "/usr/share/texmf-dist/fonts/opentype/public/lm-math",
             "--bind", fonts.path, repo.appendingPathComponent("fonts").path,
         ]
     )
@@ -168,21 +209,48 @@ private func runCLI(
     #expect(result.stderr.contains("math"))
 }
 
-@Test func cjkOverrideWritesNoPDF() throws {
+@Test func hiddenTeXLiveStillTypesetsWhenCheckoutFontsArePresent() throws {
     let manuscript = FileManager.default.temporaryDirectory
-        .appendingPathComponent("bunchou-cjk-\(UUID().uuidString).bch")
+        .appendingPathComponent("bunchou-hidetex-\(UUID().uuidString).bch")
     try "---\ntitle: t\nabstract: a\n---\n本文\n".write(to: manuscript, atomically: true, encoding: .utf8)
     let pdf = FileManager.default.temporaryDirectory
-        .appendingPathComponent("bunchou-cjk-\(UUID().uuidString).pdf")
+        .appendingPathComponent("bunchou-hidetex-\(UUID().uuidString).pdf")
+    defer {
+        try? FileManager.default.removeItem(at: manuscript)
+        try? FileManager.default.removeItem(at: pdf)
+    }
+    var prefix = ["--dev-bind", "/", "/"]
+    let texLM = "/usr/share/texmf-dist/fonts/opentype/public/lm"
+    let texMath = "/usr/share/texmf-dist/fonts/opentype/public/lm-math"
+    if FileManager.default.fileExists(atPath: texLM) {
+        prefix += ["--tmpfs", texLM]
+    }
+    if FileManager.default.fileExists(atPath: texMath) {
+        prefix += ["--tmpfs", texMath]
+    }
+    let result = try runCLI(
+        arguments: [manuscript.path, "-o", pdf.path],
+        bwrapPrefix: prefix
+    )
+    #expect(result.status == 0)
+    #expect(FileManager.default.fileExists(atPath: pdf.path))
+}
+
+@Test func fontFlagIsRejected() throws {
+    let manuscript = FileManager.default.temporaryDirectory
+        .appendingPathComponent("bunchou-font-flag-\(UUID().uuidString).bch")
+    try "---\ntitle: t\nabstract: a\n---\n本文\n".write(to: manuscript, atomically: true, encoding: .utf8)
+    let pdf = FileManager.default.temporaryDirectory
+        .appendingPathComponent("bunchou-font-flag-\(UUID().uuidString).pdf")
     defer {
         try? FileManager.default.removeItem(at: manuscript)
         try? FileManager.default.removeItem(at: pdf)
     }
     let result = try runCLI(arguments: [
         manuscript.path,
-        "--font", "/usr/share/fonts/noto-cjk/NotoSerifCJK-Regular.ttc",
+        "--font", repoRoot().appendingPathComponent("fonts/NotoSerifJP-Regular.otf").path,
         "-o", pdf.path,
     ])
-    #expect(result.status != 0)
+    #expect(result.status == 2)
     #expect(!FileManager.default.fileExists(atPath: pdf.path))
 }

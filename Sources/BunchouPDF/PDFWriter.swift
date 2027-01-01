@@ -3,13 +3,6 @@ import CFont
 import Foundation
 
 public enum PDFWriter {
-    public static func write(_ layout: LayoutResult, fontPath: String, to url: URL) throws {
-        guard let set = FontLocator.defaultSet(jpSerifOverride: fontPath) else {
-            throw ParseError.message("フォントセットを作れない")
-        }
-        try write(layout, fonts: set, to: url)
-    }
-
     public static func write(_ layout: LayoutResult, fonts: FontSet, to url: URL) throws {
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("bunchou-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)

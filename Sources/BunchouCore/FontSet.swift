@@ -37,28 +37,21 @@ public struct FontLocateError: Error, Sendable, Equatable {
 public enum FontLocator {
     private static let cacheLock = NSLock()
     private nonisolated(unsafe) static var cachedDefault: FontSet?
-    private nonisolated(unsafe) static var cachedOverrideKey: String?
-    private nonisolated(unsafe) static var cachedOverride: FontSet?
 
     public static func serifJP() -> String? {
         defaultSet()?.path(.jpSerif)
     }
 
-    public static func defaultSet(jpSerifOverride: String? = nil) -> FontSet? {
-        switch resolve(jpSerifOverride: jpSerifOverride) {
+    public static func defaultSet() -> FontSet? {
+        switch resolve() {
         case .success(let set): return set
         case .failure: return nil
         }
     }
 
-    public static func resolve(jpSerifOverride: String? = nil) -> Result<FontSet, FontLocateError> {
+    public static func resolve() -> Result<FontSet, FontLocateError> {
         cacheLock.lock()
-        if let override = jpSerifOverride {
-            if cachedOverrideKey == override, let cachedOverride {
-                cacheLock.unlock()
-                return .success(cachedOverride)
-            }
-        } else if let cachedDefault {
+        if let cachedDefault {
             cacheLock.unlock()
             return .success(cachedDefault)
         }
@@ -66,7 +59,7 @@ public enum FontLocator {
         var faces: [FontRole: FontFace] = [:]
         for role in FontRole.allCases {
             let pin = pins[role]!
-            switch resolveRole(role, pin: pin, jpSerifOverride: role == .jpSerif ? jpSerifOverride : nil) {
+            switch resolveRole(role, pin: pin) {
             case .success(let face):
                 faces[role] = face
             case .failure(let err):
@@ -75,12 +68,7 @@ public enum FontLocator {
         }
         let set = FontSet(faces: faces)
         cacheLock.lock()
-        if let override = jpSerifOverride {
-            cachedOverrideKey = override
-            cachedOverride = set
-        } else {
-            cachedDefault = set
-        }
+        cachedDefault = set
         cacheLock.unlock()
         return .success(set)
     }
@@ -105,40 +93,35 @@ public enum FontLocator {
             styleContains: "Regular",
             fileName: "lmroman10-regular.otf",
             sha256: "1aa18cfefa58132c52ce5de70db1fd1154201c19cd2b2cdaffba4906a33e6852",
-            requiresMath: false,
-            texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-regular.otf"]
+            requiresMath: false
         ),
         .latinItalic: FontPin(
             family: "Latin Modern Roman",
             styleContains: "Italic",
             fileName: "lmroman10-italic.otf",
             sha256: "c1fce25075567bb8dbf2151658c3b442690041db17a2d49fc9e55905ea5b7169",
-            requiresMath: false,
-            texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-italic.otf"]
+            requiresMath: false
         ),
         .latinBold: FontPin(
             family: "Latin Modern Roman",
             styleContains: "Bold",
             fileName: "lmroman10-bold.otf",
             sha256: "102fe06c430a8b681b2bf6876b7cd967ae4d47b4b6b41d915eb7913b726d9fb1",
-            requiresMath: false,
-            texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-bold.otf"]
+            requiresMath: false
         ),
         .math: FontPin(
             family: "Latin Modern Math",
             styleContains: "Regular",
             fileName: "latinmodern-math.otf",
             sha256: "6075562b771f8b82f0c179e363389684f2dd09de30038269e2628e504bd7be0f",
-            requiresMath: true,
-            texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm-math/latinmodern-math.otf"]
+            requiresMath: true
         ),
         .mono: FontPin(
             family: "Latin Modern Mono",
             styleContains: "Regular",
             fileName: "lmmono10-regular.otf",
             sha256: "22deb6d3be3ffcb40b33f0e010afb256c677d97c2a2bdee1f5740cdc97751558",
-            requiresMath: false,
-            texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmmono10-regular.otf"]
+            requiresMath: false
         ),
     ]
 
@@ -148,52 +131,17 @@ public enum FontLocator {
         var fileName: String
         var sha256: String?
         var requiresMath: Bool
-        var texPaths: [String] = []
     }
 
     private static func resolveRole(
         _ role: FontRole,
-        pin: FontPin,
-        jpSerifOverride: String?
+        pin: FontPin
     ) -> Result<FontFace, FontLocateError> {
-        if let override = jpSerifOverride {
-            if let face = matchPin(at: override, pin: pin) {
-                return .success(face)
-            }
-            return .failure(FontLocateError(
-                role: role,
-                message: "pin mismatch for \(override)"
-            ))
-        }
-        var candidates: [String] = []
-        if let bundled = ResourceLocator.resolve("fonts/\(pin.fileName)") {
-            candidates.append(bundled)
-        }
-        if let user = userFontPath(pin.fileName) {
-            candidates.append(user)
-        }
-        for tex in pin.texPaths where FileManager.default.fileExists(atPath: tex) {
-            candidates.append(tex)
-        }
-        var seen = Set<String>()
-        for path in candidates {
-            guard seen.insert(path).inserted else { continue }
-            if let face = matchPin(at: path, pin: pin) {
-                return .success(face)
-            }
+        if let path = ResourceLocator.resolve("fonts/\(pin.fileName)"),
+           let face = matchPin(at: path, pin: pin) {
+            return .success(face)
         }
         return .failure(FontLocateError(role: role, message: "no matching font for \(pin.fileName)"))
-    }
-
-    private static func userFontPath(_ fileName: String) -> String? {
-        let rel = "bunchou/fonts/\(fileName)"
-        if let xdg = ProcessInfo.processInfo.environment["XDG_DATA_HOME"], !xdg.isEmpty {
-            let path = (xdg as NSString).appendingPathComponent(rel)
-            if FileManager.default.fileExists(atPath: path) { return path }
-        }
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let path = home.appendingPathComponent(".local/share/\(rel)").path
-        return FileManager.default.fileExists(atPath: path) ? path : nil
     }
 
     private static func matchPin(at path: String, pin: FontPin) -> FontFace? {

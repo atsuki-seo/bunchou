@@ -11,7 +11,7 @@ func usage() -> Never {
     使い方: bunchou 原稿.txt [-o 出力.pdf] [--style 名前] [--style-path ディレクトリ] [--paper A4] [--columns 2]
            [--margin-top 30mm] [--margin-bottom 25mm]
            [--margin-left 20mm] [--margin-right 20mm] [--column-gap 7mm]
-           [--font フォント.otf] [--dump-layout 出力.json]
+           [--dump-layout 出力.json]
 
     """)
     exit(2)
@@ -22,7 +22,6 @@ if args.isEmpty { usage() }
 var input: String?
 var output = "output.pdf"
 var options = LayoutOptions()
-var jpSerifOverride: String?
 var cliStyle: String?
 var stylePaths: [String] = []
 var dumpLayoutPath: String?
@@ -46,7 +45,6 @@ while i < args.count {
     case "--margin-left": options.marginLeftMM = parseMM(next())
     case "--margin-right": options.marginRightMM = parseMM(next())
     case "--column-gap": options.columnGapMM = parseMM(next())
-    case "--font": jpSerifOverride = next()
     case "--dump-layout": dumpLayoutPath = next()
     case "-h", "--help": usage()
     default:
@@ -58,7 +56,7 @@ while i < args.count {
 
 guard let input else { usage() }
 ResourceLocator.setManuscriptPath(input)
-let fontResolve = FontLocator.resolve(jpSerifOverride: jpSerifOverride)
+let fontResolve = FontLocator.resolve()
 guard case .success(let set) = fontResolve else {
     if case .failure(let failure) = fontResolve {
         err("フォントが見つからない（\(failure.role.rawValue)）。\(failure.message)\n")
