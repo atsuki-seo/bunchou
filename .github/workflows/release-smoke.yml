@@ -78,15 +78,31 @@ jobs:
 
       - name: Install Swift
         if: matrix.os == 'windows'
+        timeout-minutes: 30
         run: tools/install_release_swift.sh
 
       - name: Install Static Linux SDK
         if: matrix.os == 'linux'
         run: |
           swift --version | grep -q 'Swift version 6.4.3'
+          echo "HOME=$HOME"
+          echo "swift=$(command -v swift)"
+          echo "swift_real=$(readlink -f "$(command -v swift)")"
+          swift_clang="$(dirname "$(readlink -f "$(command -v swift)")")/clang"
+          ls -l "$swift_clang" "$(dirname "$swift_clang")/x86_64-swift-linux-musl-clang.cfg"
+          "$swift_clang" --version | head -1
           curl -fsSL -o /tmp/static-linux-sdk.tar.gz \
             https://download.swift.org/swift-6.4.3-release/static-sdk/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE_static-linux-0.1.0.artifactbundle.tar.gz
           swift sdk install /tmp/static-linux-sdk.tar.gz
+          swift sdk list
+          sdk_root="$HOME/.swiftpm/swift-sdks/swift-6.4.3-RELEASE_static-linux-0.1.0.artifactbundle"
+          find "$sdk_root" \( -name crt1.o -o -name libc.a \) | sort
+          sysroot="$sdk_root/swift-6.4.3-RELEASE_static-linux-0.1.0/swift-linux-musl/musl-1.2.5.sdk/x86_64"
+          ls -la "$sysroot" "$sysroot/usr" || true
+          ls -l "$sysroot/usr/lib/crt1.o" "$sysroot/usr/lib/crti.o" "$sysroot/usr/lib/crtn.o" \
+            "$sysroot/usr/lib/libc.a" "$sysroot/usr/lib/libc++abi.a" "$sysroot/usr/lib/libunwind.a"
+          echo 'int main(){return 0;}' > /tmp/musl-try.c
+          "$swift_clang" -v --target=x86_64-swift-linux-musl --sysroot="$sysroot" /tmp/musl-try.c -o /tmp/musl-try
 
       - name: Install font libraries
         if: matrix.os == 'macos'

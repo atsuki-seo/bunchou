@@ -74,12 +74,32 @@ case "$UNAME" in
     if otool -L "$BIN" | grep -E -q '/opt/homebrew|/usr/local'; then
       fail "packed macOS binary still names Homebrew or /usr/local"
     fi
+    while read -r dep; do
+      case "$dep" in
+        @rpath/*)
+          base=${dep##*/}
+          if [[ ! -f "$DIR/lib/$base" ]]; then
+            fail "packed macOS binary needs $base beside it"
+          fi
+          ;;
+      esac
+    done < <(otool -L "$BIN" | awk 'NR>1 {print $1}')
     if [[ -d "$DIR/lib" ]]; then
       for dylib in "$DIR/lib/"*; do
         [[ -f "$dylib" ]] || continue
         if otool -L "$dylib" | grep -E -q '/opt/homebrew|/usr/local'; then
           fail "bundled dylib $dylib still names Homebrew or /usr/local"
         fi
+        while read -r dep; do
+          case "$dep" in
+            @rpath/*)
+              base=${dep##*/}
+              if [[ ! -f "$DIR/lib/$base" ]]; then
+                fail "bundled dylib $dylib needs $base beside it"
+              fi
+              ;;
+          esac
+        done < <(otool -L "$dylib" | awk 'NR>1 {print $1}')
       done
     fi
     if ! codesign --verify --strict "$BIN" >/dev/null 2>&1; then

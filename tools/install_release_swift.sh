@@ -41,7 +41,9 @@ windows_install() {
   local dest="${RUNNER_TEMP:-/tmp}/swift-${VERSION}"
   local expect="a4f1369833f77de28dbac998c8debe1c1d6044410dc6380238ae61a0d7ce5f77"
   mkdir -p "$dest"
+  echo "downloading $url"
   curl -fL --retry 3 -o "$dest/$exe" "$url"
+  echo "download done"
   local got
   got=$(sha256sum "$dest/$exe" | tr -d '\r' | awk '{print $1}')
   got=${got#\\}
@@ -49,7 +51,21 @@ windows_install() {
     echo "SHA-256 mismatch for $exe: $got" >&2
     exit 1
   fi
-  "$dest/$exe" /quiet /norestart
+  echo "SHA-256 ok $got"
+  local log="$dest/install.log"
+  echo "starting installer /quiet /norestart /log $log"
+  # Git Bash rewrites /quiet into a path under the Git install directory.
+  set +e
+  MSYS2_ARG_CONV_EXCL='*' "$dest/$exe" /quiet /norestart /log "$log"
+  local installer_exit=$?
+  set -e
+  echo "installer exit $installer_exit"
+  if [[ -f "$log" ]]; then
+    tail -n 40 "$log" || true
+  fi
+  if [[ "$installer_exit" -ne 0 && "$installer_exit" -ne 3010 ]]; then
+    exit "$installer_exit"
+  fi
   local appdata="${LOCALAPPDATA:-}"
   if [[ -z "$appdata" && -n "${USERPROFILE:-}" ]]; then
     appdata="${USERPROFILE}/AppData/Local"
