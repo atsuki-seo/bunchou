@@ -19,7 +19,7 @@ match_one() {
     tools/build_linux_release.sh|tools/build_linux_static_deps.sh) return 0 ;;
     tools/fetch_release_fonts.sh|tools/release_smoke_should_run.sh) return 0 ;;
     tools/install_release_swift.sh|tools/windows_msvc_env.sh|tools/probe_windows_swift.sh) return 0 ;;
-    tools/install_windows_font_libs.sh) return 0 ;;
+    tools/install_windows_font_libs.sh|tools/build_windows_release.sh) return 0 ;;
     .github/workflows/release-smoke.yml) return 0 ;;
     examples/coverage-journal-tight.bch|examples/styles/*|examples/figures/decay.pdf) return 0 ;;
     NOTICE|LICENSE|licenses/*|fonts/LICENSE-OFL.txt) return 0 ;;
