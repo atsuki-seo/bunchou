@@ -136,11 +136,17 @@ jobs:
             echo "BIN=$PWD/.build/release/bunchou" >> "$GITHUB_ENV"
           else
             export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/x64-windows"
-            command -v swift
-            swift package dump-package > "$RUNNER_TEMP/official-dump.json" || true
-            echo "official_dump_bytes=$(wc -c < "$RUNNER_TEMP/official-dump.json")"
-            ls -1 /c/vcpkg/installed/x64-windows/lib || true
-            swift build -c release --product bunchou
+            swift package dump-package > /tmp/official-dump.json 2> /tmp/official-dump.err || true
+            echo "official_dump_bytes=$(wc -c < /tmp/official-dump.json)"
+            echo "official_dump_err_bytes=$(wc -c < /tmp/official-dump.err)"
+            cat /tmp/official-dump.err || true
+            set +e
+            swift build -c release --product bunchou > /tmp/official-build.log 2>&1
+            build_exit=$?
+            set -e
+            echo "official_build_exit=$build_exit"
+            cat /tmp/official-build.log
+            test "$build_exit" -eq 0
             echo "BIN=$PWD/.build/release/bunchou.exe" >> "$GITHUB_ENV"
             echo "BUNCHOU_DEPS_PREFIX=C:/vcpkg/installed/x64-windows" >> "$GITHUB_ENV"
           fi
