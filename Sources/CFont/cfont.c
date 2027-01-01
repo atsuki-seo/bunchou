@@ -9,6 +9,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(_WIN32)
+#define strtok_r strtok_s
+#endif
 
 struct CFFont {
     FT_Library library;
