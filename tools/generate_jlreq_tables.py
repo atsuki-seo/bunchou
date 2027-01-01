@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = Path(os.environ.get("JLREQ_CORPUS", "/home/atsuki/Documents/jlreq-corpus"))
 OUT = ROOT / "Sources" / "BunchouCore" / "JLREQTables.swift"
+MEASURE_OUT = ROOT / "tools" / "jlreq_measure_data.json"
 
 CLASS_TO_ENUM = {
     "cl-01": "open",
@@ -142,6 +143,32 @@ def main() -> None:
     lines.append("")
     OUT.write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {OUT}")
+
+    mapping: dict[str, str] = {}
+    aliases: dict[str, list[str]] = {}
+    for cls in inv["character_classes"]:
+        for ch in cls.get("characters") or []:
+            ucs = ch.get("ucs") or ""
+            if not re.fullmatch(r"[0-9A-Fa-f]{4,6}", ucs):
+                continue
+            scalar = chr(int(ucs, 16))
+            aliases.setdefault(scalar, []).append(cls["id"])
+            mapping.setdefault(scalar, cls["id"])
+    MEASURE_OUT.write_text(
+        json.dumps(
+            {
+                "edition": "NOTE-jlreq-20200811",
+                "class_map": mapping,
+                "aliases": aliases,
+                "table1": tables[1],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    print(f"wrote {MEASURE_OUT}")
 
 
 if __name__ == "__main__":

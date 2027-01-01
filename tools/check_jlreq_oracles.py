@@ -1,11 +1,20 @@
 #!/usr/bin/env python3
-"""Fail when adopted JLREQ PDF oracles in a measure.json report are not green."""
+"""Fail when closed JLREQ PDF oracles in a measure.json report are not green.
+
+Characterization tests pin current engine output. This checker is the
+compliance gate: closed matrix rows must still match their PDF paint checks.
+"""
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+MATRIX = ROOT / "docs" / "jlreq-traceability.json"
+
+# Baseline adopted checks that predate per-row check_ids.
 ADOPTED = {
     "solid ideograph pair",
     "cell-t1-cl-19-cl-01 paint gap with half-em aki and open offset",
@@ -76,15 +85,38 @@ ADOPTED = {
     "requirement-p0356 running head direction",
     "requirement-p0842 last line stays solid",
     "requirement-p0680 ruby does not hang into aki",
+    "requirement-p0558 tate-chu-yoko reduced digits",
 }
+
+
+def closed_check_ids(matrix: dict) -> set[str]:
+    names = set(ADOPTED)
+    for row in matrix.get("items") or []:
+        if row.get("status") != "closed":
+            continue
+        for check_id in row.get("check_ids") or []:
+            names.add(check_id)
+    return names
 
 
 def main() -> int:
     path = Path(sys.argv[1] if len(sys.argv) > 1 else ".audit/jlreq-after/measure.json")
+    scope = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "jlreq_scope.py"), "--check"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    sys.stdout.write(scope.stdout)
+    sys.stderr.write(scope.stderr)
+    if scope.returncode != 0:
+        return 1
+
+    matrix = json.loads(MATRIX.read_text(encoding="utf-8"))
     data = json.loads(path.read_text(encoding="utf-8"))
     checks = {row["id"]: row for row in data.get("checks") or []}
     failed = []
-    for name in sorted(ADOPTED):
+    for name in sorted(closed_check_ids(matrix)):
         row = checks.get(name)
         if row is None:
             failed.append(f"missing {name}")
@@ -94,6 +126,15 @@ def main() -> int:
         print(("PASS" if status == "match" else "FAIL"), name, status)
         if status != "match":
             failed.append(name)
+    for row in matrix.get("items") or []:
+        if row.get("status") != "closed":
+            continue
+        if not row.get("manuscript") or not row.get("oracle"):
+            failed.append(row["id"])
+            print("FAIL", row["id"], "closed row missing manuscript or oracle")
+        if not row.get("check_ids"):
+            failed.append(row["id"])
+            print("FAIL", row["id"], "closed row missing check_ids")
     return 1 if failed else 0
 
 

@@ -34,6 +34,8 @@ The Agent Skill `smoke-release` runs that same smoke after archive, link, bundle
 
 The workflow always starts on `push`, `pull_request`, and `workflow_dispatch`. A first job reads the changed paths with `tools/release_smoke_should_run.sh`. The matrix runs only when those paths can change the archive, or when the run was dispatched. `workflow_dispatch` works from the Actions UI only after the workflow file is on `main`. `paper_gate` and `verify-bunchou` stay the heavy developer gates. They are not matrix jobs.
 
+`.github/workflows/jlreq-oracle.yml` runs two status checks. `characterization` runs `swift test --filter characterization`. `jlreq-oracle` checks the frozen range in `docs/jlreq-scope.json` and the PDF paint oracles. Public CI does not clone the private corpus. Measurement reads `tools/jlreq_measure_data.json` when `~/Documents/jlreq-corpus` is absent. Live lookup, corpus count drift, and table regeneration stay on a machine that already has the corpus.
+
 After layout or PDF changes, rebuild and exercise the README quick-start manuscript:
 
 ```bash

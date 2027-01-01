@@ -7,6 +7,6 @@ alwaysApply: false
 
 When a change touches Japanese character class, spacing, kinsoku, ruby, kihon-hanmen, or a `fixtures/jlreq` manuscript, follow `.cursor/skills/jlreq-lookup/SKILL.md`.
 
-Land the question on a corpus item ID first. Then read only that item and the matching inventory or Japanese image. Do not paste judgment procedures, figures, or provenance into this rule or into other instruction files.
+Land the question on a corpus item ID first. Do that before implementing or measuring. Then read only that item and the matching inventory or Japanese image. Do not paste judgment procedures, figures, or provenance into this rule or into other instruction files.
 
 The corpus stays at `~/Documents/jlreq-corpus`. Do not copy it into this repository. Official product promise stays `platform_closure_ids`. JLREQ matrix rows live in `docs/jlreq-traceability.json`.

@@ -17,7 +17,7 @@ Current grammar has no notation for jidori, furiwake, tabs, superscripts, sideno
 
 ## JLREQ rows in `platform_closure_ids`
 
-This work puts JLREQ rows on a traceability matrix and greens the adopted rows. Adding those rows to official `platform_closure_ids` is a separate product decision. Baseline gaps are in `docs/jlreq-preimplementation-gaps.md`.
+The frozen compliance range is `docs/jlreq-scope.json`. Adding those rows to official `platform_closure_ids` is a separate product decision. Baseline gaps are in `docs/jlreq-preimplementation-gaps.md`.
 
 ## Copying the corpus into this repository
 

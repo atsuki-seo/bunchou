@@ -1,0 +1,53 @@
+name: jlreq-oracle
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  characterization:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Swift
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.4.3"
+
+      - name: Install font libraries
+        run: sudo apt-get update && sudo apt-get install -y libfreetype-dev libharfbuzz-dev
+
+      - name: Fetch pinned fonts
+        run: tools/fetch_release_fonts.sh
+
+      - name: Characterization tests
+        run: swift test --filter characterization
+
+  jlreq-oracle:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Swift
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.4.3"
+
+      - name: Install font libraries and Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfreetype-dev libharfbuzz-dev python3-pip
+          python3 -m pip install --user fonttools
+
+      - name: Fetch pinned fonts
+        run: tools/fetch_release_fonts.sh
+
+      - name: Build
+        run: swift build -c release
+
+      - name: JLREQ compliance oracle
+        env:
+          JLREQ_CORPUS: ${{ github.workspace }}/.missing-jlreq-corpus
+        run: tools/run_jlreq_compliance.sh .audit/jlreq-compliance

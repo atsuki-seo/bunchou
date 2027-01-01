@@ -23,9 +23,11 @@ BIN = ROOT / ".build" / "release" / "bunchou"
 STYLE = ROOT / "examples" / "styles"
 FONT = ROOT / "fonts" / "NotoSerifJP-Regular.otf"
 FIXTURES = ROOT / "fixtures" / "jlreq"
-CORPUS = Path(os.environ.get("JLREQ_CORPUS", "/home/atsuki/Documents/jlreq-corpus"))
+CORPUS = Path(os.environ.get("JLREQ_CORPUS", str(Path.home() / "Documents" / "jlreq-corpus")))
 INVENTORY = CORPUS / "inventory" / "inventory.json"
 TABLE1 = CORPUS / "inventory" / "tables" / "table1.visual.json"
+MEASURE_DATA = ROOT / "tools" / "jlreq_measure_data.json"
+TABLE1_CACHE: dict | None = None
 
 STREAM_RE = re.compile(rb"stream\r?\n(.*?)\r?\nendstream", re.S)
 TM_TJ_RE = re.compile(
@@ -227,22 +229,37 @@ def glyphs_from_pdf(pdf: Path, font: TTFont) -> tuple[list[dict], dict]:
     return glyphs, boxes
 
 
+def load_measure_data() -> dict:
+    if INVENTORY.exists() and TABLE1.exists():
+        inv = json.loads(INVENTORY.read_text(encoding="utf-8"))
+        mapping: dict[str, str] = {}
+        aliases: dict[str, list[str]] = {}
+        for cls in inv["character_classes"]:
+            for ch in cls.get("characters") or []:
+                ucs = ch.get("ucs") or ""
+                if not re.fullmatch(r"[0-9A-Fa-f]{4,6}", ucs):
+                    continue
+                scalar = chr(int(ucs, 16))
+                aliases.setdefault(scalar, []).append(cls["id"])
+                mapping.setdefault(scalar, cls["id"])
+        return {
+            "source": str(CORPUS),
+            "class_map": mapping,
+            "aliases": aliases,
+            "table1": json.loads(TABLE1.read_text(encoding="utf-8")),
+        }
+    if not MEASURE_DATA.exists():
+        raise SystemExit(
+            "JLREQ measure data missing: need the local corpus or tools/jlreq_measure_data.json"
+        )
+    data = json.loads(MEASURE_DATA.read_text(encoding="utf-8"))
+    data["source"] = str(MEASURE_DATA)
+    return data
+
+
 def load_class_map() -> tuple[dict[str, str], dict[str, list[str]]]:
-    inv = json.loads(INVENTORY.read_text(encoding="utf-8"))
-    mapping: dict[str, str] = {}
-    # Later classes must not override earlier punctuation membership for U+0028.
-    # Appendix A lists U+0028 in cl-01, cl-25, and cl-27. Keep the first hit
-    # and record aliases separately.
-    aliases: dict[str, list[str]] = {}
-    for cls in inv["character_classes"]:
-        for ch in cls.get("characters") or []:
-            ucs = ch.get("ucs") or ""
-            if not re.fullmatch(r"[0-9A-Fa-f]{4,6}", ucs):
-                continue
-            scalar = chr(int(ucs, 16))
-            aliases.setdefault(scalar, []).append(cls["id"])
-            mapping.setdefault(scalar, cls["id"])
-    return mapping, aliases
+    data = load_measure_data()
+    return data["class_map"], data["aliases"]
 
 
 def classify(ch: str, class_map: dict[str, str]) -> str:
@@ -271,8 +288,10 @@ def classify(ch: str, class_map: dict[str, str]) -> str:
 
 
 def table1_cell(row: str, col: str) -> str:
-    table = json.loads(TABLE1.read_text(encoding="utf-8"))
-    for item in table["rows"]:
+    global TABLE1_CACHE
+    if TABLE1_CACHE is None:
+        TABLE1_CACHE = load_measure_data()["table1"]
+    for item in TABLE1_CACHE["rows"]:
         if item["row"] == row:
             return item["cells"].get(col, "")
     return ""
@@ -481,7 +500,14 @@ def measure_one(manuscript: Path, out_dir: Path, font: TTFont, class_map: dict[s
         "ruby": ruby_report(glyphs),
     }
     body = body_from_manuscript(manuscript)
-    jlreq_ok = bool(body) and not vertical and stem not in {"furniture", "heading-note"}
+    skip_tex = os.environ.get("JLREQ_SKIP_TEX") == "1" or stem in {
+        "furniture",
+        "heading-note",
+        "class-exemplars",
+        "table1-pairs",
+        "table2-breaks",
+    }
+    jlreq_ok = bool(body) and not vertical and not skip_tex
     if jlreq_ok:
         tex_dir = out_dir / "jlreq" / stem
         tex_dir.mkdir(parents=True, exist_ok=True)
@@ -1335,6 +1361,20 @@ def corpus_closure_checks(reports: dict[str, dict], font: TTFont) -> list[dict]:
             else "gap",
         }
     )
+    tate_sizes = [
+        pair["size"]
+        for pair in reports.get("tatechuyoko", {}).get("pairs") or []
+        if pair.get("before") in {"4", "8", "7"} or pair.get("after") in {"4", "8", "7"}
+    ]
+    tate_digit = min(tate_sizes) if tate_sizes else None
+    out.append(
+        {
+            "id": "requirement-p0558 tate-chu-yoko reduced digits",
+            "manuscript": "tatechuyoko",
+            "digit_size": tate_digit,
+            "status": "match" if tate_digit is not None and tate_digit < 10.0 else "gap",
+        }
+    )
 
     return out
 
@@ -1343,7 +1383,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=str(ROOT / ".audit" / "jlreq-baseline"))
     parser.add_argument("--skip-build", action="store_true")
+    parser.add_argument("--skip-tex", action="store_true")
     args = parser.parse_args()
+    if args.skip_tex:
+        os.environ["JLREQ_SKIP_TEX"] = "1"
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     if not args.skip_build or not BIN.exists():
@@ -1352,7 +1395,8 @@ def main() -> int:
             sys.stderr.write(proc.stderr)
             return 1
     font = TTFont(str(FONT))
-    class_map, aliases = load_class_map()
+    measure_data = load_measure_data()
+    class_map, aliases = measure_data["class_map"], measure_data["aliases"]
     ALIASES.update(aliases)
     reports: dict[str, dict] = {}
     for manuscript in sorted(FIXTURES.glob("*.bch")):
@@ -1360,7 +1404,7 @@ def main() -> int:
         reports[manuscript.stem] = measure_one(manuscript, out_dir, font, class_map)
     checks = representative_checks(reports, font)
     payload = {
-        "corpus": str(CORPUS),
+        "corpus": measure_data["source"],
         "edition": "NOTE-jlreq-20200811",
         "reports": reports,
         "checks": checks,

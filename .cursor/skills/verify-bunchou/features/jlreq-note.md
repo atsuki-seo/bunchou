@@ -1,6 +1,6 @@
 # JLREQ NOTE measurement
 
-Land NOTE-jlreq-20200811 items with `lookup.py`, read only the matching inventory or Japanese figures, then typeset `fixtures/jlreq/` and judge PDF paint geometry against the corpus-id rows in `docs/jlreq-traceability.json`.
+Land NOTE-jlreq-20200811 items with `lookup.py`, read only the matching inventory or Japanese figures, then typeset `fixtures/jlreq/` and judge PDF paint geometry against the frozen range in `docs/jlreq-scope.json` and the corpus-id rows in `docs/jlreq-traceability.json`.
 
 ## Sub-features
 
@@ -27,10 +27,12 @@ Preconditions:
 - `doctor` passes.
 - Release binary exists.
 - Corpus remains at `~/Documents/jlreq-corpus`. Do not copy it into the repository.
+- Public CI measures from `tools/jlreq_measure_data.json` and does not clone the corpus.
 
 - **Land.** `python3 ~/Documents/jlreq-corpus/scripts/lookup.py "<question>"`
 - **Read.** Open only the landed item, then the matching inventory row or Japanese figure or table image.
-- **Measure.** `python3 tools/measure_jlreq.py --skip-build --out "$PROOF/jlreq"`
+- **Scope.** `python3 tools/jlreq_scope.py --check`
+- **Measure.** `python3 tools/measure_jlreq.py --skip-build --skip-tex --out "$PROOF/jlreq"`
 - **Check.** `python3 tools/check_jlreq_oracles.py "$PROOF/jlreq/measure.json"`
 - **Proof.** Keep `measure.json`, the typeset PDFs, and all-page PNGs under `$PROOF/jlreq/`.
 

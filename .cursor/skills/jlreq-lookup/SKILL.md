@@ -7,7 +7,7 @@ description: Land Japanese typesetting questions on W3C JLREQ NOTE-jlreq-2020081
 
 The requirement source is the external corpus at `~/Documents/jlreq-corpus`. Do not copy that corpus into this repository. Do not copy judgment procedures, figures, or provenance into rule text.
 
-1. Land the question with `python3 ~/Documents/jlreq-corpus/scripts/lookup.py "<question>"`.
+1. Land the question with `python3 ~/Documents/jlreq-corpus/scripts/lookup.py "<question>"`. Do this before implementing or measuring.
 2. Read only the landed item, then the matching inventory or image.
 3. Character membership comes from `inventory/inventory.json` `character_classes`.
 4. Spacing, breaks, reduction, and expansion come from `inventory/tables/table1.visual.json` through `table6.visual.json` and the Japanese page images those tables cite.
@@ -16,6 +16,6 @@ The requirement source is the external corpus at `~/Documents/jlreq-corpus`. Do 
 7. Treat the editor draft as a diff. Do not mix it into the NOTE text.
 8. Keep JIS X 4051 and JIS Z 8125 as references only.
 9. Implement or fixture Bunchou when closing a landed `してはならない` or `原則として` row the engine already supports. Leave `望ましい` and `してもよい` in `docs/jlreq-open-choices.md`.
-10. Verify with PDF paint oracles: `python3 tools/measure_jlreq.py` then `python3 tools/check_jlreq_oracles.py`. Do not use `pdftotext` for spacing or ruby. Do not vendor the corpus.
+10. Verify with PDF paint oracles: `python3 tools/measure_jlreq.py` then `python3 tools/check_jlreq_oracles.py`. Do not use `pdftotext` for spacing or ruby. Do not vendor the corpus. Public CI uses the frozen matrix and `tools/jlreq_measure_data.json`.
 
-Matrix rows live in `docs/jlreq-traceability.json`. Official product promise stays `platform_closure_ids`.
+The frozen compliance range is `docs/jlreq-scope.json`. Matrix rows live in `docs/jlreq-traceability.json`. Official product promise stays `platform_closure_ids`. Characterization tests pin current engine output. Compliance checks use `tools/run_jlreq_compliance.sh`.
