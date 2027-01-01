@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Export the Visual Studio INCLUDE and LIB paths Swift needs on Windows.
+set -euo pipefail
+
+vsdev=$(find "/c/Program Files/Microsoft Visual Studio" -name VsDevCmd.bat | head -1)
+if [[ -z "$vsdev" ]]; then
+  echo "VsDevCmd.bat not found" >&2
+  exit 1
+fi
+echo "VsDevCmd=$vsdev"
+win=$(cygpath -w "$vsdev")
+tmp=$(mktemp)
+MSYS2_ARG_CONV_EXCL='*' cmd.exe /c "call \"$win\" -arch=amd64 -host_arch=amd64 >nul && set" > "$tmp"
+while IFS= read -r line; do
+  line=${line%$'\r'}
+  case "$line" in
+    INCLUDE=*|LIB=*|LIBPATH=*)
+      echo "$line"
+      if [[ -n "${GITHUB_ENV:-}" ]]; then
+        echo "$line" >> "$GITHUB_ENV"
+      fi
+      export "$line"
+      ;;
+  esac
+done < "$tmp"
+rm -f "$tmp"
+link=$(find "/c/Program Files/Microsoft Visual Studio" -path '*/Hostx64/x64/link.exe' | head -1)
+if [[ -z "$link" ]]; then
+  echo "MSVC link.exe not found" >&2
+  exit 1
+fi
+echo "link=$link"
+if [[ -n "${GITHUB_PATH:-}" ]]; then
+  cygpath -u "$(dirname "$link")" >> "$GITHUB_PATH"
+fi
+export PATH="$(dirname "$link"):$PATH"
+echo "INCLUDE=${INCLUDE:-}"
+echo "LIB=${LIB:-}"
+command -v link || true
+command -v link.exe || true
+if [[ -z "${INCLUDE:-}" || -z "${LIB:-}" ]]; then
+  echo "VsDevCmd did not export INCLUDE and LIB" >&2
+  exit 1
+fi

@@ -117,6 +117,10 @@ jobs:
           fi
           echo "$(dirname "$dumpbin")" >> "$GITHUB_PATH"
 
+      - name: Export Visual Studio INCLUDE and LIB
+        if: matrix.os == 'windows'
+        run: tools/windows_msvc_env.sh
+
       - name: Build native binary
         run: |
           if [[ "${{ matrix.os }}" == linux ]]; then
@@ -127,7 +131,7 @@ jobs:
             echo "BIN=$PWD/.build/release/bunchou" >> "$GITHUB_ENV"
           else
             export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/x64-windows"
-            swift build -c release --product bunchou
+            swift build -c release --product bunchou -v
             echo "BIN=$PWD/.build/release/bunchou.exe" >> "$GITHUB_ENV"
             echo "BUNCHOU_DEPS_PREFIX=C:/vcpkg/installed/x64-windows" >> "$GITHUB_ENV"
           fi

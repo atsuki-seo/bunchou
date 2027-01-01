@@ -18,7 +18,7 @@ match_one() {
     tools/bundle_macos_runtime.sh|tools/bundle_windows_runtime.sh) return 0 ;;
     tools/build_linux_release.sh|tools/build_linux_static_deps.sh) return 0 ;;
     tools/fetch_release_fonts.sh|tools/release_smoke_should_run.sh) return 0 ;;
-    tools/install_release_swift.sh) return 0 ;;
+    tools/install_release_swift.sh|tools/windows_msvc_env.sh) return 0 ;;
     .github/workflows/release-smoke.yml) return 0 ;;
     examples/coverage-journal-tight.bch|examples/styles/*|examples/figures/decay.pdf) return 0 ;;
     NOTICE|LICENSE|licenses/*|fonts/LICENSE-OFL.txt) return 0 ;;
