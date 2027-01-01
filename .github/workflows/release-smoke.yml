@@ -105,7 +105,7 @@ jobs:
 
       - name: Install FreeType and HarfBuzz
         if: matrix.os == 'windows'
-        run: vcpkg install freetype harfbuzz --triplet x64-windows
+        run: tools/install_windows_font_libs.sh
 
       - name: Put dumpbin on PATH
         if: matrix.os == 'windows'
