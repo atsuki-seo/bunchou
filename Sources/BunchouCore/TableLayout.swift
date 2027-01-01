@@ -82,7 +82,7 @@ enum TableLayout {
         let specs = resolveSpecs(table, colCount: colCount)
         let colWidths = columnWidths(specs: specs, totalWidth: width)
         let cellSize = fontSize * 0.95
-        let pad = fontSize * 0.25
+        let pad = cellSize * 0.5
         var carry: [Int] = Array(repeating: 0, count: colCount)
         var rowPlans: [RowPlan] = []
         for row in table.rows {
@@ -94,7 +94,7 @@ enum TableLayout {
             var col = 0
             var cellIndex = 0
             var entries: [Entry] = []
-            var rowH = lineH + pad
+            var rowH = lineH + pad * 2
             while cellIndex < row.count {
                 while col < colCount, occupied[col] { col += 1 }
                 if col >= colCount { break }
@@ -106,7 +106,7 @@ enum TableLayout {
                 let wrapW = max(1, cellW - pad * 2)
                 let items = Typesetter.buildItems(cell.inlines, size: cellSize, measurer: measurer, fonts: fonts, constants: constants, indent: false)
                 let breaks = solveBreaks(items: items, wrapW: wrapW)
-                rowH = max(rowH, Double(breaks.count) * lineH + pad)
+                rowH = max(rowH, Double(breaks.count) * lineH + pad * 2)
                 entries.append(Entry(cell: cell, col: col, span: span, wrapW: wrapW, breaks: breaks, items: items))
                 if cell.rowspan > 1 {
                     for j in col..<(col + span) {
@@ -204,7 +204,7 @@ enum TableLayout {
 
     static func drawRules(style: TableRulesStyle, colX: [Double], rowBottoms: [Double], tableTop: Double, tableBottom: Double, rules: inout [PlacedRule]) {
         func hline(_ y: Double) {
-            rules.append(PlacedRule(x1: colX[0], y: y - 2, x2: colX[colX.count - 1]))
+            rules.append(PlacedRule(x1: colX[0], y: y, x2: colX[colX.count - 1]))
         }
         switch style {
         case .none:

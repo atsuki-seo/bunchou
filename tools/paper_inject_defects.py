@@ -47,7 +47,8 @@ def main() -> int:
     line = ROOT / "Sources" / "BunchouCore" / "TypesetterLine.swift"
     writer = ROOT / "Sources" / "BunchouPDF" / "PDFWriter.swift"
     math = ROOT / "Sources" / "BunchouCore" / "MathLayout.swift"
-    backups = {p: p.read_text() for p in (typesetter, line, writer, math)}
+    table = ROOT / "Sources" / "BunchouCore" / "TableLayout.swift"
+    backups = {p: p.read_text() for p in (typesetter, line, writer, math, table)}
 
     def restore() -> None:
         for path, text in backups.items():
@@ -163,6 +164,15 @@ def main() -> int:
             "old": "let box = glyphBox(Atom(cls: cls, text: pick.text, upright: true, sub: nil, sup: nil, limits: false), size: pick.drawSize, fonts: fonts, constants: constants)",
             "new": "let box = glyphBox(Atom(cls: cls, text: pick.text, upright: true, sub: nil, sup: nil, limits: false), size: pick.drawSize * 2, fonts: fonts, constants: constants)",
         },
+        {
+            "name": "historical-table-pad-narrow",
+            "oracle": "historical-table-pad",
+            "layer": "Typesetter",
+            "manuscript": ROOT / "examples" / "paper-sample.bch",
+            "file": table,
+            "old": "        let pad = cellSize * 0.5",
+            "new": "        let pad = cellSize * 0.05",
+        },
     ]
 
     try:
@@ -234,6 +244,11 @@ def main() -> int:
             elif case["oracle"] == "historical-table":
                 red = hist_paper is not None and any(
                     r["name"] == "table-keep" and not r["ok"] for r in hist_paper["rows"]
+                )
+                detail = json.dumps(hist_paper, ensure_ascii=False)
+            elif case["oracle"] == "historical-table-pad":
+                red = hist_paper is not None and any(
+                    r["name"] == "table-cell-pad" and not r["ok"] for r in hist_paper["rows"]
                 )
                 detail = json.dumps(hist_paper, ensure_ascii=False)
             elif case["oracle"] == "historical-entry":

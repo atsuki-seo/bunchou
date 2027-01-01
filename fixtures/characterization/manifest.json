@@ -7,7 +7,7 @@
       "glyphs": 2283,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "50f3a9a053ff9efc9e3a21c65a2eab314338f68ecd76784cea969b8bcb4efbd2",
+      "dumpSha256": "ebffab25243736171fd98add2000411d4e52636300f2519d213106b3db6da5d6",
       "stderr": ""
     },
     {
@@ -17,7 +17,7 @@
       "glyphs": 882,
       "overfullBoxes": [],
       "blockProgression": "vertical",
-      "dumpSha256": "eec1dfec3d2ac349d3475172a82d7dbf23480e4b1a5e0dbdb80875912b5f9c24",
+      "dumpSha256": "913d52dfbac9c4e05275a23bad8d04e010da3d3f52298c4a6906e4557017b399",
       "stderr": ""
     },
     {
@@ -57,17 +57,17 @@
       "glyphs": 300,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "b3ab4af681b5935c1bd9124b0b8ed09b44212e8bee4bf171171865703c20740d",
+      "dumpSha256": "a35d4888cb51d171b33f1a0c9b7320a27242885cd6a45de38492eafb90adeefa",
       "stderr": ""
     },
     {
       "stem": "torture-page-boundary",
       "manuscript": "examples/torture-page-boundary.bch",
       "pages": 3,
-      "glyphs": 1158,
+      "glyphs": 1165,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "621c64d13f2b2e5364276fe765f27955d5269335620ac4f60bda4374d53f7cb9",
+      "dumpSha256": "c6076b2f39a37e91891ce420c08f5ecf398ae2ac3d1e580ea357c60bc6a5626c",
       "stderr": ""
     },
     {
@@ -77,7 +77,7 @@
       "glyphs": 627,
       "overfullBoxes": [],
       "blockProgression": "vertical",
-      "dumpSha256": "ba59550eba9976b1468f5df49847718338d46164b3099393cd6d2dd5ec165229",
+      "dumpSha256": "ed324dce6002bc3be3059923a594342928d7926273190801f934a41fdc05482c",
       "stderr": ""
     },
     {
@@ -87,7 +87,7 @@
       "glyphs": 1476,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "ee7d4cf6a2ed7cbda6fe3b54541d7856b8bd35ced62047616870bb395ac09b70",
+      "dumpSha256": "57d2cfb9c53fd223c51b8e39e072084736bf758719264734286b2a4b278fe8a0",
       "stderr": ""
     },
     {
@@ -97,7 +97,7 @@
       "glyphs": 349,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "9fb5048a4d075d4b1f860207c84ed3db3a40def66f5951c120e0a03b3d37ad5d",
+      "dumpSha256": "ff38c19f68942211842f8771b76254473016b6587ad80ea847a739fd6cdc0062",
       "stderr": ""
     }
   ],

@@ -12,6 +12,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import table_cell_pad  # noqa: E402
+
 BIN = ROOT / ".build" / "release" / "bunchou"
 STYLE = ROOT / "examples" / "styles"
 DPI = int(os.environ.get("PAPER_GATE_DPI", "150"))
@@ -289,9 +292,6 @@ def layout_oracle(layout: dict, stem: str = "") -> dict:
                     f"page {pi + 1}: table caption split from cell "
                     f"cap_x={caps[0]['x']:.1f} cell_x={cells[0]['x']:.1f}"
                 )
-        entries = [r for r in runs if "Entry" in r["text"]]
-        if len(entries) > 1:
-            errors.append(f"page {pi + 1}: listing caption Entry count={len(entries)}")
         algo_for = next((r for r in runs if r["text"] == "for"), None)
         algo_each = next((r for r in runs if r["text"] == "each"), None)
         if algo_for and algo_each and abs(algo_for["y"] - algo_each["y"]) < 0.6:
@@ -316,6 +316,15 @@ def layout_oracle(layout: dict, stem: str = "") -> dict:
     if collisions:
         sample = ", ".join(f"{c['a']!r}/{c['b']!r}" for c in collisions[:4])
         errors.append(f"{len(collisions)} layout glyph collisions: {sample}")
+    entry_runs = []
+    for pi, page in enumerate(layout.get("pages") or []):
+        for run in join_runs(page):
+            if "Entry" in run["text"]:
+                entry_runs.append(pi + 1)
+    if len(entry_runs) > 1:
+        errors.append(
+            f"listing caption Entry count={len(entry_runs)} pages={entry_runs}"
+        )
     overfull = layout.get("overfullBoxes") or []
     return {
         "ok": not errors,
@@ -569,6 +578,24 @@ def historical_paper(pdf: Path) -> dict:
         )
     else:
         add("table-keep", False, "table caption and cell pair missing")
+    pad = table_cell_pad.judge_pdf(pdf)
+    min_gaps = [
+        gap
+        for cell in pad["cells"]
+        if not cell["empty"]
+        for gap in (cell.get("top"), cell.get("bottom"), cell.get("left"), cell.get("right"))
+        if gap is not None
+    ]
+    add(
+        "table-cell-pad",
+        pad["ok"],
+        (
+            f"header_top_rule={pad['header_top_rule']} min_gap={min(min_gaps):.3f} "
+            f"failures={len(pad['failures'])}"
+            if min_gaps
+            else f"failures={pad['failures'][:3]}"
+        ),
+    )
     entries = [w for w in words if w["text"] == "Entry"]
     add("listing-caption-once", len(entries) == 1, f"Entry count={len(entries)}")
     algo_for = next((w for w in words if w["text"] == "for"), None)

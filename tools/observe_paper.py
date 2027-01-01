@@ -11,6 +11,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import table_cell_pad  # noqa: E402
 
 
 class BBoxParser(html.parser.HTMLParser):
@@ -151,6 +153,21 @@ def observe_paper(pdf: Path, rows: list[dict]) -> None:
               rows)
     else:
         check("table-keep", False, "table caption and cell pair missing", rows)
+
+    pad = table_cell_pad.judge_pdf(pdf)
+    min_gaps = [
+        gap
+        for cell in pad["cells"]
+        if not cell["empty"]
+        for gap in (cell.get("top"), cell.get("bottom"), cell.get("left"), cell.get("right"))
+        if gap is not None
+    ]
+    detail = (
+        f"header_top_rule={pad['header_top_rule']} min_gap={min(min_gaps):.3f} failures={len(pad['failures'])}"
+        if min_gaps
+        else f"failures={pad['failures'][:3]}"
+    )
+    check("table-cell-pad", pad["ok"], detail, rows)
 
     fig_cap = find_word(words, lambda t: t.startswith("図1") or t == "図1")
     axis_label = find_word(words, lambda t: t in {"x(t)", "0.5"})
