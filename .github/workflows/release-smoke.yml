@@ -70,15 +70,20 @@ jobs:
           security find-identity -v -p codesigning || true
           echo "notarization is not claimed unless a Developer ID Application identity is present"
 
+      - name: Record Swift
+        run: |
+          command -v swift || true
+          swift --version || true
+          echo "MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-unset}"
+
       - name: Install Swift
-        if: matrix.os != 'macos'
-        uses: swift-actions/setup-swift@v2
-        with:
-          swift-version: "6.4.3"
+        if: matrix.os == 'windows'
+        run: tools/install_release_swift.sh
 
       - name: Install Static Linux SDK
         if: matrix.os == 'linux'
         run: |
+          swift --version | grep -q 'Swift version 6.4.3'
           curl -fsSL -o /tmp/static-linux-sdk.tar.gz \
             https://download.swift.org/swift-6.4.3-release/static-sdk/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE_static-linux-0.1.0.artifactbundle.tar.gz
           swift sdk install /tmp/static-linux-sdk.tar.gz

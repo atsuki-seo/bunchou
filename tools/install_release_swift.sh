@@ -43,7 +43,8 @@ windows_install() {
   mkdir -p "$dest"
   curl -fL --retry 3 -o "$dest/$exe" "$url"
   local got
-  got=$(sha256sum "$dest/$exe" | awk '{print $1}')
+  got=$(sha256sum "$dest/$exe" | tr -d '\r' | awk '{print $1}')
+  got=${got#\\}
   if [[ "$got" != "$expect" ]]; then
     echo "SHA-256 mismatch for $exe: $got" >&2
     exit 1

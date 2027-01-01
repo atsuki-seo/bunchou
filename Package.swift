@@ -94,6 +94,9 @@ func cfontLinkerSettings() -> [LinkerSetting] {
 
 let package = Package(
     name: "Bunchou",
+    platforms: [
+        .macOS(.v13),
+    ],
     products: [
         .executable(name: "bunchou", targets: ["bunchou"]),
         .executable(name: "bunchou-check", targets: ["BunchouCheck"]),
