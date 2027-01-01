@@ -136,7 +136,7 @@ jobs:
             echo "BIN=$PWD/.build/release/bunchou" >> "$GITHUB_ENV"
           else
             export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/x64-windows"
-            swift build -c release --product bunchou -v
+            swift build -c release --product bunchou
             echo "BIN=$PWD/.build/release/bunchou.exe" >> "$GITHUB_ENV"
             echo "BUNCHOU_DEPS_PREFIX=C:/vcpkg/installed/x64-windows" >> "$GITHUB_ENV"
           fi
