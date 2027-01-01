@@ -519,6 +519,8 @@
     "requirement-p0836",
     "requirement-p0838",
     "requirement-p0840",
+    "requirement-p1418",
+    "requirement-p1428",
     "note-n57",
     "note-n58",
     "note-n59",
@@ -535,6 +537,8 @@
     "note-n156",
     "note-n157",
     "note-n158",
+    "note-n266",
+    "note-n267",
     "fig-fig2_15",
     "fig-fig2_16",
     "fig-fig2_17",
@@ -549,7 +553,8 @@
     "fig-fig2_7_6",
     "fig-fig2_7_62",
     "fig-fig2_7_7",
-    "fig-fig2_7_8"
+    "fig-fig2_7_8",
+    "fig-fig3_4_6"
   ],
   "items": [
     {
@@ -4601,6 +4606,41 @@
     {
       "id": "fig-fig2_7_8",
       "requirement": "別行式に配置する等号類及び演算記号の配置例2",
+      "modality": "figure",
+      "status": "recorded",
+      "oracle": "landed figure or note; placement judgment uses the Japanese image"
+    },
+    {
+      "id": "note-n266",
+      "requirement": "この文書における空き量の考え方は、幅のある罫線の端より指定された空き量（こま余白）を確保する方法である",
+      "modality": "note",
+      "status": "recorded",
+      "oracle": "landed figure or note; placement judgment uses the Japanese image"
+    },
+    {
+      "id": "note-n267",
+      "requirement": "横組の表において，項目と罫線との空き量の最小は，一般に，その表に使用した文字サイズの二分アキ（余裕がないときは四分アキ）とするとよい．“0”とすることは避ける．",
+      "modality": "desirable",
+      "status": "recorded",
+      "oracle": "landed; とするとよい stays recorded rather than closed must-not or principle"
+    },
+    {
+      "id": "requirement-p1418",
+      "requirement": "各列の幅は，同一の列のこまに配置する項目のうちで，最も左右の幅の大きな文字列を計算し，その左右の空き量としてそのこま内容の文字サイズの各二分アキを加え，かつ，表に使用した文字サイズの整数倍になるように設定してある．",
+      "modality": "requirement",
+      "status": "recorded",
+      "oracle": "landed; descriptive row without してはならない or 原則として"
+    },
+    {
+      "id": "requirement-p1428",
+      "requirement": "罫線とこま内容の行送り方向の空き量は，可視の罫線との間は二分アキ，不可視の罫線との間は四分アキとしてある．図289のa及びbは四分アキ．",
+      "modality": "requirement",
+      "status": "recorded",
+      "oracle": "landed; descriptive row without してはならない or 原則として"
+    },
+    {
+      "id": "fig-fig3_4_6",
+      "requirement": "図289 基本版面の組方向が縦組の書籍に表を配置した例",
       "modality": "figure",
       "status": "recorded",
       "oracle": "landed figure or note; placement judgment uses the Japanese image"

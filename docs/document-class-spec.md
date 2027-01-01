@@ -31,6 +31,7 @@ Reference stylesheets for regression manuscripts live in `examples/styles/` (not
 | `pageStyle` | Optional `pageStyle.slots` (six ids), `pageMasters`, `binding`; manuscript `band-<slot>:` literals. `docs/page-band-spec.md`. Measure examples: `docs/page-furniture-measure.md` |
 | `notes` | `endnote` (`idPrefix`, `markSymbol`, `placement`), optional `warichu` delimiters, optional `figure` diagram wrap |
 | `floats` | Caption side and allowed float areas. See below |
+| `tableCellPadEm` | Table cell padding as a fraction of table character size. See below |
 | `measurement` | Expected probes for `measure_house.py --layout` |
 
 ### Floats
@@ -45,6 +46,10 @@ Reference stylesheets for regression manuscripts live in `examples/styles/` (not
 | `figureAllowsHere` | When false, `h` is dropped even if the manuscript asks for it. IPSJ journal sets this false. |
 
 Omitted `floats` uses the generic article defaults: figure captions below, table captions above, figures `htbp`, tables `tbp`, spans at the page top.
+
+### Table cell padding
+
+`tableCellPadEm` is the gap from the cell-content outer frame to the visible rule edge, in ems of the table character size. The engine default is `0.5`. A class may set `0.25` when space is tight. Values below `0.25`, including `0`, reject the class. Omitted `tableCellPadEm` uses `0.5`.
 
 ### Front matter presets
 

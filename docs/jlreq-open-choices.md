@@ -29,6 +29,10 @@ Desirable, may, and alternate profile choices stay in this file instead of the e
 
 The `may` slice of `requirement-p0478` (solid line-end close instead of half em) is documented here when authors choose solid setting at line ends. The engine accepts solid or half em leftovers at measured line ends.
 
+## Table cell padding
+
+`note-n267` asks for half of the table character size in horizontal tables, a quarter when space is tight, and not solid. The engine default is half. A document class may set `tableCellPadEm` to `0.25`. Values below `0.25`, including `0`, reject the class. The NOTE wording is `とするとよい`, so the traceability rows stay `recorded` and stay out of `platform_closure_ids`.
+
 ## Hanging punctuation default
 
 NOTE describes hanging punctuation as optional. Figure `fig2_54` shows the hanging form. Bunchou currently wraps. jlreq hangs only when `hanging_punctuation` is set. Default remains wrap unless a later profile asks for hanging.

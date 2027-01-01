@@ -26,3 +26,5 @@ Integer kihon measure (`layout-p0228`, `requirement-p0528`), line and solid posi
 ## Open / recorded
 
 `desirable` / `may` items point at [jlreq-open-choices.md](jlreq-open-choices.md). Remaining landed chapter 2/3 rows without a PDF paint oracle stay `recorded`. Character class rows reference corpus `inventory.json` without vendoring it.
+
+Table cell padding rows `note-n266`, `note-n267`, `requirement-p1418`, `requirement-p1428`, and `fig-fig3_4_6` stay `recorded`. `note-n267` is `とするとよい`, so it is not closed as must-not or principle. These rows are not `platform_closure_ids`.
