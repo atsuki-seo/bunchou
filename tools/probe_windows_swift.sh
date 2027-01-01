@@ -49,20 +49,8 @@ echo
 wc -c "$WORK/dump-prefix.json" "$WORK/dump-prefix.err" || true
 cat "$WORK/dump-prefix.err" || true
 
-(
-  cd "$ROOT"
-  swift build -c release --product bunchou > "$WORK/build.log" 2>&1
-  echo "build_exit=$?"
-)
-tail -n 40 "$WORK/build.log" || true
-
-(
-  cd "$ROOT"
-  export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/x64-windows"
-  swift build -c release --product bunchou > "$WORK/build-prefix.log" 2>&1
-  echo "build_prefix_exit=$?"
-)
-tail -n 40 "$WORK/build-prefix.log" || true
+echo "vcpkg_lib:"
+ls -1 /c/vcpkg/installed/x64-windows/lib || true
 
 MIN=$(mktemp -d)
 (
