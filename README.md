@@ -6,9 +6,19 @@
 
 <p align="center">Swift engine for horizontal Japanese typesetting — manuscript in, PDF out.</p>
 
+## Release archive
+
+Unpack a release archive and run:
+
+```bash
+./bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf
+```
+
+The archive already contains the native `bunchou` binary, the pinned Noto JP and Latin Modern fonts, this manuscript, `examples/styles`, and `examples/figures/decay.pdf`. Running that command does not need Swift, Python, TeX Live, Ghostscript, `pdfinfo`, or `sha256sum`.
+
 ## Fonts
 
-Download the pinned Noto JP subset OTFs into `fonts/`:
+A developer checkout downloads the pinned Noto JP subset OTFs into `fonts/`:
 
 ```bash
 python3 tools/fetch_fonts.py
@@ -28,7 +38,7 @@ swift build -c release
 
 ## Examples
 
-Quick start:
+Quick start from a developer build:
 
 ```bash
 .build/release/bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf
