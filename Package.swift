@@ -66,8 +66,12 @@ func cfontLinkerSettings() -> [LinkerSetting] {
         .linkedLibrary("freetype"),
         .linkedLibrary("harfbuzz"),
         .linkedLibrary("harfbuzz-subset"),
-        .linkedLibrary("z"),
     ]
+    #if os(Windows)
+    settings.append(.linkedLibrary("libz"))
+    #else
+    settings.append(.linkedLibrary("z"))
+    #endif
     let prefix = prefixFlags().link
     if !prefix.isEmpty {
         settings.append(.unsafeFlags(prefix))
