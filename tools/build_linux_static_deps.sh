@@ -5,7 +5,37 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PREFIX=${BUNCHOU_DEPS_PREFIX:-"$ROOT/.scratch/linux-static-deps"}
 SRC=${BUNCHOU_DEPS_SRC:-"$ROOT/.scratch/linux-static-src"}
-SDK=${SWIFT_STATIC_LINUX_SDK:-"$HOME/.swiftpm/swift-sdks/swift-6.4.3-RELEASE_static-linux-0.1.0.artifactbundle/swift-6.4.3-RELEASE_static-linux-0.1.0/swift-linux-musl"}
+SDK_BUNDLE=swift-6.4.3-RELEASE_static-linux-0.1.0.artifactbundle/swift-6.4.3-RELEASE_static-linux-0.1.0/swift-linux-musl
+
+resolve_linux_static_sdk() {
+  local base cand
+  local bases=()
+  if [[ -n "${SWIFT_STATIC_LINUX_SDK:-}" ]]; then
+    printf '%s\n' "$SWIFT_STATIC_LINUX_SDK"
+    return 0
+  fi
+  if [[ -n "${XDG_CONFIG_HOME:-}" ]]; then
+    bases+=("$XDG_CONFIG_HOME/swiftpm/swift-sdks")
+  fi
+  bases+=("$HOME/.swiftpm/swift-sdks")
+  bases+=("$HOME/.config/swiftpm/swift-sdks")
+  for base in "${bases[@]}"; do
+    cand="$base/$SDK_BUNDLE"
+    if [[ -d "$cand" ]]; then
+      printf '%s\n' "$cand"
+      return 0
+    fi
+  done
+  echo "static linux SDK missing under SwiftPM SDK directories" >&2
+  return 1
+}
+
+if [[ "${1:-}" == --print-sdk ]]; then
+  resolve_linux_static_sdk
+  exit 0
+fi
+
+SDK=$(resolve_linux_static_sdk)
 ARCH=${BUNCHOU_MUSL_ARCH:-x86_64}
 SYSROOT="$SDK/musl-1.2.5.sdk/$ARCH"
 CLANG=${SWIFT_CLANG:-"$(dirname "$(readlink -f "$(command -v swift)")")/clang"}

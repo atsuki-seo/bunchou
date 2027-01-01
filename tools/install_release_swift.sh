@@ -13,6 +13,15 @@ add_path() {
   fi
 }
 
+to_unix() {
+  local path=${1%$'\r'}
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -u "$path"
+  else
+    printf '%s\n' "${path//\\//}"
+  fi
+}
+
 linux_install() {
   local tar="swift-${VERSION}-RELEASE-ubuntu24.04.tar.gz"
   local url="https://download.swift.org/swift-${VERSION}-release/ubuntu2404/swift-${VERSION}-RELEASE/${tar}"
@@ -70,18 +79,56 @@ windows_install() {
   if [[ -z "$appdata" && -n "${USERPROFILE:-}" ]]; then
     appdata="${USERPROFILE}/AppData/Local"
   fi
-  local bindir=""
+  echo "LOCALAPPDATA=${LOCALAPPDATA:-}"
+  echo "USERPROFILE=${USERPROFILE:-}"
+  local found=""
+  local line
   if [[ -n "$appdata" ]]; then
-    bindir=$(find "$appdata/Programs/Swift" -type f -name 'swift.exe' 2>/dev/null | head -1 | xargs dirname || true)
+    appdata=$(to_unix "$appdata")
+    echo "appdata_unix=$appdata"
+    if [[ -d "$appdata/Programs/Swift" ]]; then
+      ls -la "$appdata/Programs/Swift" || true
+      while IFS= read -r line; do
+        found=$line
+        break
+      done < <(find "$appdata/Programs/Swift/Toolchains" -type f -name 'swift.exe' 2>/dev/null)
+    fi
   fi
-  if [[ -z "$bindir" ]]; then
-    bindir=$(find "/c/Users" -type f -name 'swift.exe' 2>/dev/null | head -1 | xargs dirname || true)
+  if [[ -z "$found" ]]; then
+    while IFS= read -r line; do
+      found=$line
+      break
+    done < <(find "/c/Users" -type f -path '*/Programs/Swift/Toolchains/*/usr/bin/swift.exe' 2>/dev/null)
   fi
-  if [[ -z "$bindir" ]]; then
+  echo "found_swift=${found:-}"
+  if [[ -z "$found" ]]; then
     echo "swift.exe missing after installer" >&2
     exit 1
   fi
+  found=$(to_unix "$found")
+  local bindir
+  bindir=$(dirname "$found")
+  echo "bindir=$bindir"
+  if [[ ! -f "$bindir/swift.exe" ]]; then
+    echo "swift.exe missing in $bindir" >&2
+    exit 1
+  fi
   add_path "$bindir"
+  local runtime=""
+  if [[ -n "$appdata" && -d "$appdata/Programs/Swift/Runtimes" ]]; then
+    while IFS= read -r line; do
+      runtime=$line
+      break
+    done < <(find "$appdata/Programs/Swift/Runtimes" -type f -name 'swiftCore.dll' 2>/dev/null)
+  fi
+  if [[ -n "$runtime" ]]; then
+    runtime=$(dirname "$(to_unix "$runtime")")
+    echo "runtime=$runtime"
+    add_path "$runtime"
+  fi
+  echo "PATH=$PATH"
+  command -v swift
+  command -v swift.exe || true
 }
 
 case "$UNAME" in
