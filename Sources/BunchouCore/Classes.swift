@@ -119,8 +119,16 @@ public enum Classes {
         return isWaji(classify(s))
     }
 
-    /// 約物の箱幅（em）。JLREQ: 句読点・括弧・中点は半角。
-    public static func boxEm(_ c: CharClass) -> Double? {
+    /// 約物の箱幅（em）。JLREQ: 句読点・括弧・中点は半角。ハイフン類は文字ごとに四分・二分・全角。
+    public static func boxEm(_ c: CharClass, scalar: Unicode.Scalar? = nil) -> Double? {
+        if c == .hyphen, let scalar {
+            switch scalar.value {
+            case 0x2010: return 0.25
+            case 0x2013, 0x30A0: return 0.5
+            case 0x301C: return 1.0
+            default: break
+            }
+        }
         switch c {
         case .open, .close, .middle, .period, .comma, .warichuOpen, .warichuClose:
             return 0.5
@@ -187,10 +195,31 @@ public enum Spacing {
         return GlueSpec(width: width, stretch: stretch, shrink: shrink, kind: kind)
     }
 
+    static let kanjiNumerals: Set<UInt32> = Set("〇○零一二三四五六七八九十百千万億兆".unicodeScalars.map(\.value))
+
+    static func isKanjiNumeral(_ s: Unicode.Scalar?) -> Bool {
+        guard let s else { return false }
+        return kanjiNumerals.contains(s.value)
+    }
+
+    /// Vertical kanji-numeral comma and middle-dot pairs stay solid.
+    static func verticalSolidException(
+        prevPrev: Unicode.Scalar?,
+        prev: Unicode.Scalar?,
+        current: Unicode.Scalar,
+        next: Unicode.Scalar?
+    ) -> Bool {
+        guard let prev else { return false }
+        if prev == "、", isKanjiNumeral(prevPrev), isKanjiNumeral(current) { return true }
+        if isKanjiNumeral(prev), current == "・", isKanjiNumeral(next) { return true }
+        if prev == "・", isKanjiNumeral(prevPrev), isKanjiNumeral(current) { return true }
+        return false
+    }
+
     public static func breakPenalty(prev: CharClass, next: CharClass, nextScalar: Unicode.Scalar) -> Double {
         var p = 0.0
         if forbidsLineStart(next) || nextScalar == "ー" || nextScalar == "々" {
-            p = max(p, next == .smallKana ? 150 : Breaker.infinity)
+            p = max(p, Breaker.infinity)
         }
         if forbidsLineEnd(prev) { p = max(p, Breaker.infinity) }
         if inseparables(prev, next) { p = max(p, Breaker.infinity) }
@@ -201,7 +230,7 @@ public enum Spacing {
         let cell = JLREQTables.table1["line-head"]?[Classes.jlreqId(next)] ?? ""
         if cell == "×" { return true }
         switch next {
-        case .close, .period, .comma, .middle, .divide, .hyphen, .iteration, .prolonged, .smallKana, .referenceMark, .warichuOpen:
+        case .close, .period, .comma, .middle, .divide, .hyphen, .iteration, .prolonged, .smallKana, .referenceMark, .warichuOpen, .warichuClose:
             return true
         default:
             return false

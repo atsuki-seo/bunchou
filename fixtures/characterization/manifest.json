@@ -7,7 +7,7 @@
       "glyphs": 2283,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "406b8895fd8e7320c35c33ed5170c2a53dc13bc1f976a74c87ec81164dd0b011",
+      "dumpSha256": "50f3a9a053ff9efc9e3a21c65a2eab314338f68ecd76784cea969b8bcb4efbd2",
       "stderr": ""
     },
     {
@@ -15,19 +15,10 @@
       "manuscript": "examples/coverage-vertical.bch",
       "pages": 6,
       "glyphs": 882,
-      "overfullBoxes": [
-        {
-          "pageIndex": 0,
-          "x": 516.1639,
-          "y": 480.2789,
-          "width": 507.4335,
-          "measureMax": 506.1741,
-          "kind": "paragraph"
-        }
-      ],
+      "overfullBoxes": [],
       "blockProgression": "vertical",
-      "dumpSha256": "0e2709528a8bc0e2092d8ea3645825cfd7eb6abc56d56c6f4e877a6d2e210454",
-      "stderr": "warning: overfull paragraph on page 1 (width 507.4335000000001 > 506.1741338582677)\n"
+      "dumpSha256": "eec1dfec3d2ac349d3475172a82d7dbf23480e4b1a5e0dbdb80875912b5f9c24",
+      "stderr": ""
     },
     {
       "stem": "coverage-math",
@@ -36,7 +27,7 @@
       "glyphs": 326,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "07f546487fe84c1f920d01a4dae7129bd25d046840884fcbf113512251a628f3",
+      "dumpSha256": "a55eb620b3add590ebaf563fba714d5657f33d3d3f2f1a1427596a3c2e3621de",
       "stderr": ""
     },
     {
@@ -46,17 +37,17 @@
       "glyphs": 6098,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "89daaac60dc3070f7ed928fbc6b9c95d3fff9e1512d7a2c01b9b026c27d19398",
+      "dumpSha256": "54c4e365aa74e12aa25bc746f9dc2354743c8272895c3b79ae59180fc972d86b",
       "stderr": ""
     },
     {
       "stem": "coverage-uml",
       "manuscript": "examples/coverage-uml.bch",
       "pages": 2,
-      "glyphs": 668,
+      "glyphs": 662,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "2ed22d79bfa44e765db9e4c3af54245ceb1312fc01a18d346d84c2689b7034eb",
+      "dumpSha256": "9aa946813642fc1389104447d052e43adbee3e67e198c002524484c207b8266b",
       "stderr": ""
     },
     {
@@ -66,7 +57,7 @@
       "glyphs": 300,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "f1bad8dff9874b696fbfaddaeab4fb270132f64ab789d325a2553e26d1e6a213",
+      "dumpSha256": "b3ab4af681b5935c1bd9124b0b8ed09b44212e8bee4bf171171865703c20740d",
       "stderr": ""
     },
     {
@@ -76,7 +67,7 @@
       "glyphs": 1158,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "eb5b606b25118f3db5f8dbbe30d3607d31f6e858e61f955f1ef370777066dfd3",
+      "dumpSha256": "621c64d13f2b2e5364276fe765f27955d5269335620ac4f60bda4374d53f7cb9",
       "stderr": ""
     },
     {
@@ -86,17 +77,17 @@
       "glyphs": 627,
       "overfullBoxes": [],
       "blockProgression": "vertical",
-      "dumpSha256": "7078b7cc9619b85db1521cae4b6154cb853d4f9178eef465722624435c0175c0",
+      "dumpSha256": "ba59550eba9976b1468f5df49847718338d46164b3099393cd6d2dd5ec165229",
       "stderr": ""
     },
     {
       "stem": "coverage-western",
       "manuscript": "examples/coverage-western.bch",
       "pages": 1,
-      "glyphs": 1474,
+      "glyphs": 1476,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "3c2d2bebad47f9ea2588c7e1e7fc39d683dc2a513456e1ac099fcab9149dd715",
+      "dumpSha256": "ee7d4cf6a2ed7cbda6fe3b54541d7856b8bd35ced62047616870bb395ac09b70",
       "stderr": ""
     },
     {
@@ -106,7 +97,7 @@
       "glyphs": 349,
       "overfullBoxes": [],
       "blockProgression": "horizontal",
-      "dumpSha256": "8c28c192b75126cf4ff27e500200cec6886f2e987f27770d589738b476571e07",
+      "dumpSha256": "9fb5048a4d075d4b1f860207c84ed3db3a40def66f5951c120e0a03b3d37ad5d",
       "stderr": ""
     }
   ],

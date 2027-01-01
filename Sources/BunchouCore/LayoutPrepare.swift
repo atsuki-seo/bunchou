@@ -53,12 +53,12 @@ struct LayoutPrepare {
         let pageW = pageBoxes.trimWidthPt
         let pageH = pageBoxes.trimHeightPt
         let left = setup.marginLeftMM * Typesetter.mm
-        let right = pageW - setup.marginRightMM * Typesetter.mm
+        var right = pageW - setup.marginRightMM * Typesetter.mm
         let top = pageH - setup.marginTopMM * Typesetter.mm
-        let bottom = setup.marginBottomMM * Typesetter.mm
+        var bottom = setup.marginBottomMM * Typesetter.mm
         let cols = max(1, setup.columns)
         let gap = setup.columnGapMM * Typesetter.mm
-        let colW = (right - left - gap * Double(cols - 1)) / Double(cols)
+        var colW = (right - left - gap * Double(cols - 1)) / Double(cols)
         let fontSize = setup.fontSize ?? body.fontSize
         let lineH = setup.lineHeight ?? body.lineHeight
         let ink = fontSize * 1.08
@@ -67,6 +67,15 @@ struct LayoutPrepare {
         }
         let defaultHeadingSize = bundle.headingLevel1SizePt ?? (body.fontSize * 1.15)
         let textProfile = setup.textLayoutProfile
+        if textProfile != .western {
+            if setup.blockProgression == .vertical {
+                let snapped = Self.integerEmMeasure(top - bottom, fontSize: fontSize)
+                bottom = top - snapped
+            } else {
+                colW = Self.integerEmMeasure(colW, fontSize: fontSize)
+                right = left + colW * Double(cols) + gap * Double(cols - 1)
+            }
+        }
         let hyphenOpts: EnglishHyphenator.Options = {
             guard setup.hyphenationEnabled, textProfile != .jlreq else { return .off }
             if ProcessInfo.processInfo.environment["BUNCHOU_HYPHENATION"] == "0" {
@@ -109,5 +118,13 @@ struct LayoutPrepare {
             noteReserve: Double(numbered.footnotes.count) * 12,
             bottomBandLift: bundle.pageBands.bodyFloorLiftForBottomBandsPt()
         )
+    }
+
+    /// JLREQ kihon-hanmen line length is an integer multiple of the body em.
+    static func integerEmMeasure(_ measure: Double, fontSize: Double) -> Double {
+        guard fontSize > 0 else { return measure }
+        let chars = floor(measure / fontSize + 1e-9)
+        guard chars >= 1 else { return measure }
+        return chars * fontSize
     }
 }

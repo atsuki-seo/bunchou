@@ -83,7 +83,8 @@ extension Typesetter {
         indent: Bool,
         notesPolicy: NotesPolicy = .standard,
         textProfile: TextLayoutProfile = .jlreq,
-        hyphen: EnglishHyphenator.Options = .off
+        hyphen: EnglishHyphenator.Options = .off,
+        vertical: Bool = false
     ) -> [BoxItem] {
         var items: [BoxItem] = []
         if indent {
@@ -91,6 +92,7 @@ extension Typesetter {
         }
         var prevClass: CharClass? = nil
         var prevScalar: Unicode.Scalar? = nil
+        var prevPrevScalar: Unicode.Scalar? = nil
         func addScalar(_ s: Unicode.Scalar, ruby: String?, kenten: Bool, note: Bool, rubySize: Double, rubySpan: Int = 1, glyphSize: Double? = nil, rise: Double = 0, next: Unicode.Scalar? = nil) {
             let cls = Classes.classify(s, japanese: textProfile != .western, prev: prevScalar, next: next)
             let drawSize = glyphSize ?? size
@@ -98,7 +100,7 @@ extension Typesetter {
             let charMode = TextLayoutProfileResolution.layoutMode(for: cls, profile: textProfile)
             if prevClass != nil, charMode == .jlreq {
                 if Spacing.forbidsLineStart(cls) || s == "ー" || s == "々" {
-                    startPen = cls == .smallKana ? 150 : Breaker.infinity
+                    startPen = Breaker.infinity
                 }
                 if let p = prevClass, Spacing.inseparables(p, cls) {
                     startPen = max(startPen, Breaker.infinity)
@@ -113,7 +115,12 @@ extension Typesetter {
                     items.append(BoxItem(kind: .penalty, penalty: startPen))
                 }
             }
-            if let p = prevClass, let g = Spacing.glue(p, cls) {
+            if let p = prevClass, var g = Spacing.glue(p, cls) {
+                if vertical, Spacing.verticalSolidException(prevPrev: prevPrevScalar, prev: prevScalar, current: s, next: next) {
+                    g.width = 0
+                    g.stretch = 0
+                    g.shrink = 0
+                }
                 items.append(BoxItem(kind: .glue, width: g.width * size, stretch: g.stretch * size, shrink: g.shrink * size))
             }
             let role: FontRole = Classes.usesJapaneseFont(s) && Classes.isWaji(cls) ? .jpSerif : .latinRoman
@@ -123,7 +130,7 @@ extension Typesetter {
             } else {
                 adv = measurer.advance(of: s, size: drawSize)
             }
-            let em = Classes.boxEm(cls) ?? (adv / drawSize)
+            let em = Classes.boxEm(cls, scalar: s) ?? (adv / drawSize)
             let w = em * drawSize
             var glyph = GlyphRun(text: String(s), size: drawSize, offsetEm: Classes.glyphOffsetEm(cls), ruby: ruby, rubySize: rubySize, rubySpan: rubySpan, kenten: kenten, note: note, rise: rise)
             glyph.role = role
@@ -142,6 +149,7 @@ extension Typesetter {
                 }
             }
             prevClass = cls
+            prevPrevScalar = prevScalar
             prevScalar = s
         }
 
@@ -223,7 +231,11 @@ extension Typesetter {
             items[boxIdx[baseCount - 1]].width += sideShare
             if baseCount > 1 {
                 for k in stride(from: baseCount - 2, through: 0, by: -1) {
-                    items.insert(BoxItem(kind: .glue, width: innerShare, stretch: 0, shrink: 0), at: boxIdx[k] + 1)
+                    var insertAt = boxIdx[k] + 1
+                    if insertAt < items.count, items[insertAt].kind == .penalty {
+                        insertAt += 1
+                    }
+                    items.insert(BoxItem(kind: .glue, width: innerShare, stretch: 0, shrink: 0), at: insertAt)
                 }
             }
         }
@@ -242,11 +254,19 @@ extension Typesetter {
                     }
                 case .group:
                     let scalars = Array(base.unicodeScalars)
+                    let groupStart = items.count
                     for (i, s) in scalars.enumerated() {
                         addScalar(s, ruby: i == 0 ? ruby : nil, kenten: false, note: false, rubySize: rubySize, rubySpan: i == 0 ? scalars.count : 0)
                         if i + 1 < scalars.count {
+                            if let last = items.last, last.kind == .penalty, last.penalty < Breaker.infinity {
+                                items.removeLast()
+                            }
                             items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
                         }
+                    }
+                    for i in groupStart..<items.count where items[i].kind == .glue {
+                        items[i].stretch = 0
+                        items[i].shrink = 0
                     }
                     widenIfRubyLonger(ruby, rubySize: rubySize, baseCount: scalars.count)
                 case .jukugo:

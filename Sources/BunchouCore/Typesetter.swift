@@ -577,13 +577,17 @@ public enum Typesetter {
 
         if !vertical { drainTopFloats() }
 
+        var previousWasHeading = false
         for block in ms.blocks {
             if !bodyLayoutStarted {
                 bodyLayoutStarted = true
             }
             if !vertical { snapGrid() }
+            let indentParagraph = !previousWasHeading
+            previousWasHeading = false
             switch block {
             case .heading(let level, let text, let hAlign, let hFontPt):
+                previousWasHeading = true
                 if vertical {
                     let size = level == 1 ? (hFontPt ?? setup.headingFontSizePt ?? defaultHeadingSize) : fontSize
                     let need = Double(text.count) * columnPitch + columnPitch
@@ -631,7 +635,8 @@ public enum Typesetter {
                     }
                     let items = buildItems(
                         inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants,
-                        indent: true, notesPolicy: ms.notesPolicy, textProfile: textProfile, hyphen: hyphenOpts
+                        indent: indentParagraph, notesPolicy: ms.notesPolicy, textProfile: textProfile, hyphen: hyphenOpts,
+                        vertical: true
                     )
                     var remaining = items
                     while !remaining.isEmpty {
@@ -691,7 +696,7 @@ public enum Typesetter {
                                 paraEndnotes.append(id)
                             }
                         }
-                        let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: true, notesPolicy: ms.notesPolicy, textProfile: textProfile, hyphen: hyphenOpts)
+                        let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: indentParagraph, notesPolicy: ms.notesPolicy, textProfile: textProfile, hyphen: hyphenOpts, vertical: vertical)
                         let solved = Breaker.solve(items, lineWidth: colW)
                         let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
                         for br in breaks {
