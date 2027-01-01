@@ -1,32 +1,28 @@
 # JLREQ traceability
 
 Requirement source: W3C NOTE-jlreq-20200811 in `~/Documents/jlreq-corpus`.
-Machine-readable rows: [jlreq-traceability.json](jlreq-traceability.json).
+Machine-readable rows: [jlreq-traceability.json](jlreq-traceability.json) (`landed_ids` plus adopted and corpus-id rows).
 
-Official product promise stays `platform_closure_ids` in [house-style-execution-plan.json](house-style-execution-plan.json). The rows below are JLREQ measurements greened in this work. Adding them to `platform_closure_ids` is a separate choice. See [jlreq-open-choices.md](jlreq-open-choices.md).
+Official product promise stays `platform_closure_ids` in [house-style-execution-plan.json](house-style-execution-plan.json). JLREQ rows greened here are not added to `platform_closure_ids` unless product chooses otherwise. See [jlreq-open-choices.md](jlreq-open-choices.md).
 
-Oracle commands:
+## Procedure
+
+1. Land with `python3 ~/Documents/jlreq-corpus/scripts/lookup.py`.
+2. Read only the landed inventory row or Japanese figure or table image.
+3. Implement or fixture in Bunchou when closing `must-not` or `principle` items the engine already supports.
+4. Verify PDF paint oracles (not `pdftotext`).
 
 ```bash
-python3 tools/measure_jlreq.py --skip-build --out .audit/jlreq-after
-python3 tools/check_jlreq_oracles.py .audit/jlreq-after/measure.json
+swift build -c release
+python3 tools/measure_jlreq.py --skip-build --out .audit/jlreq-after-ch3
+python3 tools/check_jlreq_oracles.py .audit/jlreq-after-ch3/measure.json
+swift test
 ```
 
-The oracle reads PDF content-stream paint positions. It does not use `pdftotext` for spacing or ruby. Pixel equality is not used. `jlreq.cls` with Noto Serif JP is a partial oracle for spacing, kinsoku, and indent.
+## Closed in this matrix (must-not / principle)
 
-| ID | Manuscript | Oracle |
-| --- | --- | --- |
-| Appendix A U+0028 | `fixtures/jlreq/paren-ascii.bch` | paint gap `字(` is 1.0 em |
-| U+FF08 | `fixtures/jlreq/paren-fullwidth.bch` | paint gap `字（` is 1.0 em |
-| Table 1 representative cells | `fixtures/jlreq/spacing-pairs.bch` | paint gaps for `字「`, `」「`, `「「`, `。漢`, `、漢`, `・漢` |
-| Table 1 line-head cl-06 and cl-07 | `kinsoku-period.bch`, `kinsoku-comma.bch` | continuation lines do not start with `。` or `、` |
-| Note 17 | `fixtures/jlreq/line-head-open.bch` | `「` paint origin is 0.5 em left of the unindented body origin |
-| Table 1 cl-01 × line-end | `fixtures/jlreq/line-end-open.bch` | `「` does not end a line |
-| fig2_5_1 | `fixtures/jlreq/kihon-hanmen.bch` | first line indents 1 em |
-| fig2_3_25 | `fixtures/jlreq/ruby-jukugo-short.bch` | jukugo ruby hangs a three-kana reading |
-| Mono, group, kenten, warichu, tate-chu-yoko | matching `fixtures/jlreq/*.bch` | PDF geometry |
-| Headings, notes, running head, folio | `heading-note.bch`, `furniture.bch` | PDF geometry |
-| Latin space break | `examples/paper-sample.bch` | a long Latin line stays inside the column |
-| Western-run ASCII comma and period | `examples/paper-sample.bch` | `Knuth,` keeps a proportional Latin comma on `h` |
+Integer kihon measure (`layout-p0228`, `requirement-p0528`), line and solid positions (`layout-p0290`, `layout-p0300`, `requirement-p0106`), Table 1 spacing cells (`requirement-p0416`–`p0450` via `spacing-pairs.bch`), line-head kinsoku (`kinsoku-*.bch`), wrap opening-bracket tentsuki (`requirement-p0456`), divide-mark fullwidth (`requirement-p0462`), hyphen widths and principle aki (`requirement-p0472` via `hyphen-aki.bch`), line-end leftover (`requirement-p0478`), unbreakable digits, Latin words, warichu, mono ruby, and group ruby, proportional Latin, ruby size and placement, ruby hang that does not enter punctuation aki (`requirement-p0680`), paragraph indent and flush-after-heading, center and end alignment, justified last-line solid setting (`requirement-p0842`), vertical kanji-numeral comma and middle-dot exceptions, running head and folio on `furniture.bch`. Design-order layout items `layout-p0108`, `layout-p0110`, `layout-p0112` stay `recorded`. `layout-p0302` stays `recorded` because body lines use one kihon size. `requirement-p0556` stays `recorded` because mixed text uses proportional Latin. `requirement-p0464` stays `recorded` because sentence-end `？`/`！` still keep solid after, while figure 73 asks for fullwidth aki.
 
-Unit tests `appendixAClassifiesJapaneseParenthesesAndKana` and `representativeTable1PairWidths` cover Appendix A membership and representative pair widths. `latinRunCommaStaysNextToThePrecedingLetter` and `longLatinLineBreaksAtSpaces` cover the Latin-run restore.
+## Open / recorded
+
+`desirable` / `may` items point at [jlreq-open-choices.md](jlreq-open-choices.md). Remaining landed chapter 2/3 rows without a PDF paint oracle stay `recorded`. Character class rows reference corpus `inventory.json` without vendoring it.

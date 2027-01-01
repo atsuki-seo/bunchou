@@ -86,6 +86,9 @@ python3 tools/measure_jlreq.py --skip-build --out output/verify-proof/$RUN_ID/jl
 python3 tools/check_jlreq_oracles.py output/verify-proof/$RUN_ID/jlreq/measure.json
 ```
 
+JLREQ measurement lands each NOTE item with `lookup.py`, reads only that inventory row or Japanese figure, then typesets `fixtures/jlreq/` and checks PDF paint positions. Follow [features/jlreq-note.md](features/jlreq-note.md). Do not copy `~/Documents/jlreq-corpus` into this repository.
+
+
 `paper_gate.py` typesets every `examples/*.bch` manuscript with `--dump-layout`. It then runs these oracles:
 
 - Preflight: `pdfinfo -box`, `pdffonts`, extracted text, U+FFFD, CID 0 in the content stream

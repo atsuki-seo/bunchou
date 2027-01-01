@@ -13,7 +13,7 @@ Measured options:
 
 ## Authoring grammar that does not exist yet
 
-Current grammar has no notation for jidori, furiwake, tabs, superscripts, sidenotes, or naka-tobira. Notation-dependent processing stays at measurement and gap recording.
+Current grammar has no notation for jidori, furiwake, tabs, superscripts, sidenotes, or naka-tobira. Notation-dependent processing stays at measurement and gap recording. Chapter 3 must-not rows that need that grammar stay unclosed: `requirement-p0790` (superscript complexes must not split), `requirement-p0808` (one furiwake must not span lines), `requirement-p0824` (jidori must not split unbreakable sequences), and note `n151`.
 
 ## JLREQ rows in `platform_closure_ids`
 
@@ -22,6 +22,12 @@ This work puts JLREQ rows on a traceability matrix and greens the adopted rows. 
 ## Copying the corpus into this repository
 
 The corpus stays at `~/Documents/jlreq-corpus`. Bunchou reads it through lookup, inventory, and images. It does not vendor the corpus.
+
+## NOTE rows left open in the traceability matrix
+
+Desirable, may, and alternate profile choices stay in this file instead of the engine. Examples include `requirement-p0614` (jukugo ruby on every kanji), `requirement-p0368` / `requirement-p0382` (optional running heads or folios), ruby hang allowances (`requirement-p0664` through `requirement-p0700`, including the `してもよい` slice of `requirement-p0680`), Table 4/5 profiles, hanging punctuation, jidori/furiwake/tabs/superscripts/sidenotes, relaxed line-start for cl-09/cl-10/cl-11 under n63, and alternate line-head opening-bracket methods (`requirement-p0458`, `requirement-p0460`) when they differ from the adopted Note 17 path. `layout-p0302` stays recorded because body lines currently use one kihon size. `requirement-p0556` stays recorded because mixed text uses proportional Latin, not fullwidth monospace upright Latin. `requirement-p0840` stays open because splitting around math symbols is `してもよい`. Note `n154` stays recorded because quarter aki before a signed numeral is `した方がよい`. `requirement-p0464` stays recorded because sentence-end `？` and `！` still keep solid after, while figure 73 asks for fullwidth aki. The item body has neither `してはならない` nor `原則として`.
+
+The `may` slice of `requirement-p0478` (solid line-end close instead of half em) is documented here when authors choose solid setting at line ends. The engine accepts solid or half em leftovers at measured line ends.
 
 ## Hanging punctuation default
 

@@ -15,5 +15,7 @@ The requirement source is the external corpus at `~/Documents/jlreq-corpus`. Do 
 6. Official language is English. If a judgment splits, use the English edition.
 7. Treat the editor draft as a diff. Do not mix it into the NOTE text.
 8. Keep JIS X 4051 and JIS Z 8125 as references only.
+9. Implement or fixture Bunchou when closing a landed `してはならない` or `原則として` row the engine already supports. Leave `望ましい` and `してもよい` in `docs/jlreq-open-choices.md`.
+10. Verify with PDF paint oracles: `python3 tools/measure_jlreq.py` then `python3 tools/check_jlreq_oracles.py`. Do not use `pdftotext` for spacing or ruby. Do not vendor the corpus.
 
-Measure Bunchou with `python3 tools/measure_jlreq.py`. Check adopted rows with `python3 tools/check_jlreq_oracles.py`.
+Matrix rows live in `docs/jlreq-traceability.json`. Official product promise stays `platform_closure_ids`.
