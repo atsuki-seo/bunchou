@@ -53,7 +53,7 @@ import Foundation
     var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
   #expect(ms.bandLiterals[PageBandLiteralKey(slot: .bottomCenter, master: nil)] == "V-REF")
-    let bundle = StyleRegistry.resolvedBundle(for: ms.setup.style)
+    let bundle = try StyleRegistry.resolvedBundle(for: ms.setup.style)
     #expect(bundle?.pageBands.slots[.bottomCenter] != nil)
     let hasTable = ms.blocks.contains { if case .table = $0 { return true }; return false }
     #expect(hasTable)
@@ -88,7 +88,7 @@ private func kihonForVerticalReference() throws -> KihonFrame {
     let src = try String(contentsOf: URL(fileURLWithPath: "examples/vertical-reference-repr.txt"), encoding: .utf8)
     var ms = try Parser.parse(src)
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
-    guard let bundle = StyleRegistry.resolvedBundle(for: ms.setup.style) else {
+    guard let bundle = try StyleRegistry.resolvedBundle(for: ms.setup.style) else {
         throw NSError(domain: "test", code: 3)
     }
     _ = bundle

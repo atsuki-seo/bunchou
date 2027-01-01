@@ -2,7 +2,7 @@ import Foundation
 
 /// Owns the manuscript label map, rewrites inline-bearing sites, and fails closed on bad refs.
 enum RefResolver {
-    static func resolve(_ ms: Manuscript, styles: StyleCatalog = StyleRegistry.catalog) throws -> Manuscript {
+    static func resolve(_ ms: Manuscript, styles: StyleCatalog) throws -> Manuscript {
         var map: [String: String] = [:]
         var eq = 0, fig = 0, tbl = 0, alg = 0, lst = 0, thm = 0
         var sec = 0

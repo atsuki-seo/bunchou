@@ -27,10 +27,12 @@ public enum FrontMatterLayoutLoader {
         "letter": "letter",
     ]
 
-    public static func steps(named name: String) -> [FrontMatterStep] {
+    public static func steps(named name: String, fileName: String) throws -> [FrontMatterStep] {
         let key = legacyMap[name] ?? name
-        if let loaded = loadPreset(key) { return loaded }
-        return []
+        guard let loaded = loadPreset(key) else {
+            throw DocumentClassSchema.reject(fileName, key: "frontMatter", value: name)
+        }
+        return loaded
     }
 
     private static func loadPreset(_ name: String) -> [FrontMatterStep]? {

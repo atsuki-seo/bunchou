@@ -23,8 +23,8 @@ private func writePadClass(name: String, pad: Any?, in dir: URL) throws {
     try data.write(to: dir.appendingPathComponent("\(name).json"))
 }
 
-private func catalog(for dir: URL) -> StyleCatalog {
-    StyleCatalog.load(extraDirectories: [dir])
+private func catalog(for dir: URL) throws -> StyleCatalog {
+    try StyleCatalog.load(extraDirectories: [dir])
 }
 
 private func tableManuscript(style: String) -> String {
@@ -49,8 +49,8 @@ private func layoutTable(style: String, styles: StyleCatalog) throws -> LayoutRe
     return try Typesetter.layout(ms, fonts: fonts, styles: styles)
 }
 
-@Test func shippedArticleUsesHalfEmTableCellPad() {
-    let styles = StyleCatalog.load()
+@Test func shippedArticleUsesHalfEmTableCellPad() throws {
+    let styles = try StyleCatalog.load()
     guard let bundle = styles.bundle(named: "article") else {
         Issue.record("missing article")
         return
@@ -63,7 +63,7 @@ private func layoutTable(style: String, styles: StyleCatalog) throws -> LayoutRe
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: dir) }
     try writePadClass(name: "pad-omitted", pad: nil, in: dir)
-    guard let bundle = catalog(for: dir).bundle(named: "pad-omitted") else {
+    guard let bundle = try catalog(for: dir).bundle(named: "pad-omitted") else {
         Issue.record("omitted tableCellPadEm dropped the class")
         return
     }
@@ -75,7 +75,7 @@ private func layoutTable(style: String, styles: StyleCatalog) throws -> LayoutRe
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: dir) }
     try writePadClass(name: "pad-quarter", pad: 0.25, in: dir)
-    guard let bundle = catalog(for: dir).bundle(named: "pad-quarter") else {
+    guard let bundle = try catalog(for: dir).bundle(named: "pad-quarter") else {
         Issue.record("quarter tableCellPadEm dropped the class")
         return
     }
@@ -87,11 +87,8 @@ private func layoutTable(style: String, styles: StyleCatalog) throws -> LayoutRe
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: dir) }
     try writePadClass(name: "pad-zero", pad: 0, in: dir)
-    let styles = catalog(for: dir)
-    #expect(styles.bundle(named: "pad-zero") == nil)
-    var ms = try Parser.parse(tableManuscript(style: "pad-zero"))
     #expect(throws: ParseError.self) {
-        try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil, styles: styles)
+        _ = try catalog(for: dir)
     }
 }
 
@@ -100,7 +97,9 @@ private func layoutTable(style: String, styles: StyleCatalog) throws -> LayoutRe
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: dir) }
     try writePadClass(name: "pad-narrow", pad: 0.1, in: dir)
-    #expect(catalog(for: dir).bundle(named: "pad-narrow") == nil)
+    #expect(throws: ParseError.self) {
+        _ = try catalog(for: dir)
+    }
 }
 
 @Test func quarterEmTableCellPadMovesGlyphsCloserToTheColumnThanHalfEm() throws {
@@ -109,7 +108,7 @@ private func layoutTable(style: String, styles: StyleCatalog) throws -> LayoutRe
     defer { try? FileManager.default.removeItem(at: dir) }
     try writePadClass(name: "pad-half", pad: 0.5, in: dir)
     try writePadClass(name: "pad-quarter-layout", pad: 0.25, in: dir)
-    let styles = catalog(for: dir)
+    let styles = try catalog(for: dir)
     let half = try layoutTable(style: "pad-half", styles: styles)
     let quarter = try layoutTable(style: "pad-quarter-layout", styles: styles)
     let halfGlyph = half.pages.flatMap(\.glyphs).first { $0.text == "質" && !$0.invisible }

@@ -180,40 +180,32 @@ public enum CompositionPresets {
         "indentOneEm": "display-math-indent-one-em",
     ]
 
-    public static func heading(named raw: String) -> HeadingRules {
+    public static func heading(named raw: String, fileName: String) throws -> HeadingRules {
         guard let file: HeadingRules.File = load(preset: raw, aliases: headingAliases) else {
-            return .none
+            throw DocumentClassSchema.reject(fileName, key: "heading", value: raw)
         }
         return HeadingRules.from(file: file)
     }
 
-    public static func theorem(named raw: String) -> TheoremRules {
+    public static func theorem(named raw: String, fileName: String) throws -> TheoremRules {
         guard let file: TheoremRules.File = load(preset: raw, aliases: theoremAliases) else {
-            return theorem(named: "sequential")
+            throw DocumentClassSchema.reject(fileName, key: "theoremNumbering", value: raw)
         }
         return TheoremRules.from(file: file)
     }
 
-    public static func referenceList(named raw: String) -> ReferenceListRules {
+    public static func referenceList(named raw: String, fileName: String) throws -> ReferenceListRules {
         guard let file: ReferenceListRules.File = load(preset: raw, aliases: referenceAliases) else {
-            return referenceList(named: "decimal")
+            throw DocumentClassSchema.reject(fileName, key: "composition.referenceList", value: raw)
         }
         return ReferenceListRules.from(file: file)
     }
 
-    public static func displayMath(named raw: String) -> DisplayMathRules {
+    public static func displayMath(named raw: String, fileName: String) throws -> DisplayMathRules {
         guard let file: DisplayMathRules.File = load(preset: raw, aliases: displayAliases) else {
-            return displayMath(named: "center")
+            throw DocumentClassSchema.reject(fileName, key: "composition.displayMath", value: raw)
         }
         return DisplayMathRules.from(file: file)
-    }
-
-    public static func referenceList(fromBracketFlag bracket: Bool) -> ReferenceListRules {
-        referenceList(named: bracket ? "bracket" : "decimal")
-    }
-
-    public static func displayMath(fromIndentedFlag indented: Bool) -> DisplayMathRules {
-        displayMath(named: indented ? "indentOneEm" : "center")
     }
 
     private static func load<T: Decodable>(preset raw: String, aliases: [String: String]) -> T? {

@@ -18,7 +18,7 @@ public enum Typesetter {
         _ ms: Manuscript,
         fonts: FontSetMeasurer,
         options: LayoutOptions = LayoutOptions(),
-        styles: StyleCatalog = StyleRegistry.catalog
+        styles: StyleCatalog? = nil
     ) throws -> LayoutResult {
         try layout(ms, fonts: fonts, fallback: fonts, options: options, styles: styles)
     }
@@ -28,8 +28,9 @@ public enum Typesetter {
         fonts: FontSetMeasurer?,
         fallback measurer: TextMeasuring,
         options: LayoutOptions,
-        styles: StyleCatalog = StyleRegistry.catalog
+        styles: StyleCatalog? = nil
     ) throws -> LayoutResult {
+        let styles = try styles ?? StyleRegistry.loadedCatalog()
         let logHyphenSource = ms.setup.blockProgression != .vertical
         let prepared = try LayoutPrepare.make(ms, fonts: fonts, options: options, styles: styles, logHyphenSource: logHyphenSource)
         let ms = prepared.manuscript

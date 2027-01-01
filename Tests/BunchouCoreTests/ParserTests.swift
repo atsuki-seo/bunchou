@@ -173,7 +173,7 @@ import Testing
     #expect(ms.setup.style.isEmpty)
     #expect(ms.setup.paper == "A4")
     #expect(ms.setup.columns == 1)
-    let ua = try #require(StyleRegistry.bundle(named: StyleRegistry.userAgentDefaultStyleName))
+    let ua = try #require(try StyleRegistry.bundle(named: StyleRegistry.userAgentDefaultStyleName))
     #expect(ua.body.fontSize == 10.5)
 }
 
@@ -190,15 +190,15 @@ import Testing
     var ms = try Parser.parse(StyleTestSupport.manuscript(profile: "article", title: "例", abstract: nil, body: "本文"))
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     #expect(ms.setup.style == "article")
-    let bundle = try #require(StyleRegistry.bundle(named: ms.setup.style))
+    let bundle = try #require(try StyleRegistry.bundle(named: ms.setup.style))
     #expect(bundle.body.fontSize == 10.5)
     #expect(bundle.theoremRules.perSection == true)
 }
 
 @Test func userAgentDefaultMatchesArticleStylesheet() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let ua = try #require(StyleRegistry.resolvedBundle(for: ""))
-    let sample = try #require(StyleRegistry.bundle(named: "article"))
+    let ua = try #require(try StyleRegistry.resolvedBundle(for: ""))
+    let sample = try #require(try StyleRegistry.bundle(named: "article"))
     #expect(ua.canonicalName == sample.canonicalName)
     #expect(ua.body.fontSize == sample.body.fontSize)
     #expect(ua.marginTopMM == sample.marginTopMM)
@@ -206,7 +206,7 @@ import Testing
 
 @Test func documentClassDataMatchesArticle2colTightBodyTokens() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let bundle = try #require(StyleRegistry.bundle(named: "article-2col-tight"))
+    let bundle = try #require(try StyleRegistry.bundle(named: "article-2col-tight"))
     #expect(abs(bundle.body.fontSize - 9.574355267745954) < 1e-9)
     #expect(abs(bundle.body.lineHeight - 14.881889763779528) < 1e-6)
     #expect(abs((bundle.headingLevel1SizePt ?? 0) - 11.828037119) < 1e-9)
@@ -267,10 +267,15 @@ import Testing
     }
     """
     try bad.write(to: dir.appendingPathComponent("legacy-running.json"), atomically: true, encoding: .utf8)
-    StyleRegistry.extraStyleDirectories = [dir, StyleTestSupport.referenceStylesDirectory]
-    StyleRegistry.resetCaches()
-    defer { StyleTestSupport.useReferenceStylesheets() }
-    #expect(StyleRegistry.bundle(named: "legacy-running-head") == nil)
+    do {
+        _ = try StyleCatalog.load(extraDirectories: [dir, StyleTestSupport.referenceStylesDirectory])
+        Issue.record("legacy runningHead class loaded")
+    } catch {
+        let text = String(describing: error)
+        #expect(text.contains("legacy-running.json"))
+        #expect(text.contains("runningHead"))
+        #expect(!text.contains("未知の style"))
+    }
 }
 
 @Test func documentClassRejectsForbiddenPageStyleKeys() throws {
@@ -299,10 +304,15 @@ import Testing
     }
     """
     try bad.write(to: dir.appendingPathComponent("forbidden.json"), atomically: true, encoding: .utf8)
-    StyleRegistry.extraStyleDirectories = [dir, StyleTestSupport.referenceStylesDirectory]
-    StyleRegistry.resetCaches()
-    defer { StyleTestSupport.useReferenceStylesheets() }
-    #expect(StyleRegistry.bundle(named: "forbidden-page-style") == nil)
+    do {
+        _ = try StyleCatalog.load(extraDirectories: [dir, StyleTestSupport.referenceStylesDirectory])
+        Issue.record("forbidden pageStyle class loaded")
+    } catch {
+        let text = String(describing: error)
+        #expect(text.contains("forbidden.json"))
+        #expect(text.contains("metadataLines") || text.contains("header"))
+        #expect(!text.contains("未知の style"))
+    }
 }
 
 @Test func parseManuscriptTypeAndEnglishAffiliation() throws {

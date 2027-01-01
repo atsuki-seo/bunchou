@@ -53,10 +53,10 @@ import Foundation
     #expect(abs(box.width - 240) < 0.01)
 }
 
-@Test func ipsjFigureAreasDropHere() {
+@Test func ipsjFigureAreasDropHere() throws {
     StyleTestSupport.useReferenceStylesheets()
     StyleRegistry.resetCaches()
-    guard let bundle = StyleRegistry.bundle(named: "article-2col-tight") else {
+    guard let bundle = try StyleRegistry.bundle(named: "article-2col-tight") else {
         Issue.record("missing article-2col-tight")
         return
     }

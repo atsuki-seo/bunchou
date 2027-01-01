@@ -112,16 +112,21 @@ public enum FloatKind: String, Sendable, Equatable {
 }
 
 enum FloatHouseStyleDecode {
-    static func load(_ raw: Any?) -> FloatHouseStyle {
-        guard let dict = raw as? [String: Any] else { return .generic }
-        let figureCaption = CaptionSide(rawValue: string(dict["figureCaption"]) ?? "") ?? .below
-        let tableCaption = CaptionSide(rawValue: string(dict["tableCaption"]) ?? "") ?? .above
-        let figurePlacement = PlacementSpecifier.parse(string(dict["figurePlacement"])) ?? .htbp
-        let tablePlacement = PlacementSpecifier.parse(string(dict["tablePlacement"])) ?? .tbp
-        let spanningPlacement = PlacementSpecifier.parse(string(dict["spanningPlacement"])) ?? .topOnly
+    static func load(_ raw: Any?, fileName: String) throws -> FloatHouseStyle {
+        guard let raw else { return .generic }
+        guard let dict = raw as? [String: Any] else {
+            throw DocumentClassSchema.reject(fileName, key: "floats")
+        }
+        let figureCaption = try caption(dict["figureCaption"], key: "floats.figureCaption", fallback: .below, fileName: fileName)
+        let tableCaption = try caption(dict["tableCaption"], key: "floats.tableCaption", fallback: .above, fileName: fileName)
+        let figurePlacement = try placement(dict["figurePlacement"], key: "floats.figurePlacement", fallback: .htbp, fileName: fileName)
+        let tablePlacement = try placement(dict["tablePlacement"], key: "floats.tablePlacement", fallback: .tbp, fileName: fileName)
+        let spanningPlacement = try placement(dict["spanningPlacement"], key: "floats.spanningPlacement", fallback: .topOnly, fileName: fileName)
         let figureAllowsHere: Bool
         if let flag = dict["figureAllowsHere"] as? Bool {
             figureAllowsHere = flag
+        } else if dict["figureAllowsHere"] != nil {
+            throw DocumentClassSchema.reject(fileName, key: "floats.figureAllowsHere")
         } else {
             figureAllowsHere = figurePlacement.here
         }
@@ -133,6 +138,32 @@ enum FloatHouseStyleDecode {
             spanningPlacement: spanningPlacement,
             figureAllowsHere: figureAllowsHere
         )
+    }
+
+    private static func caption(
+        _ raw: Any?,
+        key: String,
+        fallback: CaptionSide,
+        fileName: String
+    ) throws -> CaptionSide {
+        guard let raw else { return fallback }
+        guard let text = string(raw), let side = CaptionSide(rawValue: text) else {
+            throw DocumentClassSchema.reject(fileName, key: key, value: string(raw))
+        }
+        return side
+    }
+
+    private static func placement(
+        _ raw: Any?,
+        key: String,
+        fallback: PlacementSpecifier,
+        fileName: String
+    ) throws -> PlacementSpecifier {
+        guard let raw else { return fallback }
+        guard let text = string(raw), let parsed = PlacementSpecifier.parse(text) else {
+            throw DocumentClassSchema.reject(fileName, key: key, value: string(raw))
+        }
+        return parsed
     }
 
     private static func string(_ raw: Any?) -> String? {

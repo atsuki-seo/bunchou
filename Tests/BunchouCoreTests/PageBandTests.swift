@@ -71,10 +71,15 @@ import Testing
     }
     """
     try bad.write(to: dir.appendingPathComponent("bad-slots.json"), atomically: true, encoding: .utf8)
-    StyleRegistry.extraStyleDirectories = [dir, StyleTestSupport.referenceStylesDirectory]
-    StyleRegistry.resetCaches()
-    defer { StyleTestSupport.useReferenceStylesheets() }
-    #expect(StyleRegistry.bundle(named: "bad-slots") == nil)
+    do {
+        _ = try StyleCatalog.load(extraDirectories: [dir, StyleTestSupport.referenceStylesDirectory])
+        Issue.record("unknown slot class loaded")
+    } catch {
+        let text = String(describing: error)
+        #expect(text.contains("bad-slots.json"))
+        #expect(text.contains("top-left-odd"))
+        #expect(!text.contains("未知の style"))
+    }
 }
 
 @Test func parseRejectsHeaderFooterPreamble() {
@@ -116,14 +121,14 @@ import Testing
     #expect(text.contains("受付日"))
 }
 
-@Test func referenceFixtureLoadsFolioTwosideTest() {
+@Test func referenceFixtureLoadsFolioTwosideTest() throws {
     StyleTestSupport.useReferenceStylesheets()
-    #expect(StyleRegistry.bundle(named: "folio-twoside-test") != nil)
+    #expect(try StyleRegistry.bundle(named: "folio-twoside-test") != nil)
 }
 
-@Test func referenceFixtureLoadsPageRefBandTest() {
+@Test func referenceFixtureLoadsPageRefBandTest() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let bundle = StyleRegistry.bundle(named: "page-ref-band-test")
+    let bundle = try StyleRegistry.bundle(named: "page-ref-band-test")
     #expect(bundle != nil)
     #expect(bundle?.pageBands.slots.count == 2)
 }
@@ -148,10 +153,9 @@ import Testing
     """
     let data = Data(json.utf8)
     let dict = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-    let geom = PageStyleDecode.bands(from: dict)
-    #expect(geom != nil)
-    #expect(geom?.binding == .twoside)
-    #expect(geom?.pageMasters[.verso]?.slotPatches[.topRight]?.source == BandSource.none)
+    let geom = try PageStyleDecode.bands(from: dict)
+    #expect(geom.binding == .twoside)
+    #expect(geom.pageMasters[.verso]?.slotPatches[.topRight]?.source == BandSource.none)
 }
 
 @Test func folioBodyOrdinalMatchesFlushCounter() {
@@ -251,11 +255,11 @@ import Testing
     )
     var ms = try Parser.parse(src)
     StyleTestSupport.useReferenceStylesheets()
-    _ = try #require(StyleRegistry.bundle(named: "page-ref-band-test"))
+    _ = try #require(try StyleRegistry.bundle(named: "page-ref-band-test"))
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     #expect(ms.bandLiterals.count == 2)
     StyleTestSupport.useReferenceStylesheets()
-    _ = try #require(StyleRegistry.bundle(named: ms.setup.style)?.pageBands.slots.count == 2)
+    _ = try #require(try StyleRegistry.bundle(named: ms.setup.style)?.pageBands.slots.count == 2)
     let layout = try Typesetter.layout(ms, fonts: fonts)
     let bandGlyphs = layout.pages.flatMap(\.glyphs).filter { $0.text == "甲" || $0.text == "乙" }
     #expect(bandGlyphs.count == 2)
@@ -400,8 +404,8 @@ import Testing
     """
     let data = Data(json.utf8)
     let dict = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-    let geom = PageStyleDecode.bands(from: dict)
-    #expect(geom?.slots[.topRight]?.source == .runningMark)
+    let geom = try PageStyleDecode.bands(from: dict)
+    #expect(geom.slots[.topRight]?.source == .runningMark)
 }
 
 @Test func runningMarkAppearsFromNextPageAfterHeading() throws {
@@ -433,7 +437,7 @@ import Testing
     try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
     let layout = try Typesetter.layout(ms, fonts: fonts)
     #expect(layout.pages.count >= 2)
-    let bundle = StyleRegistry.bundle(named: "running-mark-twoside-test")!
+    let bundle = try #require(try StyleRegistry.bundle(named: "running-mark-twoside-test"))
     let bandFloorY = layout.pageHeight - bundle.marginTopMM * Typesetter.mm - 24
     func topBandText(_ page: PlacedPage) -> String {
         page.glyphs.filter { $0.y >= bandFloorY }.map(\.text).joined()
@@ -486,9 +490,9 @@ import Testing
     #expect(sawRectoMark || sawVersoMark)
 }
 
-@Test func pageBoxBleedDefaultThreeMM() {
+@Test func pageBoxBleedDefaultThreeMM() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let bundle = StyleRegistry.bundle(named: "article")!
+    let bundle = try #require(try StyleRegistry.bundle(named: "article"))
     let boxes = PageBoxSetResolve.resolve(bundle: bundle, trimMode: "submission")
     #expect(abs(boxes.bleedMM - 3) < 0.001)
     let b = boxes.bleedPt
@@ -522,7 +526,7 @@ import Testing
     #expect(abs(layout.pageWidth - layout.pageBoxes.trimWidthPt) < 0.01)
     #expect(abs(layout.pageHeight - layout.pageBoxes.trimHeightPt) < 0.01)
     let boxes = PageBoxSetResolve.resolve(
-        bundle: StyleRegistry.bundle(named: "article-2col-tight")!,
+        bundle: try #require(try StyleRegistry.bundle(named: "article-2col-tight")),
         trimMode: "submission"
     )
     #expect(abs(layout.pageWidth - boxes.trimWidthPt) < 0.01)
@@ -630,9 +634,9 @@ import Testing
     #expect(page2.contains("固定ランニング"))
 }
 
-@Test func submissionProfileHasNoFolioSources() {
+@Test func submissionProfileHasNoFolioSources() throws {
     StyleTestSupport.useReferenceStylesheets()
-    let bundle = StyleRegistry.bundle(named: "article-2col-tight")!
+    let bundle = try #require(try StyleRegistry.bundle(named: "article-2col-tight"))
     let hasFolio = bundle.pageBands.slots.values.contains {
         if case .folio = $0.source { return true }
         return false

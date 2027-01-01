@@ -373,42 +373,64 @@ private enum BandSourceFile: Decodable {
 }
 
 enum PageStyleDecode {
-    private static let forbiddenPageStyleKeys: Set<String> = [
-        "furniture", "when", "runningHeadSource", "runningHead", "folio", "metadataLines",
-        "header", "footer",
-    ]
-
-    static func bands(from value: Any?) -> PageBandGeometry? {
+    static func bands(from value: Any?, fileName: String = "<pageStyle>") throws -> PageBandGeometry {
         guard let value else { return PageBandGeometry() }
-        guard let dict = value as? [String: Any] else { return nil }
-        if dict.keys.contains(where: forbiddenPageStyleKeys.contains) { return nil }
+        guard let dict = value as? [String: Any] else {
+            throw DocumentClassSchema.reject(fileName, key: "pageStyle")
+        }
+        if let bad = dict.keys.first(where: { !["binding", "slots", "pageMasters"].contains($0) }) {
+            throw DocumentClassSchema.reject(fileName, key: "pageStyle.\(bad)")
+        }
         let decoder = JSONDecoder()
 
         var slots: [PageBandSlot: BandSlotSpec] = [:]
-        if let rawSlots = dict["slots"] as? [String: Any] {
-            for (key, slotValue) in rawSlots {
-                guard let slot = PageBandSlot(rawValue: key) else { return nil }
+        if let rawSlots = dict["slots"] {
+            guard let slotMap = rawSlots as? [String: Any] else {
+                throw DocumentClassSchema.reject(fileName, key: "pageStyle.slots")
+            }
+            for (key, slotValue) in slotMap {
+                guard let slot = PageBandSlot(rawValue: key) else {
+                    throw DocumentClassSchema.reject(fileName, key: "pageStyle.slots.\(key)")
+                }
                 guard JSONSerialization.isValidJSONObject(slotValue),
                       let slotData = try? JSONSerialization.data(withJSONObject: slotValue),
                       let slotFile = try? decoder.decode(BandSlotFile.self, from: slotData),
-                      let spec = decodeSlot(slotFile, slot: slot) else { return nil }
+                      let spec = try decodeSlot(slotFile, slot: slot, fileName: fileName, path: "pageStyle.slots.\(key)") else {
+                    throw DocumentClassSchema.reject(fileName, key: "pageStyle.slots.\(key)")
+                }
                 slots[slot] = spec
             }
         }
 
         var pageMasters: [PageMasterName: PageMasterPatch] = [:]
-        if let rawMasters = dict["pageMasters"] as? [String: Any] {
-            for (key, masterValue) in rawMasters {
-                guard let master = PageMasterName(rawValue: key) else { return nil }
+        if let rawMasters = dict["pageMasters"] {
+            guard let masterMap = rawMasters as? [String: Any] else {
+                throw DocumentClassSchema.reject(fileName, key: "pageStyle.pageMasters")
+            }
+            for (key, masterValue) in masterMap {
+                guard let master = PageMasterName(rawValue: key) else {
+                    throw DocumentClassSchema.reject(fileName, key: "pageStyle.pageMasters.\(key)")
+                }
                 guard let masterDict = masterValue as? [String: Any],
-                      let slotsDict = masterDict["slots"] as? [String: Any] else { return nil }
+                      let slotsDict = masterDict["slots"] as? [String: Any] else {
+                    throw DocumentClassSchema.reject(fileName, key: "pageStyle.pageMasters.\(key)")
+                }
                 var patchSlots: [PageBandSlot: BandSlotSpecPartial] = [:]
                 for (slotKey, slotValue) in slotsDict {
-                    guard let slot = PageBandSlot(rawValue: slotKey) else { return nil }
+                    guard let slot = PageBandSlot(rawValue: slotKey) else {
+                        throw DocumentClassSchema.reject(fileName, key: "pageStyle.pageMasters.\(key).slots.\(slotKey)")
+                    }
                     guard JSONSerialization.isValidJSONObject(slotValue),
                           let slotData = try? JSONSerialization.data(withJSONObject: slotValue),
                           let slotFile = try? decoder.decode(BandSlotFile.self, from: slotData),
-                          let partial = decodeSlotPartial(slotFile, slot: slot) else { return nil }
+                          let partial = try decodeSlotPartial(
+                            slotFile,
+                            slot: slot,
+                            fileName: fileName,
+                            path: "pageStyle.pageMasters.\(key).slots.\(slotKey)"
+                          ) else {
+                        throw DocumentClassSchema.reject(fileName, key: "pageStyle.pageMasters.\(key).slots.\(slotKey)")
+                    }
                     patchSlots[slot] = partial
                 }
                 pageMasters[master] = PageMasterPatch(slotPatches: patchSlots)
@@ -416,13 +438,18 @@ enum PageStyleDecode {
         }
 
         let binding: PageBinding
-        if let raw = dict["binding"] as? String, let b = PageBinding(rawValue: raw) {
-            binding = b
+        if let raw = dict["binding"] {
+            guard let text = raw as? String, let parsed = PageBinding(rawValue: text) else {
+                throw DocumentClassSchema.reject(fileName, key: "pageStyle.binding", value: raw as? String)
+            }
+            binding = parsed
         } else {
             binding = .oneside
         }
 
-        guard let folioStreamRegistry = collectFolioStreamRegistry(slots: slots, pageMasters: pageMasters) else { return nil }
+        guard let folioStreamRegistry = collectFolioStreamRegistry(slots: slots, pageMasters: pageMasters) else {
+            throw DocumentClassSchema.reject(fileName, key: "pageStyle.slots.source.streamId")
+        }
         return PageBandGeometry(
             slots: slots,
             pageMasters: pageMasters,
@@ -463,74 +490,116 @@ enum PageStyleDecode {
         return BandInset(leftMM: file.insetLeftMM ?? 0, rightMM: file.insetRightMM ?? 0)
     }
 
-    private static func decodeSource(_ file: BandSlotFile) -> BandSource? {
+    private static func decodeSource(_ file: BandSlotFile, fileName: String, path: String) throws -> BandSource? {
         guard let source = file.source else { return nil }
         switch source {
         case .string(let s):
-            switch s.lowercased() {
+            switch s {
             case "static": return .manuscript
             case "folio": return .folio(scope: .body, start: 1, format: .arabic, streamId: FolioScope.body.rawValue)
-            case "runningmark": return .runningMark
+            case "runningMark": return .runningMark
             case "none": return BandSource.none
-            default: return nil
+            default:
+                throw DocumentClassSchema.reject(fileName, key: "\(path).source", value: s)
             }
         case .object(let o):
-            switch o.kind?.lowercased() {
+            switch o.kind {
             case "folio":
-                let scope = FolioScope(rawValue: o.scope ?? "body") ?? .body
+                let scope: FolioScope
+                if let raw = o.scope {
+                    guard let parsed = FolioScope(rawValue: raw) else {
+                        throw DocumentClassSchema.reject(fileName, key: "\(path).source.scope", value: raw)
+                    }
+                    scope = parsed
+                } else {
+                    scope = .body
+                }
                 let start = o.start ?? 1
-                guard let format = FolioFormat(rawValue: o.format ?? "arabic") else { return nil }
+                let format: FolioFormat
+                if let raw = o.format {
+                    guard let parsed = FolioFormat(rawValue: raw) else {
+                        throw DocumentClassSchema.reject(fileName, key: "\(path).source.format", value: raw)
+                    }
+                    format = parsed
+                } else {
+                    format = .arabic
+                }
                 let streamId = o.streamId ?? scope.rawValue
                 return .folio(scope: scope, start: start, format: format, streamId: streamId)
-            case "runningmark":
+            case "runningMark":
                 return .runningMark
             default:
-                return nil
+                throw DocumentClassSchema.reject(fileName, key: "\(path).source.kind", value: o.kind)
             }
         }
     }
 
-    private static func decodeSlot(_ file: BandSlotFile, slot: PageBandSlot) -> BandSlotSpec? {
-        guard let partial = decodeSlotPartial(file, slot: slot) else { return nil }
+    private static func decodeSlot(
+        _ file: BandSlotFile,
+        slot: PageBandSlot,
+        fileName: String,
+        path: String
+    ) throws -> BandSlotSpec? {
+        guard let partial = try decodeSlotPartial(file, slot: slot, fileName: fileName, path: path) else { return nil }
         return defaultSlotSpec(for: slot).merging(partial)
     }
 
-    private static func decodeSlotPartial(_ file: BandSlotFile, slot: PageBandSlot) -> BandSlotSpecPartial? {
+    private static func decodeSlotPartial(
+        _ file: BandSlotFile,
+        slot: PageBandSlot,
+        fileName: String,
+        path: String
+    ) throws -> BandSlotSpecPartial? {
+        _ = slot
         let ref: BandReference?
         if let raw = file.reference {
-            guard let parsed = BandReference(rawValue: raw) else { return nil }
+            guard let parsed = BandReference(rawValue: raw) else {
+                throw DocumentClassSchema.reject(fileName, key: "\(path).reference", value: raw)
+            }
             ref = parsed
         } else {
             ref = nil
         }
-        if file.source != nil, decodeSource(file) == nil { return nil }
         return BandSlotSpecPartial(
             fontSizePt: file.fontSizePt,
             reference: ref,
             offsetMM: file.offsetMM,
             inset: (file.inset != nil || file.insetLeftMM != nil || file.insetRightMM != nil) ? decodeInset(file) : nil,
-            align: file.align.map { decodeAlign($0) },
-            role: file.role.map { decodeFontRole($0) },
-            source: decodeSource(file)
+            align: try decodedAlign(file.align, fileName: fileName, path: path),
+            role: try decodedRole(file.role, fileName: fileName, path: path),
+            source: try decodeSource(file, fileName: fileName, path: path)
         )
     }
 
-    static func decodeAlign(_ raw: String?) -> TextAlign {
-        switch raw?.lowercased() {
-        case "center", "centre": return .center
+    private static func decodedAlign(_ raw: String?, fileName: String, path: String) throws -> TextAlign? {
+        guard let raw else { return nil }
+        return try decodeAlign(raw, fileName: fileName, path: path)
+    }
+
+    private static func decodedRole(_ raw: String?, fileName: String, path: String) throws -> FontRole? {
+        guard let raw else { return nil }
+        return try decodeFontRole(raw, fileName: fileName, path: path)
+    }
+
+    static func decodeAlign(_ raw: String, fileName: String, path: String) throws -> TextAlign {
+        switch raw {
+        case "center": return .center
         case "right": return .right
         case "left": return .left
-        default: return .left
+        default:
+            throw DocumentClassSchema.reject(fileName, key: "\(path).align", value: raw)
         }
     }
 
-    static func decodeFontRole(_ raw: String?) -> FontRole {
-        switch raw?.lowercased() {
-        case "jpsans": return .jpSans
-        case "latinroman": return .latinRoman
-        case "latinbold": return .latinBold
+    static func decodeFontRole(_ raw: String, fileName: String, path: String) throws -> FontRole {
+        switch raw {
+        case "jpSans": return .jpSans
+        case "latinRoman": return .latinRoman
+        case "latinBold": return .latinBold
         case "mono": return .mono
-        default: return .jpSerif
+        case "jpSerif": return .jpSerif
+        default:
+            throw DocumentClassSchema.reject(fileName, key: "\(path).role", value: raw)
         }
     }
 }

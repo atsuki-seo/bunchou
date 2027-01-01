@@ -291,7 +291,7 @@ public final class ParserContext: @unchecked Sendable {
     }
 
     static var styles: StyleCatalog {
-        current?.styles ?? StyleRegistry.catalog
+        current?.styles ?? StyleCatalog(bundles: [:])
     }
 
     static func begin(path: String?, styles: StyleCatalog, resources: ResourceLocator) {

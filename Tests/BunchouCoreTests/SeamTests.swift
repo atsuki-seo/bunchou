@@ -3,7 +3,7 @@ import Testing
 @testable import BunchouCore
 
 @Test func parserRunsWithExplicitCatalogAndLocator() throws {
-    let styles = StyleCatalog.load(extraDirectories: [StyleTestSupport.referenceStylesDirectory])
+    let styles = try StyleCatalog.load(extraDirectories: [StyleTestSupport.referenceStylesDirectory])
     let manuscript = CharacterizationSupport.repoRoot.appendingPathComponent("examples/case-c.bch")
     let source = try String(contentsOf: manuscript, encoding: .utf8)
     let resources = ResourceLocator(manuscriptDirectory: manuscript.deletingLastPathComponent().path)

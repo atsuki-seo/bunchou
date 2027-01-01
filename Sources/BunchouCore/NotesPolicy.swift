@@ -76,11 +76,18 @@ public struct NotesPolicy: Sendable, Equatable {
 }
 
 enum NotesPolicyDecode {
-    static func load(_ file: NotesFile?) -> NotesPolicy {
+    static func load(_ file: NotesFile?, fileName: String) throws -> NotesPolicy {
         guard let file else { return .standard }
         let end = file.endnote
-        let placement = EndnotePlacement(rawValue: end?.placement ?? NotesPolicy.standard.endnote.placement.rawValue)
-            ?? NotesPolicy.standard.endnote.placement
+        let placement: EndnotePlacement
+        if let raw = end?.placement {
+            guard let parsed = EndnotePlacement(rawValue: raw) else {
+                throw DocumentClassSchema.reject(fileName, key: "notes.endnote.placement", value: raw)
+            }
+            placement = parsed
+        } else {
+            placement = NotesPolicy.standard.endnote.placement
+        }
         return NotesPolicy(
             endnote: EndnotePolicy(
                 idPrefix: end?.idPrefix ?? NotesPolicy.standard.endnote.idPrefix,

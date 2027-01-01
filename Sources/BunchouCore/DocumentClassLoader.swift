@@ -49,68 +49,101 @@ private struct ContractFile: Decodable {
 }
 
 public enum DocumentClassLoader {
-    public static func loadAll(extraDirectories: [URL] = []) -> [String: StyleBundle] {
+    public static func loadAll(extraDirectories: [URL] = []) throws -> [String: StyleBundle] {
         var bundles: [String: StyleBundle] = [:]
         var dirs: [URL] = []
         if let dir = bundleClassesDirectory() { dirs.append(dir) }
         dirs.append(contentsOf: extraDirectories)
         for dir in dirs {
-            let urls = (try? FileManager.default.contentsOfDirectory(
-                at: dir,
-                includingPropertiesForKeys: nil
-            ).filter { $0.pathExtension == "json" }) ?? []
+            let urls: [URL]
+            do {
+                urls = try FileManager.default.contentsOfDirectory(
+                    at: dir,
+                    includingPropertiesForKeys: nil
+                ).filter { $0.pathExtension == "json" }
+            } catch {
+                throw ParseError.message("\(dir.lastPathComponent): rejected key <directory>")
+            }
             for url in urls.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-                guard let data = try? Data(contentsOf: url),
-                      let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let bands = PageStyleDecode.bands(from: root["pageStyle"]),
-                      let padEm = TableCellPadEmDecode.load(root["tableCellPadEm"]),
-                      let file = try? JSONDecoder().decode(DocumentClassFile.self, from: data) else { continue }
-                let layoutName = file.frontMatterLayout ?? file.frontMatter
-                let steps = FrontMatterLayoutLoader.steps(named: layoutName)
-                let comp = file.composition
-                let headingPreset = comp?.heading ?? file.heading
-                let theoremPreset = comp?.theorem ?? file.theoremNumbering
-                let referencePreset = comp?.referenceList ?? (file.referenceBracket ? "bracket" : "decimal")
-                let displayPreset = comp?.displayMath ?? (file.displayMathIndented ? "indentOneEm" : "center")
-                let progression: BlockProgression = {
-                    guard let raw = file.blockProgression?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
-                        return .horizontal
-                    }
-                    return (try? BlockProgressionResolution.mapToken(raw)) ?? .horizontal
-                }()
-                let bundle = StyleBundle(
-                    canonicalName: file.canonicalName,
-                    paper: file.paper,
-                    pageWidthPt: file.pageWidthPt,
-                    pageHeightPt: file.pageHeightPt,
-                    defaultColumns: file.defaultColumns,
-                    marginTopMM: file.marginTopMM,
-                    marginBottomMM: file.marginBottomMM,
-                    marginLeftMM: file.marginLeftMM,
-                    marginRightMM: file.marginRightMM,
-                    columnGapMM: file.columnGapMM,
-                    body: file.body,
-                    frontMatterLayout: layoutName,
-                    frontMatterSteps: steps,
-                    headingRules: CompositionPresets.heading(named: headingPreset),
-                    theoremRules: CompositionPresets.theorem(named: theoremPreset),
-                    displayMathRules: CompositionPresets.displayMath(named: displayPreset),
-                    referenceListRules: CompositionPresets.referenceList(named: referencePreset),
-                    headingLevel1SizePt: file.headingLevel1SizePt,
-                    authorMayOverride: Set(file.policy?.authorMayOverride ?? ["font-size", "line-height"]),
-                    submissionTrim: file.contract?.submissionTrim ?? file.paper,
-                    finalTrim: file.contract?.finalTrim ?? file.paper,
-                    pageBands: bands,
-                    notesPolicy: NotesPolicyDecode.load(file.notes),
-                    sectionAliases: file.authoring?.sectionAliases ?? [:],
-                    blockProgression: progression,
-                    floats: FloatHouseStyleDecode.load(root["floats"]),
-                    tableCellPadEm: padEm
-                )
-                bundles[file.canonicalName] = bundle
+                let bundle = try loadFile(url)
+                bundles[bundle.canonicalName] = bundle
             }
         }
         return bundles
+    }
+
+    public static func loadFile(_ url: URL) throws -> StyleBundle {
+        let fileName = url.lastPathComponent
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch {
+            throw ParseError.message("\(fileName): rejected key <file>")
+        }
+        let raw: Any
+        do {
+            raw = try JSONSerialization.jsonObject(with: data)
+        } catch {
+            throw ParseError.message("\(fileName): rejected key JSON")
+        }
+        guard let root = raw as? [String: Any] else {
+            throw DocumentClassSchema.reject(fileName, key: "<root>")
+        }
+        try DocumentClassSchema.validate(root: root, fileName: fileName)
+        let file: DocumentClassFile
+        do {
+            file = try JSONDecoder().decode(DocumentClassFile.self, from: data)
+        } catch {
+            throw ParseError.message("\(fileName): rejected key decode")
+        }
+        let bands = try PageStyleDecode.bands(from: root["pageStyle"], fileName: fileName)
+        let padEm = try TableCellPadEmDecode.load(root["tableCellPadEm"], fileName: fileName)
+        let layoutName = file.frontMatterLayout ?? file.frontMatter
+        let steps = try FrontMatterLayoutLoader.steps(named: layoutName, fileName: fileName)
+        let comp = file.composition
+        let headingPreset = comp?.heading ?? file.heading
+        let theoremPreset = comp?.theorem ?? file.theoremNumbering
+        let referencePreset = comp?.referenceList ?? (file.referenceBracket ? "bracket" : "decimal")
+        let displayPreset = comp?.displayMath ?? (file.displayMathIndented ? "indentOneEm" : "center")
+        let progression: BlockProgression
+        if let rawProgression = file.blockProgression?.trimmingCharacters(in: .whitespacesAndNewlines), !rawProgression.isEmpty {
+            do {
+                progression = try BlockProgressionResolution.mapToken(rawProgression)
+            } catch {
+                throw DocumentClassSchema.reject(fileName, key: "blockProgression", value: rawProgression)
+            }
+        } else {
+            progression = .horizontal
+        }
+        return StyleBundle(
+            canonicalName: file.canonicalName,
+            paper: file.paper,
+            pageWidthPt: file.pageWidthPt,
+            pageHeightPt: file.pageHeightPt,
+            defaultColumns: file.defaultColumns,
+            marginTopMM: file.marginTopMM,
+            marginBottomMM: file.marginBottomMM,
+            marginLeftMM: file.marginLeftMM,
+            marginRightMM: file.marginRightMM,
+            columnGapMM: file.columnGapMM,
+            body: file.body,
+            frontMatterLayout: layoutName,
+            frontMatterSteps: steps,
+            headingRules: try CompositionPresets.heading(named: headingPreset, fileName: fileName),
+            theoremRules: try CompositionPresets.theorem(named: theoremPreset, fileName: fileName),
+            displayMathRules: try CompositionPresets.displayMath(named: displayPreset, fileName: fileName),
+            referenceListRules: try CompositionPresets.referenceList(named: referencePreset, fileName: fileName),
+            headingLevel1SizePt: file.headingLevel1SizePt,
+            authorMayOverride: Set(file.policy?.authorMayOverride ?? ["font-size", "line-height"]),
+            submissionTrim: file.contract?.submissionTrim ?? file.paper,
+            finalTrim: file.contract?.finalTrim ?? file.paper,
+            pageBands: bands,
+            notesPolicy: try NotesPolicyDecode.load(file.notes, fileName: fileName),
+            sectionAliases: file.authoring?.sectionAliases ?? [:],
+            blockProgression: progression,
+            floats: try FloatHouseStyleDecode.load(root["floats"], fileName: fileName),
+            tableCellPadEm: padEm
+        )
     }
 
     private static func bundleClassesDirectory() -> URL? {
@@ -120,14 +153,15 @@ public enum DocumentClassLoader {
         return nil
         #endif
     }
-
 }
 
 enum TableCellPadEmDecode {
     /// Omitted key uses the usual half-em. Values below a quarter em, including 0, reject the class.
-    static func load(_ raw: Any?) -> Double? {
+    static func load(_ raw: Any?, fileName: String) throws -> Double {
         if raw == nil || raw is NSNull { return TableCellPadEm.defaultValue }
-        if raw is Bool { return nil }
+        if raw is Bool {
+            throw DocumentClassSchema.reject(fileName, key: "tableCellPadEm")
+        }
         let value: Double
         if let d = raw as? Double {
             value = d
@@ -136,9 +170,11 @@ enum TableCellPadEmDecode {
         } else if let n = raw as? NSNumber {
             value = n.doubleValue
         } else {
-            return nil
+            throw DocumentClassSchema.reject(fileName, key: "tableCellPadEm")
         }
-        if value + 1e-12 < TableCellPadEm.floor { return nil }
+        if value + 1e-12 < TableCellPadEm.floor {
+            throw DocumentClassSchema.reject(fileName, key: "tableCellPadEm", value: String(value))
+        }
         return value
     }
 }

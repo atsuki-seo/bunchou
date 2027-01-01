@@ -14,7 +14,7 @@ public enum Parser {
         }
         ParserContext.begin(
             path: path,
-            styles: styles ?? StyleRegistry.catalog,
+            styles: try styles ?? StyleRegistry.loadedCatalog(),
             resources: locator
         )
         defer { ParserContext.end() }

@@ -70,8 +70,8 @@ public struct StyleCatalog: Sendable {
         self.bundles = bundles
     }
 
-    public static func load(extraDirectories: [URL] = []) -> StyleCatalog {
-        StyleCatalog(bundles: DocumentClassLoader.loadAll(extraDirectories: extraDirectories))
+    public static func load(extraDirectories: [URL] = []) throws -> StyleCatalog {
+        StyleCatalog(bundles: try DocumentClassLoader.loadAll(extraDirectories: extraDirectories))
     }
 
     public static let userAgentDefaultStyleName = "article"
@@ -113,16 +113,14 @@ public enum StyleRegistry {
         }
     }
 
-    public static var catalog: StyleCatalog {
+    public static func loadedCatalog() throws -> StyleCatalog {
         lock.lock()
         defer { lock.unlock() }
         if let cachedCatalog { return cachedCatalog }
-        let loaded = StyleCatalog.load(extraDirectories: storedExtraStyleDirectories)
+        let loaded = try StyleCatalog.load(extraDirectories: storedExtraStyleDirectories)
         cachedCatalog = loaded
         return loaded
     }
-
-    public static var bundles: [String: StyleBundle] { catalog.bundles }
 
     public static func resetCaches() {
         lock.lock()
@@ -130,18 +128,18 @@ public enum StyleRegistry {
         lock.unlock()
     }
 
-    public static func canonicalName(_ raw: String) -> String {
-        catalog.canonicalName(raw)
+    public static func canonicalName(_ raw: String) throws -> String {
+        try loadedCatalog().canonicalName(raw)
     }
 
-    public static func bundle(named raw: String) -> StyleBundle? {
-        catalog.bundle(named: raw)
+    public static func bundle(named raw: String) throws -> StyleBundle? {
+        try loadedCatalog().bundle(named: raw)
     }
 
     public static let userAgentDefaultStyleName = StyleCatalog.userAgentDefaultStyleName
 
-    public static func resolvedBundle(for manuscriptStyle: String) -> StyleBundle? {
-        catalog.resolvedBundle(for: manuscriptStyle)
+    public static func resolvedBundle(for manuscriptStyle: String) throws -> StyleBundle? {
+        try loadedCatalog().resolvedBundle(for: manuscriptStyle)
     }
 }
 
@@ -181,8 +179,9 @@ public enum StyleResolution {
         _ ms: inout Manuscript,
         cliStyle: String?,
         configDefaultStyle: String?,
-        styles: StyleCatalog = StyleRegistry.catalog
+        styles: StyleCatalog? = nil
     ) throws {
+        let styles = try styles ?? StyleRegistry.loadedCatalog()
         let fromMs = ms.setup.style.trimmingCharacters(in: .whitespaces)
         let chosen: String
         if !fromMs.isEmpty {
