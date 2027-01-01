@@ -35,6 +35,11 @@ public struct FontLocateError: Error, Sendable, Equatable {
 }
 
 public enum FontLocator {
+    private static let cacheLock = NSLock()
+    private nonisolated(unsafe) static var cachedDefault: FontSet?
+    private nonisolated(unsafe) static var cachedOverrideKey: String?
+    private nonisolated(unsafe) static var cachedOverride: FontSet?
+
     public static func serifJP() -> String? {
         defaultSet()?.path(.jpSerif)
     }
@@ -47,6 +52,17 @@ public enum FontLocator {
     }
 
     public static func resolve(jpSerifOverride: String? = nil) -> Result<FontSet, FontLocateError> {
+        cacheLock.lock()
+        if let override = jpSerifOverride {
+            if cachedOverrideKey == override, let cachedOverride {
+                cacheLock.unlock()
+                return .success(cachedOverride)
+            }
+        } else if let cachedDefault {
+            cacheLock.unlock()
+            return .success(cachedDefault)
+        }
+        cacheLock.unlock()
         var faces: [FontRole: FontFace] = [:]
         for role in FontRole.allCases {
             let pin = pins[role]!
@@ -57,7 +73,16 @@ public enum FontLocator {
                 return .failure(err)
             }
         }
-        return .success(FontSet(faces: faces))
+        let set = FontSet(faces: faces)
+        cacheLock.lock()
+        if let override = jpSerifOverride {
+            cachedOverrideKey = override
+            cachedOverride = set
+        } else {
+            cachedDefault = set
+        }
+        cacheLock.unlock()
+        return .success(set)
     }
 
     private static let pins: [FontRole: FontPin] = [
@@ -197,17 +222,10 @@ public enum FontLocator {
     }
 
     private static func sha256Hex(ofFile path: String) -> String? {
-        let proc = Process()
-        proc.executableURL = URL(fileURLWithPath: "/usr/bin/sha256sum")
-        proc.arguments = [path]
-        let out = Pipe()
-        proc.standardOutput = out
-        proc.standardError = Pipe()
-        guard (try? proc.run()) != nil else { return nil }
-        proc.waitUntilExit()
-        guard proc.terminationStatus == 0 else { return nil }
-        let text = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-        return text.split(whereSeparator: \.isWhitespace).first.map(String.init)
+        var out = [CChar](repeating: 0, count: 65)
+        let rc = path.withCString { cf_sha256_file($0, &out) }
+        guard rc == 0 else { return nil }
+        return String(cString: out)
     }
 
     private static func absolutePath(_ path: String) -> String {

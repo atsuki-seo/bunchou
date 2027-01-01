@@ -79,10 +79,10 @@ struct LayoutPrepare {
         }()
         let kihon = KihonFrame(left: left, right: right, top: top, bottom: bottom)
         let mathMeasurer = fonts?.measurer(.math)
-        let defaultMath = FontLocator.defaultSet()?.face(.math)
+        let fallbackMath = mathMeasurer == nil ? FontLocator.defaultSet()?.face(.math) : nil
         let constants = MathTableLoader.load(
-            fontPath: mathMeasurer?.path ?? defaultMath?.path ?? "",
-            faceIndex: mathMeasurer?.faceIndex ?? defaultMath?.faceIndex ?? 0
+            fontPath: mathMeasurer?.path ?? fallbackMath?.path ?? "",
+            faceIndex: mathMeasurer?.faceIndex ?? fallbackMath?.faceIndex ?? 0
         )
         return LayoutPrepare(
             manuscript: numbered,

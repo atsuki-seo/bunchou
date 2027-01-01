@@ -1,7 +1,7 @@
 import Foundation
 
 extension Typesetter {
-    static func paintMath(_ box: MathBox, x: Double, y: Double, scale: Double = 1, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule], fills: inout [PlacedFill]) {
+    static func paintMath(_ box: MathBox, x: Double, y: Double, scale: Double = 1, fonts: FontSetMeasurer? = nil, into glyphs: inout [PlacedGlyph], rules: inout [PlacedRule], fills: inout [PlacedFill]) {
         func mapClip(_ clip: [[(x: Double, y: Double)]]) -> [[(x: Double, y: Double)]] {
             clip.map { poly in poly.map { (x: x + $0.x * scale, y: y + $0.y * scale) } }
         }
@@ -19,11 +19,10 @@ extension Typesetter {
                 // Why not one PlacedGlyph: PDFWriter paints only the first scalar of each glyph.
                 var cx = x + d.x * scale
                 let glyphSize = size * scale
-                let measurer = FontLocator.defaultSet().flatMap { FontSetMeasurer(set: $0) }
                 for scalar in text.unicodeScalars {
                     glyphs.append(PlacedGlyph(text: String(scalar), x: cx, y: y + d.y * scale, size: glyphSize, ruby: false, role: role, clip: clip))
-                    if let measurer {
-                        cx += measurer.advance(of: scalar, size: glyphSize, role: role)
+                    if let fonts {
+                        cx += fonts.advance(of: scalar, size: glyphSize, role: role)
                     } else {
                         cx += glyphSize * 0.5
                     }

@@ -375,7 +375,7 @@ extension Typesetter {
                 if ratio >= 0 { g += ratio * it.stretch } else { g += ratio * it.shrink }
                 cx += g
             } else if it.kind == .box, let g = it.glyph, g.math != nil {
-                paintMath(g.math!, x: cx, y: y, into: &glyphs, rules: &rules, fills: &fills)
+                paintMath(g.math!, x: cx, y: y, fonts: measurer as? FontSetMeasurer, into: &glyphs, rules: &rules, fills: &fills)
                 cx += it.width
             } else if it.kind == .box, let g = it.glyph, g.warichuUpper != nil || g.warichuLower != nil {
                 let upper = g.warichuUpper ?? ""

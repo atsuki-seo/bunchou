@@ -26,10 +26,10 @@ enum HorizontalStripPlacer {
             return EnglishHyphenator.Options(enabled: true)
         }()
         let mathMeasurer = fonts?.measurer(.math)
-        let defaultMath = FontLocator.defaultSet()?.face(.math)
+        let fallbackMath = mathMeasurer == nil ? FontLocator.defaultSet()?.face(.math) : nil
         let constants = MathTableLoader.load(
-            fontPath: mathMeasurer?.path ?? defaultMath?.path ?? "",
-            faceIndex: mathMeasurer?.faceIndex ?? defaultMath?.faceIndex ?? 0
+            fontPath: mathMeasurer?.path ?? fallbackMath?.path ?? "",
+            faceIndex: mathMeasurer?.faceIndex ?? fallbackMath?.faceIndex ?? 0
         )
 
         var y = measureWidth
@@ -64,7 +64,7 @@ enum HorizontalStripPlacer {
                     case .center: return max(0, (colW - box.width) / 2)
                     }
                 }()
-                Typesetter.paintMath(box, x: left + indent, y: y, into: &glyphs, rules: &rules, fills: &fills)
+                Typesetter.paintMath(box, x: left + indent, y: y, fonts: fonts, into: &glyphs, rules: &rules, fills: &fills)
                 let num = "(\(eqNo))"
                 Typesetter.place(num, x: left + colW - Typesetter.width(of: num, size: fontSize, measurer: measurer), y: y, size: fontSize, measurer: measurer, role: .latinRoman, into: &glyphs)
                 y -= box.depth + 8
@@ -130,7 +130,7 @@ enum HorizontalStripPlacer {
                 switch box.content {
                 case .drawing(let math, let scale):
                     y -= box.height + 6
-                    Typesetter.paintMath(math, x: left + max(0, (colW - box.width) / 2), y: y, scale: scale, into: &glyphs, rules: &rules, fills: &fills)
+                    Typesetter.paintMath(math, x: left + max(0, (colW - box.width) / 2), y: y, scale: scale, fonts: fonts, into: &glyphs, rules: &rules, fills: &fills)
                     y -= box.depth + 8
                 case .raster(let path):
                     y -= box.height

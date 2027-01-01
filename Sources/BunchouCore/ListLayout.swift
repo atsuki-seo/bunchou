@@ -100,7 +100,7 @@ enum ListLayout {
                 } else {
                     box = MathBox(width: 0, height: fontSize, depth: 0, italic: 0, draws: [], fills: [])
                 }
-                Typesetter.paintMath(box, x: textX, y: cursor.y, into: &glyphs, rules: &rules, fills: &fills)
+                Typesetter.paintMath(box, x: textX, y: cursor.y, fonts: fonts, into: &glyphs, rules: &rules, fills: &fills)
                 cursor.y -= box.depth + 4
             default:
                 break

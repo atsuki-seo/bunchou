@@ -441,7 +441,7 @@ public enum Typesetter {
             case .drawing(let math, let scale):
                 colState.inlineY -= item.box.height
                 let fx = x0 + max(0, (bandW - item.box.width) / 2)
-                paintMath(math, x: fx, y: colState.inlineY, scale: scale, into: &glyphs, rules: &rules, fills: &fills)
+                paintMath(math, x: fx, y: colState.inlineY, scale: scale, fonts: fonts, into: &glyphs, rules: &rules, fills: &fills)
                 colState.inlineY -= item.box.depth
             case .table(let geometry):
                 if let table = item.table {
@@ -765,7 +765,7 @@ public enum Typesetter {
                         }
                     }()
                     let x = flow.colLeft(colState.col) + indent
-                    paintMath(box, x: x, y: colState.inlineY, into: &glyphs, rules: &rules, fills: &fills)
+                    paintMath(box, x: x, y: colState.inlineY, fonts: fonts, into: &glyphs, rules: &rules, fills: &fills)
                     if dm.label != nil || true {
                         let num = "(\(eqNo))"
                         place(num, x: flow.colLeft(colState.col) + colW - width(of: num, size: fontSize, measurer: measurer), y: colState.inlineY, size: fontSize, measurer: measurer, role: .latinRoman, into: &glyphs)

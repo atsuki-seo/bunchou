@@ -202,7 +202,7 @@ extension Typesetter {
             } else if it.kind == .box, let g = it.glyph, g.math != nil {
                 if prevSideways { cy -= uprightClearance }
                 prevSideways = false
-                paintMath(g.math!, x: columnX - g.math!.width / 2, y: cy - g.math!.height, into: &glyphs, rules: &rules, fills: &fills)
+                paintMath(g.math!, x: columnX - g.math!.width / 2, y: cy - g.math!.height, fonts: fonts, into: &glyphs, rules: &rules, fills: &fills)
                 cy -= it.width
             } else if it.kind == .box, let g = it.glyph, g.warichuUpper != nil || g.warichuLower != nil {
                 if prevSideways { cy -= uprightClearance }

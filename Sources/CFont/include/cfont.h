@@ -30,6 +30,8 @@ int cf_font_bbox(CFFont *font, int *xmin, int *ymin, int *xmax, int *ymax);
 int cf_font_shape(CFFont *font, const char *utf8, const char *features,
                   uint32_t *glyphs, int32_t *x_advance, int32_t *x_offset,
                   int capacity);
+/* Lowercase hex SHA-256 of a file. out must hold 65 bytes. Returns 0 on success. */
+int cf_sha256_file(const char *path, char out[65]);
 
 #ifdef __cplusplus
 }
