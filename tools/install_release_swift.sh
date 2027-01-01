@@ -126,6 +126,29 @@ windows_install() {
     echo "runtime=$runtime"
     add_path "$runtime"
   fi
+  local sdkroot=""
+  if [[ -n "$appdata" && -d "$appdata/Programs/Swift/Platforms" ]]; then
+    ls -la "$appdata/Programs/Swift/Platforms" || true
+    while IFS= read -r line; do
+      sdkroot=$line
+      break
+    done < <(find "$appdata/Programs/Swift/Platforms" -type d -name 'Windows.sdk' 2>/dev/null)
+  fi
+  echo "sdkroot=${sdkroot:-}"
+  if [[ -z "$sdkroot" || ! -d "$sdkroot" ]]; then
+    echo "Windows.sdk missing after installer" >&2
+    exit 1
+  fi
+  if command -v cygpath >/dev/null 2>&1; then
+    SDKROOT=$(cygpath -w "$sdkroot")
+  else
+    SDKROOT=$sdkroot
+  fi
+  export SDKROOT
+  echo "SDKROOT=$SDKROOT"
+  if [[ -n "${GITHUB_ENV:-}" ]]; then
+    echo "SDKROOT=$SDKROOT" >> "$GITHUB_ENV"
+  fi
   echo "PATH=$PATH"
   command -v swift
   command -v swift.exe || true
