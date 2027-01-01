@@ -9,8 +9,15 @@ if [[ -z "$vsdev" ]]; then
 fi
 echo "VsDevCmd=$vsdev"
 win=$(cygpath -w "$vsdev")
+# Git Bash leaves \" in the cmd.exe argument when MSYS2_ARG_CONV_EXCL is set.
+bat=$(mktemp --suffix=.bat)
+{
+  printf '@echo off\r\n'
+  printf 'call "%s" -arch=amd64 -host_arch=amd64 >nul\r\n' "$win"
+  printf 'set\r\n'
+} > "$bat"
 tmp=$(mktemp)
-MSYS2_ARG_CONV_EXCL='*' cmd.exe /c "call \"$win\" -arch=amd64 -host_arch=amd64 >nul && set" > "$tmp"
+MSYS2_ARG_CONV_EXCL='*' cmd.exe /c "$(cygpath -w "$bat")" > "$tmp"
 while IFS= read -r line; do
   line=${line%$'\r'}
   case "$line" in
@@ -23,7 +30,7 @@ while IFS= read -r line; do
       ;;
   esac
 done < "$tmp"
-rm -f "$tmp"
+rm -f "$tmp" "$bat"
 link=$(find "/c/Program Files/Microsoft Visual Studio" -path '*/Hostx64/x64/link.exe' | head -1)
 if [[ -z "$link" ]]; then
   echo "MSVC link.exe not found" >&2
