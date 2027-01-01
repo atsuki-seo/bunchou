@@ -4,6 +4,18 @@ You are in the document-class JSON reference. The repository hub is [README.md](
 
 Document classes are JSON stylesheets. The engine ships one class, `article`, under `Sources/BunchouCore/DocumentClasses/`. That record is also the UA default when `style:` is omitted. Any other class is loaded from `--style-path` directories (later paths override earlier ones).
 
+## Load rule
+
+`DocumentClassLoader` is the load boundary. It parses each class JSON file into a `StyleBundle`. One schema table owns the allowed keys at every object path. Load walks the JSON, rejects unknown keys and unknown values of known keys, then builds the bundle.
+
+Load fails closed. A rejected file throws. Catalog load used by parse and resolve throws the same error. The loader does not skip a bad file and continue. The diagnostic names the file and the rejected key. `未知の style` remains only when the catalog loaded and the requested `style:` name is absent.
+
+Unknown keys, unknown preset IDs, unknown front matter names, unknown slot IDs, unknown master IDs, and unknown values of known keys all reject the file. Omitted optional keys keep the documented defaults. A present unknown value does not fall back.
+
+`compositionOps` is not an allowed key until the engine reads it.
+
+Shipped annotation keys that the engine does not read stay on the allowlist so measurement tools can keep reading them from class JSON: `measurement` and its nested probes, `policy.pageGeometry`, `contract.pageCountGuide`, `contract.printedPageGuide`, and `contract.spanningTableTop`.
+
 The manuscript may name a class with `style:`. When it is omitted and neither `--style` nor `bunchou.toml` supplies one, the engine applies the UA default geometry and composition tokens of `article` without setting `style:` on the manuscript record. Unknown names still error at resolve.
 
 Reference stylesheets for regression manuscripts live in `examples/styles/` (not bundled). See `examples/styles/README.md`.
@@ -20,7 +32,7 @@ Reference stylesheets for regression manuscripts live in `examples/styles/` (not
 | `body` | Body, caption, abstract, reference sizes (pt) |
 | `frontMatter` / `frontMatterLayout` | Name of a layout preset under `FrontMatterLayouts/` (see below) |
 | `composition` | Preferred injection for heading, theorem, reference list, and display math presets (see below) |
-| `compositionOps` | Designed injection for closed typesetting operations. Catalog and current gaps: [composition-ops-spec.md](composition-ops-spec.md). The engine does not load this field yet |
+| `compositionOps` | Designed injection for closed typesetting operations. Catalog and current gaps: [composition-ops-spec.md](composition-ops-spec.md). Load rejects this key until the engine reads it |
 | `heading` | Legacy preset name for heading numbering (defaults to `CompositionPresets/heading-*.json`) |
 | `theoremNumbering` | Legacy preset name for theorem labels (`sequential` / `perSection`) |
 | `displayMathIndented` | Legacy boolean mapped to `displayMath` preset when `composition` is omitted |
@@ -32,7 +44,7 @@ Reference stylesheets for regression manuscripts live in `examples/styles/` (not
 | `notes` | `endnote` (`idPrefix`, `markSymbol`, `placement`), optional `warichu` delimiters, optional `figure` diagram wrap |
 | `floats` | Caption side and allowed float areas. See below |
 | `tableCellPadEm` | Table cell padding as a fraction of table character size. See below |
-| `measurement` | Expected probes for `measure_house.py --layout` |
+| `measurement` | Expected probes for `measure_house.py --layout`. Allowed keys: `charsPerLineAtDefaultMargins`, `linesPerColumnAtDefaultMargins`, `referenceCharsPerLine`, `profile` |
 
 ### Floats
 
@@ -126,6 +138,7 @@ Text layout profile (`western`, `jlreq`, `mixed`) is resolved from the manuscrip
 | --- | --- |
 | Omitted `style:` | UA default (`article` tokens); manuscript `style:` stays empty |
 | Unknown `style:` | Error at resolve |
+| Unknown class JSON key or value | Load throws. Diagnostic names the file and the rejected key. No PDF is written |
 | Extra page styles | Geometry comes from the class record only |
 | Page bands | Six slots; `pageMasters`; per-slot `source` (`folio`, `runningMark`, …); media/trim page-box anchors; PDF page boxes; kihon unchanged. `docs/page-band-spec.md` |
 | Final trim | `contract.finalTrim` switches paper when `trim: final` |

@@ -4,7 +4,7 @@ You are in the closed catalog of typesetting operations. The repository hub is [
 
 Document-class JSON is a stylesheet. The engine owns the typesetting operations. A class cannot invent an operation the engine does not run. Society and publisher rules enter as parameter values on this catalog.
 
-This catalog is **design**. The engine at the observation below does not yet load `compositionOps`. Current behavior is in **Implementation status**.
+This catalog is **design**. The engine does not yet load `compositionOps`. Class JSON load rejects that key. Current behavior is in **Implementation status**.
 
 ## Closed catalog
 
@@ -119,7 +119,7 @@ A society rule that a chapter must open on recto needs `break-before: recto`. Th
 
 ## Observation baseline
 
-Observed with `.build/release/bunchou` at `b036ab43`. Probe manuscripts and class JSON lived under a temporary directory. The work tree was not modified.
+Observed with `.build/release/bunchou` at `b036ab43`. Probe manuscripts and class JSON lived under a temporary directory. The work tree was not modified. Those rows record that earlier engine. Current class JSON load is in **Implementation status**.
 
 | Probe | Observation |
 | --- | --- |
@@ -164,8 +164,8 @@ Observed with `.build/release/bunchou` at `b036ab43`. Probe manuscripts and clas
 | `front-matter-end` | This doc | Always `none` |
 | Class JSON on `--style-path` | [document-class-spec.md](document-class-spec.md) | Shipped |
 | Presets on `--style-path` | This doc | Missing. Bundle only |
-| Reject unknown class keys | This doc | Top-level unknown keys ignored. Unknown band slot drops the class |
-| Reject unknown preset names | This doc | Empty steps or `none` |
+| Reject unknown class keys | This doc | Load throws. Diagnostic names the file and the rejected key |
+| Reject unknown preset names | This doc | Load throws. Diagnostic names the file and the rejected key |
 | Heading levels `=` and `==` | [authoring-grammar.md](authoring-grammar.md) | Shipped |
 | Per-level heading size | This doc | Level 1 only (`headingLevel1SizePt`) |
 
