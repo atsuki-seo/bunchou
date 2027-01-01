@@ -79,7 +79,7 @@ Class JSON may pass only parameters of IDs in this catalog. The designed field i
 
 Unknown keys in class JSON are rejected. Unknown `compositionOps` IDs are rejected. Unknown parameter values are rejected.
 
-`language` stays a manuscript key. `blockProgression` stays a class field with a manuscript override. Neither field adds operation IDs.
+`language` stays a manuscript key. `blockProgression` stays a class field. YAML `block-progression:` is ignored. Neither field adds operation IDs.
 
 ### Presets
 
@@ -116,33 +116,6 @@ A chapter opening uses `break-before` with value `recto`, plus existing `pageMas
 A society rule that a section heading must not sit alone at the bottom of a column uses `keep-with-next` with `lines` at least `1`. That writing needs a class parameter on an operation the catalog already names. It does not need a new ID.
 
 A society rule that a chapter must open on recto needs `break-before: recto`. That value is already in the spread catalog. The current engine does not run it.
-
-## Observation baseline
-
-Observed with `.build/release/bunchou` at `b036ab43`. Probe manuscripts and class JSON lived under a temporary directory. The work tree was not modified. Those rows record that earlier engine. Current class JSON load is in **Implementation status**.
-
-| Probe | Observation |
-| --- | --- |
-| English `text-align: justify` versus `left`, `language: western` | Inter-word gaps stayed about `3.5` pt on both. Line spans matched |
-| Same English with `jlreq` and `mixed` | Gaps and breaks matched `western`. Hyphenation differed |
-| Japanese justify versus left | Justified line width reached the article measure `453.54` pt. Left stayed `451.50` pt |
-| `language: western` long words | Hyphen break `hydrochlor-` then `ofluorocarbons` |
-| `language: jlreq` long words | No hyphen break |
-| Widow probe | Page 2 started with a one-line remainder `november oscar papa.` |
-| Orphan probe | Page 1 ended with the first line of the closing paragraph |
-| Heading keep probe | Heading and following body moved together to the next page when remaining height was short |
-| Display probe | Display moved as a unit. Preceding text could stay on the previous page |
-| Two-side masters | `RECTO-MARK` and `VERSO-MARK` painted. Body still started immediately after front matter |
-| Chapter heading on a four-page probe | Heading landed on page 4, a verso. No blank page |
-| Unknown class top-level keys | Ignored. PDF written |
-| Unknown `pageStyle` slot or master | Class dropped. CLI reported `未知の style` |
-| Unknown `frontMatter` name | Empty steps. Title omitted |
-| Unknown heading preset name | Fell through to `none` |
-| `FrontMatterLayouts` beside `--style-path` | Ignored. Custom title omitted |
-| `CompositionPresets` beside `--style-path` | Ignored. Headings unnumbered |
-| YAML `dedication:` | Ignored |
-| `===` heading | Parse error. Grammar allows only `=` and `==` |
-| YAML `block-progression: vertical` | Stayed horizontal |
 
 ## Implementation status
 

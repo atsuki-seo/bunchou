@@ -37,11 +37,11 @@ Journal fill with `font-size: 10.5pt` still measured Tf 9.57 and leading 14.88. 
 
 Journal fill with `line-height: 18pt` still measured leading 14.88. `--layout article-2col-tight --size 9.574 --leading 18` failed leading and line-gap.
 
-A manuscript with an abstract and no `style:` still wrote a PDF.
+A manuscript with an abstract and no `profile:` still wrote a PDF.
 
 ## Defaults after the fix
 
-Fill manuscripts with explicit `style:` and no override.
+Fill manuscripts with explicit `profile:` and no override.
 
 | House | Size | Ink | Leading | Gap | Full line | Lines / column | Right edge | Margin |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -78,7 +78,7 @@ On `journal-lead.pdf`, display `(1)` to the next body line is 18.0 pt. The ruby 
 - `font-size: 13.8pt` on journal leading 14.88 pt exits 1. Ink 14.904 pt.
 - `line-height: 10.4pt` with journal body 9.57 pt writes a PDF. Ink 10.336 pt.
 - `line-height: 10pt` with journal body 9.57 pt exits 1.
-- A manuscript with an abstract and no `style:` typesets with the UA default (`article` margins and body tokens).
+- A manuscript with an abstract and no `profile:` typesets with the default `article` margins and body tokens.
 
 ## Narrow columns and overfull
 

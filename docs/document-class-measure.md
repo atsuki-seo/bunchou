@@ -4,7 +4,7 @@ Units are PDF points. Character size is the body `Tf` em square. Leading is the 
 
 ```bash
 python3 tools/gen_layout_fill.py --all
-.build/release/bunchou examples/layout-fill-article-2col-tight.txt -o /tmp/fill.pdf
+.build/release/bunchou examples/layout-fill-article-2col-tight.bch --style-path examples/styles -o /tmp/fill.pdf
 python3 tools/measure_house.py --layout article-2col-tight /tmp/fill.pdf
 ```
 

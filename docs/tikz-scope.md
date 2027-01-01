@@ -6,12 +6,12 @@ Normative semantics: PGF/TikZ (Manual for Package pgf, TikZ and PGF layers). Bun
 
 Figures should be first-class structured content, analogous to tables.
 
-| Concern | Tables (today) | Figures (target) |
+| Concern | Tables | Figures |
 |--------|----------------|------------------|
-| Authoring | `::: table`, pipe tables | `::: figure`, inline `picture` / `diagram` |
-| Document model | `TableBlock` (columns, cells, rules) | `PictureBlock` (picture-language tree) |
-| Layout IR | grid, `PlacedRule`, cell boxes | drawing IR → margin box on the page |
-| Raster fallback | — | `path` on `FigureBlock` (unchanged) |
+| Authoring | `bunchou-table` fences and pipe tables inside those fences | `bunchou-figure` with `path`, `picture`, `uml`, or `diagram` / `source` |
+| Document model | `TableBlock` (columns, cells, rules) | `FigureBlock` |
+| Layout IR | grid, `PlacedRule`, cell boxes | drawing IR on the page |
+| Raster fallback | — | `path` on `FigureBlock` |
 
 TeX compatibility is **not** a goal. Authors may use TikZ-shaped syntax or a native Bunchou surface as long as it lowers to the same picture tree. Output must match TikZ semantics for everything in scope, not `\input` another engine.
 
@@ -27,7 +27,7 @@ A tree of TikZ-level constructs: scopes, paths with actions, nodes, pics, matric
 
 Shared use:
 
-- Top-level `::: figure` with `picture:` / `source:` (vector).
+- A `bunchou-figure` fence with `picture:` / `source:` (vector).
 - Display math `diagram` / `tikzcd` (commutative frontend, see below).
 - Future inline figures in running text.
 
@@ -136,10 +136,11 @@ Syntax that looks like TeX (backslashes, braces) is allowed as **authoring sugar
 
 | Surface | Content |
 |---------|---------|
-| `::: figure` + `path:` | Raster image (current behavior) |
-| `::: figure` + `diagram:` / `source:` / `picture:` | Vector picture language (target: full Picture AST) |
-| `\begin{diagram}` / `tikzcd` in math | Commutative frontend → matrix of nodes |
-| `notes.figure` | `diagramEnvironment`, `wrapBareSource` (policy for bare diagram bodies) |
+| `bunchou-figure` + `path:` | Raster image |
+| `bunchou-figure` + `diagram:` / `source:` / `picture:` | Vector picture language |
+| `bunchou-figure` + `uml:` | Native UML figure |
+| `\begin{diagram}` / `tikzcd` in math | Commutative frontend |
+| `notes.figure` | `diagramEnvironment`, `wrapBareSource` |
 
 ## Implementation baseline (2025-12)
 

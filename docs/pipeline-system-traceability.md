@@ -87,4 +87,4 @@ On failure, read `manifest.json` → `fault_layer` (`Parser`, `Typesetter`, `PDF
 | Float placement, columns, bands, math layout, caption order | Typesetter |
 | Font embedding, CID0 paints, broken ToUnicode, page boxes | PDFWriter |
 
-These hints are heuristic; cross-check with [paper-observation.md](paper-observation.md) history when ambiguous.
+These hints are heuristic.

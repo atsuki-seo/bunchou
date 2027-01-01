@@ -6,7 +6,7 @@ Compare Bunchou output against an external reference PDF with `tools/measure_hou
 
 ```bash
 swift build -c release
-.build/release/bunchou examples/letter-sample.txt -o output/letter-sample.pdf
+.build/release/bunchou examples/coverage-letter.bch --style-path examples/styles -o output/letter-sample.pdf
 ```
 
 ## Compare to bitcoin.org reference (URL, not vendored)

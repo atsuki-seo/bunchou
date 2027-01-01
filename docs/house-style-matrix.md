@@ -86,7 +86,7 @@ Rows here trace society samples against [page-band-spec.md](page-band-spec.md) e
 | ID | Requirement | Source | Obligation | Stage | Layer | Test | Measurement | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | W1 | 1-column leading | letter-measure | 必須 | 投稿用 | western | letter + western manuscript | `measure_house --layout letter` leading vs class JSON ±0.05 pt | 適合 |
-| W2 | 2-column leading | document-class-measure | 必須 | 投稿用 | western | `article-2col-tight` + `english-paper-sample.txt` | same probe on Latin body lines | 適合 |
+| W2 | 2-column leading | document-class-measure | 必須 | 投稿用 | western | `article-2col-tight` + `english-paper-sample.bch` | same probe on Latin body lines | 適合 |
 | W3 | Decimal headings | composition decimalDot | 必須 | 投稿用 | western | W2 PDF | pdftotext shows `1.` prefix | 適合 |
 | W4 | Overfull proxy | verify_western_profile | 必須 | 投稿用 | western | W2 PDF | words with `xMax` past `columnRightPt` below H0 (hyphen on) | 適合 |
 | W5 | Platform non-regression | house-style platform | 必須 | 投稿用 | society/pdf | `run_house_style_smoke.sh` + `verify_paper` on paper-sample | existing gates pass | 適合 |

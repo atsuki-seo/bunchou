@@ -1,6 +1,6 @@
 # 数式カバレッジ統合実行案（フェーズ 1–3）
 
-**ゴール:** 学会原稿（`examples/paper-sample.txt`）と house-style 必須行の数式を、意図的スキップと部分実装の境界が追える **短いフェーズ列** に落とす。TikZ の `tikz-execution-plan` と同型だが、初版は **16 フェーズ全体は作らない**。
+**ゴール:** 学会原稿（`examples/paper-sample.bch`）と house-style 必須行の数式を、意図的スキップと部分実装の境界が追える **短いフェーズ列** に落とす。TikZ の `tikz-execution-plan` と同型だが、初版は **16 フェーズ全体は作らない**。
 
 **正本:** [`math-execution-plan.json`](math-execution-plan.json)、行列 [`math-coverage-matrix.json`](math-coverage-matrix.json)、スコープ [`math-scope.md`](math-scope.md)。
 
@@ -10,7 +10,7 @@
 
 ## プロダクトゴール（決定: **B**）
 
-**house-style + `examples/paper-sample.txt` 数式閉包。** 意図的スキップは 3 行（`MX-SK01`, `MX-SK02`, `MX-N02`）。`goal_b_closure_ids`（N01–N03, S04–S05）は実装済みまたは明示スキップで閉じる。
+**house-style + `examples/paper-sample.bch` 数式閉包。** 意図的スキップは 3 行（`MX-SK01`, `MX-SK02`, `MX-N02`）。`goal_b_closure_ids`（N01–N03, S04–S05）は実装済みまたは明示スキップで閉じる。
 
 検証:
 

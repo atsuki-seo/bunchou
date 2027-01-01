@@ -20,7 +20,7 @@ Swift targets and products are declared in [Package.swift](Package.swift).
 
 ## Document classes
 
-The engine ships one bundled class, `article`, as JSON under [Sources/BunchouCore/DocumentClasses/](Sources/BunchouCore/DocumentClasses/) (`article.json`). It is also the UA default when a manuscript omits `style:`.
+The engine ships one bundled class, `article`, as JSON under [Sources/BunchouCore/DocumentClasses/](Sources/BunchouCore/DocumentClasses/) (`article.json`). It is also the default when a manuscript omits `profile:`.
 
 Additional classes are JSON files on a `--style-path` directory. Reference sheets for regression manuscripts are in [examples/styles/](examples/styles/) and are **not** linked into the binary.
 
@@ -51,7 +51,7 @@ python3 tools/verify_paper.py output/coverage-journal-tight.pdf
 python3 tools/observe_paper.py
 ```
 
-`observe_paper.py` records layout probes used in [docs/paper-observation.md](docs/paper-observation.md).
+`observe_paper.py` records layout probes for the paper sample PDF.
 
 A second regression manuscript and tighter column furniture:
 
@@ -63,7 +63,7 @@ Fill manuscripts and layout probes:
 
 ```bash
 python3 tools/gen_layout_fill.py --all
-.build/release/bunchou examples/layout-fill-article-2col-tight.bch -o /tmp/fill.pdf
+.build/release/bunchou examples/layout-fill-article-2col-tight.bch --style-path examples/styles -o /tmp/fill.pdf
 python3 tools/measure_house.py --layout article-2col-tight /tmp/fill.pdf
 python3 tools/measure_house.py output/paper-sample.pdf
 ```
@@ -85,18 +85,16 @@ These files record probes, sources, and judgments. Start from the spec, then ope
 | Authoring grammar | [authoring-grammar.md](docs/authoring-grammar.md) | — | [authoring/precedence.md](docs/authoring/precedence.md) |
 | Example coverage | [example-coverage-matrix.md](docs/example-coverage-matrix.md) | `python3 tools/verify_example_coverage.py` then `python3 tools/verify_fail_closed.py` | [examples/README.md](examples/README.md), [gallery/README.md](docs/gallery/README.md) |
 | Pipeline system test (SUT) | [pipeline-system-traceability.md](docs/pipeline-system-traceability.md) | `./tools/run_system_verify.sh` | All-page raster + preflight under `output/verify-proof/` |
-| Document class JSON | [document-class-spec.md](docs/document-class-spec.md) | [document-class-measure.md](docs/document-class-measure.md) | [document-class-prototypes.md](docs/document-class-prototypes.md), [document-class-remaining.md](docs/document-class-remaining.md) |
-| Page furniture (`pageStyle`) | [page-furniture-measure.md](docs/page-furniture-measure.md) | (same) | [override-contract.md](docs/override-contract.md), [override-measure.md](docs/override-measure.md), [override-judgment.md](docs/override-judgment.md), [override-prototypes.md](docs/override-prototypes.md), [override-remaining.md](docs/override-remaining.md), [override-sources.md](docs/override-sources.md) |
-| Kihon hanmen | — | [kihon-hanmen-measure.md](docs/kihon-hanmen-measure.md) | [kihon-hanmen-judgment.md](docs/kihon-hanmen-judgment.md), [kihon-hanmen-prototypes.md](docs/kihon-hanmen-prototypes.md), [kihon-hanmen-sources.md](docs/kihon-hanmen-sources.md) |
-| House style tokens | [house-style-matrix.md](docs/house-style-matrix.md) | — | [house-style-prototypes.md](docs/house-style-prototypes.md), [house-style-remaining.md](docs/house-style-remaining.md), [house-style-sources.md](docs/house-style-sources.md) |
-| Paper sample | — | [paper-observation.md](docs/paper-observation.md) | [paper-judgment.md](docs/paper-judgment.md) |
-| Tables | [table-design.md](docs/table-design.md) | [table-standard-matrix.md](docs/table-standard-matrix.md) | — |
-| TikZ / diagrams | [tikz-scope.md](docs/tikz-scope.md) | [tikz-coverage-matrix.md](docs/tikz-coverage-matrix.md) | [tikz-prototypes.md](docs/tikz-prototypes.md), [tikz-execution-runbook.ja.md](docs/tikz-execution-runbook.ja.md) |
+| Document class JSON | [document-class-spec.md](docs/document-class-spec.md) | [document-class-measure.md](docs/document-class-measure.md) | [document-class-remaining.md](docs/document-class-remaining.md) |
+| Page furniture (`pageStyle`) | [page-furniture-measure.md](docs/page-furniture-measure.md) | (same) | [override-contract.md](docs/override-contract.md), [override-measure.md](docs/override-measure.md), [override-remaining.md](docs/override-remaining.md), [override-sources.md](docs/override-sources.md) |
+| House style tokens | [house-style-matrix.md](docs/house-style-matrix.md) | — | [house-style-remaining.md](docs/house-style-remaining.md) |
+| Paper sample | — | — | [paper-judgment.md](docs/paper-judgment.md) |
+| Tables | [authoring-grammar.md](docs/authoring-grammar.md) | [table-standard-matrix.md](docs/table-standard-matrix.md) | — |
+| TikZ / diagrams | [tikz-scope.md](docs/tikz-scope.md) | [tikz-coverage-matrix.md](docs/tikz-coverage-matrix.md) | [tikz-execution-runbook.ja.md](docs/tikz-execution-runbook.ja.md) |
 | UML diagrams | [diagram-scope.md](docs/diagram-scope.md) | [uml-coverage-matrix.md](docs/uml-coverage-matrix.md) | `./tools/run_uml_verify.sh` |
 | Letter class | — | [letter-measure.md](docs/letter-measure.md) | — |
-| Style migration | — | — | [style-migration-experiments.md](docs/style-migration-experiments.md) |
 
-Project-wide sources and acceptance criteria: [docs/sources.md](docs/sources.md), [docs/acceptance.md](docs/acceptance.md), [docs/judgment.md](docs/judgment.md), [docs/experiments.md](docs/experiments.md).
+Project-wide sources and acceptance criteria: [docs/sources.md](docs/sources.md), [docs/acceptance.md](docs/acceptance.md), [docs/experiments.md](docs/experiments.md).
 
 ### TikZ execution plan (post goal B)
 

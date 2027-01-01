@@ -8,10 +8,10 @@ func err(_ s: String) {
 
 func usage() -> Never {
     err("""
-    使い方: bunchou 原稿.txt [-o 出力.pdf] [--style 名前] [--style-path ディレクトリ] [--paper A4] [--columns 2]
+    usage: bunchou manuscript.bch [-o output.pdf] [--style name] [--style-path directory] [--columns 2]
            [--margin-top 30mm] [--margin-bottom 25mm]
            [--margin-left 20mm] [--margin-right 20mm] [--column-gap 7mm]
-           [--dump-layout 出力.json]
+           [--dump-layout output.json]
 
     """)
     exit(2)

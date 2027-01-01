@@ -29,7 +29,7 @@ Normative specs: [document-class-spec.md](document-class-spec.md), [page-band-sp
 
 1. Add `your-profile.json` under a directory passed to `--style-path` (see [examples/styles/README.md](../examples/styles/README.md)).
 2. Set `canonicalName`, paper geometry, `body` tokens, `composition` presets, optional `pageStyle.slots`, `policy`, and `measurement` probes ([document-class-spec.md](document-class-spec.md)).
-3. Pick or add a `FrontMatterLayouts/*.json` preset; reference it from `frontMatter` / `frontMatterLayout` in the class JSON. The designed loader reads those presets from `--style-path` as well as from the bundle ([composition-ops-spec.md](composition-ops-spec.md)).
+3. Pick a `FrontMatterLayouts/*.json` preset from the engine bundle; reference it from `frontMatter` / `frontMatterLayout` in the class JSON.
 4. Add matrix rows in [house-style-matrix.md](house-style-matrix.md), run `python3 tools/sync_house_style_matrix.py`, and wire `matrix_ids` in [house-style-execution-plan.json](house-style-execution-plan.json) if the row is part of platform closure.
 5. Add a repr manuscript under `examples/` and extend `tools/run_house_style_smoke.sh` when the profile is a reference acceptance test.
 
@@ -70,12 +70,12 @@ Status only (no subprocess gates):
 
 | Class JSON | Manuscript | Society role |
 | --- | --- | --- |
-| `article-2col-tight` | `paper-sample.txt`, `article-2col-tight-repr.txt` | IPSJ journal submission |
-| `article-2col-compact` | `article-2col-compact-repr.txt` | JPS journal math style |
-| `article-sugaku` | `article-repr.txt` | Sugaku theorem style |
-| `article-2col` | `article-taikai-2pp.txt` | National convention (2 pp, T5–T8) |
+| `article-2col-tight` | `paper-sample.bch`, `article-2col-tight-repr.bch` | IPSJ journal submission |
+| `article-2col-compact` | `article-2col-compact-repr.bch` | JPS journal math style |
+| `article-sugaku` | `article-repr.bch` | Sugaku theorem style |
+| `article-2col` | `article-taikai-2pp.bch` | National convention (2 pp, T5–T8) |
 
-Shipped default `article` in `Sources/BunchouCore/DocumentClasses/` remains the UA fallback when `style:` is omitted.
+Shipped default `article` in `Sources/BunchouCore/DocumentClasses/` remains the fallback when `profile:` is omitted.
 
 ## Permanent skips
 

@@ -2,13 +2,13 @@
 
 You are in the document-class JSON reference. The repository hub is [README.md](../README.md). Sibling indexes: [examples](../examples/README.md), [style gallery](gallery/README.md), [example coverage matrix](example-coverage-matrix.md), [authoring grammar](authoring-grammar.md), [composition operations](composition-ops-spec.md), [developing notes](../DEVELOPING.md).
 
-Document classes are JSON stylesheets. The engine ships one class, `article`, under `Sources/BunchouCore/DocumentClasses/`. That record is also the UA default when `style:` is omitted. Any other class is loaded from `--style-path` directories (later paths override earlier ones).
+Document classes are JSON stylesheets. The engine ships one class, `article`, under `Sources/BunchouCore/DocumentClasses/`. That record is the default when `profile:` is omitted. Any other class is loaded from `--style-path` directories (later paths override earlier ones).
 
 ## Load rule
 
 `DocumentClassLoader` is the load boundary. It parses each class JSON file into a `StyleBundle`. One schema table owns the allowed keys at every object path. Load walks the JSON, rejects unknown keys and unknown values of known keys, then builds the bundle.
 
-Load fails closed. A rejected file throws. Catalog load used by parse and resolve throws the same error. The loader does not skip a bad file and continue. The diagnostic names the file and the rejected key. `未知の style` remains only when the catalog loaded and the requested `style:` name is absent.
+Load fails closed. A rejected file throws. Catalog load used by parse and resolve throws the same error. The loader does not skip a bad file and continue. The diagnostic names the file and the rejected key. `未知の style` remains only when the catalog loaded and the requested class name is absent.
 
 Unknown keys, unknown preset IDs, unknown front matter names, unknown slot IDs, unknown master IDs, and unknown values of known keys all reject the file. Omitted optional keys keep the documented defaults. A present unknown value does not fall back.
 
@@ -16,7 +16,7 @@ Unknown keys, unknown preset IDs, unknown front matter names, unknown slot IDs, 
 
 Shipped annotation keys that the engine does not read stay on the allowlist so measurement tools can keep reading them from class JSON: `measurement` and its nested probes, `policy.pageGeometry`, `contract.pageCountGuide`, `contract.printedPageGuide`, and `contract.spanningTableTop`.
 
-The manuscript may name a class with `style:`. When it is omitted and neither `--style` nor `bunchou.toml` supplies one, the engine applies the UA default geometry and composition tokens of `article` without setting `style:` on the manuscript record. Unknown names still error at resolve.
+The manuscript names a class with `profile:`. YAML `style:` is rejected. When `profile:` is omitted and neither `--style` nor `bunchou.toml` supplies a class, the engine uses bundled `article`. A manuscript `profile:` wins over `--style`. Unknown names error at resolve.
 
 Reference stylesheets for regression manuscripts live in `examples/styles/` (not bundled). See `examples/styles/README.md`.
 
@@ -24,10 +24,10 @@ Reference stylesheets for regression manuscripts live in `examples/styles/` (not
 
 | Field | Role |
 | --- | --- |
-| `canonicalName` | Value of `style:` after resolve |
-| `paper` | Default `paper:` (`A4`, `Letter`, …) |
-| `pageWidthPt`, `pageHeightPt` | PDF media box (pt). Layout trim width and height come from `contract.submissionTrim` / `contract.finalTrim` via `PageBoxSetResolve`, not from the manuscript `paper:` label. |
-| `defaultColumns` | Default `columns:` |
+| `canonicalName` | Class name matched by `profile:` and `--style` |
+| `paper` | Class paper label (`A4`, `Letter`, …) |
+| `pageWidthPt`, `pageHeightPt` | Trim size in points. PDF MediaBox adds 3 mm bleed on each side. Layout trim comes from `contract.submissionTrim` / `contract.finalTrim` |
+| `defaultColumns` | Default column count. CLI `--columns` overrides |
 | `margin*MM`, `columnGapMM` | Default margin keys |
 | `body` | Body, caption, abstract, reference sizes (pt) |
 | `frontMatter` / `frontMatterLayout` | Name of a layout preset under `FrontMatterLayouts/` (see below) |
@@ -37,7 +37,7 @@ Reference stylesheets for regression manuscripts live in `examples/styles/` (not
 | `theoremNumbering` | Legacy preset name for theorem labels (`sequential` / `perSection`) |
 | `displayMathIndented` | Legacy boolean mapped to `displayMath` preset when `composition` is omitted |
 | `referenceBracket` | Legacy boolean mapped to `referenceList` preset when `composition` is omitted |
-| `headingLevel1SizePt` | Optional level-1 `#` size; else `1.15 × body.fontSize` |
+| `headingLevel1SizePt` | Optional level-1 `=` size; else `1.15 × body.fontSize` |
 | `policy` | Documented author/runtime policy (not enforced by a separate engine) |
 | `contract` | Final trim paper name |
 | `pageStyle` | Optional `pageStyle.slots` (six ids), `pageMasters`, `binding`; manuscript `band-<slot>:` literals. `docs/page-band-spec.md`. Measure examples: `docs/page-furniture-measure.md` |
@@ -65,7 +65,7 @@ Omitted `floats` uses the generic article defaults: figure captions below, table
 
 ### Front matter presets
 
-`frontMatter` names a JSON step list in `Sources/BunchouCore/FrontMatterLayouts/`. The engine runs those steps against title-block keys only. Loader maps legacy `researchArticle`, `research-article`, `journal`, and `conference` to `article`. The designed loader also reads `FrontMatterLayouts/` from `--style-path` directories ([composition-ops-spec.md](composition-ops-spec.md)).
+`frontMatter` names a JSON step list in `Sources/BunchouCore/FrontMatterLayouts/`. The engine runs those steps against title-block keys only. Loader maps legacy `researchArticle`, `research-article`, `journal`, and `conference` to `article`.
 
 | Preset | Typical use |
 | --- | --- |
@@ -91,7 +91,7 @@ Loader accepts legacy `jpJournal` → `decimalDot`, `jpMath` → `sectionTheorem
 | `referenceList` | `reference-` | `bracket`, `decimal` |
 | `displayMath` | `display-math-` | `indentOneEm`, `center` |
 
-Preset JSON lives under `Sources/BunchouCore/CompositionPresets/`. Templates use `{section}`, `{subsection}`, `{title}`, `{n}`, `{appendixLetter}`. The designed loader also reads `CompositionPresets/` from `--style-path` directories ([composition-ops-spec.md](composition-ops-spec.md)).
+Preset JSON lives under `Sources/BunchouCore/CompositionPresets/`. Templates use `{section}`, `{subsection}`, `{title}`, `{n}`, `{appendixLetter}`.
 
 ### Author overrides
 
@@ -103,9 +103,9 @@ After resolve, optional `font-size:` and `line-height:` (positive `pt`) override
 
 ## Shipped class
 
-| `style:` | Columns | Body (pt / pt leading) | Notes |
+| `profile` | Columns | Body (pt / pt leading) | Notes |
 | --- | --- | --- | --- |
-| `article` | 1 | 10.5 / 16.5 | UA default when `style:` is omitted; `sectionTheorem`, per-section theorems |
+| `article` | 1 | 10.5 / 16.5 | Default when `profile:` is omitted; `sectionTheorem`, per-section theorems |
 
 Add a class by dropping a new JSON file on a `--style-path` directory (or ship more files under `DocumentClasses/` when building a custom binary). Rebuild after changing bundled resources.
 
@@ -113,11 +113,11 @@ Add a class by dropping a new JSON file on a `--style-path` directory (or ship m
 
 Block progression (`horizontal`, `vertical`) selects layout axes (inline vs line direction, binding anchor). It is orthogonal to document-class geometry and to `language:`. Normative rules: `docs/writing-direction-spec.md`.
 
-| Document class JSON | Manuscript override | Default |
-| --- | --- | --- |
-| `blockProgression` | `block-progression:` | `horizontal` |
+| Document class JSON | Default |
+| --- | --- |
+| `blockProgression` | `horizontal` |
 
-Reference vertical acceptance: `article-1col-vertical` + `examples/vertical-reference-repr.txt`.
+YAML `block-progression:` is ignored. Vertical acceptance uses `article-1col-vertical` and `examples/vertical-reference-repr.bch`.
 
 ## Text layout profile (`language:`)
 
@@ -136,8 +136,9 @@ Text layout profile (`western`, `jlreq`, `mixed`) is resolved from the manuscrip
 
 | Topic | Choice |
 | --- | --- |
-| Omitted `style:` | UA default (`article` tokens); manuscript `style:` stays empty |
-| Unknown `style:` | Error at resolve |
+| Omitted `profile:` | Default `article`, unless `--style` or `bunchou.toml` names a class |
+| Unknown `profile:` or `--style` | Error at resolve |
+| YAML `style:` | Parse error. Use `profile:` |
 | Unknown class JSON key or value | Load throws. Diagnostic names the file and the rejected key. No PDF is written |
 | Extra page styles | Geometry comes from the class record only |
 | Page bands | Six slots; `pageMasters`; per-slot `source` (`folio`, `runningMark`, …); media/trim page-box anchors; PDF page boxes; kihon unchanged. `docs/page-band-spec.md` |

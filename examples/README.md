@@ -16,7 +16,7 @@ Output PDFs are written under `output/` by convention (`output/` is gitignored).
 
 ## Task index
 
-| Goal | Manuscript | Class (`profile` / `style:`) | Stylesheet | Typeset | Verification |
+| Goal | Manuscript | Class (`profile`) | Stylesheet | Typeset | Verification |
 | --- | --- | --- | --- | --- | --- |
 | README quick start; multi-page journal sample (ruby, notes, math, floats, readable body) | [coverage-journal-tight.bch](coverage-journal-tight.bch) | `article-2col-tight` | [styles/article-2col-tight.json](styles/article-2col-tight.json) | `.build/release/bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf` | `python3 tools/verify_paper.py output/coverage-journal-tight.pdf` |
 | List containers (itemize, enumerate, description, nested, tight/loose, hanging, kinsoku) | [coverage-lists.bch](coverage-lists.bch) | `article-2col-tight` | [styles/article-2col-tight.json](styles/article-2col-tight.json) | `.build/release/bunchou examples/coverage-lists.bch --style-path examples/styles -o output/coverage-lists.pdf` | `python3 tools/verify_example_coverage.py` |
@@ -63,7 +63,3 @@ JSON under [styles/](styles/) is described in [styles/README.md](styles/README.m
 ## Developers
 
 Regression commands, measurement docs, and the compile pipeline (`Parser` → `Typesetter` → `PDFWriter`) stay in [DEVELOPING.md](../DEVELOPING.md). Feature-level proof recipes live under [.cursor/skills/verify-bunchou/features/](../.cursor/skills/verify-bunchou/features/). The item-level system campaign is [.cursor/skills/coverage-system-campaign/SKILL.md](../.cursor/skills/coverage-system-campaign/SKILL.md).
-
-## Flat `.txt` manuscripts
-
-One-file manuscripts (`english-paper-sample.txt`, `letter-sample.txt`, `table-features.txt`, and layout-fill `*.txt`) remain as migration inputs. `Parser.parse` rejects a file that does not start with `---`. Prefer the `.bch` manuscripts above for new work.

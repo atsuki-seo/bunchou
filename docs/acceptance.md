@@ -53,7 +53,7 @@ The submission conditions in the guide, the margin guidelines, and the sample ge
 - Every font used is embedded and subset
 - Page size and columns can be specified
 - For the society manuscript: A4, 2 pages, 2 columns. Margins follow the guide
-- MediaBox is 595.28 × 841.89 pt
+- TrimBox is 595.28 × 841.89 pt. MediaBox includes 3 mm bleed on each side
 - No page numbers, headers, or footers
 - No security settings. No compression tool. One file
 - At most 2 MB

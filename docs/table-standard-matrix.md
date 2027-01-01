@@ -1,6 +1,6 @@
 # Tabular / Word 標準機能と Bunchou 対応表
 
-一次資料: LaTeX2e `array` (`/usr/share/texmf-dist/tex/latex/tools/array.sty`)、`booktabs` / `multirow` / `longtable` / `tabularx` 各 `.sty` ヘッダと LPPL 説明、OOXML `w:tbl` / `w:tr` / `w:tc` / `w:tcPr`（ECMA-376 Part 1 §17.4.38 付近の表モデル）、現行 `Parser` パイプ表・`::: table`、`Document.TableBlock`、`Typesetter` の `.table` 分岐。
+一次資料: LaTeX2e `array` (`/usr/share/texmf-dist/tex/latex/tools/array.sty`)、`booktabs` / `multirow` / `longtable` / `tabularx` 各 `.sty` ヘッダと LPPL 説明、OOXML `w:tbl` / `w:tr` / `w:tc` / `w:tcPr`（ECMA-376 Part 1 clause 17.4.38 付近の表モデル）、現行 `Parser` パイプ表・`bunchou-table`、`Document.TableBlock`、`Typesetter` の `.table` 分岐。
 
 Bunchou 列は 2025-12 実装。未記載の拡張は「なし」。
 
@@ -15,7 +15,7 @@ Bunchou 列は 2025-12 実装。未記載の拡張は「なし」。
 | 部分横罫（`\cline`） | TeX 本体 | なし | なし（著者判断・今回なし） |
 | 列方向セル結合 | TeX `\multicolumn`、Word `gridSpan` | セル先頭 `>N ` | 占有グリッド、幅は列和 |
 | 行方向セル結合（複数行セル） | TeX パッケージ `multirow`、Word `vMerge` | セル先頭 `^N ` | 占有グリッド（上揃え） |
-| キャプション | TeX `table` + `\caption`、Word 両方 | `::: table` の `caption` / `caption-en` | 表の上（固定） |
+| キャプション | TeX `table` + `\caption`、Word 両方 | `bunchou-table` の `caption` / `caption-en` | 表の上（固定） |
 | 段抜き（全幅）の表 | TeX `table*`、Word 列結合 | `span: true` | `figure` と同様の `spanFloor` |
 | ページまたぎ＋ヘッダ繰返し | TeX `longtable`、Word 行見出しの繰返し | なし | なし（著者判断・今回なし） |
 | 罫線スタイル（booktabs） | TeX パッケージ `booktabs` | なし | なし（著者判断・今回なし） |
@@ -35,4 +35,4 @@ Bunchou 列は 2025-12 実装。未記載の拡張は「なし」。
 
 ## 現行ベースライン（ユーザー記述の確認）
 
-等分列、左揃え、行下横罫、折り返しなし、結合なし、段抜きなし。キャプションは `::: table` で表の上。
+等分列、左揃え、行下横罫、折り返しなし、結合なし、段抜きなし。キャプションは `bunchou-table` で表の上。

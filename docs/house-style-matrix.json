@@ -591,7 +591,7 @@
       "obligation": "必須",
       "stage": "投稿用",
       "layer": "western",
-      "test": "`article-2col-tight` + `english-paper-sample.txt`",
+      "test": "`article-2col-tight` + `english-paper-sample.bch`",
       "measurement": "same probe on Latin body lines",
       "status": "適合",
       "skip_reason": null
