@@ -40,7 +40,7 @@ UNAME=$(uname -s)
     MINGW*|MSYS*|CYGWIN*|Windows_NT)
       echo "=== dependents ==="
       if command -v dumpbin >/dev/null 2>&1; then
-        dumpbin /dependents "$BIN" || true
+        dumpbin -dependents "$BIN" || true
       elif command -v llvm-readobj >/dev/null 2>&1; then
         llvm-readobj --coff-imports "$BIN" || true
       else

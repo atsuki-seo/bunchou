@@ -113,7 +113,7 @@ case "$UNAME" in
     IMPORTS=$(mktemp)
     trap 'rm -f "$IMPORTS"' EXIT
     if command -v dumpbin >/dev/null 2>&1; then
-      dumpbin /dependents "$BIN" > "$IMPORTS"
+      dumpbin -dependents "$BIN" > "$IMPORTS"
     elif command -v llvm-readobj >/dev/null 2>&1; then
       llvm-readobj --coff-imports "$BIN" > "$IMPORTS"
     else
