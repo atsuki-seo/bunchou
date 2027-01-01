@@ -53,6 +53,14 @@ public struct StyleBundle: Sendable {
     public var sectionAliases: [String: String]
     public var blockProgression: BlockProgression
     public var floats: FloatHouseStyle
+    /// Cell padding as a fraction of table character size. Default 0.5; floor 0.25.
+    public var tableCellPadEm: Double
+}
+
+/// Document-class token for table cell padding, measured from the rule edge.
+public enum TableCellPadEm {
+    public static let defaultValue = 0.5
+    public static let floor = 0.25
 }
 
 public struct StyleCatalog: Sendable {

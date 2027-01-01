@@ -63,6 +63,7 @@ public enum DocumentClassLoader {
                 guard let data = try? Data(contentsOf: url),
                       let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                       let bands = PageStyleDecode.bands(from: root["pageStyle"]),
+                      let padEm = TableCellPadEmDecode.load(root["tableCellPadEm"]),
                       let file = try? JSONDecoder().decode(DocumentClassFile.self, from: data) else { continue }
                 let layoutName = file.frontMatterLayout ?? file.frontMatter
                 let steps = FrontMatterLayoutLoader.steps(named: layoutName)
@@ -103,7 +104,8 @@ public enum DocumentClassLoader {
                     notesPolicy: NotesPolicyDecode.load(file.notes),
                     sectionAliases: file.authoring?.sectionAliases ?? [:],
                     blockProgression: progression,
-                    floats: FloatHouseStyleDecode.load(root["floats"])
+                    floats: FloatHouseStyleDecode.load(root["floats"]),
+                    tableCellPadEm: padEm
                 )
                 bundles[file.canonicalName] = bundle
             }
@@ -119,4 +121,24 @@ public enum DocumentClassLoader {
         #endif
     }
 
+}
+
+enum TableCellPadEmDecode {
+    /// Omitted key uses the usual half-em. Values below a quarter em, including 0, reject the class.
+    static func load(_ raw: Any?) -> Double? {
+        if raw == nil || raw is NSNull { return TableCellPadEm.defaultValue }
+        if raw is Bool { return nil }
+        let value: Double
+        if let d = raw as? Double {
+            value = d
+        } else if let i = raw as? Int {
+            value = Double(i)
+        } else if let n = raw as? NSNumber {
+            value = n.doubleValue
+        } else {
+            return nil
+        }
+        if value + 1e-12 < TableCellPadEm.floor { return nil }
+        return value
+    }
 }

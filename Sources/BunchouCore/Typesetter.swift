@@ -826,7 +826,7 @@ public enum Typesetter {
                     leaveOccupiedBaseline()
                     let span = table.span && cols > 1
                     let spanW = span ? (right - left) : colW
-                    let tableGeo = TableLayout.prepareGeometry(table: table, width: spanW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
+                    let tableGeo = TableLayout.prepareGeometry(table: table, width: spanW, lineH: lineH, fontSize: fontSize, padEm: bundle.tableCellPadEm, measurer: measurer, fonts: fonts, constants: constants)
                     let box = FigureMeasure.tableBox(table: table, geometry: tableGeo, span: span)
                     let prefix = "表\(tblNo)　"
                     let capH = FigureMeasure.captionHeight(caption: table.caption, prefix: prefix, lineH: lineH, columns: cols)

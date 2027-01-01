@@ -70,7 +70,7 @@ enum HorizontalStripPlacer {
                 y -= box.depth + 8
             case .table(let table):
                 tblNo += 1
-                let tableGeo = TableLayout.prepareGeometry(table: table, width: colW, lineH: lineH, fontSize: fontSize, measurer: measurer, fonts: fonts, constants: constants)
+                let tableGeo = TableLayout.prepareGeometry(table: table, width: colW, lineH: lineH, fontSize: fontSize, padEm: bundle.tableCellPadEm, measurer: measurer, fonts: fonts, constants: constants)
                 _ = FigureMeasure.tableBox(table: table, geometry: tableGeo, span: false)
                 if bundle.floats.tableCaption == .above {
                     placeCaption(

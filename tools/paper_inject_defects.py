@@ -170,7 +170,7 @@ def main() -> int:
             "layer": "Typesetter",
             "manuscript": ROOT / "examples" / "paper-sample.bch",
             "file": table,
-            "old": "        let pad = cellSize * 0.5",
+            "old": "        let pad = cellSize * padEm",
             "new": "        let pad = cellSize * 0.05",
         },
     ]

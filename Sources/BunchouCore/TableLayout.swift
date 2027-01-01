@@ -74,6 +74,7 @@ enum TableLayout {
         width: Double,
         lineH: Double,
         fontSize: Double,
+        padEm: Double,
         measurer: TextMeasuring,
         fonts: FontSetMeasurer?,
         constants: MathConstants
@@ -82,7 +83,7 @@ enum TableLayout {
         let specs = resolveSpecs(table, colCount: colCount)
         let colWidths = columnWidths(specs: specs, totalWidth: width)
         let cellSize = fontSize * 0.95
-        let pad = cellSize * 0.5
+        let pad = cellSize * padEm
         var carry: [Int] = Array(repeating: 0, count: colCount)
         var rowPlans: [RowPlan] = []
         for row in table.rows {

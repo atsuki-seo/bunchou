@@ -17,6 +17,7 @@
     "abstractLeading": 15.225,
     "referenceSize": 9.45
   },
+  "tableCellPadEm": 0.5,
   "frontMatter": "article",
   "composition": {
     "heading": "sectionTheorem",
