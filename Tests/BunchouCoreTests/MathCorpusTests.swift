@@ -31,7 +31,7 @@ private struct MathManifest: Decodable {
         Issue.record("fonts unavailable")
         return
     }
-    let constants = MathTableLoader.load(fontPath: set.path(.math) ?? "")
+    let constants = try MathTableLoader.load(fontPath: set.path(.math) ?? "")
 
     for entry in manifest.cases where entry.enabled {
         let style: MathStyle = entry.math_style == "display" ? .display : .text

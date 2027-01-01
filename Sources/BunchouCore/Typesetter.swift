@@ -414,7 +414,7 @@ public enum Typesetter {
                 let math = MathLayout.box(src, style: .display, size: fontSize, fonts: fonts, constants: constants)
                 return FigureMeasure.drawingBox(math: math, figure: fig, columnWidth: colW, textWidth: textW)
             }
-            return FigureMeasure.rasterBox(figure: fig, columnWidth: colW, textWidth: textW)
+            return try FigureMeasure.rasterBox(figure: fig, columnWidth: colW, textWidth: textW)
         }
 
         func paintHeldFloat(_ item: HeldFloat, restoreY: Bool) {

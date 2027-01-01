@@ -1,3 +1,4 @@
+import CFont
 import Foundation
 
 /// Finds fonts, helper scripts, and figure files without a machine-specific checkout path.
@@ -86,9 +87,9 @@ public struct ResourceLocator: Sendable {
     }
 
     private static func executableDirectory() -> String? {
-        let proc = "/proc/self/exe"
-        if let dest = try? FileManager.default.destinationOfSymbolicLink(atPath: proc) {
-            return URL(fileURLWithPath: dest).deletingLastPathComponent().path
+        var buf = [CChar](repeating: 0, count: 4096)
+        if cf_executable_path(&buf, 4096) == 0 {
+            return URL(fileURLWithPath: String(cString: buf)).deletingLastPathComponent().path
         }
         let arg0 = CommandLine.arguments.first ?? ""
         guard !arg0.isEmpty else { return nil }

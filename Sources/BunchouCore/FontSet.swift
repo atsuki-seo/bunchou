@@ -104,7 +104,7 @@ public enum FontLocator {
             family: "Latin Modern Roman",
             styleContains: "Regular",
             fileName: "lmroman10-regular.otf",
-            sha256: nil,
+            sha256: "1aa18cfefa58132c52ce5de70db1fd1154201c19cd2b2cdaffba4906a33e6852",
             requiresMath: false,
             texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-regular.otf"]
         ),
@@ -112,7 +112,7 @@ public enum FontLocator {
             family: "Latin Modern Roman",
             styleContains: "Italic",
             fileName: "lmroman10-italic.otf",
-            sha256: nil,
+            sha256: "c1fce25075567bb8dbf2151658c3b442690041db17a2d49fc9e55905ea5b7169",
             requiresMath: false,
             texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-italic.otf"]
         ),
@@ -120,7 +120,7 @@ public enum FontLocator {
             family: "Latin Modern Roman",
             styleContains: "Bold",
             fileName: "lmroman10-bold.otf",
-            sha256: nil,
+            sha256: "102fe06c430a8b681b2bf6876b7cd967ae4d47b4b6b41d915eb7913b726d9fb1",
             requiresMath: false,
             texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmroman10-bold.otf"]
         ),
@@ -128,7 +128,7 @@ public enum FontLocator {
             family: "Latin Modern Math",
             styleContains: "Regular",
             fileName: "latinmodern-math.otf",
-            sha256: nil,
+            sha256: "6075562b771f8b82f0c179e363389684f2dd09de30038269e2628e504bd7be0f",
             requiresMath: true,
             texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm-math/latinmodern-math.otf"]
         ),
@@ -136,7 +136,7 @@ public enum FontLocator {
             family: "Latin Modern Mono",
             styleContains: "Regular",
             fileName: "lmmono10-regular.otf",
-            sha256: nil,
+            sha256: "22deb6d3be3ffcb40b33f0e010afb256c677d97c2a2bdee1f5740cdc97751558",
             requiresMath: false,
             texPaths: ["/usr/share/texmf-dist/fonts/opentype/public/lm/lmmono10-regular.otf"]
         ),

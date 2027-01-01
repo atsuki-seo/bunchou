@@ -1,3 +1,4 @@
+import CFont
 import Foundation
 
 public struct MathDraw: Sendable {
@@ -83,21 +84,22 @@ public struct MathConstants {
 }
 
 public enum MathTableLoader {
-    public static func load(fontPath: String, faceIndex: Int = 0) -> MathConstants {
+    public static func load(fontPath: String, faceIndex: Int = 0) throws -> MathConstants {
         var constants = MathConstants()
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("bunchou-math-\(UUID().uuidString).json")
-        let script = helper()
-        let proc = Process()
-        proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        proc.arguments = [script, fontPath, work.path, String(faceIndex)]
-        proc.standardOutput = Pipe()
-        proc.standardError = Pipe()
-        do {
-            try proc.run()
-            proc.waitUntilExit()
-            let data = try Data(contentsOf: work)
-            try? FileManager.default.removeItem(at: work)
-            guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return fallback() }
+        defer { try? FileManager.default.removeItem(at: work) }
+        let rc = fontPath.withCString { path in
+            work.path.withCString { dst in
+                cf_math_table_json(path, Int32(faceIndex), dst)
+            }
+        }
+        guard rc == 0 else {
+            throw ParseError.message("MATH 表を読めない: \(fontPath)")
+        }
+        let data = try Data(contentsOf: work)
+        guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw ParseError.message("MATH 表の JSON が壊れている")
+        }
             constants.upem = (obj["upem"] as? Double) ?? Double(obj["upem"] as? Int ?? 1000)
             if let vals = obj["constants"] as? [String: Any] {
                 for (k, v) in vals {
@@ -132,13 +134,6 @@ public enum MathTableLoader {
                 constants.minConnectorOverlap = overlap
             }
             return constants
-        } catch {
-            return fallback()
-        }
-    }
-
-    static func helper() -> String {
-        ResourceLocator.resolve("tools/math_table.py") ?? "tools/math_table.py"
     }
 
     static func fallback() -> MathConstants {

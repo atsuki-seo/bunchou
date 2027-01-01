@@ -21,7 +21,7 @@ import Testing
         Issue.record("fonts unavailable")
         return
     }
-    let constants = MathTableLoader.load(fontPath: set.path(.math) ?? "")
+    let constants = try MathTableLoader.load(fontPath: set.path(.math) ?? "")
     let box = MathLayout.layout(noads, style: .display, size: 10.5, fonts: fonts, constants: constants)
     #expect(box.width > 0)
     #expect(box.height > 0)

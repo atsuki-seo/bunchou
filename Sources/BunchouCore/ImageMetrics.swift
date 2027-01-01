@@ -1,3 +1,4 @@
+import CFont
 import Foundation
 
 /// 図の画素寸法。組版の判断に使い、PDF の書き出しには依存しない。
@@ -16,26 +17,11 @@ public enum ImageMetrics {
 
     static func pdfSize(_ path: String) -> (width: Int, height: Int)? {
         guard let url = resolve(path) else { return nil }
-        let proc = Process()
-        proc.executableURL = URL(fileURLWithPath: "/usr/bin/pdfinfo")
-        proc.arguments = [url.path]
-        let out = Pipe()
-        proc.standardOutput = out
-        proc.standardError = Pipe()
-        do {
-            try proc.run()
-            proc.waitUntilExit()
-        } catch { return nil }
-        let text = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-        for line in text.split(separator: "\n") where line.contains("Page size:") {
-            let parts = line.split(separator: " ")
-            // Page size: 231.87 x 123.33 pts
-            if let xi = parts.firstIndex(of: "x"), xi > 0, xi + 1 < parts.count,
-               let w = Double(parts[xi - 1]), let h = Double(parts[xi + 1]) {
-                return (Int(w.rounded()), Int(h.rounded()))
-            }
-        }
-        return nil
+        var w: Int32 = 0
+        var h: Int32 = 0
+        let rc = url.path.withCString { cf_pdf_page_size($0, &w, &h) }
+        guard rc == 0, w > 0, h > 0 else { return nil }
+        return (Int(w), Int(h))
     }
 
     static func resolve(_ path: String) -> URL? {

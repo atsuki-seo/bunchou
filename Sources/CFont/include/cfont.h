@@ -33,6 +33,31 @@ int cf_font_shape(CFFont *font, const char *utf8, const char *features,
 /* Lowercase hex SHA-256 of a file. out must hold 65 bytes. Returns 0 on success. */
 int cf_sha256_file(const char *path, char out[65]);
 
+/* Write MATH table JSON matching tools/math_table.py. Returns 0 on success. */
+int cf_math_table_json(const char *path, int face_index, const char *dst_json);
+
+/* Subset an OpenType font to the given U+XXXX,U+YYYY list. Writes font and map JSON.
+   Map JSON matches tools/subset_map.py. Returns 0 on success. */
+int cf_subset_font(const char *path, int face_index, const char *unicodes,
+                   const char *out_font, const char *out_map);
+
+/* First page MediaBox size in points, rounded like pdfinfo integers. Returns 0 on success. */
+int cf_pdf_page_size(const char *path, int *width, int *height);
+
+/* Extract a one-page PDF form into work_dir and write meta JSON like tools/pdf_form.py.
+   Returns 0 on success. */
+int cf_pdf_form_extract(const char *path, const char *meta_json, const char *work_dir);
+
+/* Decode JPEG or PNG for PDF embedding. On success, *jpeg is 1 for JPEG passthrough
+   and 0 for packed RGB. *out_data is malloc'd; caller frees with cf_free. */
+int cf_image_prepare(const char *path, int *width, int *height, int *jpeg,
+                     unsigned char **out_data, int *out_len);
+
+void cf_free(void *p);
+
+/* Absolute path of the running executable. Returns 0 on success. */
+int cf_executable_path(char *out, int out_len);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1,4 +1,5 @@
 import BunchouCore
+import CFont
 import Foundation
 
 public enum PDFWriter {
@@ -112,23 +113,23 @@ public enum PDFWriter {
             for (ii, im) in page.images.enumerated() {
                 if im.pdf {
                     if formXObject[im.path] == nil {
-                        if let formId = try embedForm(path: im.path, work: work, objects: &objects) {
-                            formXObject[im.path] = formId
+                        guard let formId = try embedForm(path: im.path, work: work, objects: &objects) else {
+                            throw ParseError.message("PDF 図を埋め込めない: \(im.path)")
                         }
+                        formXObject[im.path] = formId
                     }
                     if let id = formXObject[im.path] {
                         let name = "Fm\(ii + 1)"
                         xobjects.append("/\(name) \(id) 0 R")
-                        if let px = ImageMetrics.pixels(of: im.path) {
-                            let sx = im.width / Double(max(px.width, 1))
-                            let sy = im.height / Double(max(px.height, 1))
-                            content += String(format: "q %.4f 0 0 %.4f %.2f %.2f cm /%@ Do Q\n", sx, sy, im.x, im.y, name)
-                        } else {
-                            content += String(format: "q 1 0 0 1 %.2f %.2f cm /%@ Do Q\n", im.x, im.y, name)
+                        guard let px = ImageMetrics.pixels(of: im.path) else {
+                            throw ParseError.message("PDF 図の寸法を読めない: \(im.path)")
                         }
+                        let sx = im.width / Double(max(px.width, 1))
+                        let sy = im.height / Double(max(px.height, 1))
+                        content += String(format: "q %.4f 0 0 %.4f %.2f %.2f cm /%@ Do Q\n", sx, sy, im.x, im.y, name)
                     }
                 } else {
-                    if imageXObject[im.path] == nil, let prepared = try prepareImage(im.path, work: work) {
+                    if imageXObject[im.path] == nil, let prepared = try prepareImage(im.path) {
                         let filter = prepared.jpeg ? " /Filter /DCTDecode" : ""
                         let imgId = addStream(
                             dict: "/Type /XObject /Subtype /Image /Width \(prepared.w) /Height \(prepared.h) /ColorSpace /DeviceRGB /BitsPerComponent 8\(filter)",
@@ -338,23 +339,19 @@ public enum PDFWriter {
 
     static func subsetFont(fontPath: String, faceIndex: Int, scalars: [Unicode.Scalar], outFont: URL, outMap: URL) throws {
         let unicodes = scalars.map { String(format: "U+%04X", $0.value) }.joined(separator: ",")
-        let script = helperPath("tools/subset_map.py")
-        let proc = Process()
-        proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        proc.arguments = [script, fontPath, unicodes.isEmpty ? "U+0020" : unicodes, outFont.path, outMap.path, String(faceIndex)]
-        let err = Pipe()
-        proc.standardError = err
-        proc.standardOutput = Pipe()
-        try proc.run()
-        proc.waitUntilExit()
-        if proc.terminationStatus != 0 {
-            let msg = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-            throw ParseError.message("フォントのサブセットに失敗: \(msg)")
+        let list = unicodes.isEmpty ? "U+0020" : unicodes
+        let rc = fontPath.withCString { font in
+            list.withCString { uni in
+                outFont.path.withCString { outF in
+                    outMap.path.withCString { outM in
+                        cf_subset_font(font, Int32(faceIndex), uni, outF, outM)
+                    }
+                }
+            }
         }
-    }
-
-    static func helperPath(_ rel: String) -> String {
-        ResourceLocator.resolve(rel) ?? rel
+        if rc != 0 {
+            throw ParseError.message("フォントのサブセットに失敗: \(fontPath)")
+        }
     }
 
     struct MapEntry { var cid: Int; var w: Int }
@@ -403,29 +400,22 @@ public enum PDFWriter {
 
     struct PreparedImage { var data: Data; var w: Int; var h: Int; var jpeg: Bool }
 
-    static func prepareImage(_ path: String, work: URL) throws -> PreparedImage? {
+    static func prepareImage(_ path: String) throws -> PreparedImage? {
         guard let resolved = ResourceLocator.resolve(path) else { return nil }
-        let jpg = work.appendingPathComponent(UUID().uuidString + ".jpg")
-        let meta = work.appendingPathComponent(UUID().uuidString + ".json")
-        let script = helperPath("tools/image_jpeg.py")
-        let proc = Process()
-        proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        proc.arguments = [script, resolved, jpg.path, meta.path]
-        try proc.run()
-        proc.waitUntilExit()
-        guard proc.terminationStatus == 0,
-              let raw = try? Data(contentsOf: meta),
-              let obj = try? JSONSerialization.jsonObject(with: raw) as? [String: Any],
-              (obj["ok"] as? Bool) == true,
-              let w = obj["width"] as? Int,
-              let h = obj["height"] as? Int,
-              w > 0, h > 0 else { return nil }
-        let format = obj["format"] as? String ?? "jpeg"
-        if format == "rgb", let path = obj["path"] as? String, let data = try? Data(contentsOf: URL(fileURLWithPath: path)) {
-            return PreparedImage(data: data, w: w, h: h, jpeg: false)
+        var w: Int32 = 0
+        var h: Int32 = 0
+        var jpeg: Int32 = 0
+        var ptr: UnsafeMutablePointer<UInt8>?
+        var len: Int32 = 0
+        let rc = resolved.withCString { src in
+            cf_image_prepare(src, &w, &h, &jpeg, &ptr, &len)
         }
-        guard let data = try? Data(contentsOf: jpg) else { return nil }
-        return PreparedImage(data: data, w: w, h: h, jpeg: true)
+        guard rc == 0, let ptr, w > 0, h > 0, len > 0 else {
+            throw ParseError.message("画像を読めない: \(path)")
+        }
+        let data = Data(bytes: ptr, count: Int(len))
+        cf_free(ptr)
+        return PreparedImage(data: data, w: Int(w), h: Int(h), jpeg: jpeg != 0)
     }
 
     static func embedForm(path: String, work: URL, objects: inout [Data]) throws -> Int? {
@@ -441,22 +431,29 @@ public enum PDFWriter {
             objects.append(d)
             return objects.count
         }
-        guard let resolved = ResourceLocator.resolve(path) else { return nil }
+        guard let resolved = ResourceLocator.resolve(path) else {
+            throw ParseError.message("PDF 図が見つからない: \(path)")
+        }
         let metaURL = work.appendingPathComponent(UUID().uuidString + "-form.json")
         let formWork = work.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: formWork, withIntermediateDirectories: true)
-        let proc = Process()
-        proc.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        proc.arguments = [helperPath("tools/pdf_form.py"), resolved, metaURL.path, formWork.path]
-        try proc.run()
-        proc.waitUntilExit()
-        guard let raw = try? Data(contentsOf: metaURL),
+        let rc = resolved.withCString { src in
+            metaURL.path.withCString { meta in
+                formWork.path.withCString { dir in
+                    cf_pdf_form_extract(src, meta, dir)
+                }
+            }
+        }
+        guard rc == 0,
+              let raw = try? Data(contentsOf: metaURL),
               let obj = try? JSONSerialization.jsonObject(with: raw) as? [String: Any],
               (obj["ok"] as? Bool) == true,
               let bbox = obj["bbox"] as? [Double], bbox.count == 4,
               let contentPath = obj["content"] as? String,
               let content = try? Data(contentsOf: URL(fileURLWithPath: contentPath))
-        else { return nil }
+        else {
+            throw ParseError.message("PDF 図を展開できない: \(path)")
+        }
 
         let dumped = obj["objects"] as? [[String: Any]] ?? []
         var pending: [(old: Int, dict: String, stream: Data?)] = []

@@ -24,7 +24,7 @@ import Foundation
     #expect(fig.placement == PlacementSpecifier.parse("tbp"))
 }
 
-@Test func pdfFigureKeepsNaturalWidthWhenUnspecified() {
+@Test func pdfFigureKeepsNaturalWidthWhenUnspecified() throws {
     let fig = FigureBlock(
         path: "examples/figures/decay.pdf",
         diagramSource: nil,
@@ -33,13 +33,13 @@ import Foundation
         label: nil,
         span: false
     )
-    let box = FigureMeasure.rasterBox(figure: fig, columnWidth: 240, textWidth: 480)
+    let box = try FigureMeasure.rasterBox(figure: fig, columnWidth: 240, textWidth: 480)
     #expect(box.width < 239, "unspecified PDF width stretched to the column")
     #expect(box.width > 200)
     #expect(abs(box.height / box.width - 123.329 / 231.871) < 0.05)
 }
 
-@Test func specifiedColumnWidthFillsTheColumn() {
+@Test func specifiedColumnWidthFillsTheColumn() throws {
     var fig = FigureBlock(
         path: "examples/figures/decay.pdf",
         diagramSource: nil,
@@ -49,7 +49,7 @@ import Foundation
         span: false
     )
     fig.width = .columnWidth
-    let box = FigureMeasure.rasterBox(figure: fig, columnWidth: 240, textWidth: 480)
+    let box = try FigureMeasure.rasterBox(figure: fig, columnWidth: 240, textWidth: 480)
     #expect(abs(box.width - 240) < 0.01)
 }
 

@@ -144,11 +144,23 @@ private func runCLI(
         try? FileManager.default.removeItem(at: manuscript)
         try? FileManager.default.removeItem(at: pdf)
     }
+    let repo = repoRoot()
+    let fonts = FileManager.default.temporaryDirectory
+        .appendingPathComponent("bunchou-fonts-math-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: fonts, withIntermediateDirectories: true)
+    for name in ["NotoSerifJP-Regular.otf", "NotoSansJP-Regular.otf"] {
+        try FileManager.default.copyItem(
+            at: repo.appendingPathComponent("fonts/\(name)"),
+            to: fonts.appendingPathComponent(name)
+        )
+    }
+    defer { try? FileManager.default.removeItem(at: fonts) }
     let result = try runCLI(
         arguments: [manuscript.path, "-o", pdf.path],
         bwrapPrefix: [
             "--dev-bind", "/", "/",
             "--tmpfs", "/usr/share/texmf-dist/fonts/opentype/public/lm-math",
+            "--bind", fonts.path, repo.appendingPathComponent("fonts").path,
         ]
     )
     #expect(result.status != 0)
