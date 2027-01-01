@@ -1,0 +1,50 @@
+---
+name: smoke-release
+description: Unpack a Bunchou release archive and run the README typeset command. Use after archive, link, bundle, pack, or release-smoke workflow changes. Do not use for layout or paper changes. On Linux, do not treat a local run as macOS or Windows proof.
+---
+
+# Smoke a Bunchou release archive
+
+This skill runs the same check as the GitHub matrix smoke job.
+
+Layout, math, ruby, figure, and paper changes use [verify-bunchou](../verify-bunchou/SKILL.md). `paper_gate` stays the heavy developer gate. Do not put those gates on the release-smoke matrix.
+
+## Who runs which OS
+
+A Linux agent may pack and smoke the Linux archive on this machine.
+
+macOS and Windows proof is the GitHub-hosted runner matrix log and the workflow artifact. Do not mark those OS rows complete from a Linux host, Wine, or WSL.
+
+## Local Linux run
+
+From the repository root:
+
+```bash
+tools/build_linux_release.sh
+tools/pack_release.sh .scratch/bunchou-linux-static
+tools/inspect_packed_binary.sh output/release/bunchou-linux-x86_64/bunchou
+tools/smoke_release_isolated.sh output/release/bunchou-linux-x86_64.tar.gz
+```
+
+`tools/smoke_release.sh` unpacks the archive and runs:
+
+```bash
+./bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf
+```
+
+It exits 0 only when the PDF exists, contains a page object, embeds fonts, and still carries the `decay.pdf` figure font `CMR10`.
+
+## macOS and Windows evidence
+
+1. Confirm `.github/workflows/release-smoke.yml` is on the default branch. `workflow_dispatch` cannot start from the Actions UI until that file is on `main`. After the workflow has run once, `gh workflow run` can target another branch.
+2. Start a run if one is not already going:
+
+```bash
+gh workflow run release-smoke.yml
+gh run watch
+```
+
+3. Read the matrix job logs. Packed macOS output must show `otool -L` with no `/opt/homebrew` or `/usr/local`, `codesign --verify --strict`, and isolated smoke exit 0. Packed Windows output must show dependents that sit beside `bunchou.exe`, and isolated smoke exit 0 with vcpkg hidden.
+4. Download the `bunchou-macos` and `bunchou-windows` artifacts. Keep the inspect text and the archive.
+
+If the workflow file is not on `main`, record macOS and Windows as INCONCLUSIVE.

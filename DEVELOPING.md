@@ -28,6 +28,12 @@ The canonical description of record fields, composition presets, `pageStyle`, an
 
 ## Verification
 
+Release archives are packed with `tools/pack_release.sh` and checked with `tools/smoke_release.sh`. `tools/inspect_packed_binary.sh` fails when a packed binary still names Homebrew, `/usr/local`, or a DLL that is not beside the executable. `tools/smoke_release_isolated.sh` hides Homebrew or vcpkg, or runs the Linux archive in `debian:bookworm-slim`, then runs the README command.
+
+The Agent Skill `smoke-release` runs that same smoke after archive, link, bundle, pack, or workflow changes. Layout and paper changes use `verify-bunchou`. A Linux agent must not treat a local run as macOS or Windows proof. Those OS rows need the GitHub-hosted runner logs and artifacts from `.github/workflows/release-smoke.yml`.
+
+The workflow always starts on `push`, `pull_request`, and `workflow_dispatch`. A first job reads the changed paths with `tools/release_smoke_should_run.sh`. The matrix runs only when those paths can change the archive, or when the run was dispatched. `workflow_dispatch` works from the Actions UI only after the workflow file is on `main`. `paper_gate` and `verify-bunchou` stay the heavy developer gates. They are not matrix jobs.
+
 After layout or PDF changes, rebuild and exercise the README quick-start manuscript:
 
 ```bash

@@ -1,0 +1,142 @@
+name: release-smoke
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  paths:
+    runs-on: ubuntu-24.04
+    outputs:
+      smoke: ${{ steps.decide.outputs.smoke }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether the archive can change
+        id: decide
+        run: |
+          if [[ "${{ github.event_name }}" == workflow_dispatch ]]; then
+            echo "smoke=true" >> "$GITHUB_OUTPUT"
+            echo "workflow_dispatch always runs the matrix"
+            exit 0
+          fi
+          if [[ "${{ github.event_name }}" == pull_request ]]; then
+            git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" > /tmp/changed.txt
+          elif [[ "${{ github.event.before }}" == 0000000000000000000000000000000000000000 ]]; then
+            git diff --name-only 4b825dc642cb6eb9a060e54bf8d69288fbee4904 "${{ github.sha }}" > /tmp/changed.txt
+          else
+            git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" > /tmp/changed.txt
+          fi
+          echo "changed files:"
+          cat /tmp/changed.txt
+          decision=$(tools/release_smoke_should_run.sh /tmp/changed.txt)
+          echo "$decision"
+          if [[ "$decision" == SKIP ]]; then
+            echo "smoke=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "smoke=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  smoke:
+    needs: paths
+    if: needs.paths.outputs.smoke == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            runner: ubuntu-24.04
+            archive: output/release/bunchou-linux-x86_64.tar.gz
+          - os: macos
+            runner: macos-latest
+            archive: output/release/bunchou-macos-arm64.tar.gz
+          - os: windows
+            runner: windows-latest
+            archive: output/release/bunchou-windows-x86_64.zip
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Record Apple signing identity
+        if: matrix.os == 'macos'
+        run: |
+          echo "codesign identities:"
+          security find-identity -v -p codesigning || true
+          echo "notarization is not claimed unless a Developer ID Application identity is present"
+
+      - name: Install Swift
+        if: matrix.os != 'macos'
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.4.3"
+
+      - name: Install Static Linux SDK
+        if: matrix.os == 'linux'
+        run: |
+          curl -fsSL -o /tmp/static-linux-sdk.tar.gz \
+            https://download.swift.org/swift-6.4.3-release/static-sdk/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE_static-linux-0.1.0.artifactbundle.tar.gz
+          swift sdk install /tmp/static-linux-sdk.tar.gz
+
+      - name: Install font libraries
+        if: matrix.os == 'macos'
+        run: brew install freetype harfbuzz
+
+      - name: Install FreeType and HarfBuzz
+        if: matrix.os == 'windows'
+        run: vcpkg install freetype harfbuzz --triplet x64-windows
+
+      - name: Put dumpbin on PATH
+        if: matrix.os == 'windows'
+        run: |
+          dumpbin=$(find "/c/Program Files/Microsoft Visual Studio" -name dumpbin.exe | head -1)
+          if [[ -z "$dumpbin" ]]; then
+            echo "dumpbin.exe not found" >&2
+            exit 1
+          fi
+          echo "$(dirname "$dumpbin")" >> "$GITHUB_PATH"
+
+      - name: Build native binary
+        run: |
+          if [[ "${{ matrix.os }}" == linux ]]; then
+            tools/build_linux_release.sh
+            echo "BIN=$PWD/.scratch/bunchou-linux-static" >> "$GITHUB_ENV"
+          elif [[ "${{ matrix.os }}" == macos ]]; then
+            swift build -c release --product bunchou
+            echo "BIN=$PWD/.build/release/bunchou" >> "$GITHUB_ENV"
+          else
+            export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/x64-windows"
+            swift build -c release --product bunchou
+            echo "BIN=$PWD/.build/release/bunchou.exe" >> "$GITHUB_ENV"
+            echo "BUNCHOU_DEPS_PREFIX=C:/vcpkg/installed/x64-windows" >> "$GITHUB_ENV"
+          fi
+
+      - name: Pack archive
+        run: tools/pack_release.sh "$BIN"
+
+      - name: Inspect packed binary
+        run: |
+          stage="output/release/bunchou-${{ matrix.os }}-$(uname -m)"
+          exe="$stage/bunchou"
+          if [[ "${{ matrix.os }}" == windows ]]; then
+            exe="$stage/bunchou.exe"
+          fi
+          tools/inspect_packed_binary.sh "$exe" ".audit/release-closure/${{ matrix.os }}"
+          tools/measure_closure.sh "$exe" ".audit/release-closure/${{ matrix.os }}" \
+            "$stage/examples/coverage-journal-tight.bch" "$stage/examples/styles"
+
+      - name: Smoke archive with package managers hidden
+        run: tools/smoke_release_isolated.sh "${{ matrix.archive }}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bunchou-${{ matrix.os }}
+          path: |
+            output/release/*
+            .audit/release-closure/${{ matrix.os }}/**

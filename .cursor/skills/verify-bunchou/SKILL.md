@@ -1,6 +1,6 @@
 ---
 name: verify-bunchou
-description: Drive the Bunchou CLI to typeset real manuscripts into PDFs and prove journal-quality output with the paper gate oracles. Use after layout, math, ruby, figure, or PDF pipeline changes, or when README examples must be shown working.
+description: Drive the Bunchou CLI to typeset real manuscripts into PDFs and prove journal-quality output with the paper gate oracles. Use after layout, math, ruby, figure, or PDF pipeline changes, or when README examples must be shown working. Archive, link, bundle, and release-smoke workflow changes use smoke-release instead.
 ---
 
 # Verify Bunchou
