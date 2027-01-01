@@ -12,7 +12,7 @@ output/
 !examples/
 !examples/**/*.pdf
 
-# User-supplied Noto files (see README)
+# User-supplied Noto and Latin Modern files (see README)
 fonts/*.otf
 !fonts/LICENSE-OFL.txt
 

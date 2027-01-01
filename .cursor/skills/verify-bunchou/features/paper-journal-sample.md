@@ -26,6 +26,6 @@ Preconditions:
 
 ## Gotchas
 
-- Without TeX Live, math/font setup can fail at runtime; capture `bunchou` stderr.
+- Without the pinned Latin Modern files in `fonts/`, math and Latin setup fail at runtime; capture `bunchou` stderr.
 - `verify_paper.py` expects A4 size string from `pdfinfo`; poppler must be installed.
 - `observe_paper.py` skips case-c-specific rows when only the paper PDF is supplied for both paths; this feature cares about paper rows only.

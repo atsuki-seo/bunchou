@@ -21,7 +21,7 @@ User-facing behavior is **typesetting manuscripts to PDF** plus the quality chec
 
 - Include stdout/stderr and exit codes for every command.
 - For observe proofs, keep `observe.json` and rendered PNGs.
-- If TeX Live fonts are missing, report failure from `bunchou` stderr; do not mark the feature verified.
+- If a pinned font is missing from `fonts/`, report failure from `bunchou` stderr; do not mark the feature verified.
 
 ## Feature entry contract
 

@@ -18,17 +18,17 @@ The archive already contains the native `bunchou` binary, the pinned Noto JP and
 
 ## Fonts
 
-A developer checkout downloads the pinned Noto JP subset OTFs into `fonts/`:
+A developer checkout places the pinned Noto JP and Latin Modern OTFs into `fonts/`:
 
 ```bash
-python3 tools/fetch_fonts.py
+tools/fetch_release_fonts.sh
 ```
 
-The locator reads `fonts/` in the checkout, then `$XDG_DATA_HOME/bunchou/fonts` or `~/.local/share/bunchou/fonts`. Pass `--dest` to install into one of those directories. The script is idempotent when the on-disk files already match the pinned SHA-256 digests.
+The script writes `fonts/` by default. Pass a directory to write the same files somewhere else, for example when packing a release archive. The locator reads `fonts/` beside the manuscript, the current directory, or the `bunchou` binary. The script skips a file whose SHA-256 already matches the pin. If TeX Live or TinyTeX already has an unmodified Latin Modern file with that pin, the script copies it. Otherwise it downloads the files.
 
-Japanese serif can be overridden with `--font`. The file must be the pinned **Noto Serif JP** face. A Noto Serif CJK collection is a different family and is rejected. Latin text and mathematics require **Latin Modern Roman**, **Latin Modern Mono**, and **Latin Modern Math** from TeX Live (`texlive-lm` and `texlive-lm-math` or equivalent). Liberation fonts are not substitutes.
+The Japanese serif face must be the pinned **Noto Serif JP** file. A Noto Serif CJK collection is a different family and is rejected. Latin text and mathematics require the pinned **Latin Modern Roman**, **Latin Modern Mono**, and **Latin Modern Math** files. Liberation fonts are not substitutes. Running `bunchou` does not search TeX Live.
 
-Noto binaries are not stored in this repository (`fonts/*.otf` is gitignored). Their license is [fonts/LICENSE-OFL.txt](fonts/LICENSE-OFL.txt).
+Noto and Latin Modern binaries are not stored in this repository (`fonts/*.otf` is gitignored). Noto is under [fonts/LICENSE-OFL.txt](fonts/LICENSE-OFL.txt). Latin Modern is under the GUST Font License.
 
 ## Build
 

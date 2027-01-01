@@ -51,11 +51,19 @@ cmd_doctor() {
   need_cmd pdfinfo
   need_cmd gs
   local ok=1
-  for f in "$ROOT/fonts/NotoSerifJP-Regular.otf" "$ROOT/fonts/NotoSansJP-Regular.otf"; do
-  if [[ ! -f "$f" ]]; then
-    echo "FAIL missing font $f" >&2
-    ok=0
-  fi
+  for f in \
+    "$ROOT/fonts/NotoSerifJP-Regular.otf" \
+    "$ROOT/fonts/NotoSansJP-Regular.otf" \
+    "$ROOT/fonts/lmroman10-regular.otf" \
+    "$ROOT/fonts/lmroman10-italic.otf" \
+    "$ROOT/fonts/lmroman10-bold.otf" \
+    "$ROOT/fonts/lmmono10-regular.otf" \
+    "$ROOT/fonts/latinmodern-math.otf"
+  do
+    if [[ ! -f "$f" ]]; then
+      echo "FAIL missing font $f" >&2
+      ok=0
+    fi
   done
   if [[ -x "$BIN" ]]; then
     echo "OK bunchou $BIN"
