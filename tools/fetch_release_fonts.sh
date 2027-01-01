@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-DEST=${1:-"$ROOT/.scratch/release-fonts"}
+DEST=${1:-"$ROOT/fonts"}
 mkdir -p "$DEST"
 
 sha256_of() {
@@ -33,12 +33,18 @@ fetch_one() {
   mv "$path.part" "$path"
 }
 
-if [[ -f "$ROOT/fonts/NotoSerifJP-Regular.otf" ]]; then
-  cp "$ROOT/fonts/NotoSerifJP-Regular.otf" "$DEST/NotoSerifJP-Regular.otf"
-fi
-if [[ -f "$ROOT/fonts/NotoSansJP-Regular.otf" ]]; then
-  cp "$ROOT/fonts/NotoSansJP-Regular.otf" "$DEST/NotoSansJP-Regular.otf"
-fi
+copy_if_different() {
+  local src=$1 dest=$2
+  if [[ -f "$src" ]] && [[ "$src" -ef "$dest" ]]; then
+    return 0
+  fi
+  if [[ -f "$src" ]]; then
+    cp "$src" "$dest"
+  fi
+}
+
+copy_if_different "$ROOT/fonts/NotoSerifJP-Regular.otf" "$DEST/NotoSerifJP-Regular.otf"
+copy_if_different "$ROOT/fonts/NotoSansJP-Regular.otf" "$DEST/NotoSansJP-Regular.otf"
 fetch_one NotoSerifJP-Regular.otf \
   "https://github.com/notofonts/noto-cjk/raw/Serif2.003/Serif/SubsetOTF/JP/NotoSerifJP-Regular.otf" \
   "2c9a12dbd4f2408c4610c7ee84a108b62d7236c3775baed618c64d9cb44b2f04"
