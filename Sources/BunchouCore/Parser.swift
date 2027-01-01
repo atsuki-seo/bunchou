@@ -18,6 +18,9 @@ public enum Parser {
             resources: locator
         )
         defer { ParserContext.end() }
+        let source = source
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
         guard source.hasPrefix("---") else {
             throw ParseError.message("原稿は先頭が --- の YAML front matter")
         }

@@ -383,3 +383,11 @@ import Testing
     #expect(ms.blocks.contains { if case .acknowledgment = $0 { return true }; return false })
     #expect(ms.blocks.contains { if case .appendix = $0 { return true }; return false })
 }
+
+@Test func parseCRLFFrontMatter() throws {
+    StyleTestSupport.useReferenceStylesheets()
+    let src = StyleTestSupport.manuscript(title: "例", body: "本文")
+        .replacingOccurrences(of: "\n", with: "\r\n")
+    let ms = try Parser.parse(src)
+    #expect(ms.title.title == "例")
+}
