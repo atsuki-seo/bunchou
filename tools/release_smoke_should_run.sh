@@ -17,7 +17,7 @@ match_one() {
     tools/inspect_packed_binary.sh|tools/measure_closure.sh) return 0 ;;
     tools/bundle_macos_runtime.sh|tools/bundle_windows_runtime.sh) return 0 ;;
     tools/build_linux_release.sh|tools/build_linux_static_deps.sh) return 0 ;;
-    tools/fetch_release_fonts.sh|tools/release_smoke_should_run.sh) return 0 ;;
+    tools/fetch_release_fonts.sh|tools/release_smoke_should_run.sh|tools/zip_ops.sh) return 0 ;;
     tools/install_release_swift.sh|tools/windows_msvc_env.sh|tools/probe_windows_swift.sh) return 0 ;;
     tools/install_windows_font_libs.sh|tools/build_windows_release.sh) return 0 ;;
     .github/workflows/release-smoke.yml) return 0 ;;

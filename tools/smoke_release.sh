@@ -7,12 +7,14 @@ if [[ -z "$ARCHIVE" || ! -f "$ARCHIVE" ]]; then
   echo "usage: tools/smoke_release.sh path/to/archive.tar.gz|zip" >&2
   exit 2
 fi
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+. "$ROOT/tools/zip_ops.sh"
 
 WORKDIR=$(mktemp -d)
 trap 'rm -rf "$WORKDIR"' EXIT
 case "$ARCHIVE" in
   *.tar.gz|*.tgz) tar -C "$WORKDIR" -xzf "$ARCHIVE" ;;
-  *.zip) unzip -q "$ARCHIVE" -d "$WORKDIR" ;;
+  *.zip) extract_zip "$ARCHIVE" "$WORKDIR" ;;
   *) echo "unsupported archive: $ARCHIVE" >&2; exit 2 ;;
 esac
 

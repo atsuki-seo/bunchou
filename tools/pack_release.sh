@@ -3,6 +3,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+. "$ROOT/tools/zip_ops.sh"
 BIN=${1:-}
 OUTDIR=${2:-"$ROOT/output/release"}
 if [[ -z "$BIN" || ! -f "$BIN" ]]; then
@@ -91,6 +92,6 @@ mkdir -p "$OUTDIR"
 TAR="$OUTDIR/${NAME}.tar.gz"
 ZIP="$OUTDIR/${NAME}.zip"
 tar -C "$OUTDIR" -czf "$TAR" "$NAME"
-( cd "$OUTDIR" && zip -qr "${NAME}.zip" "$NAME" )
+( cd "$OUTDIR" && create_zip "${NAME}.zip" "$NAME" )
 echo "packed $TAR"
 echo "packed $ZIP"

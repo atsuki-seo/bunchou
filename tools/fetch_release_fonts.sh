@@ -3,6 +3,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+. "$ROOT/tools/zip_ops.sh"
 DEST=${1:-"$ROOT/fonts"}
 mkdir -p "$DEST"
 
@@ -110,8 +111,8 @@ if [[ -z "${LM_ZIP_DIR}" ]] || [[ ! -f "$LM_ZIP_DIR/lm/lmroman10-regular.otf" ]]
   }
   fetch_ctan_zip "$TMP/lm.zip" lm.zip
   fetch_ctan_zip "$TMP/lm-math.zip" lm-math.zip
-  unzip -q "$TMP/lm.zip" -d "$TMP/lm"
-  unzip -q "$TMP/lm-math.zip" -d "$TMP/lm-math"
+  extract_zip "$TMP/lm.zip" "$TMP/lm"
+  extract_zip "$TMP/lm-math.zip" "$TMP/lm-math"
   LM_OTF=$(find "$TMP/lm" -name 'lmroman10-regular.otf' | head -1)
   MATH_OTF=$(find "$TMP/lm-math" -name 'latinmodern-math.otf' | head -1)
   LM_ZIP_DIR=$(dirname "$(dirname "$LM_OTF")")
