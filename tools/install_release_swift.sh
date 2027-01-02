@@ -76,7 +76,14 @@ linux_install() {
   export GNUPGHOME="$dest/gnupg"
   mkdir -p "$GNUPGHOME"
   chmod 700 "$GNUPGHOME"
-  curl -fsSL https://swift.org/keys/all-keys.asc | gpg --import -
+  local keys="$dest/swift-keys.asc"
+  curl -fsSL --retry 5 --retry-all-errors -o "$keys" \
+    https://www.swift.org/keys/all-keys.asc
+  if ! grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "$keys"; then
+    echo "Swift signing keys download is not a PGP key block" >&2
+    exit 1
+  fi
+  gpg --import "$keys"
   gpg --verify "$dest/$tar.sig" "$dest/$tar"
   tar -C "$dest" -xzf "$dest/$tar"
   local root
