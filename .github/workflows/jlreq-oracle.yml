@@ -16,7 +16,7 @@ jobs:
         run: tools/install_release_swift.sh
 
       - name: Install font libraries
-        run: sudo apt-get update && sudo apt-get install -y libfreetype-dev libharfbuzz-dev
+        run: sudo apt-get update && sudo apt-get install -y libfreetype-dev libharfbuzz-dev poppler-utils
 
       - name: Fetch pinned fonts
         run: tools/fetch_release_fonts.sh

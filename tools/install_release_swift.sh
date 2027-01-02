@@ -83,10 +83,15 @@ linux_install() {
     https://www.swift.org/keys/all-keys.asc \
     https://swift.org/keys/all-keys.asc
   do
-    if curl -fL --retry 5 --retry-delay 2 -o "$keys" "$keys_url" \
-      && grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "$keys"; then
-      keys_ok=1
-      break
+    if curl -fL --compressed --retry 5 --retry-delay 2 -o "$keys" "$keys_url"; then
+      if gzip -t "$keys" >/dev/null 2>&1; then
+        gzip -dc "$keys" > "$keys.ascii"
+        mv "$keys.ascii" "$keys"
+      fi
+      if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "$keys"; then
+        keys_ok=1
+        break
+      fi
     fi
     echo "Swift signing keys from $keys_url were not a PGP key block" >&2
     if [[ -f "$keys" ]]; then
