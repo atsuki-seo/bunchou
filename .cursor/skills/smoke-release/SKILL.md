@@ -50,3 +50,7 @@ gh run watch
 4. Download the `bunchou-macos`, `bunchou-windows`, `bunchou-windows-arm64`, `bunchou-linux`, and `bunchou-linux-aarch64` artifacts. Keep the inspect text, relocatable output, launch-links observations, and the archive.
 
 If the workflow file is not on `main`, record macOS and Windows as INCONCLUSIVE.
+
+## Tag publish
+
+A `v*` tag always runs the smoke matrix. After every matrix job succeeds, the `publish` job collects the five archives, writes `SHA256SUMS`, creates or refreshes the GitHub Release, and pins README, Homebrew, and WinGet metadata to those hashes. Do not upload a tag release by hand unless that publish job failed. Do not treat a skipped smoke matrix as a published release.
