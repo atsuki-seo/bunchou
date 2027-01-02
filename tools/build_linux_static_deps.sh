@@ -3,8 +3,21 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-PREFIX=${BUNCHOU_DEPS_PREFIX:-"$ROOT/.scratch/linux-static-deps"}
-SRC=${BUNCHOU_DEPS_SRC:-"$ROOT/.scratch/linux-static-src"}
+ARCH=${BUNCHOU_MUSL_ARCH:-$(uname -m)}
+if [[ -n "${BUNCHOU_DEPS_PREFIX:-}" ]]; then
+  PREFIX=$BUNCHOU_DEPS_PREFIX
+elif [[ "$ARCH" == x86_64 ]]; then
+  PREFIX="$ROOT/.scratch/linux-static-deps"
+else
+  PREFIX="$ROOT/.scratch/linux-static-deps-$ARCH"
+fi
+if [[ -n "${BUNCHOU_DEPS_SRC:-}" ]]; then
+  SRC=$BUNCHOU_DEPS_SRC
+elif [[ "$ARCH" == x86_64 ]]; then
+  SRC="$ROOT/.scratch/linux-static-src"
+else
+  SRC="$ROOT/.scratch/linux-static-src-$ARCH"
+fi
 SDK_BUNDLE=swift-6.4.3-RELEASE_static-linux-0.1.0.artifactbundle/swift-6.4.3-RELEASE_static-linux-0.1.0/swift-linux-musl
 
 resolve_linux_static_sdk() {
@@ -36,11 +49,15 @@ if [[ "${1:-}" == --print-sdk ]]; then
 fi
 
 SDK=$(resolve_linux_static_sdk)
-ARCH=${BUNCHOU_MUSL_ARCH:-x86_64}
 SYSROOT="$SDK/musl-1.2.5.sdk/$ARCH"
 CLANG=${SWIFT_CLANG:-"$(dirname "$(readlink -f "$(command -v swift)")")/clang"}
 if [[ ! -x "$CLANG" ]]; then
-  CLANG=/home/atsuki/.local/share/x86sim-dev/toolchains/swift-6.4.3-RELEASE-ubi9/usr/bin/clang
+  if [[ -x /home/atsuki/.local/share/x86sim-dev/toolchains/swift-6.4.3-RELEASE-ubi9/usr/bin/clang ]]; then
+    CLANG=/home/atsuki/.local/share/x86sim-dev/toolchains/swift-6.4.3-RELEASE-ubi9/usr/bin/clang
+  else
+    echo "clang missing beside swift and no SWIFT_CLANG override" >&2
+    exit 1
+  fi
 fi
 TARGET="${ARCH}-swift-linux-musl"
 FT_VER=${FREETYPE_VERSION:-2.13.3}

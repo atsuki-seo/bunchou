@@ -23,8 +23,16 @@ to_unix() {
 }
 
 linux_install() {
-  local tar="swift-${VERSION}-RELEASE-ubuntu24.04.tar.gz"
-  local url="https://download.swift.org/swift-${VERSION}-release/ubuntu2404/swift-${VERSION}-RELEASE/${tar}"
+  local arch
+  arch=$(uname -m)
+  local platform="ubuntu24.04"
+  local folder="ubuntu2404"
+  if [[ "$arch" == aarch64 || "$arch" == arm64 ]]; then
+    platform="ubuntu24.04-aarch64"
+    folder="ubuntu2404-aarch64"
+  fi
+  local tar="swift-${VERSION}-RELEASE-${platform}.tar.gz"
+  local url="https://download.swift.org/swift-${VERSION}-release/${folder}/swift-${VERSION}-RELEASE/${tar}"
   local dest="${RUNNER_TEMP:-/tmp}/swift-${VERSION}"
   mkdir -p "$dest"
   curl -fL --retry 3 -o "$dest/$tar" "$url"
@@ -36,7 +44,7 @@ linux_install() {
   gpg --verify "$dest/$tar.sig" "$dest/$tar"
   tar -C "$dest" -xzf "$dest/$tar"
   local root
-  root=$(find "$dest" -mindepth 1 -maxdepth 1 -type d -name "swift-${VERSION}-RELEASE-ubuntu24.04" | head -1)
+  root=$(find "$dest" -mindepth 1 -maxdepth 1 -type d -name "swift-${VERSION}-RELEASE-${platform}" | head -1)
   if [[ -z "$root" || ! -x "$root/usr/bin/swift" ]]; then
     echo "swift toolchain missing after extract" >&2
     exit 1

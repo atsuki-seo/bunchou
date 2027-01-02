@@ -67,15 +67,43 @@ case "$UNAME" in
       grep -q '© 2017-2024 Adobe' "$INNER/NOTICE"
       test -f "$INNER/licenses/GUST-FONT-LICENSE.txt"
       test -f "$INNER/licenses/LPPL-1.3c.txt"
+      INNER_NAME=$(basename "$INNER")
+      docker run --rm \
+        -e INNER_NAME="$INNER_NAME" \
+        -v "$WORK:/work" \
+        -w /work debian:bookworm-slim \
+        sh -c '
+          set -eu
+          mkdir -p /work/cwd /work/out
+          PATH="/work/$INNER_NAME:/usr/bin:/bin"
+          export PATH
+          bunchou "/work/$INNER_NAME/examples/coverage-journal-tight.bch" \
+            --style-path "/work/$INNER_NAME/examples/styles" \
+            -o /work/out/path.pdf
+          mv "/work/$INNER_NAME" /work/moved
+          PATH="/work/moved:/usr/bin:/bin"
+          export PATH
+          bunchou /work/moved/examples/coverage-journal-tight.bch \
+            --style-path /work/moved/examples/styles \
+            -o /work/out/moved.pdf
+          grep -a -q CMR10 /work/out/path.pdf
+          grep -a -q CMR10 /work/out/moved.pdf
+          grep -a -q /FontFile /work/out/path.pdf
+        '
+      docker run --rm -v "$WORK:/work" debian:bookworm-slim rm -rf /work/out /work/cwd /work/moved
       rm -rf "$WORK"
     fi
     "$ROOT/tools/smoke_release.sh" "$ARCHIVE"
+    "$ROOT/tools/smoke_release_relocatable.sh" "$ARCHIVE"
+    "$ROOT/tools/measure_launch_links.sh" "$ARCHIVE" "$ROOT/.audit/release-closure/launch-links"
     ;;
   Darwin)
     hide_path /opt/homebrew
     hide_path /usr/local/lib
     hide_path /usr/local/opt
     "$ROOT/tools/smoke_release.sh" "$ARCHIVE"
+    "$ROOT/tools/smoke_release_relocatable.sh" "$ARCHIVE"
+    "$ROOT/tools/measure_launch_links.sh" "$ARCHIVE" "$ROOT/.audit/release-closure/launch-links"
     ;;
   MINGW*|MSYS*|CYGWIN*|Windows_NT)
     hide_path /c/vcpkg/installed
@@ -83,6 +111,8 @@ case "$UNAME" in
     hide_path "C:/vcpkg/installed"
     hide_path "C:/tools/vcpkg/installed"
     "$ROOT/tools/smoke_release.sh" "$ARCHIVE"
+    "$ROOT/tools/smoke_release_relocatable.sh" "$ARCHIVE"
+    "$ROOT/tools/measure_launch_links.sh" "$ARCHIVE" "$ROOT/.audit/release-closure/launch-links"
     ;;
   *)
     echo "unsupported OS $UNAME" >&2
