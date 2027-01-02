@@ -16,7 +16,8 @@ A document class is JSON. The engine ships `article` as `Sources/BunchouCore/Doc
 
 Manuscript syntax is in [Authoring grammar](docs/authoring-grammar.md). Class fields are in [Document class specification](docs/document-class-spec.md). The first manuscript to typeset is [examples/first-manuscript.bch](examples/first-manuscript.bch).
 
-`examples/first-manuscript.bch`:
+<details>
+<summary><code>examples/first-manuscript.bch</code></summary>
 
 ```bch
 ---
@@ -29,6 +30,84 @@ authors:
 
 This is a short article. Edit the title, the author, and this paragraph, then typeset the file again.
 ```
+
+</details>
+
+<details>
+<summary><code>Sources/BunchouCore/DocumentClasses/article.json</code></summary>
+
+```json
+{
+  "canonicalName": "article",
+  "paper": "A4",
+  "pageWidthPt": 595.28,
+  "pageHeightPt": 841.89,
+  "defaultColumns": 1,
+  "marginTopMM": 25,
+  "marginBottomMM": 25,
+  "marginLeftMM": 25,
+  "marginRightMM": 25,
+  "columnGapMM": 7,
+  "body": {
+    "fontSize": 10.5,
+    "lineHeight": 16.5,
+    "captionSize": 9.45,
+    "abstractSize": 9.975,
+    "abstractLeading": 15.225,
+    "referenceSize": 9.45
+  },
+  "tableCellPadEm": 0.5,
+  "frontMatter": "article",
+  "composition": {
+    "heading": "sectionTheorem",
+    "theorem": "perSection",
+    "referenceList": "decimal",
+    "displayMath": "center"
+  },
+  "heading": "sectionTheorem",
+  "theoremNumbering": "perSection",
+  "displayMathIndented": false,
+  "referenceBracket": false,
+  "policy": {
+    "authorMayOverride": ["font-size", "line-height", "text-align"],
+    "pageGeometry": "submission-trim-only"
+  },
+  "contract": {
+    "submissionTrim": "A4",
+    "finalTrim": "B5"
+  },
+  "measurement": {
+    "charsPerLineAtDefaultMargins": 43,
+    "referenceCharsPerLine": 45
+  },
+  "notes": {
+    "endnote": {
+      "idPrefix": "+",
+      "markSymbol": "fullwidth-asterisk",
+      "placement": "document"
+    }
+  },
+  "pageStyle": {
+    "slots": {
+      "top-center": {
+        "fontSizePt": 8.5,
+        "reference": "marginTop",
+        "offsetMM": 4,
+        "align": "center"
+      },
+      "top-right": {
+        "fontSizePt": 9.24872,
+        "reference": "marginTop",
+        "offsetMM": 2,
+        "align": "right",
+        "role": "latinRoman"
+      }
+    }
+  }
+}
+```
+
+</details>
 
 `examples/first-manuscript.bch` omits `profile`, so Bunchou uses bundled `article` in `Sources/BunchouCore/DocumentClasses/article.json`. A manuscript that sets `profile` to a reference class needs `--style-path`.
 
