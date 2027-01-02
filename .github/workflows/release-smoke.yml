@@ -150,7 +150,7 @@ jobs:
       - name: Build native binary
         run: |
           if [[ "${{ matrix.os }}" == linux ]]; then
-            bin=$(tools/build_linux_release.sh)
+            bin=$(tools/build_linux_release.sh | tail -n 1)
             echo "BIN=$bin" >> "$GITHUB_ENV"
           elif [[ "${{ matrix.os }}" == macos ]]; then
             swift build -c release --product bunchou
