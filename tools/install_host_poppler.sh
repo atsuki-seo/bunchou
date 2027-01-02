@@ -34,6 +34,7 @@ if [[ ! -x "$PREFIX/bin/pdftotext" || ! -x "$PREFIX/bin/pdfinfo" ]]; then
   echo "pdftotext or pdfinfo missing under $PREFIX/bin" >&2
   exit 1
 fi
+export LD_LIBRARY_PATH="$PREFIX/lib:${LD_LIBRARY_PATH:-}"
 "$PREFIX/bin/pdftotext" -v
 
 echo "installed host poppler into $PREFIX"
