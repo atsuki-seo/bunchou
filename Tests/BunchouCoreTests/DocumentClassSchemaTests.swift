@@ -88,7 +88,7 @@ private enum SchemaTestSupport {
     let text = try SchemaTestSupport.loadError(json: json, file: "unknown-top.json")
     #expect(text.contains("unknown-top.json"))
     #expect(text.contains("notAClassKey"))
-    #expect(!text.contains("未知の style"))
+    #expect(!text.contains("unknown style"))
 }
 
 @Test func nestedUnknownKeyFailsLoad() throws {
@@ -182,7 +182,7 @@ private enum SchemaTestSupport {
         let text = try SchemaTestSupport.loadError(json: json, file: "\(name).json")
         #expect(text.contains("\(name).json"), "\(name) diagnostic missing filename: \(text)")
         #expect(text.contains(key), "\(name) diagnostic missing key \(key): \(text)")
-        #expect(!text.contains("未知の style"))
+        #expect(!text.contains("unknown style"))
     }
 }
 
@@ -225,7 +225,7 @@ private enum SchemaTestSupport {
         let text = String(describing: error)
         #expect(text.contains("bad-neighbor.json"))
         #expect(text.contains("oops"))
-        #expect(!text.contains("未知の style"))
+        #expect(!text.contains("unknown style"))
     }
     do {
         let styles = try StyleCatalog.load(extraDirectories: [dir])
@@ -239,7 +239,7 @@ private enum SchemaTestSupport {
         let text = String(describing: error)
         #expect(text.contains("bad-neighbor.json"))
         #expect(text.contains("oops"))
-        #expect(!text.contains("未知の style"))
+        #expect(!text.contains("unknown style"))
     }
 }
 
@@ -251,7 +251,7 @@ private enum SchemaTestSupport {
         try StyleResolution.resolve(&ms, cliStyle: nil, configDefaultStyle: nil)
         Issue.record("unknown style resolved")
     } catch {
-        #expect(String(describing: error).contains("未知の style"))
+        #expect(String(describing: error).contains("unknown style"))
     }
 }
 
@@ -282,7 +282,7 @@ private enum SchemaTestSupport {
     #expect(proc.terminationStatus != 0)
     #expect(stderr.contains("cli-bad.json"))
     #expect(stderr.contains("compositionOps"))
-    #expect(!stderr.contains("未知の style"))
+    #expect(!stderr.contains("unknown style"))
     #expect(!FileManager.default.fileExists(atPath: pdf.path))
 }
 

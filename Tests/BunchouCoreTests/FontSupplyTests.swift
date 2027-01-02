@@ -97,6 +97,7 @@ private func runCLI(
     #expect(result.status != 0)
     #expect(!FileManager.default.fileExists(atPath: pdf.path))
     #expect(result.stderr.contains("jpSerif"))
+    #expect(result.stderr.contains("fonts/"))
 }
 
 @Test func liberationIsNotAcceptedAsLatinRoman() throws {

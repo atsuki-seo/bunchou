@@ -196,12 +196,12 @@ public enum StyleResolution {
         let bundle: StyleBundle
         if chosen.isEmpty {
             guard let ua = styles.resolvedBundle(for: "") else {
-                throw ParseError.message("style がない")
+                throw ParseError.message("missing style")
             }
             bundle = ua
         } else {
             guard let named = styles.bundle(named: chosen) else {
-                throw ParseError.message("未知の style: \(chosen)")
+                throw ParseError.message("unknown style: \(chosen)")
             }
             bundle = named
             ms.setup.style = bundle.canonicalName
@@ -243,32 +243,32 @@ public enum StyleResolution {
     static func validateOverrides(_ ms: Manuscript, bundle: StyleBundle) throws {
         let allowed = bundle.authorMayOverride
         if ms.setup.fontSize != nil, !allowed.contains("font-size") {
-            throw ParseError.message("この style では font-size は使えない")
+            throw ParseError.message("this style does not allow font-size")
         }
         if ms.setup.lineHeight != nil, !allowed.contains("line-height") {
-            throw ParseError.message("この style では line-height は使えない")
+            throw ParseError.message("this style does not allow line-height")
         }
         if ms.setup.defaultTextAlign != .justify, !allowed.contains("text-align") {
-            throw ParseError.message("この style では text-align は使えない")
+            throw ParseError.message("this style does not allow text-align")
         }
         if ms.setup.headingFontSizePt != nil, !allowed.contains("heading-font-size") {
-            throw ParseError.message("この style では heading-font-size は使えない")
+            throw ParseError.message("this style does not allow heading-font-size")
         }
         for block in ms.blocks {
             switch block {
             case .paragraph(_, let align):
                 if align != .justify, !allowed.contains("text-align") {
-                    throw ParseError.message("この style では text-align は使えない")
+                    throw ParseError.message("this style does not allow text-align")
                 }
             case .heading(let level, _, let align, let size):
                 if align != .left, !allowed.contains("text-align") {
-                    throw ParseError.message("この style では text-align は使えない")
+                    throw ParseError.message("this style does not allow text-align")
                 }
                 if level == 1, size != nil, !allowed.contains("heading-font-size") {
-                    throw ParseError.message("この style では heading-font-size は使えない")
+                    throw ParseError.message("this style does not allow heading-font-size")
                 }
                 if level != 1, size != nil {
-                    throw ParseError.message("heading-font-size は 1 段見出しだけ")
+                    throw ParseError.message("heading-font-size is allowed only on level-1 headings")
                 }
             case .list(let list):
                 try validateListBlock(list, allowed: allowed)
@@ -285,7 +285,7 @@ public enum StyleResolution {
                 switch block {
                 case .paragraph(_, let align):
                     if align != .justify, !allowed.contains("text-align") {
-                        throw ParseError.message("この style では text-align は使えない")
+                        throw ParseError.message("this style does not allow text-align")
                     }
                 case .list(let nested):
                     try validateListBlock(nested, allowed: allowed)

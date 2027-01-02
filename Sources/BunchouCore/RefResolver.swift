@@ -13,7 +13,7 @@ enum RefResolver {
         func register(_ label: String?, as text: String) throws {
             guard let label, !label.isEmpty else { return }
             if map[label] != nil {
-                throw ParseError.message("重複したラベル: \(label)")
+                throw ParseError.message("duplicate label: \(label)")
             }
             map[label] = text
         }
@@ -80,13 +80,13 @@ enum RefResolver {
         let uml = fig.umlSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let mermaid = fig.mermaidSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if path.isEmpty && picture.isEmpty && diagram.isEmpty && uml.isEmpty && mermaid.isEmpty {
-            throw ParseError.message("図の path がない")
+            throw ParseError.message("figure path is missing")
         }
         if !picture.isEmpty || !diagram.isEmpty || !uml.isEmpty || !mermaid.isEmpty {
             return
         }
         guard let resolved = ResourceLocator.resolve(path) else {
-            throw ParseError.message("図の path が見つからない: \(path)")
+            throw ParseError.message("figure path not found: \(path)")
         }
         fig.path = resolved
     }
@@ -178,13 +178,13 @@ enum RefResolver {
             switch inline {
             case .xref(let id):
                 guard let text = map[id], !text.isEmpty else {
-                    throw ParseError.message("未定義の参照: \(id)")
+                    throw ParseError.message("undefined reference: \(id)")
                 }
                 return .text(text)
             case .citation(let id):
                 let n = Int(id) ?? 0
                 if n < 1 || n > refCount {
-                    throw ParseError.message("未定義の引用: [\(id)]")
+                    throw ParseError.message("undefined citation: [\(id)]")
                 }
                 return inline
             default:
@@ -214,7 +214,7 @@ enum RefResolver {
                 }
                 if i < chars.count { i += 1 }
                 guard let resolved = map[id], !resolved.isEmpty else {
-                    throw ParseError.message("未定義の参照: \(id)")
+                    throw ParseError.message("undefined reference: \(id)")
                 }
                 out += resolved
                 continue
@@ -229,7 +229,7 @@ enum RefResolver {
                 if j < chars.count, !id.isEmpty, id.allSatisfy(\.isNumber) {
                     let n = Int(id) ?? 0
                     if n < 1 || n > refCount {
-                        throw ParseError.message("未定義の引用: [\(id)]")
+                        throw ParseError.message("undefined citation: [\(id)]")
                     }
                     out += "[\(id)]"
                     i = j + 1

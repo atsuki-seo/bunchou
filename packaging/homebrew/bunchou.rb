@@ -30,5 +30,13 @@ class Bunchou < Formula
   test do
     assert_predicate libexec/"fonts/NotoSerifJP-Regular.otf", :exist?
     assert_predicate libexec/"Bunchou_BunchouCore.bundle", :exist?
+    (testpath/"hello.bch").write <<~EOS
+      ---
+      title: Hello
+      ---
+      Hello world
+    EOS
+    system bin/"bunchou", testpath/"hello.bch", "-o", testpath/"hello.pdf"
+    assert_predicate testpath/"hello.pdf", :exist?
   end
 end

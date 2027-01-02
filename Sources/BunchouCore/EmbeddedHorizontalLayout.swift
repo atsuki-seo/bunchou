@@ -21,7 +21,7 @@ enum EmbeddedHorizontalLayout {
         eqNo: inout Int
     ) throws -> Fragment {
         guard let bundle = try StyleRegistry.loadedCatalog().resolvedBundle(for: manuscript.setup.style) else {
-            throw ParseError.message("未知の style: \(manuscript.setup.style)")
+            throw ParseError.message("unknown style: \(manuscript.setup.style)")
         }
         return try HorizontalStripPlacer.compose(
             blocks: blocks,

@@ -6,11 +6,11 @@ public enum UmlParse {
         var index = 0
         skipNoise(lines, index: &index)
         guard index < lines.count else {
-            throw ParseError.message("uml 図の種類が必要")
+            throw ParseError.message("uml figure needs a diagram kind")
         }
         let header = stripComment(lines[index]).trimmingCharacters(in: .whitespaces)
         guard let kind = DiagramKind.parseHeader(header), kind != .flowchart else {
-            throw ParseError.message("未知の UML 図種: \(header)")
+            throw ParseError.message("unknown UML diagram kind: \(header)")
         }
         index += 1
         var doc = DiagramDocument(frontend: .uml, kind: kind)
@@ -25,7 +25,7 @@ public enum UmlParse {
             try parseCompound(lines, index: &index, parentId: nil, stopAtBrace: false, into: &doc)
         }
         if doc.nodes.isEmpty && doc.participants.isEmpty && doc.signals.isEmpty && doc.messages.isEmpty {
-            throw ParseError.message("uml 図に要素がない")
+            throw ParseError.message("uml figure has no elements")
         }
         return doc
     }
@@ -75,7 +75,7 @@ public enum UmlParse {
             upsert(node, into: &doc)
         }
         if stopAtBrace {
-            throw ParseError.message("uml の { が閉じていない")
+            throw ParseError.message("unclosed uml {")
         }
     }
 
@@ -115,7 +115,7 @@ public enum UmlParse {
         if index < lines.count, stripComment(lines[index]).trimmingCharacters(in: .whitespaces) == "}" {
             index += 1
         } else {
-            throw ParseError.message("uml の { が閉じていない")
+            throw ParseError.message("unclosed uml {")
         }
         if let i = doc.nodes.firstIndex(where: { $0.id == nodeId }) {
             var compartments: [DiagramCompartment] = []
@@ -161,7 +161,7 @@ public enum UmlParse {
             upsert(controlNode(raw, kind: doc.kind, parentId: parentId), into: &doc)
         }
         if stopAtBrace {
-            throw ParseError.message("uml の { が閉じていない")
+            throw ParseError.message("unclosed uml {")
         }
     }
 
@@ -231,7 +231,7 @@ public enum UmlParse {
                 doc.messages.append(message)
                 continue
             }
-            throw ParseError.message("sequence 行を解釈できない: \(raw)")
+            throw ParseError.message("cannot parse sequence line: \(raw)")
         }
         while let open = fragmentStack.popLast() {
             doc.fragments.append(DiagramFragment(
@@ -270,7 +270,7 @@ public enum UmlParse {
                 continue
             }
             guard current != nil else {
-                throw ParseError.message("timing は signal の下に事象を書く")
+                throw ParseError.message("timing writes events under a signal")
             }
             if let colon = raw.firstIndex(of: ":") {
                 let timeText = String(raw[..<colon]).trimmingCharacters(in: .whitespaces)
@@ -674,6 +674,6 @@ public enum UmlParse {
 public enum MermaidParse {
     public static func parse(_ source: String) throws -> DiagramDocument {
         _ = source
-        throw ParseError.message("mermaid は Diagram IR の入口として予約している。いまは uml: を使う")
+        throw ParseError.message("mermaid is reserved as a Diagram IR entry; use uml: for now")
     }
 }

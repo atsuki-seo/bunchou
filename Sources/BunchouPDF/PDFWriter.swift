@@ -107,7 +107,7 @@ public enum PDFWriter {
                 if im.pdf {
                     if formXObject[im.path] == nil {
                         guard let formId = try embedForm(path: im.path, work: work, objects: &objects) else {
-                            throw ParseError.message("PDF 図を埋め込めない: \(im.path)")
+                            throw ParseError.message("cannot embed PDF figure: \(im.path)")
                         }
                         formXObject[im.path] = formId
                     }
@@ -115,7 +115,7 @@ public enum PDFWriter {
                         let name = "Fm\(ii + 1)"
                         xobjects.append("/\(name) \(id) 0 R")
                         guard let px = ImageMetrics.pixels(of: im.path) else {
-                            throw ParseError.message("PDF 図の寸法を読めない: \(im.path)")
+                            throw ParseError.message("cannot read PDF figure size: \(im.path)")
                         }
                         let sx = im.width / Double(max(px.width, 1))
                         let sy = im.height / Double(max(px.height, 1))
@@ -343,7 +343,7 @@ public enum PDFWriter {
             }
         }
         if rc != 0 {
-            throw ParseError.message("フォントのサブセットに失敗: \(fontPath)")
+            throw ParseError.message("font subset failed: \(fontPath)")
         }
     }
 
@@ -404,7 +404,7 @@ public enum PDFWriter {
             cf_image_prepare(src, &w, &h, &jpeg, &ptr, &len)
         }
         guard rc == 0, let ptr, w > 0, h > 0, len > 0 else {
-            throw ParseError.message("画像を読めない: \(path)")
+            throw ParseError.message("cannot read image: \(path)")
         }
         let data = Data(bytes: ptr, count: Int(len))
         cf_free(ptr)
@@ -425,7 +425,7 @@ public enum PDFWriter {
             return objects.count
         }
         guard let resolved = ResourceLocator.resolve(path) else {
-            throw ParseError.message("PDF 図が見つからない: \(path)")
+            throw ParseError.message("PDF figure not found: \(path)")
         }
         let metaURL = work.appendingPathComponent(UUID().uuidString + "-form.json")
         let formWork = work.appendingPathComponent(UUID().uuidString)
@@ -445,7 +445,7 @@ public enum PDFWriter {
               let contentPath = obj["content"] as? String,
               let content = try? Data(contentsOf: URL(fileURLWithPath: contentPath))
         else {
-            throw ParseError.message("PDF 図を展開できない: \(path)")
+            throw ParseError.message("cannot expand PDF figure: \(path)")
         }
 
         let dumped = obj["objects"] as? [[String: Any]] ?? []

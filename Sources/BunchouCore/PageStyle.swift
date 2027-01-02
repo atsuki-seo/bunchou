@@ -167,15 +167,15 @@ public enum BandLiteralInterpolation {
                 continue
             }
             guard let close = literal[i...].firstIndex(of: "}") else {
-                throw ParseError.message("band リテラルの `{` に対応する `}` がありません")
+                throw ParseError.message("band literal `{` is missing a matching `}`")
             }
             let tokenStart = literal.index(after: i)
             let token = String(literal[tokenStart..<close])
             if token.isEmpty {
-                throw ParseError.message("band リテラルの空プレースホルダ `{}` は使えません")
+                throw ParseError.message("empty band placeholder `{}` is not allowed")
             }
             if !allowedTokens.contains(token) {
-                throw ParseError.message("未知の band プレースホルダ: {\(token)}")
+                throw ParseError.message("unknown band placeholder: {\(token)}")
             }
             i = literal.index(after: close)
         }

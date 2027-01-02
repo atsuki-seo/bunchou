@@ -115,25 +115,25 @@
       "name": "no-front-matter",
       "manuscript": "fixtures/characterization/diagnostics/no-front-matter.bch",
       "exit": 1,
-      "stderr": "no-front-matter.bch:1: 原稿は先頭が --- の YAML front matter"
+      "stderr": "no-front-matter.bch:1: manuscript must start with YAML front matter ---"
     },
     {
       "name": "unknown-fence",
       "manuscript": "fixtures/characterization/diagnostics/unknown-fence.bch",
       "exit": 1,
-      "stderr": "unknown-fence.bch:5: 未知のフェンス: python"
+      "stderr": "unknown-fence.bch:5: unknown fence: python"
     },
     {
       "name": "deep-heading",
       "manuscript": "fixtures/characterization/diagnostics/deep-heading.bch",
       "exit": 1,
-      "stderr": "deep-heading.bch:5: 見出しは = と == だけ"
+      "stderr": "deep-heading.bch:5: headings must be = or =="
     },
     {
       "name": "unknown-style",
       "manuscript": "fixtures/characterization/diagnostics/unknown-style.bch",
       "exit": 1,
-      "stderr": "未知の style: no-such-style"
+      "stderr": "unknown style: no-such-style"
     }
   ]
 }

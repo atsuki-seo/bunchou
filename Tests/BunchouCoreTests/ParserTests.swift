@@ -274,7 +274,7 @@ import Testing
         let text = String(describing: error)
         #expect(text.contains("legacy-running.json"))
         #expect(text.contains("runningHead"))
-        #expect(!text.contains("未知の style"))
+        #expect(!text.contains("unknown style"))
     }
 }
 
@@ -311,7 +311,7 @@ import Testing
         let text = String(describing: error)
         #expect(text.contains("forbidden.json"))
         #expect(text.contains("metadataLines") || text.contains("header"))
-        #expect(!text.contains("未知の style"))
+        #expect(!text.contains("unknown style"))
     }
 }
 

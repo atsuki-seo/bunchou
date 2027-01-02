@@ -16,7 +16,7 @@ public enum BlockProgressionResolution {
         case "vertical", "tate", "tategaki", "tb-rl":
             return .vertical
         default:
-            throw ParseError.message("未知の block-progression: \(raw)（horizontal | vertical）")
+            throw ParseError.message("unknown block-progression: \(raw) (horizontal | vertical)")
         }
     }
 }

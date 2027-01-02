@@ -22,7 +22,7 @@ public enum Parser {
             .replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
         guard source.hasPrefix("---") else {
-            throw ParseError.message("原稿は先頭が --- の YAML front matter")
+            throw ParseError.message("manuscript must start with YAML front matter ---")
         }
         return try parseManuscript(source)
     }
@@ -68,9 +68,9 @@ public enum Parser {
         case "keywords": title.keywords = value
         case "keywords-en": title.keywordsEn = value
         case "header", "footer":
-            throw ParseError.message("header:/footer: は廃止。band-<slot>: を使う")
+            throw ParseError.message("header:/footer: are retired; use band-<slot>:")
         case "folio":
-            throw ParseError.message("folio は preamble では使えない")
+            throw ParseError.message("folio is not allowed in the preamble")
         case "language":
             setup.language = value
             setup.textLayoutProfile = try TextLayoutProfileResolution.mapLanguageToken(value)
@@ -93,13 +93,13 @@ public enum Parser {
         case "trim":
             let t = value.trimmingCharacters(in: .whitespaces).lowercased()
             guard t == "submission" || t == "final" else {
-                throw ParseError.message("trim は submission か final")
+                throw ParseError.message("trim must be submission or final")
             }
             setup.trim = t
             flags.trim = true
         case "endnote-placement":
             guard let p = EndnotePlacement(rawValue: value.trimmingCharacters(in: .whitespaces).lowercased()) else {
-                throw ParseError.message("endnote-placement は paragraph か document")
+                throw ParseError.message("endnote-placement must be paragraph or document")
             }
             notesPolicy.endnote.placement = p
             flags.endnotePlacement = true
@@ -125,17 +125,17 @@ public enum Parser {
             let slotPart = String(rest[..<at])
             let masterPart = String(rest[rest.index(after: at)...])
             guard let slot = PageBandSlot(rawValue: slotPart) else {
-                throw ParseError.message("未知の page band slot: \(slotPart)")
+                throw ParseError.message("unknown page band slot: \(slotPart)")
             }
             guard let master = PageMasterName(rawValue: masterPart) else {
-                throw ParseError.message("未知の page master: \(masterPart)")
+                throw ParseError.message("unknown page master: \(masterPart)")
             }
             try BandLiteralInterpolation.validateTemplates(in: value)
             bandLiterals[PageBandLiteralKey(slot: slot, master: master)] = value
             return
         }
         guard let slot = PageBandSlot(rawValue: rest) else {
-            throw ParseError.message("未知の page band slot: \(rest)")
+            throw ParseError.message("unknown page band slot: \(rest)")
         }
         try BandLiteralInterpolation.validateTemplates(in: value)
         bandLiterals[PageBandLiteralKey(slot: slot, master: nil)] = value
@@ -174,7 +174,7 @@ public enum Parser {
         case "center", "centre", "middle": return .center
         case "right": return .right
         default:
-            throw ParseError.message("\(key) は justify / left / center / right")
+            throw ParseError.message("\(key) must be justify / left / center / right")
         }
     }
 
@@ -185,11 +185,11 @@ public enum Parser {
     static func ptValue(_ s: String, key: String) throws -> Double {
         let trimmed = s.trimmingCharacters(in: .whitespaces)
         guard trimmed.hasSuffix("pt") else {
-            throw ParseError.message("\(key) は正の数と pt が必要")
+            throw ParseError.message("\(key) needs a positive number and pt")
         }
         let number = String(trimmed.dropLast(2)).trimmingCharacters(in: .whitespaces)
         guard let value = Double(number), value.isFinite, value > 0 else {
-            throw ParseError.message("\(key) は正の数と pt が必要")
+            throw ParseError.message("\(key) needs a positive number and pt")
         }
         return value
     }
@@ -234,7 +234,7 @@ public enum Parser {
             }
             let lt = line.trimmingCharacters(in: .whitespaces)
             if lt.hasPrefix("===") {
-                throw ParseError.message("見出しは = と == だけ")
+                throw ParseError.message("headings must be = or ==")
             }
             if lt.hasPrefix("= ") && !lt.hasPrefix("== ") {
                 try flush()
@@ -322,7 +322,7 @@ public enum Parser {
             let uml = figure.umlSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let mermaid = figure.mermaidSource?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if path.isEmpty && picture.isEmpty && diagram.isEmpty && uml.isEmpty && mermaid.isEmpty {
-                throw ParseError.message("図の path がない")
+                throw ParseError.message("figure path is missing")
             }
             return .figure(figure)
         case "table":
@@ -359,7 +359,7 @@ public enum Parser {
                 label: fields["id"] ?? fields["label"]
             ))
         default:
-            throw ParseError.message("未知のフェンス: \(kind)")
+            throw ParseError.message("unknown fence: \(kind)")
         }
     }
 
@@ -386,7 +386,7 @@ public enum Parser {
                 while i + 1 < chars.count, !(chars[i] == "》" && chars[i + 1] == "》") {
                     inner.append(chars[i]); i += 1
                 }
-                if i + 1 >= chars.count { throw ParseError.message("圏点の閉じがない") }
+                if i + 1 >= chars.count { throw ParseError.message("unclosed kenten") }
                 i += 2
                 out.append(.kenten(inner))
                 continue
@@ -396,7 +396,7 @@ public enum Parser {
                 i += 1
                 var math = ""
                 while i < chars.count, chars[i] != "$" { math.append(chars[i]); i += 1 }
-                if i >= chars.count { throw ParseError.message("数式の閉じがない") }
+                if i >= chars.count { throw ParseError.message("unclosed math") }
                 i += 1
                 out.append(.math(math))
                 continue
@@ -409,7 +409,7 @@ public enum Parser {
                     math.append(chars[i])
                     i += 1
                 }
-                if i + 1 >= chars.count { throw ParseError.message("数式の閉じ \\) がない") }
+                if i + 1 >= chars.count { throw ParseError.message("unclosed math \\)") }
                 i += 2
                 out.append(.math(math))
                 continue
@@ -419,7 +419,7 @@ public enum Parser {
                 i += 2
                 var id = ""
                 while i < chars.count, chars[i] != "]" { id.append(chars[i]); i += 1 }
-                if i >= chars.count { throw ParseError.message("参照の閉じがない") }
+                if i >= chars.count { throw ParseError.message("unclosed reference") }
                 i += 1
                 out.append(.xref(id))
                 continue
@@ -440,7 +440,7 @@ public enum Parser {
                 i += 2
                 var id = ""
                 while i < chars.count, chars[i] != "]" { id.append(chars[i]); i += 1 }
-                if i >= chars.count { throw ParseError.message("合印の閉じがない") }
+                if i >= chars.count { throw ParseError.message("unclosed note mark") }
                 i += 1
                 if notesPolicy.endnote.isEndnoteDefinition(id: id) {
                     out.append(.endnoteMark(notesPolicy.endnote.endnoteID(fromDefinition: id)))
@@ -456,13 +456,13 @@ public enum Parser {
                 while i < chars.count, chars[i] != "〗" {
                     inner.append(chars[i]); i += 1
                 }
-                if i >= chars.count { throw ParseError.message("縦中横の閉じ 〗 がない") }
+                if i >= chars.count { throw ParseError.message("unclosed tate-chu-yoko 〗") }
                 i += 1
                 let trimmed = inner.trimmingCharacters(in: .whitespaces)
                 guard !trimmed.isEmpty, trimmed.count <= 4,
                       trimmed.unicodeScalars.allSatisfy({ CharacterSet.decimalDigits.contains($0) })
                 else {
-                    throw ParseError.message("縦中横は数字4文字まで（例 〖48〗）")
+                    throw ParseError.message("tate-chu-yoko allows at most 4 digits (for example 〖48〗)")
                 }
                 out.append(.tatechuyoko(trimmed))
                 continue
@@ -476,7 +476,7 @@ public enum Parser {
                     upper.append(chars[i]); i += 1
                 }
                 guard matchesDelimiter(at: i, chars: chars, delimiter: notesPolicy.warichu.separator) else {
-                    throw ParseError.message("割注は \(notesPolicy.warichu.open)上\(notesPolicy.warichu.separator)下\(notesPolicy.warichu.close) の形")
+                    throw ParseError.message("warichu must be \(notesPolicy.warichu.open)upper\(notesPolicy.warichu.separator)lower\(notesPolicy.warichu.close)")
                 }
                 i += notesPolicy.warichu.separator.count
                 var lower = ""
@@ -484,7 +484,7 @@ public enum Parser {
                     lower.append(chars[i]); i += 1
                 }
                 guard matchesDelimiter(at: i, chars: chars, delimiter: notesPolicy.warichu.close) else {
-                    throw ParseError.message("割注の閉じがない")
+                    throw ParseError.message("unclosed warichu")
                 }
                 i += notesPolicy.warichu.close.count
                 out.append(.warichu(upper: upper, lower: lower))
@@ -495,11 +495,11 @@ public enum Parser {
                 i += 1
                 var base = ""
                 while i < chars.count, chars[i] != "《" { base.append(chars[i]); i += 1 }
-                guard i < chars.count else { throw ParseError.message("ルビの親文字のあと《がない") }
+                guard i < chars.count else { throw ParseError.message("ruby is missing 《 after the base text") }
                 i += 1
                 var ruby = ""
                 while i < chars.count, chars[i] != "》" { ruby.append(chars[i]); i += 1 }
-                if i >= chars.count { throw ParseError.message("ルビの閉じがない") }
+                if i >= chars.count { throw ParseError.message("unclosed ruby") }
                 i += 1
                 out.append(.ruby(base: base, ruby: ruby, kind: rubyKind(base: base, ruby: ruby)))
                 continue
@@ -514,9 +514,9 @@ public enum Parser {
                 i += 1
                 var ruby = ""
                 while i < chars.count, chars[i] != "》" { ruby.append(chars[i]); i += 1 }
-                if i >= chars.count { throw ParseError.message("ルビの閉じがない") }
+                if i >= chars.count { throw ParseError.message("unclosed ruby") }
                 i += 1
-                if base.isEmpty { throw ParseError.message("ルビの親文字がない") }
+                if base.isEmpty { throw ParseError.message("ruby is missing base text") }
                 out.append(.ruby(base: base, ruby: ruby, kind: rubyKind(base: base, ruby: ruby)))
                 continue
             }

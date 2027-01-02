@@ -45,7 +45,7 @@ enum FigureMeasure {
         let avail = figure.span ? textWidth : columnWidth
         let px = ImageMetrics.pixels(of: figure.path)
         if ImageMetrics.isPDF(figure.path), px == nil {
-            throw ParseError.message("PDF 図の寸法を読めない: \(figure.path)")
+            throw ParseError.message("cannot read PDF figure size: \(figure.path)")
         }
         let naturalW = px.map { Double($0.width) }
         let naturalH = px.map { Double($0.height) }

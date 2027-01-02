@@ -6,19 +6,64 @@ func err(_ s: String) {
     FileHandle.standardError.write(Data(s.utf8))
 }
 
-func usage() -> Never {
-    err("""
-    usage: bunchou manuscript.bch [-o output.pdf] [--style name] [--style-path directory] [--columns 2]
+func out(_ s: String) {
+    FileHandle.standardOutput.write(Data(s.utf8))
+}
+
+func helpText() -> String {
+    """
+    usage: bunchou manuscript.bch [-o output.pdf] [--style name] [--style-path directory]
+           [--paper A4] [--columns 2]
            [--margin-top 30mm] [--margin-bottom 25mm]
            [--margin-left 20mm] [--margin-right 20mm] [--column-gap 7mm]
            [--dump-layout output.json]
+           [-h|--help] [--version]
 
-    """)
+    """
+}
+
+func printHelp() -> Never {
+    out(helpText())
+    exit(0)
+}
+
+func usageError(_ message: String? = nil) -> Never {
+    if let message {
+        err("\(message)\n")
+    }
+    err(helpText())
     exit(2)
 }
 
+func fail(_ message: String) -> Never {
+    err("\(message)\n")
+    exit(1)
+}
+
+func readableError(_ error: Error) -> String {
+    let ns = error as NSError
+    if ns.domain == NSCocoaErrorDomain, ns.code == NSFileReadNoSuchFileError {
+        if let path = ns.userInfo[NSFilePathErrorKey] as? String {
+            return "cannot read manuscript \(path): no such file"
+        }
+        return "cannot read manuscript: no such file"
+    }
+    if let parse = error as? ParseError {
+        return parse.description
+    }
+    let text = ns.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !text.isEmpty, text != ns.domain {
+        return text
+    }
+    return String(describing: error)
+}
+
+let knownPapers: Set<String> = [
+    "a4", "letter", "us letter", "us-letter", "b5", "jis-b5",
+]
+
 var args = Array(CommandLine.arguments.dropFirst())
-if args.isEmpty { usage() }
+if args.isEmpty { usageError() }
 var input: String?
 var output = "output.pdf"
 var options = LayoutOptions()
@@ -31,37 +76,55 @@ while i < args.count {
     let a = args[i]
     func next() -> String {
         i += 1
-        guard i < args.count else { usage() }
+        guard i < args.count else { usageError("\(a) needs a value") }
         return args[i]
     }
     switch a {
     case "-o", "--output": output = next()
     case "--style": cliStyle = next()
     case "--style-path": stylePaths.append(next())
-    case "--paper": options.paper = next()
-    case "--columns": options.columns = Int(next())
-    case "--margin-top": options.marginTopMM = parseMM(next())
-    case "--margin-bottom": options.marginBottomMM = parseMM(next())
-    case "--margin-left": options.marginLeftMM = parseMM(next())
-    case "--margin-right": options.marginRightMM = parseMM(next())
-    case "--column-gap": options.columnGapMM = parseMM(next())
+    case "--paper":
+        let paper = next()
+        guard knownPapers.contains(paper.lowercased()) else {
+            usageError("--paper needs A4, Letter, US Letter, US-Letter, B5, or JIS-B5")
+        }
+        options.paper = paper
+    case "--columns":
+        let raw = next()
+        guard let columns = Int(raw), columns >= 1 else {
+            usageError("--columns needs an integer of 1 or more")
+        }
+        options.columns = columns
+    case "--margin-top": options.marginTopMM = parseMM(next(), flag: "--margin-top")
+    case "--margin-bottom": options.marginBottomMM = parseMM(next(), flag: "--margin-bottom")
+    case "--margin-left": options.marginLeftMM = parseMM(next(), flag: "--margin-left")
+    case "--margin-right": options.marginRightMM = parseMM(next(), flag: "--margin-right")
+    case "--column-gap": options.columnGapMM = parseMM(next(), flag: "--column-gap")
     case "--dump-layout": dumpLayoutPath = next()
-    case "-h", "--help": usage()
+    case "-h", "--help": printHelp()
+    case "--version":
+        out("bunchou \(BunchouCLI.version)\n")
+        exit(0)
     default:
-        if a.hasPrefix("-") { usage() }
+        if a.hasPrefix("-") { usageError("unknown option \(a)") }
         input = a
     }
     i += 1
 }
 
-guard let input else { usage() }
+guard let input else { usageError() }
 ResourceLocator.setManuscriptPath(input)
 let fontResolve = FontLocator.resolve()
 guard case .success(let set) = fontResolve else {
     if case .failure(let failure) = fontResolve {
-        err("フォントが見つからない（\(failure.role.rawValue)）。\(failure.message)\n")
+        err("font not found (\(failure.role.rawValue)): \(failure.message)\n")
+        err("Place the pinned font files in fonts/ beside the manuscript, the current directory, or the bunchou binary.\n")
     }
     exit(1)
+}
+
+guard FileManager.default.fileExists(atPath: input) else {
+    fail("cannot read manuscript \(input): no such file")
 }
 
 do {
@@ -74,8 +137,7 @@ do {
     let configDefault = BunchouConfig.defaultStyle(manuscriptPath: input)
     try StyleResolution.resolve(&manuscript, cliStyle: cliStyle, configDefaultStyle: configDefault)
     guard let measurer = FontSetMeasurer(set: set) else {
-        err("フォントを開けない\n")
-        exit(1)
+        fail("cannot open fonts")
     }
     let layout = try Typesetter.layout(manuscript, fonts: measurer, options: options)
     if !layout.overfullBoxes.isEmpty {
@@ -89,7 +151,7 @@ do {
     try PDFWriter.write(layout, fonts: set, to: URL(fileURLWithPath: output))
     print(output)
 } catch {
-    err("\(error)\n")
+    err("\(readableError(error))\n")
     let outURL = URL(fileURLWithPath: output)
     if FileManager.default.fileExists(atPath: outURL.path) {
         try? FileManager.default.removeItem(at: outURL)
@@ -97,8 +159,12 @@ do {
     exit(1)
 }
 
-func parseMM(_ s: String) -> Double {
-    Double(s.replacingOccurrences(of: "mm", with: "")) ?? 0
+func parseMM(_ s: String, flag: String) -> Double {
+    let trimmed = s.replacingOccurrences(of: "mm", with: "").trimmingCharacters(in: .whitespaces)
+    guard let value = Double(trimmed), value.isFinite, value >= 0 else {
+        usageError("\(flag) needs a non-negative number, optionally followed by mm")
+    }
+    return value
 }
 
 func jsonEscape(_ s: String) -> String {

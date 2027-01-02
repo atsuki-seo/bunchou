@@ -36,7 +36,7 @@ struct LayoutPrepare {
         let numbered = try RefResolver.resolveFigurePaths(try RefResolver.resolve(ms, styles: styles))
         guard let bundle = styles.resolvedBundle(for: numbered.setup.style) else {
             let label = numbered.setup.style.trimmingCharacters(in: .whitespaces)
-            throw ParseError.message(label.isEmpty ? "style がない" : "未知の style: \(label)")
+            throw ParseError.message(label.isEmpty ? "missing style" : "unknown style: \(label)")
         }
         let body = bundle.body
         var setup = numbered.setup
@@ -63,7 +63,7 @@ struct LayoutPrepare {
         let lineH = setup.lineHeight ?? body.lineHeight
         let ink = fontSize * 1.08
         if ink >= lineH {
-            throw ParseError.message("字面が行送り以上")
+            throw ParseError.message("ink height is not below line height")
         }
         let defaultHeadingSize = bundle.headingLevel1SizePt ?? (body.fontSize * 1.15)
         let textProfile = setup.textLayoutProfile

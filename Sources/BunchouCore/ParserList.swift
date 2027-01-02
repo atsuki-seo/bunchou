@@ -167,7 +167,7 @@ enum ParserList {
         }
 
         if items.isEmpty {
-            throw ParseError.message("空のリスト")
+            throw ParseError.message("empty list")
         }
         return ListBlock(kind: kind, tightness: loose ? .loose : .tight, items: items)
     }
@@ -227,7 +227,7 @@ enum ParserList {
             marker = .term(try Parser.parseInlines(t, notesPolicy: notesPolicy))
             start += 1
             guard start < lines.count, trim(lines[start]).hasPrefix(": ") else {
-                throw ParseError.message("description リストに : 行がない")
+                throw ParseError.message("description list is missing a : line")
             }
             let def = String(trim(lines[start]).dropFirst(2))
             body = try Parser.parseInlines(def, notesPolicy: notesPolicy)

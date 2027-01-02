@@ -8,7 +8,7 @@ Document classes are JSON stylesheets. The engine ships one class, `article`, un
 
 `DocumentClassLoader` is the load boundary. It parses each class JSON file into a `StyleBundle`. One schema table owns the allowed keys at every object path. Load walks the JSON, rejects unknown keys and unknown values of known keys, then builds the bundle.
 
-Load fails closed. A rejected file throws. Catalog load used by parse and resolve throws the same error. The loader does not skip a bad file and continue. The diagnostic names the file and the rejected key. `未知の style` remains only when the catalog loaded and the requested class name is absent.
+Load fails closed. A rejected file throws. Catalog load used by parse and resolve throws the same error. The loader does not skip a bad file and continue. The diagnostic names the file and the rejected key. `unknown style` remains only when the catalog loaded and the requested class name is absent.
 
 Unknown keys, unknown preset IDs, unknown front matter names, unknown slot IDs, unknown master IDs, and unknown values of known keys all reject the file. Omitted optional keys keep the documented defaults. A present unknown value does not fall back.
 

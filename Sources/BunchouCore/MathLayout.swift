@@ -94,11 +94,11 @@ public enum MathTableLoader {
             }
         }
         guard rc == 0 else {
-            throw ParseError.message("MATH 表を読めない: \(fontPath)")
+            throw ParseError.message("cannot read MATH table: \(fontPath)")
         }
         let data = try Data(contentsOf: work)
         guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw ParseError.message("MATH 表の JSON が壊れている")
+            throw ParseError.message("MATH table JSON is invalid")
         }
             constants.upem = (obj["upem"] as? Double) ?? Double(obj["upem"] as? Int ?? 1000)
             if let vals = obj["constants"] as? [String: Any] {

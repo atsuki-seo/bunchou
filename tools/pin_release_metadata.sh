@@ -65,6 +65,16 @@ for name, digest in replacements.items():
     )
 write(root / "packaging/homebrew/bunchou.rb", formula)
 
+version_swift = root / "Sources/bunchou/Version.swift"
+version_text = version_swift.read_text()
+version_text = re.sub(
+    r'static let version = "[^"]+"',
+    f'static let version = "{version}"',
+    version_text,
+    count=1,
+)
+write(version_swift, version_text)
+
 for rel in [
     "packaging/winget/AtsukiSeo.Bunchou.yaml",
     "packaging/winget/AtsukiSeo.Bunchou.locale.en-US.yaml",

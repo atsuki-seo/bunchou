@@ -78,7 +78,7 @@ import Testing
         let text = String(describing: error)
         #expect(text.contains("bad-slots.json"))
         #expect(text.contains("top-left-odd"))
-        #expect(!text.contains("未知の style"))
+        #expect(!text.contains("unknown style"))
     }
 }
 

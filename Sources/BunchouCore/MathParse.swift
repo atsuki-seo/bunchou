@@ -411,7 +411,7 @@ public enum MathParse {
         }
 
         mutating func parseGridCoord() throws -> (Int, Int) {
-            guard i < chars.count, chars[i] == "(" else { throw ParseError.message("座標がない") }
+            guard i < chars.count, chars[i] == "(" else { throw ParseError.message("missing coordinate") }
             i += 1
             var raw = ""
             while i < chars.count, chars[i] != ")" { raw.append(chars[i]); i += 1 }
@@ -435,7 +435,7 @@ public enum MathParse {
                 skipSpace()
                 let (r, c) = try parseGridCoord()
                 skipSpace()
-                guard i < chars.count, chars[i] == "{" else { throw ParseError.message("node の本体がない") }
+                guard i < chars.count, chars[i] == "{" else { throw ParseError.message("node is missing a body") }
                 i += 1
                 let body = try parseList(stop: "}")
                 if i < chars.count, chars[i] == "}" { i += 1 }

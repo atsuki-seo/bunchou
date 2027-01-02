@@ -28,7 +28,11 @@ if [[ ! -x "$BIN" ]]; then
   echo "missing $BIN" >&2
   exit 1
 fi
-usage="$("$BIN" -h 2>&1 || true)"
+if ! usage="$("$BIN" -h)"; then
+  echo "bunchou -h failed" >&2
+  fail=1
+  usage=""
+fi
 printf '%s\n' "$usage"
 if grep -q '原稿\.txt' <<<"$usage"; then
   echo "usage still names 原稿.txt" >&2
@@ -36,6 +40,19 @@ if grep -q '原稿\.txt' <<<"$usage"; then
 fi
 if ! grep -q 'manuscript.bch' <<<"$usage"; then
   echo "usage does not name manuscript.bch" >&2
+  fail=1
+fi
+if ! grep -q -- '--paper' <<<"$usage"; then
+  echo "usage does not name --paper" >&2
+  fail=1
+fi
+if ! grep -q -- '--version' <<<"$usage"; then
+  echo "usage does not name --version" >&2
+  fail=1
+fi
+help_stderr="$("$BIN" --help 2>&1 >/dev/null || true)"
+if [[ -n "$help_stderr" ]]; then
+  echo "bunchou --help wrote to stderr" >&2
   fail=1
 fi
 

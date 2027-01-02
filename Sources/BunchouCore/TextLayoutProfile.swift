@@ -18,7 +18,7 @@ public enum TextLayoutProfileResolution {
         case "mixed", "ja-en", "bilingual":
             return .mixed
         default:
-            throw ParseError.message("未知の language: \(raw)（western | jlreq | mixed または en | ja | mixed）")
+            throw ParseError.message("unknown language: \(raw) (western | jlreq | mixed or en | ja | mixed)")
         }
     }
 

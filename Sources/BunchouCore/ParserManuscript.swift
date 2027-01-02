@@ -41,7 +41,7 @@ extension Parser {
         let lines = source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         ParserContext.line = 1
         guard let first = lines.first?.trimmingCharacters(in: .whitespaces), first == "---" else {
-            throw ParseError.message("原稿は先頭が --- の YAML front matter")
+            throw ParseError.message("manuscript must start with YAML front matter ---")
         }
         var i = 1
         while i < lines.count {
@@ -53,7 +53,7 @@ extension Parser {
             }
             i += 1
         }
-        throw ParseError.message("YAML front matter の閉じ --- がない")
+        throw ParseError.message("YAML front matter is missing the closing ---")
     }
 
     private static let forbiddenPreambleKeys: Set<String> = [
@@ -70,16 +70,16 @@ extension Parser {
     ) throws {
         ParserContext.line = 2
         guard let root = try Yams.load(yaml: yaml) as? [String: Any] else {
-            throw ParseError.message("YAML front matter を解釈できない")
+            throw ParseError.message("cannot parse YAML front matter")
         }
         for key in root.keys where forbiddenPreambleKeys.contains(key) {
-            throw ParseError.message("YAML front matter では \(key): を使えない。profile: を使う")
+            throw ParseError.message("YAML front matter cannot use \(key):; use profile:")
         }
         if root["folio"] != nil {
-            throw ParseError.message("folio は preamble では使えない")
+            throw ParseError.message("folio is not allowed in the preamble")
         }
         if root["header"] != nil || root["footer"] != nil {
-            throw ParseError.message("header:/footer: は廃止。band-<slot>: を使う")
+            throw ParseError.message("header:/footer: are retired; use band-<slot>:")
         }
         for (key, value) in root where key.hasPrefix("band-") {
             let text = stringScalar(value) ?? ""
@@ -180,7 +180,7 @@ extension Parser {
         if let v = stringScalar(root["trim"]) {
             let t = v.trimmingCharacters(in: .whitespaces).lowercased()
             guard t == "submission" || t == "final" else {
-                throw ParseError.message("trim は submission か final")
+                throw ParseError.message("trim must be submission or final")
             }
             setup.trim = t
             flags.trim = true
@@ -199,7 +199,7 @@ extension Parser {
     ) throws {
         if let v = stringScalar(root["endnote-placement"]) {
             guard let p = EndnotePlacement(rawValue: v.trimmingCharacters(in: .whitespaces).lowercased()) else {
-                throw ParseError.message("endnote-placement は paragraph か document")
+                throw ParseError.message("endnote-placement must be paragraph or document")
             }
             notesPolicy.endnote.placement = p
             flags.endnotePlacement = true
@@ -333,10 +333,10 @@ extension Parser {
                 continue
             }
             if t.hasPrefix("===") {
-                throw ParseError.message("見出しは = と == だけ")
+                throw ParseError.message("headings must be = or ==")
             }
             if t.hasPrefix("|") {
-                throw ParseError.message("ルートの表は許可されない。bunchou-table フェンス内に置く")
+                throw ParseError.message("a root table is not allowed; put it in a bunchou-table fence")
             }
             if let list = try ParserList.parseListIfPresent(
                 lines: lines,
@@ -457,7 +457,7 @@ extension Parser {
         guard !rest.hasPrefix("`") else { return nil }
         let parts = rest.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true).map(String.init)
         guard let info = parts.first, !info.isEmpty else {
-            throw ParseError.message("フェンスに kind が必要")
+            throw ParseError.message("fence needs a kind")
         }
         var attrs: [String: String] = [:]
         if parts.count > 1 {
@@ -509,7 +509,7 @@ extension Parser {
         }
 
         if !knownFenceKinds.contains(kind) {
-            throw ParseError.message("未知のフェンス: \(kind)")
+            throw ParseError.message("unknown fence: \(kind)")
         }
 
         let mappedKind = mapBunchouKind(kind)
