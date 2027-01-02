@@ -24,9 +24,10 @@ tools/build_linux_release.sh
 tools/pack_release.sh .scratch/bunchou-linux-static
 tools/inspect_packed_binary.sh output/release/bunchou-linux-x86_64/bunchou
 tools/smoke_release_isolated.sh output/release/bunchou-linux-x86_64.tar.gz
+tools/smoke_readme_install.sh output/release/bunchou-linux-x86_64.tar.gz
 ```
 
-Isolated smoke also runs `tools/smoke_release_relocatable.sh` and `tools/measure_launch_links.sh`. Relocatable smoke requires the README command in the unpack directory, PATH launch of the real binary from another cwd, and the same launch after the prefix moves. Link measurement records symlink and wrapper launch. A failed symlink is an observation. Do not treat it as a smoke failure.
+Isolated smoke also runs `tools/smoke_release_relocatable.sh` and `tools/measure_launch_links.sh`. After that, run `tools/smoke_readme_install.sh` on the same archive. Relocatable smoke requires the README command in the unpack directory, PATH launch of the real binary from another cwd, and the same launch after the prefix moves. `tools/smoke_readme_install.sh` runs the README install, checksum, `PATH`, and typeset commands for the current host: bash and `sha256sum` on Linux, bash and `shasum` on macOS, PowerShell and `Get-FileHash` on Windows. Link measurement records symlink and wrapper launch. A failed symlink is an observation. Do not treat it as a smoke failure.
 
 `tools/smoke_release.sh` unpacks the archive and runs:
 
@@ -46,7 +47,7 @@ gh workflow run release-smoke.yml
 gh run watch
 ```
 
-3. Read the matrix job logs. Packed macOS output must show `otool -L` with no `/opt/homebrew` or `/usr/local`, `codesign --verify --strict`, and isolated smoke exit 0. Packed Windows output must show dependents that sit beside `bunchou.exe`, and isolated smoke exit 0 with vcpkg hidden. Linux aarch64 uses `ubuntu-24.04-arm`. Windows ARM uses `windows-11-arm`. Do not treat either arch as official until pack and smoke pass on that runner.
+3. Read the matrix job logs. Packed macOS output must show `otool -L` with no `/opt/homebrew` or `/usr/local`, `codesign --verify --strict`, isolated smoke exit 0, and `smoke_readme_install: PASS macOS arm64`. Packed Windows output must show dependents that sit beside `bunchou.exe`, isolated smoke exit 0 with vcpkg hidden, and `smoke_readme_install: PASS Windows x86_64` or `PASS Windows aarch64`. Linux aarch64 uses `ubuntu-24.04-arm`. Windows ARM uses `windows-11-arm`. Do not treat either arch as official until pack, smoke, and the README commands pass on that runner.
 4. Download the `bunchou-macos`, `bunchou-windows`, `bunchou-windows-arm64`, `bunchou-linux`, and `bunchou-linux-aarch64` artifacts. Keep the inspect text, relocatable output, launch-links observations, and the archive.
 
 If the workflow file is not on `main`, record macOS and Windows as INCONCLUSIVE.

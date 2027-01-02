@@ -14,7 +14,9 @@ match_one() {
   case "$path" in
     Sources/*|Package.swift|Package.resolved) return 0 ;;
     tools/pack_release.sh|tools/smoke_release.sh|tools/smoke_release_isolated.sh) return 0 ;;
+    tools/smoke_readme_install.sh|tools/smoke_readme_install.py) return 0 ;;
     tools/smoke_release_relocatable.sh|tools/measure_launch_links.sh) return 0 ;;
+    README.md|tools/check_user_docs.sh) return 0 ;;
     tools/check_release_checksums.sh|packaging/*) return 0 ;;
     tools/collect_release_assets.sh|tools/publish_github_release.sh|tools/pin_release_metadata.sh) return 0 ;;
     tools/inspect_packed_binary.sh|tools/measure_closure.sh) return 0 ;;

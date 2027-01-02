@@ -208,6 +208,9 @@ jobs:
       - name: Smoke archive with package managers hidden
         run: tools/smoke_release_isolated.sh "$ARCHIVE"
 
+      - name: Run README install and typeset commands
+        run: tools/smoke_readme_install.sh "$ARCHIVE"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
