@@ -74,6 +74,10 @@ need_readme 'sha256sum -c' 'README does not show the Linux checksum command'
 need_readme 'shasum -a 256 -c' 'README does not show the macOS checksum command'
 need_readme 'Get-FileHash' 'README does not show the Windows checksum command'
 need_readme 'Intel Mac is not in this release' 'README does not say Intel Mac is unsupported'
+need_readme 'examples/first-manuscript\.bch' 'README does not name examples/first-manuscript.bch'
+need_readme 'output/first-manuscript\.pdf' 'README does not name output/first-manuscript.pdf'
+need_readme 'swift build -c release' 'README does not show swift build -c release'
+need_readme 'tools/fetch_release_fonts\.sh' 'README does not name tools/fetch_release_fonts.sh'
 if grep -qE 'brew install|winget install' README.md; then
   echo "README still names an unpublished catalog install command" >&2
   fail=1

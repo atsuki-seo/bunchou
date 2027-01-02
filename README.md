@@ -97,6 +97,50 @@ A Homebrew formula is in [packaging/homebrew/bunchou.rb](packaging/homebrew/bunc
 Unpack a release archive and run:
 
 ```bash
+./bunchou examples/first-manuscript.bch -o output/first-manuscript.pdf
+```
+
+On Windows:
+
+```powershell
+.\bunchou.exe examples\first-manuscript.bch -o output\first-manuscript.pdf
+```
+
+That command writes `output/first-manuscript.pdf`. The archive already contains the native `bunchou` binary, the pinned Noto JP and Latin Modern fonts, `examples/first-manuscript.bch`, `examples/coverage-journal-tight.bch`, `examples/styles`, and `examples/figures/decay.pdf`. Running the first-manuscript command does not need Swift, Python, TeX Live, Ghostscript, `pdfinfo`, or `sha256sum`. `examples/first-manuscript.bch` omits `profile`, so Bunchou uses the bundled `article` class. Do not pass `--style-path`.
+
+## Write a manuscript
+
+Create a `.bch` file. The first line must be `---`. This is a complete first manuscript:
+
+```bch
+---
+language: en
+title: First manuscript
+authors:
+  - name: Author Name
+---
+= Introduction
+
+This is a short article. Edit the title, the author, and this paragraph, then typeset the file again.
+```
+
+Save that text as `my-paper.bch` in the unpacked directory, then run:
+
+```bash
+./bunchou my-paper.bch -o output/my-paper.pdf
+```
+
+On Windows:
+
+```powershell
+.\bunchou.exe my-paper.bch -o output\my-paper.pdf
+```
+
+The PDF is `output/my-paper.pdf`. A manuscript that omits `profile`, or that sets `profile: article`, uses the bundled `article` class. Do not pass `--style-path`.
+
+A manuscript that sets `profile` to a reference class needs `--style-path`. The packed journal sample uses `profile: article-2col-tight`:
+
+```bash
 ./bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf
 ```
 
@@ -106,7 +150,15 @@ On Windows:
 .\bunchou.exe examples\coverage-journal-tight.bch --style-path examples\styles -o output\coverage-journal-tight.pdf
 ```
 
-The archive already contains the native `bunchou` binary, the pinned Noto JP and Latin Modern fonts, this manuscript, `examples/styles`, and `examples/figures/decay.pdf`. Running that command does not need Swift, Python, TeX Live, Ghostscript, `pdfinfo`, or `sha256sum`.
+If typesetting fails, read stderr.
+
+- `manuscript must start with YAML front matter ---` means the first line is not `---`.
+- `cannot parse YAML front matter` means the YAML block is empty or invalid.
+- `unknown style: article-2col-tight` means the manuscript names a reference class and `--style-path` is missing.
+- `cannot read manuscript …: no such file` means the path is wrong.
+- `font not found` means the pinned fonts are not beside the manuscript, the current directory, or the `bunchou` binary.
+
+Syntax is in [Authoring grammar](docs/authoring-grammar.md).
 
 ## Fonts
 
@@ -124,22 +176,35 @@ Noto and Latin Modern binaries are not stored in this repository (`fonts/*.otf` 
 
 ## Build
 
+Build from source when you need a local `bunchou` binary. You need Swift 6.0 or later. Release CI uses Swift 6.4.3 from `tools/install_release_swift.sh`. You also need FreeType and HarfBuzz. Linux CI installs `libfreetype-dev` and `libharfbuzz-dev`. macOS CI installs the Homebrew `freetype` and `harfbuzz` packages. Windows CI runs `tools/install_windows_font_libs.sh`, which installs FreeType and HarfBuzz with vcpkg.
+
+Fetch the pinned fonts, then build:
+
 ```bash
+tools/fetch_release_fonts.sh
 swift build -c release
 ```
 
-## Examples
-
-Quick start from a developer build:
+The binary is `.build/release/bunchou`. Typeset the first manuscript from the repository root:
 
 ```bash
-.build/release/bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf
+.build/release/bunchou examples/first-manuscript.bch -o output/first-manuscript.pdf
+```
+
+On Windows the built binary is `.build/release/bunchou.exe`.
+
+## Examples
+
+From an unpacked release archive, use `bunchou` or `bunchou.exe` as in [Release archive](#release-archive). From a developer build, use `.build/release/bunchou`.
+
+```bash
+.build/release/bunchou examples/first-manuscript.bch -o output/first-manuscript.pdf
 ```
 
 List specimen: [coverage-lists.bch](examples/coverage-lists.bch).
 
 ```bash
-.build/release/bunchou examples/coverage-lists.bch --style-path examples/styles -o output/coverage-lists.pdf
+bunchou examples/coverage-lists.bch --style-path examples/styles -o output/coverage-lists.pdf
 ```
 
 This file is the documentation hub. Open the index that matches the question; the full tables stay in those indexes.

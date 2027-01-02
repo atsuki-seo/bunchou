@@ -26,7 +26,7 @@ match_one() {
     tools/install_release_swift.sh|tools/windows_msvc_env.sh|tools/probe_windows_swift.sh) return 0 ;;
     tools/install_windows_font_libs.sh|tools/build_windows_release.sh|tools/windows_machine.sh) return 0 ;;
     .github/workflows/release-smoke.yml) return 0 ;;
-    examples/coverage-journal-tight.bch|examples/styles/*|examples/figures/decay.pdf) return 0 ;;
+    examples/first-manuscript.bch|examples/coverage-journal-tight.bch|examples/styles/*|examples/figures/decay.pdf) return 0 ;;
     NOTICE|LICENSE|licenses/*|fonts/LICENSE-OFL.txt) return 0 ;;
   esac
   return 1

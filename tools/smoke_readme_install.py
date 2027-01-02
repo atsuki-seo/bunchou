@@ -198,7 +198,6 @@ def check_pdf(pdf: Path) -> None:
         (b"%PDF", "PDF header"),
         (b"/Type /Page", "page object"),
         (b"/FontFile", "embedded fonts"),
-        (b"CMR10", "decay.pdf figure font"),
     ):
         if needle not in data:
             fail(f"README PDF is missing {label}")
@@ -219,7 +218,7 @@ def main() -> int:
 
     readme = README.read_text(encoding="utf-8")
     install = section_between(readme, "## Install", "## Release archive")
-    release = section_between(readme, "## Release archive", "## Fonts")
+    release = section_between(readme, "## Release archive", "## Write a manuscript")
     lang = "powershell" if spec["shell"] == "powershell" else "bash"
     install_block = heading_fence(install, spec["heading"], lang)
     path_block = fence_after(install, spec["path_marker"], lang)
@@ -239,7 +238,7 @@ def main() -> int:
         print(f"running README commands for {spec['heading']}", flush=True)
         print(script, flush=True)
         run_script(spec["shell"], script, workdir)
-        pdf = workdir / spec["unpack"] / "output" / "coverage-journal-tight.pdf"
+        pdf = workdir / spec["unpack"] / "output" / "first-manuscript.pdf"
         check_pdf(pdf)
         print(f"smoke_readme_install: PASS {spec['heading']}", flush=True)
     return 0

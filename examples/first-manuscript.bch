@@ -1,0 +1,9 @@
+---
+language: en
+title: First manuscript
+authors:
+  - name: Author Name
+---
+= Introduction
+
+This is a short article. Edit the title, the author, and this paragraph, then typeset the file again.
