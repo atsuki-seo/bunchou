@@ -33,14 +33,21 @@ linux_x86=$(need bunchou-linux-x86_64.tar.gz)
 linux_arm=$(need bunchou-linux-aarch64.tar.gz)
 macos_arm=$(need bunchou-macos-arm64.tar.gz)
 windows=$(need bunchou-windows-x86_64.zip)
+windows_arm=$(need bunchou-windows-aarch64.zip)
 
 check_text "$ROOT/packaging/homebrew/bunchou.rb" "$linux_x86"
 check_text "$ROOT/packaging/homebrew/bunchou.rb" "$linux_arm"
 check_text "$ROOT/packaging/homebrew/bunchou.rb" "$macos_arm"
-windows_upper=$(echo "$windows" | tr '[:lower:]' '[:upper:]')
-if ! grep -F -q "$windows" "$ROOT/packaging/winget/AtsukiSeo.Bunchou.installer.yaml" \
-  && ! grep -F -q "$windows_upper" "$ROOT/packaging/winget/AtsukiSeo.Bunchou.installer.yaml"; then
-  echo "WinGet installer SHA-256 does not match $windows" >&2
-  exit 1
-fi
+check_winget() {
+  local hash=$1
+  local upper
+  upper=$(echo "$hash" | tr '[:lower:]' '[:upper:]')
+  if ! grep -F -q "$hash" "$ROOT/packaging/winget/AtsukiSeo.Bunchou.installer.yaml" \
+    && ! grep -F -q "$upper" "$ROOT/packaging/winget/AtsukiSeo.Bunchou.installer.yaml"; then
+    echo "WinGet installer SHA-256 does not match $hash" >&2
+    exit 1
+  fi
+}
+check_winget "$windows"
+check_winget "$windows_arm"
 echo "checksums match $SUMS"

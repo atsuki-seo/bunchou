@@ -17,7 +17,7 @@ tar -xzf bunchou-linux-x86_64.tar.gz
 cd bunchou-linux-x86_64
 ```
 
-Linux aarch64 uses `bunchou-linux-aarch64.tar.gz` and the directory `bunchou-linux-aarch64`. macOS arm64 uses `bunchou-macos-arm64.tar.gz`. Windows x86_64 uses `bunchou-windows-x86_64.zip`. SHA-256 values are in the release `SHA256SUMS` file.
+Linux aarch64 uses `bunchou-linux-aarch64.tar.gz` and the directory `bunchou-linux-aarch64`. macOS arm64 uses `bunchou-macos-arm64.tar.gz`. Windows x86_64 uses `bunchou-windows-x86_64.zip`. Windows aarch64 uses `bunchou-windows-aarch64.zip`. SHA-256 values are in the release `SHA256SUMS` file.
 
 The unpacked directory keeps `bunchou` beside `fonts/`, `Bunchou_BunchouCore.bundle`, and `examples/`. macOS also keeps `lib/` beside the binary. Windows keeps DLLs beside `bunchou.exe`. Add that directory to `PATH` to launch the real binary from another working directory.
 

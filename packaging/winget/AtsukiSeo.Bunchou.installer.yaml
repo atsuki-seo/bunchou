@@ -10,5 +10,11 @@ Installers:
     NestedInstallerFiles:
       - RelativeFilePath: bunchou-windows-x86_64\bunchou.exe
         PortableCommandAlias: bunchou
+  - Architecture: arm64
+    InstallerUrl: https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/bunchou-windows-aarch64.zip
+    InstallerSha256: 0127102AD46C024075F933945F5F13459FCBA3BF38501310CA831A3DB69CFA94
+    NestedInstallerFiles:
+      - RelativeFilePath: bunchou-windows-aarch64\bunchou.exe
+        PortableCommandAlias: bunchou
 ManifestType: installer
 ManifestVersion: 1.10.0
