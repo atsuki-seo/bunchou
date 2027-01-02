@@ -13,6 +13,34 @@ extract_zip() {
 create_zip() {
   local zipfile=$1 name=$2
   rm -f "$zipfile"
+  local py=""
+  if command -v python3 >/dev/null 2>&1; then
+    py=python3
+  elif command -v python >/dev/null 2>&1; then
+    py=python
+  fi
+  # Why not Compress-Archive: it writes backslash entry names, and Expand-Archive
+  # then leaves bunchou.exe outside the unpacked directory.
+  if [[ -n "$py" ]]; then
+    "$py" - "$zipfile" "$name" <<'PY'
+import os
+import sys
+import zipfile
+
+archive, name = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+    for root, dirs, files in os.walk(name):
+        dirs.sort()
+        files.sort()
+        rel_root = root.replace("\\", "/")
+        if rel_root != name.replace("\\", "/"):
+            zf.write(root, rel_root + "/")
+        for filename in files:
+            path = os.path.join(root, filename)
+            zf.write(path, path.replace("\\", "/"))
+PY
+    return 0
+  fi
   if command -v zip >/dev/null 2>&1; then
     zip -qr "$zipfile" "$name"
     return 0
