@@ -94,8 +94,19 @@ import BunchouPDF
         )
         let text = try runCapture("/usr/bin/pdftotext", [pdf.path, "-"])
         let bbox = try runCapture("/usr/bin/pdftotext", ["-bbox", pdf.path, "-"])
-        #expect(try sha256Hex(text) == recorded.textSha256, "\(pin.stem) pdftotext")
-        #expect(try sha256Hex(bbox) == recorded.bboxSha256, "\(pin.stem) pdftotext bbox")
+        let textHash = try sha256Hex(text)
+        let bboxHash = try sha256Hex(bbox)
+        let textPreview = String(data: text, encoding: .utf8)?
+            .replacingOccurrences(of: "\n", with: "\\n")
+            .prefix(240) ?? ""
+        #expect(
+            textHash == recorded.textSha256,
+            "\(pin.stem) pdftotext got \(textHash) recorded \(recorded.textSha256) preview \(textPreview)"
+        )
+        #expect(
+            bboxHash == recorded.bboxSha256,
+            "\(pin.stem) pdftotext bbox got \(bboxHash) recorded \(recorded.bboxSha256)"
+        )
         let info = try String(data: runCapture("/usr/bin/pdfinfo", ["-box", pdf.path]), encoding: .utf8) ?? ""
         for (key, value) in recorded.boxes {
             #expect(info.contains(key), "\(pin.stem) pdfinfo missing \(key)")
