@@ -58,7 +58,7 @@ curl.exe -fsSL -o SHA256SUMS `
 $expected = ((Select-String -Path SHA256SUMS -Pattern ' bunchou-windows-x86_64.zip$').Line -split '\s+')[0]
 $actual = (Get-FileHash bunchou-windows-x86_64.zip -Algorithm SHA256).Hash
 if ($expected.ToUpper() -ne $actual) { throw 'checksum mismatch' }
-tar.exe -xf bunchou-windows-x86_64.zip
+& "$env:SystemRoot\System32\tar.exe" -xf bunchou-windows-x86_64.zip
 cd bunchou-windows-x86_64
 ```
 
@@ -72,7 +72,7 @@ curl.exe -fsSL -o SHA256SUMS `
 $expected = ((Select-String -Path SHA256SUMS -Pattern ' bunchou-windows-aarch64.zip$').Line -split '\s+')[0]
 $actual = (Get-FileHash bunchou-windows-aarch64.zip -Algorithm SHA256).Hash
 if ($expected.ToUpper() -ne $actual) { throw 'checksum mismatch' }
-tar.exe -xf bunchou-windows-aarch64.zip
+& "$env:SystemRoot\System32\tar.exe" -xf bunchou-windows-aarch64.zip
 cd bunchou-windows-aarch64
 ```
 
