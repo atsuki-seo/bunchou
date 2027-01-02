@@ -66,13 +66,18 @@ int cf_subset_font(const char *path, int face_index, const char *unicodes,
         hb_blob_destroy(blob);
         return -1;
     }
-    hb_subset_input_set_flags(input,
-        HB_SUBSET_FLAGS_NOTDEF_OUTLINE |
-        HB_SUBSET_FLAGS_GLYPH_NAMES |
-        HB_SUBSET_FLAGS_NAME_LEGACY |
-        HB_SUBSET_FLAGS_CFF_IDENTITY_CHARSET |
-        HB_SUBSET_FLAGS_NO_LAYOUT_CLOSURE |
-        HB_SUBSET_FLAGS_RETAIN_GIDS);
+    {
+        unsigned flags =
+            HB_SUBSET_FLAGS_NOTDEF_OUTLINE |
+            HB_SUBSET_FLAGS_GLYPH_NAMES |
+            HB_SUBSET_FLAGS_NAME_LEGACY |
+            HB_SUBSET_FLAGS_NO_LAYOUT_CLOSURE |
+            HB_SUBSET_FLAGS_RETAIN_GIDS;
+#ifdef HB_SUBSET_FLAGS_CFF_IDENTITY_CHARSET
+        flags |= HB_SUBSET_FLAGS_CFF_IDENTITY_CHARSET;
+#endif
+        hb_subset_input_set_flags(input, flags);
+    }
     hb_set_t *uset = hb_subset_input_unicode_set(input);
     hb_set_t *name_ids = hb_subset_input_set(input, HB_SUBSET_SETS_NAME_ID);
     hb_set_t *name_langs = hb_subset_input_set(input, HB_SUBSET_SETS_NAME_LANG_ID);
