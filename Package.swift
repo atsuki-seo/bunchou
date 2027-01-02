@@ -54,8 +54,12 @@ func cfontCSettings() -> [CSetting] {
         #elseif os(Windows)
         flags = ["-IC:/vcpkg/installed/x64-windows/include/freetype2",
                  "-IC:/vcpkg/installed/x64-windows/include",
+                 "-IC:/vcpkg/installed/arm64-windows/include/freetype2",
+                 "-IC:/vcpkg/installed/arm64-windows/include",
                  "-IC:/tools/vcpkg/installed/x64-windows/include/freetype2",
-                 "-IC:/tools/vcpkg/installed/x64-windows/include"]
+                 "-IC:/tools/vcpkg/installed/x64-windows/include",
+                 "-IC:/tools/vcpkg/installed/arm64-windows/include/freetype2",
+                 "-IC:/tools/vcpkg/installed/arm64-windows/include"]
         #endif
     }
     return flags.isEmpty ? [] : [.unsafeFlags(flags)]
@@ -90,7 +94,9 @@ func cfontLinkerSettings() -> [LinkerSetting] {
     #if os(Windows)
     settings.append(.unsafeFlags([
         "-LC:/vcpkg/installed/x64-windows/lib",
+        "-LC:/vcpkg/installed/arm64-windows/lib",
         "-LC:/tools/vcpkg/installed/x64-windows/lib",
+        "-LC:/tools/vcpkg/installed/arm64-windows/lib",
     ]))
     #endif
     return settings

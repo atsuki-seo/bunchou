@@ -46,7 +46,7 @@ gh workflow run release-smoke.yml
 gh run watch
 ```
 
-3. Read the matrix job logs. Packed macOS output must show `otool -L` with no `/opt/homebrew` or `/usr/local`, `codesign --verify --strict`, and isolated smoke exit 0. Packed Windows output must show dependents that sit beside `bunchou.exe`, and isolated smoke exit 0 with vcpkg hidden. Linux aarch64 uses `ubuntu-24.04-arm`. Do not treat that arch as official until pack and smoke pass on that runner.
-4. Download the `bunchou-macos`, `bunchou-windows`, `bunchou-linux`, and `bunchou-linux-aarch64` artifacts. Keep the inspect text, relocatable output, launch-links observations, and the archive.
+3. Read the matrix job logs. Packed macOS output must show `otool -L` with no `/opt/homebrew` or `/usr/local`, `codesign --verify --strict`, and isolated smoke exit 0. Packed Windows output must show dependents that sit beside `bunchou.exe`, and isolated smoke exit 0 with vcpkg hidden. Linux aarch64 uses `ubuntu-24.04-arm`. Windows ARM uses `windows-11-arm`. Do not treat either arch as official until pack and smoke pass on that runner.
+4. Download the `bunchou-macos`, `bunchou-windows`, `bunchou-windows-arm64`, `bunchou-linux`, and `bunchou-linux-aarch64` artifacts. Keep the inspect text, relocatable output, launch-links observations, and the archive.
 
 If the workflow file is not on `main`, record macOS and Windows as INCONCLUSIVE.

@@ -12,7 +12,15 @@ search=()
 if [[ -n "$PREFIX" ]]; then
   search+=("$PREFIX/bin" "$PREFIX/lib")
 fi
+triplet=x64-windows
+case "$(uname -m)" in
+  aarch64|arm64) triplet=arm64-windows ;;
+esac
 search+=(
+  "/c/vcpkg/installed/${triplet}/bin"
+  "/c/tools/vcpkg/installed/${triplet}/bin"
+  "C:/vcpkg/installed/${triplet}/bin"
+  "C:/tools/vcpkg/installed/${triplet}/bin"
   "/c/vcpkg/installed/x64-windows/bin"
   "/c/tools/vcpkg/installed/x64-windows/bin"
   "C:/vcpkg/installed/x64-windows/bin"

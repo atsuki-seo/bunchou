@@ -53,10 +53,19 @@ linux_install() {
 }
 
 windows_install() {
-  local exe="swift-${VERSION}-RELEASE-windows10.exe"
-  local url="https://download.swift.org/swift-${VERSION}-release/windows10/swift-${VERSION}-RELEASE/${exe}"
+  local arch exe folder expect
+  arch=$(uname -m)
+  if [[ "$arch" == aarch64 || "$arch" == arm64 ]]; then
+    exe="swift-${VERSION}-RELEASE-windows10-arm64.exe"
+    folder="windows10-arm64"
+    expect="ef45204347252878d867549171ad54cb95f26996dbcd3b881a95809b55b914e3"
+  else
+    exe="swift-${VERSION}-RELEASE-windows10.exe"
+    folder="windows10"
+    expect="a4f1369833f77de28dbac998c8debe1c1d6044410dc6380238ae61a0d7ce5f77"
+  fi
+  local url="https://download.swift.org/swift-${VERSION}-release/${folder}/swift-${VERSION}-RELEASE/${exe}"
   local dest="${RUNNER_TEMP:-/tmp}/swift-${VERSION}"
-  local expect="a4f1369833f77de28dbac998c8debe1c1d6044410dc6380238ae61a0d7ce5f77"
   mkdir -p "$dest"
   echo "downloading $url"
   curl -fL --retry 3 -o "$dest/$exe" "$url"

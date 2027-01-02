@@ -16,4 +16,8 @@ if [[ "$got" != "$expect" ]]; then
   exit 1
 fi
 echo "SHA-512 ok $got"
-vcpkg install freetype harfbuzz --triplet x64-windows
+triplet=x64-windows
+case "$(uname -m)" in
+  aarch64|arm64) triplet=arm64-windows ;;
+esac
+vcpkg install freetype harfbuzz --triplet "$triplet"

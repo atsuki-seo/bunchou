@@ -4,7 +4,11 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
-export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/x64-windows"
+triplet=x64-windows
+case "$(uname -m)" in
+  aarch64|arm64) triplet=arm64-windows ;;
+esac
+export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/${triplet}"
 echo "PWD=$PWD"
 command -v swift
 swift package dump-package > /tmp/official-dump.json 2> /tmp/official-dump.err || true

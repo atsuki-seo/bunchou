@@ -42,7 +42,11 @@ echo
 
 (
   cd "$ROOT"
-  export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/x64-windows"
+  triplet=x64-windows
+  case "$(uname -m)" in
+    aarch64|arm64) triplet=arm64-windows ;;
+  esac
+  export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/${triplet}"
   swift package dump-package > "$WORK/dump-prefix.json" 2> "$WORK/dump-prefix.err"
   echo "dump_prefix_exit=$?"
 )
@@ -50,7 +54,11 @@ wc -c "$WORK/dump-prefix.json" "$WORK/dump-prefix.err" || true
 cat "$WORK/dump-prefix.err" || true
 
 echo "vcpkg_lib:"
-ls -1 /c/vcpkg/installed/x64-windows/lib || true
+triplet=x64-windows
+case "$(uname -m)" in
+  aarch64|arm64) triplet=arm64-windows ;;
+esac
+ls -1 /c/vcpkg/installed/${triplet}/lib || true
 
 MIN=$(mktemp -d)
 (
@@ -68,7 +76,11 @@ if [[ -n "$vsdev" ]]; then
   bat=$(mktemp --suffix=.bat)
   {
     printf '@echo off\r\n'
-    printf 'call "%s" -arch=amd64 -host_arch=amd64\r\n' "$(cygpath -w "$vsdev")"
+    vsarch=amd64
+    case "$(uname -m)" in
+      aarch64|arm64) vsarch=arm64 ;;
+    esac
+    printf 'call "%s" -arch=%s -host_arch=%s\r\n' "$(cygpath -w "$vsdev")" "$vsarch" "$vsarch"
     printf 'cd /d "%s"\r\n' "$(cygpath -w "$ROOT")"
     printf 'swift package dump-package\r\n'
   } > "$bat"
