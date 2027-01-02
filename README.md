@@ -6,6 +6,32 @@
 
 <p align="center">Typesetting engine for Bunchou manuscripts. Manuscript in, PDF out.</p>
 
+## Overview
+
+Bunchou writes a PDF document from a Bunchou manuscript and a document class. This page is for people who typeset manuscripts.
+
+A manuscript is a `.bch` file. The first line is `---`. YAML front matter sits between that line and a closing `---`. The body follows. A manuscript names a class with `profile:`. When `profile:` is omitted, Bunchou uses the bundled `article` class.
+
+A document class is JSON. The engine ships `article` as `Sources/BunchouCore/DocumentClasses/article.json`. Paper, columns, and margins come from the class. Reference classes live in `examples/styles/` and need `--style-path`.
+
+Manuscript syntax is in [Authoring grammar](docs/authoring-grammar.md). Class fields are in [Document class specification](docs/document-class-spec.md). The first manuscript to typeset is [examples/first-manuscript.bch](examples/first-manuscript.bch).
+
+`examples/first-manuscript.bch`:
+
+```bch
+---
+language: en
+title: First manuscript
+authors:
+  - name: Author Name
+---
+= Introduction
+
+This is a short article. Edit the title, the author, and this paragraph, then typeset the file again.
+```
+
+`examples/first-manuscript.bch` omits `profile`, so Bunchou uses bundled `article` in `Sources/BunchouCore/DocumentClasses/article.json`. A manuscript that sets `profile` to a reference class needs `--style-path`.
+
 ## Install
 
 Install from the GitHub Release archives. Supported hosts are Linux x86_64, Linux aarch64, macOS arm64, Windows x86_64, and Windows aarch64. Intel Mac is not in this release.
