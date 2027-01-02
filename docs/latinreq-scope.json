@@ -1,0 +1,31 @@
+{
+  "edition": "WD-dpub-latinreq-20140930",
+  "corpus": "~/Documents/latinreq-corpus",
+  "rule": "Freeze Working Draft rows whose prose constrains paint, and that the engine already paints or that the glue and widow prototypes closed. Do not freeze from RFC 2119 marks. The Conformance chapter is TK. Typical and publisher rows stay open. Editor's Draft is a diff only. latn-lreq is an index.",
+  "normative": [
+    {
+      "id": "wd-C-li1",
+      "kind": "list-item",
+      "modality": "prose",
+      "title": "The Classical Rules of Hyphenation and Pagination"
+    },
+    {
+      "id": "wd-C-li5",
+      "kind": "list-item",
+      "modality": "prose",
+      "title": "The Classical Rules of Hyphenation and Pagination"
+    },
+    {
+      "id": "wd-C-li8",
+      "kind": "list-item",
+      "modality": "must-not",
+      "title": "The Classical Rules of Hyphenation and Pagination"
+    },
+    {
+      "id": "wd-19.1-table",
+      "kind": "table",
+      "modality": "prose",
+      "title": "Language-specific spacing rules"
+    }
+  ]
+}

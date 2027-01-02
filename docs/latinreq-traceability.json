@@ -1,0 +1,37 @@
+{
+  "edition": "WD-dpub-latinreq-20140930",
+  "corpus": "~/Documents/latinreq-corpus",
+  "official_promise": "docs/house-style-execution-plan.json platform_closure_ids",
+  "oracle": "python3 tools/measure_latinreq.py && python3 tools/check_latinreq_oracles.py",
+  "scope": "docs/latinreq-scope.json",
+  "items": [
+    {
+      "id": "wd-C-li1",
+      "status": "closed",
+      "manuscript": "examples/english-paper-sample.bch",
+      "oracle": "hyphenated line-end keeps at least two letters before the hyphen and at least three letters on the next line",
+      "check_ids": ["hyphen-left-min-2", "hyphen-right-min-3"]
+    },
+    {
+      "id": "wd-C-li5",
+      "status": "closed",
+      "manuscript": "examples/coverage-western.bch",
+      "oracle": "language en hyphenates with bundled hyph-en-us, so at least one discretionary hyphen line-end appears",
+      "check_ids": ["hyphen-present"]
+    },
+    {
+      "id": "wd-C-li8",
+      "status": "closed",
+      "manuscript": "fixtures/latinreq/orphan-probe.bch",
+      "oracle": "a three-line paragraph does not leave one line at the top of the next page",
+      "check_ids": ["widow-orphan-2"]
+    },
+    {
+      "id": "wd-19.1-table",
+      "status": "closed",
+      "manuscript": "fixtures/latinreq/punct-probe.bch",
+      "oracle": "English ! and ? sit against the preceding letter with no extra thin space",
+      "check_ids": ["english-bang-solid"]
+    }
+  ]
+}

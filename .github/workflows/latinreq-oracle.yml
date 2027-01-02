@@ -1,0 +1,34 @@
+name: latinreq-oracle
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  latinreq-oracle:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Swift
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.4.3"
+
+      - name: Install font libraries and Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfreetype-dev libharfbuzz-dev python3-pip
+          python3 -m pip install --user fonttools
+
+      - name: Fetch pinned fonts
+        run: tools/fetch_release_fonts.sh
+
+      - name: Build
+        run: swift build -c release
+
+      - name: LATINREQ compliance oracle
+        env:
+          LATINREQ_CORPUS: ${{ github.workspace }}/.missing-latinreq-corpus
+        run: tools/run_latinreq_compliance.sh .audit/latinreq-compliance

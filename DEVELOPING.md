@@ -36,6 +36,8 @@ The workflow always starts on `push`, `pull_request`, and `workflow_dispatch`. A
 
 `.github/workflows/jlreq-oracle.yml` runs two status checks. `characterization` runs `swift test --filter characterization`. `jlreq-oracle` checks the frozen range in `docs/jlreq-scope.json` and the PDF paint oracles. Public CI does not clone the private corpus. Measurement reads `tools/jlreq_measure_data.json` when `~/Documents/jlreq-corpus` is absent. Live lookup, corpus count drift, and table regeneration stay on a machine that already has the corpus.
 
+`.github/workflows/latinreq-oracle.yml` checks the frozen range in `docs/latinreq-scope.json` and the PDF paint oracles. Public CI does not clone `~/Documents/latinreq-corpus`.
+
 After layout or PDF changes, rebuild and exercise the README quick-start manuscript:
 
 ```bash

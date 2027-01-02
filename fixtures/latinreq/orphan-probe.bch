@@ -1,0 +1,87 @@
+---
+profile: article-2col-tight
+language: en
+title: Orphan Probe
+author: Author Name
+abstract: Leaves one line at the bottom of a column so a three-line paragraph can show orphan placement.
+---
+
+= Introduction
+
+This manuscript declares language en so the engine uses the western text layout profile while reusing the article-2col-tight document class for geometry and decimalDot headings.
+
+Fill paragraph one keeps a short block so the column can be packed.
+
+Fill paragraph two keeps a short block so the column can be packed.
+
+Fill paragraph three keeps a short block so the column can be packed.
+
+Fill paragraph four keeps a short block so the column can be packed.
+
+Fill paragraph five keeps a short block so the column can be packed.
+
+Fill paragraph six keeps a short block so the column can be packed.
+
+Fill paragraph seven keeps a short block so the column can be packed.
+
+Fill paragraph eight keeps a short block so the column can be packed.
+
+Fill paragraph nine keeps a short block so the column can be packed.
+
+Fill paragraph ten keeps a short block so the column can be packed.
+
+Fill paragraph eleven keeps a short block so the column can be packed.
+
+Fill paragraph twelve keeps a short block so the column can be packed.
+
+Fill paragraph thirteen keeps a short block so the column can be packed.
+
+Fill paragraph fourteen keeps a short block so the column can be packed.
+
+Fill paragraph fifteen keeps a short block so the column can be packed.
+
+Fill paragraph sixteen keeps a short block so the column can be packed.
+
+Fill paragraph seventeen keeps a short block so the column can be packed.
+
+Fill paragraph eighteen keeps a short block so the column can be packed.
+
+Fill paragraph nineteen keeps a short block so the column can be packed.
+
+Fill paragraph twenty keeps a short block so the column can be packed.
+
+Fill paragraph twenty one keeps a short block so the column can be packed.
+
+Fill paragraph twenty two keeps a short block so the column can be packed.
+
+Fill paragraph twenty three keeps a short block so the column can be packed.
+
+Fill paragraph twenty four keeps a short block so the column can be packed.
+
+Fill paragraph twenty five keeps a short block so the column can be packed.
+
+Fill paragraph twenty six keeps a short block so the column can be packed.
+
+Pad 1 leaves a one-line paragraph.
+
+Pad 2 leaves a one-line paragraph.
+
+Pad 3 leaves a one-line paragraph.
+
+Pad 4 leaves a one-line paragraph.
+
+Pad 5 leaves a one-line paragraph.
+
+Pad 6 leaves a one-line paragraph.
+
+Pad 7 leaves a one-line paragraph.
+
+Pad 8 leaves a one-line paragraph.
+
+Pad 9 leaves a one-line paragraph.
+
+The orphan paragraph starts here and continues with a second sentence that should occupy another line. A third sentence keeps the paragraph at three lines so a single leftover line at the bottom of the column is observable.
+
+= Conclusion
+
+The probe keeps two columns without vendoring any external PDF reference.

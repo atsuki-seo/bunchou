@@ -1,0 +1,12 @@
+---
+description: Land English typesetting judgments on latinreq-corpus lookup item IDs, then read only the landed Working Draft item and the matching figure.
+alwaysApply: false
+---
+
+# LATINREQ lookup
+
+When a change touches western hyphenation, justification, widows, orphans, English punctuation, or a `fixtures/latinreq` manuscript, follow `.cursor/skills/latinreq-lookup/SKILL.md`.
+
+Land the question on a corpus item ID first. Do that before implementing or measuring. Then read only that item and the matching Working Draft figure. Do not paste judgment procedures, figures, or provenance into this rule or into other instruction files.
+
+The corpus stays at `~/Documents/latinreq-corpus`. Do not copy it into this repository. Official product promise stays `platform_closure_ids`. LATINREQ matrix rows live in `docs/latinreq-traceability.json`.
