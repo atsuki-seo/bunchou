@@ -5,9 +5,9 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 triplet=x64-windows
-case "$(uname -m)" in
-  aarch64|arm64) triplet=arm64-windows ;;
-esac
+if [[ "$("$ROOT/tools/windows_machine.sh")" == aarch64 ]]; then
+  triplet=arm64-windows
+fi
 export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/${triplet}"
 echo "PWD=$PWD"
 command -v swift

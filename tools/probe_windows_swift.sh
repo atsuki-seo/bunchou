@@ -43,9 +43,9 @@ echo
 (
   cd "$ROOT"
   triplet=x64-windows
-  case "$(uname -m)" in
-    aarch64|arm64) triplet=arm64-windows ;;
-  esac
+  if [[ "$("$ROOT/tools/windows_machine.sh")" == aarch64 ]]; then
+    triplet=arm64-windows
+  fi
   export BUNCHOU_DEPS_PREFIX="C:/vcpkg/installed/${triplet}"
   swift package dump-package > "$WORK/dump-prefix.json" 2> "$WORK/dump-prefix.err"
   echo "dump_prefix_exit=$?"
@@ -55,9 +55,9 @@ cat "$WORK/dump-prefix.err" || true
 
 echo "vcpkg_lib:"
 triplet=x64-windows
-case "$(uname -m)" in
-  aarch64|arm64) triplet=arm64-windows ;;
-esac
+if [[ "$("$ROOT/tools/windows_machine.sh")" == aarch64 ]]; then
+  triplet=arm64-windows
+fi
 ls -1 /c/vcpkg/installed/${triplet}/lib || true
 
 MIN=$(mktemp -d)
@@ -77,9 +77,9 @@ if [[ -n "$vsdev" ]]; then
   {
     printf '@echo off\r\n'
     vsarch=amd64
-    case "$(uname -m)" in
-      aarch64|arm64) vsarch=arm64 ;;
-    esac
+    if [[ "$("$ROOT/tools/windows_machine.sh")" == aarch64 ]]; then
+      vsarch=arm64
+    fi
     printf 'call "%s" -arch=%s -host_arch=%s\r\n' "$(cygpath -w "$vsdev")" "$vsarch" "$vsarch"
     printf 'cd /d "%s"\r\n' "$(cygpath -w "$ROOT")"
     printf 'swift package dump-package\r\n'

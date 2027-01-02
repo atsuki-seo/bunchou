@@ -11,12 +11,10 @@ echo "VsDevCmd=$vsdev"
 win=$(cygpath -w "$vsdev")
 vsarch=amd64
 linkglob='*/Hostx64/x64/link.exe'
-case "$(uname -m)" in
-  aarch64|arm64)
-    vsarch=arm64
-    linkglob='*/Hostarm64/arm64/link.exe'
-    ;;
-esac
+if [[ "$("$(dirname "$0")/windows_machine.sh")" == aarch64 ]]; then
+  vsarch=arm64
+  linkglob='*/Hostarm64/arm64/link.exe'
+fi
 # Git Bash leaves \" in the cmd.exe argument when MSYS2_ARG_CONV_EXCL is set.
 bat=$(mktemp --suffix=.bat)
 {

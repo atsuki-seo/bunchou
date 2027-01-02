@@ -13,9 +13,9 @@ if [[ -n "$PREFIX" ]]; then
   search+=("$PREFIX/bin" "$PREFIX/lib")
 fi
 triplet=x64-windows
-case "$(uname -m)" in
-  aarch64|arm64) triplet=arm64-windows ;;
-esac
+if [[ "$("$(dirname "$0")/windows_machine.sh")" == aarch64 ]]; then
+  triplet=arm64-windows
+fi
 search+=(
   "/c/vcpkg/installed/${triplet}/bin"
   "/c/tools/vcpkg/installed/${triplet}/bin"

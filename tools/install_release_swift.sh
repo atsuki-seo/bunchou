@@ -54,7 +54,7 @@ linux_install() {
 
 windows_install() {
   local arch exe folder expect
-  arch=$(uname -m)
+  arch=$("$(dirname "$0")/windows_machine.sh")
   if [[ "$arch" == aarch64 || "$arch" == arm64 ]]; then
     exe="swift-${VERSION}-RELEASE-windows10-arm64.exe"
     folder="windows10-arm64"

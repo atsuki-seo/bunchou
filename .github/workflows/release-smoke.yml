@@ -163,9 +163,9 @@ jobs:
             tools/build_windows_release.sh
             echo "BIN=$PWD/.build/release/bunchou.exe" >> "$GITHUB_ENV"
             triplet=x64-windows
-            case "$(uname -m)" in
-              aarch64|arm64) triplet=arm64-windows ;;
-            esac
+            if [[ "$(tools/windows_machine.sh)" == aarch64 ]]; then
+              triplet=arm64-windows
+            fi
             echo "BUNCHOU_DEPS_PREFIX=C:/vcpkg/installed/${triplet}" >> "$GITHUB_ENV"
           fi
 
@@ -184,7 +184,11 @@ jobs:
 
       - name: Inspect packed binary
         run: |
-          stage="output/release/bunchou-${{ matrix.os }}-$(uname -m)"
+          machine=$(uname -m)
+          if [[ "${{ matrix.os }}" == windows ]]; then
+            machine=$(tools/windows_machine.sh)
+          fi
+          stage="output/release/bunchou-${{ matrix.os }}-${machine}"
           exe="$stage/bunchou"
           if [[ "${{ matrix.os }}" == windows ]]; then
             exe="$stage/bunchou.exe"

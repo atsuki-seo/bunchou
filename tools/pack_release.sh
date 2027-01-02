@@ -17,6 +17,11 @@ FONTDIR="$ROOT/.scratch/release-fonts"
 UNAME=$(uname -s)
 ARCH=$(uname -m)
 case "$UNAME" in
+  MINGW*|MSYS*|CYGWIN*|Windows_NT)
+    ARCH=$("$ROOT/tools/windows_machine.sh")
+    ;;
+esac
+case "$UNAME" in
   Linux) OS=linux ;;
   Darwin) OS=macos ;;
   MINGW*|MSYS*|CYGWIN*|Windows_NT) OS=windows ;;
