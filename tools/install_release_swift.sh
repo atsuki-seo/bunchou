@@ -77,10 +77,25 @@ linux_install() {
   mkdir -p "$GNUPGHOME"
   chmod 700 "$GNUPGHOME"
   local keys="$dest/swift-keys.asc"
-  curl -fsSL --retry 5 --retry-all-errors -o "$keys" \
-    https://www.swift.org/keys/all-keys.asc
-  if ! grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "$keys"; then
-    echo "Swift signing keys download is not a PGP key block" >&2
+  local keys_url
+  local keys_ok=0
+  for keys_url in \
+    https://www.swift.org/keys/all-keys.asc \
+    https://swift.org/keys/all-keys.asc
+  do
+    if curl -fL --retry 5 --retry-delay 2 -o "$keys" "$keys_url" \
+      && grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "$keys"; then
+      keys_ok=1
+      break
+    fi
+    echo "Swift signing keys from $keys_url were not a PGP key block" >&2
+    if [[ -f "$keys" ]]; then
+      echo "keys_bytes=$(wc -c < "$keys")" >&2
+      head -n 8 "$keys" >&2 || true
+    fi
+  done
+  if [[ "$keys_ok" -ne 1 ]]; then
+    echo "Swift signing keys download failed" >&2
     exit 1
   fi
   gpg --import "$keys"
