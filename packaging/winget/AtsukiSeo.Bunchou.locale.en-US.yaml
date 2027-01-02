@@ -1,0 +1,12 @@
+PackageIdentifier: AtsukiSeo.Bunchou
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: AtsukiSeo
+PublisherUrl: https://github.com/atsuki-seo
+PackageName: Bunchou
+PackageUrl: https://github.com/atsuki-seo/bunchou
+License: MIT
+LicenseUrl: https://github.com/atsuki-seo/bunchou/blob/main/LICENSE
+ShortDescription: Typesetting engine for Bunchou manuscripts. Manuscript in, PDF out.
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

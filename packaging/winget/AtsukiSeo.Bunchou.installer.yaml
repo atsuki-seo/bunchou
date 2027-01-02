@@ -1,0 +1,14 @@
+PackageIdentifier: AtsukiSeo.Bunchou
+PackageVersion: 0.1.0
+InstallerType: zip
+NestedInstallerType: portable
+ArchiveBinariesDependOnPath: true
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/bunchou-windows-x86_64.zip
+    InstallerSha256: 3AC9ECDB4C4DD5B44FAEF94F622B93C3EB94779149F2DB8CF52CECAFAE346215
+    NestedInstallerFiles:
+      - RelativeFilePath: bunchou-windows-x86_64\bunchou.exe
+        PortableCommandAlias: bunchou
+ManifestType: installer
+ManifestVersion: 1.10.0

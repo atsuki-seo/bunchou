@@ -6,6 +6,23 @@
 
 <p align="center">Typesetting engine for Bunchou manuscripts. Manuscript in, PDF out.</p>
 
+## Install
+
+Linux x86_64:
+
+```bash
+curl -fsSL -o bunchou-linux-x86_64.tar.gz \
+  https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/bunchou-linux-x86_64.tar.gz
+tar -xzf bunchou-linux-x86_64.tar.gz
+cd bunchou-linux-x86_64
+```
+
+Linux aarch64 uses `bunchou-linux-aarch64.tar.gz` and the directory `bunchou-linux-aarch64`. macOS arm64 uses `bunchou-macos-arm64.tar.gz`. Windows x86_64 uses `bunchou-windows-x86_64.zip`. SHA-256 values are in the release `SHA256SUMS` file.
+
+The unpacked directory keeps `bunchou` beside `fonts/`, `Bunchou_BunchouCore.bundle`, and `examples/`. macOS also keeps `lib/` beside the binary. Windows keeps DLLs beside `bunchou.exe`. Add that directory to `PATH` to launch the real binary from another working directory.
+
+Homebrew can use [packaging/homebrew/bunchou.rb](packaging/homebrew/bunchou.rb). On Linux, `curl` is the first install path. A WinGet portable manifest is in [packaging/winget/](packaging/winget/). That manifest sets `ArchiveBinariesDependOnPath` so WinGet puts the unpack directory on `PATH` instead of a `Links` symlink.
+
 ## Release archive
 
 Unpack a release archive and run:
