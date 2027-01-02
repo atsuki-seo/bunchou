@@ -325,6 +325,24 @@ public enum Typesetter {
             if Fragmentation.mustAdvance(cursor: colState.inlineY, need: h, limit: limit) { newColumn() }
         }
 
+        func envPositiveInt(_ key: String, default fallback: Int) -> Int {
+            if let raw = ProcessInfo.processInfo.environment[key], let value = Int(raw), value >= 1 {
+                return value
+            }
+            return fallback
+        }
+
+        let westernPagination = textProfile != .jlreq
+        let widowLines = envPositiveInt("BUNCHOU_WIDOWS", default: westernPagination ? 2 : 1)
+        let orphanLines = envPositiveInt("BUNCHOU_ORPHANS", default: westernPagination ? 2 : 1)
+
+        func remainingLineSlots() -> Int {
+            let limit = vertical ? colBottomLimit() : colBottom()
+            let avail = colState.inlineY - limit
+            if avail <= 0 { return 0 }
+            return max(0, Int((avail / lineH).rounded(.down)))
+        }
+
         func gridOrigin() -> Double { columnTop() }
 
         func snapGrid() {
@@ -700,21 +718,78 @@ public enum Typesetter {
                         let items = buildItems(inlines, size: fontSize, measurer: measurer, fonts: fonts, constants: constants, indent: indentParagraph, notesPolicy: ms.notesPolicy, textProfile: textProfile, hyphen: hyphenOpts, vertical: vertical)
                         let solved = Breaker.solve(items, lineWidth: colW)
                         let breaks = solved?.breaks ?? [LineBreak(start: 0, end: items.count - 1, ratio: 0, demerits: 0)]
-                        for br in breaks {
-                            var need = lineH
-                            let end = min(br.end, items.count - 1)
-                            if br.start <= end {
-                                for i in br.start...end {
-                                    need = max(need, items[i].height + items[i].depth + 4)
+                        var breakIndex = 0
+                        var placedInFragment = 0
+                        while breakIndex < breaks.count {
+                            if widowLines > 1 || orphanLines > 1 {
+                                var slots = remainingLineSlots()
+                                if slots <= 0 {
+                                    newColumn()
+                                    placedInFragment = 0
+                                    slots = remainingLineSlots()
                                 }
-                            }
-                            if cols > 1 {
-                                takeGrid(need)
+                                let linesLeft = breaks.count - breakIndex
+                                if placedInFragment == 0, slots < orphanLines, linesLeft > slots {
+                                    newColumn()
+                                    placedInFragment = 0
+                                    continue
+                                }
+                                var take = min(max(slots, 1), linesLeft)
+                                let leftover = linesLeft - take
+                                if leftover > 0, leftover < widowLines {
+                                    take = linesLeft - widowLines
+                                    if take < orphanLines {
+                                        newColumn()
+                                        placedInFragment = 0
+                                        continue
+                                    }
+                                }
+                                if take <= 0 {
+                                    newColumn()
+                                    placedInFragment = 0
+                                    continue
+                                }
+                                for _ in 0..<take {
+                                    let br = breaks[breakIndex]
+                                    var need = lineH
+                                    let end = min(br.end, items.count - 1)
+                                    if br.start <= end {
+                                        for i in br.start...end {
+                                            need = max(need, items[i].height + items[i].depth + 4)
+                                        }
+                                    }
+                                    if cols > 1 {
+                                        takeGrid(need)
+                                    } else {
+                                        ensure(need)
+                                        colState.inlineY -= need
+                                    }
+                                    placeLine(items, br, x: flow.colLeft(colState.col), y: colState.inlineY, width: colW, size: fontSize, align: align, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
+                                    breakIndex += 1
+                                    placedInFragment += 1
+                                }
+                                if breakIndex < breaks.count {
+                                    newColumn()
+                                    placedInFragment = 0
+                                }
                             } else {
-                                ensure(need)
-                                colState.inlineY -= need
+                                let br = breaks[breakIndex]
+                                var need = lineH
+                                let end = min(br.end, items.count - 1)
+                                if br.start <= end {
+                                    for i in br.start...end {
+                                        need = max(need, items[i].height + items[i].depth + 4)
+                                    }
+                                }
+                                if cols > 1 {
+                                    takeGrid(need)
+                                } else {
+                                    ensure(need)
+                                    colState.inlineY -= need
+                                }
+                                placeLine(items, br, x: flow.colLeft(colState.col), y: colState.inlineY, width: colW, size: fontSize, align: align, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
+                                breakIndex += 1
                             }
-                            placeLine(items, br, x: flow.colLeft(colState.col), y: colState.inlineY, width: colW, size: fontSize, align: align, measurer: measurer, into: &glyphs, rules: &rules, fills: &fills)
                         }
                         if cols <= 1 { colState.inlineY -= 2 }
                         if ms.notesPolicy.endnote.placement == .paragraph, !paraEndnotes.isEmpty {

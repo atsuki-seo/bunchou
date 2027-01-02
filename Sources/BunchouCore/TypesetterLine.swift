@@ -124,6 +124,20 @@ extension Typesetter {
                 items.append(BoxItem(kind: .glue, width: g.width * size, stretch: g.stretch * size, shrink: g.shrink * size))
             }
             let role: FontRole = Classes.usesJapaneseFont(s) && Classes.isWaji(cls) ? .jpSerif : .latinRoman
+            let westernSpace = (textProfile == .western || textProfile == .mixed)
+                && (cls == .space || cls == .westernSpace)
+                && ProcessInfo.processInfo.environment["BUNCHOU_INTERWORD_GLUE"] != "0"
+            if westernSpace {
+                var spaceGlyph = GlyphRun(text: " ", size: drawSize, offsetEm: 0, ruby: ruby, rubySize: rubySize, rubySpan: rubySpan, kenten: kenten, note: note, rise: rise)
+                spaceGlyph.role = role
+                items.append(BoxItem(
+                    kind: .glue,
+                    width: 0.333 * drawSize,
+                    stretch: 0.167 * drawSize,
+                    shrink: 0.111 * drawSize,
+                    glyph: spaceGlyph
+                ))
+            } else {
             let adv: Double
             if let fonts {
                 adv = fonts.advance(of: s, size: drawSize, role: role)
@@ -135,6 +149,7 @@ extension Typesetter {
             var glyph = GlyphRun(text: String(s), size: drawSize, offsetEm: Classes.glyphOffsetEm(cls), ruby: ruby, rubySize: rubySize, rubySpan: rubySpan, kenten: kenten, note: note, rise: rise)
             glyph.role = role
             items.append(BoxItem(kind: .box, width: w, glyph: glyph))
+            }
             if charMode == .jlreq, Spacing.forbidsLineEnd(cls) {
                 items.append(BoxItem(kind: .penalty, penalty: Breaker.infinity))
             } else if let p = prevClass {
@@ -169,7 +184,13 @@ extension Typesetter {
                 addScalar(s, ruby: nil, kenten: false, note: false, rubySize: 0, next: next)
                 charIndex += 1
                 if breaks.contains(charIndex) {
-                    items.append(BoxItem(kind: .penalty, penalty: 50, flagged: true))
+                    let hyphenW: Double
+                    if let fonts {
+                        hyphenW = fonts.advance(of: "-", size: size, role: .latinRoman)
+                    } else {
+                        hyphenW = measurer.advance(of: "-", size: size)
+                    }
+                    items.append(BoxItem(kind: .penalty, width: hyphenW, penalty: 50, flagged: true))
                 }
             }
         }
@@ -393,6 +414,9 @@ extension Typesetter {
             if it.kind == .glue {
                 var g = it.width
                 if ratio >= 0 { g += ratio * it.stretch } else { g += ratio * it.shrink }
+                if let glyph = it.glyph, !glyph.text.isEmpty {
+                    glyphs.append(PlacedGlyph(text: glyph.text, x: cx, y: y + glyph.rise, size: glyph.size, ruby: false, role: glyph.role))
+                }
                 cx += g
             } else if it.kind == .box, let g = it.glyph, g.math != nil {
                 paintMath(g.math!, x: cx, y: y, fonts: measurer as? FontSetMeasurer, into: &glyphs, rules: &rules, fills: &fills)

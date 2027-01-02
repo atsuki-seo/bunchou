@@ -122,14 +122,14 @@ A society rule that a chapter must open on recto needs `break-before: recto`. Th
 | Piece | Spec | Engine |
 | --- | --- | --- |
 | Closed operation IDs in this catalog | This doc | Design only |
-| `inter-word-glue` | This doc | Missing. Spaces are boxes |
+| `inter-word-glue` | This doc | Shipped for `western` and western runs in `mixed`. Spaces are glue `0.333` / `0.167` / `0.111` em. Not class-parameterized |
 | `class-pair-glue` | This doc | Shipped as `Spacing.glue`. Not class-parameterized |
 | `kinsoku-penalty` | This doc | Shipped in `buildItems`. Not class-parameterized |
 | `hyphen-penalty` | This doc | Shipped at penalty `50`. Not class-parameterized |
 | `line-justify` | This doc | Shipped |
 | Knuth-Plass line solve | Engine | Shipped in `Breaker.solve` |
 | Greedy page and column advance | Engine | Shipped in `ensure` and `ensureVertical` |
-| `widow` and `orphan` | This doc | Missing |
+| `widow` and `orphan` | This doc | Shipped at `2` for `western` and `mixed`. `jlreq` still allows `1`. Not class-parameterized |
 | `keep-with-next` | This doc | Coarse heading check only. Not class-parameterized |
 | `keep-display` neighbour keep | This doc | Unsplit display box only |
 | `break-before` values `page`, `recto`, and `verso` | This doc | Missing. Parser never emits `Block.columnBreak` |
