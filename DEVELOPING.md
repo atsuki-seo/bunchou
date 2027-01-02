@@ -6,7 +6,7 @@ This note is for people changing the engine. End-user setup, the quick-start com
 
 ## Repository image on GitHub
 
-The README uses [docs/bunchou-icon.png](docs/bunchou-icon.png). The same artwork is copied to [docs/bunchou-icon-social.png](docs/bunchou-icon-social.png) for the repository **social preview** (Open Graph image when the repo URL is shared). Open the repo on GitHub, go to **Settings** → **General**, scroll to **Social preview**, choose **Edit**, upload `docs/bunchou-icon-social.png` from your checkout, and save. Re-upload after every icon change. The **About** gear on the repository home page only sets description, links, and topics, not this image.
+The README uses [docs/bunchou-icon.png](docs/bunchou-icon.png). [docs/bunchou-icon-social.png](docs/bunchou-icon-social.png) is the 1280×640 **social preview** (Open Graph image when the repo URL is shared). It places the icon on a solid `#E7E7E7` field so GitHub and link cards do not crop the bird. Open the repo on GitHub, go to **Settings** → **General**, scroll to **Social preview**, choose **Edit**, upload `docs/bunchou-icon-social.png` from your checkout, and save. Re-upload after every icon or social-preview change. The **About** gear on the repository home page only sets description, links, and topics, not this image.
 
 ## Working tree and `.gitignore`
 
