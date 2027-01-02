@@ -8,20 +8,89 @@
 
 ## Install
 
-Linux x86_64:
+Install from the GitHub Release archives. Supported hosts are Linux x86_64, Linux aarch64, macOS arm64, Windows x86_64, and Windows aarch64. Intel Mac is not in this release.
+
+Download `SHA256SUMS` with the archive, then check the file you downloaded.
+
+### Linux x86_64
 
 ```bash
 curl -fsSL -o bunchou-linux-x86_64.tar.gz \
   https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/bunchou-linux-x86_64.tar.gz
+curl -fsSL -o SHA256SUMS \
+  https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/SHA256SUMS
+grep ' bunchou-linux-x86_64.tar.gz$' SHA256SUMS | sha256sum -c
 tar -xzf bunchou-linux-x86_64.tar.gz
 cd bunchou-linux-x86_64
 ```
 
-Linux aarch64 uses `bunchou-linux-aarch64.tar.gz` and the directory `bunchou-linux-aarch64`. macOS arm64 uses `bunchou-macos-arm64.tar.gz`. Windows x86_64 uses `bunchou-windows-x86_64.zip`. Windows aarch64 uses `bunchou-windows-aarch64.zip`. SHA-256 values are in the release `SHA256SUMS` file.
+### Linux aarch64
+
+```bash
+curl -fsSL -o bunchou-linux-aarch64.tar.gz \
+  https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/bunchou-linux-aarch64.tar.gz
+curl -fsSL -o SHA256SUMS \
+  https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/SHA256SUMS
+grep ' bunchou-linux-aarch64.tar.gz$' SHA256SUMS | sha256sum -c
+tar -xzf bunchou-linux-aarch64.tar.gz
+cd bunchou-linux-aarch64
+```
+
+### macOS arm64
+
+```bash
+curl -fsSL -o bunchou-macos-arm64.tar.gz \
+  https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/bunchou-macos-arm64.tar.gz
+curl -fsSL -o SHA256SUMS \
+  https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/SHA256SUMS
+grep ' bunchou-macos-arm64.tar.gz$' SHA256SUMS | shasum -a 256 -c
+tar -xzf bunchou-macos-arm64.tar.gz
+cd bunchou-macos-arm64
+```
+
+### Windows x86_64
+
+```powershell
+curl.exe -fsSL -o bunchou-windows-x86_64.zip `
+  https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/bunchou-windows-x86_64.zip
+curl.exe -fsSL -o SHA256SUMS `
+  https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/SHA256SUMS
+$expected = ((Select-String -Path SHA256SUMS -Pattern ' bunchou-windows-x86_64.zip$').Line -split '\s+')[0]
+$actual = (Get-FileHash bunchou-windows-x86_64.zip -Algorithm SHA256).Hash
+if ($expected.ToUpper() -ne $actual) { throw 'checksum mismatch' }
+Expand-Archive bunchou-windows-x86_64.zip
+cd bunchou-windows-x86_64
+```
+
+### Windows aarch64
+
+```powershell
+curl.exe -fsSL -o bunchou-windows-aarch64.zip `
+  https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/bunchou-windows-aarch64.zip
+curl.exe -fsSL -o SHA256SUMS `
+  https://github.com/atsuki-seo/bunchou/releases/download/v0.1.0/SHA256SUMS
+$expected = ((Select-String -Path SHA256SUMS -Pattern ' bunchou-windows-aarch64.zip$').Line -split '\s+')[0]
+$actual = (Get-FileHash bunchou-windows-aarch64.zip -Algorithm SHA256).Hash
+if ($expected.ToUpper() -ne $actual) { throw 'checksum mismatch' }
+Expand-Archive bunchou-windows-aarch64.zip
+cd bunchou-windows-aarch64
+```
 
 The unpacked directory keeps `bunchou` beside `fonts/`, `Bunchou_BunchouCore.bundle`, and `examples/`. macOS also keeps `lib/` beside the binary. Windows keeps DLLs beside `bunchou.exe`. Add that directory to `PATH` to launch the real binary from another working directory.
 
-Homebrew can use [packaging/homebrew/bunchou.rb](packaging/homebrew/bunchou.rb). On Linux, `curl` is the first install path. A WinGet portable manifest is in [packaging/winget/](packaging/winget/). That manifest sets `ArchiveBinariesDependOnPath` so WinGet puts the unpack directory on `PATH` instead of a `Links` symlink.
+On Linux and macOS:
+
+```bash
+export PATH="$PWD:$PATH"
+```
+
+On Windows:
+
+```powershell
+$env:PATH = "$PWD;$env:PATH"
+```
+
+A Homebrew formula is in [packaging/homebrew/bunchou.rb](packaging/homebrew/bunchou.rb). A WinGet portable manifest is in [packaging/winget/](packaging/winget/). That manifest sets `ArchiveBinariesDependOnPath` so a later WinGet install can put the unpack directory on `PATH` instead of a `Links` symlink. Until those catalogs publish the package, install from the archives above.
 
 ## Release archive
 
@@ -29,6 +98,12 @@ Unpack a release archive and run:
 
 ```bash
 ./bunchou examples/coverage-journal-tight.bch --style-path examples/styles -o output/coverage-journal-tight.pdf
+```
+
+On Windows:
+
+```powershell
+.\bunchou.exe examples\coverage-journal-tight.bch --style-path examples\styles -o output\coverage-journal-tight.pdf
 ```
 
 The archive already contains the native `bunchou` binary, the pinned Noto JP and Latin Modern fonts, this manuscript, `examples/styles`, and `examples/figures/decay.pdf`. Running that command does not need Swift, Python, TeX Live, Ghostscript, `pdfinfo`, or `sha256sum`.

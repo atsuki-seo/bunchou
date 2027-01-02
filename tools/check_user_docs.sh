@@ -56,6 +56,29 @@ if [[ -n "$help_stderr" ]]; then
   fail=1
 fi
 
+echo "== README install =="
+need_readme() {
+  local pattern="$1"
+  local message="$2"
+  if ! grep -qE "$pattern" README.md; then
+    echo "$message" >&2
+    fail=1
+  fi
+}
+need_readme 'bunchou-linux-x86_64\.tar\.gz' 'README does not name the Linux x86_64 archive'
+need_readme 'bunchou-linux-aarch64\.tar\.gz' 'README does not name the Linux aarch64 archive'
+need_readme 'bunchou-macos-arm64\.tar\.gz' 'README does not name the macOS arm64 archive'
+need_readme 'bunchou-windows-x86_64\.zip' 'README does not name the Windows x86_64 archive'
+need_readme 'bunchou-windows-aarch64\.zip' 'README does not name the Windows aarch64 archive'
+need_readme 'sha256sum -c' 'README does not show the Linux checksum command'
+need_readme 'shasum -a 256 -c' 'README does not show the macOS checksum command'
+need_readme 'Get-FileHash' 'README does not show the Windows checksum command'
+need_readme 'Intel Mac is not in this release' 'README does not say Intel Mac is unsupported'
+if grep -qE 'brew install|winget install' README.md; then
+  echo "README still names an unpublished catalog install command" >&2
+  fail=1
+fi
+
 echo "== platform_closure_ids unchanged check is git =="
 git diff -- docs/house-style-execution-plan.json | grep -E '^[+-].*platform_closure' && fail=1 || true
 
