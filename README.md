@@ -241,6 +241,8 @@ Official exit checks and extension points are in [docs/house-style-platform-plan
 
 Architecture, bundled classes, verification scripts, and measurement notes are in [DEVELOPING.md](DEVELOPING.md).
 
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 Bunchou engine code is under the MIT License ([LICENSE](LICENSE)). Noto font files you supply are under the SIL Open Font License ([fonts/LICENSE-OFL.txt](fonts/LICENSE-OFL.txt)). Layout produced by Bunchou is yours; check your font licenses for embedding in PDFs.
