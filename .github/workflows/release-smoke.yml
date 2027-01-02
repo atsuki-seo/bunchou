@@ -95,7 +95,10 @@ jobs:
       - name: Install Swift
         if: matrix.os == 'windows'
         timeout-minutes: 30
-        run: tools/install_release_swift.sh
+        run: |
+          tools/install_release_swift.sh
+          command -v swift
+          swift --version
 
       - name: Install Swift on Linux if needed
         if: matrix.os == 'linux'

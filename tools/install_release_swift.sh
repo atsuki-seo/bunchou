@@ -22,6 +22,42 @@ to_unix() {
   fi
 }
 
+# Why not: a process-substitution find on windows-11-arm stopped the install
+# step after listing Toolchains, returned 0, and left swift off PATH.
+first_find() {
+  local dir=$1
+  shift
+  local finder=find
+  local tmp line=""
+  if [[ -x /usr/bin/find ]]; then
+    finder=/usr/bin/find
+  fi
+  tmp=$(mktemp)
+  "$finder" "$dir" "$@" -print -quit > "$tmp" || true
+  IFS= read -r line < "$tmp" || true
+  rm -f "$tmp"
+  line=${line%$'\r'}
+  printf '%s\n' "$line"
+}
+
+windows_swift_exe() {
+  local appdata=$1
+  local candidate
+  for candidate in \
+    "$appdata/Programs/Swift/Toolchains/${VERSION}+Asserts/usr/bin/swift.exe" \
+    "$appdata/Programs/Swift/Toolchains/${VERSION}/usr/bin/swift.exe"
+  do
+    if [[ -f "$candidate" ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  if [[ -d "$appdata/Programs/Swift/Toolchains" ]]; then
+    first_find "$appdata/Programs/Swift/Toolchains" -type f -name 'swift.exe'
+  fi
+  return 0
+}
+
 linux_install() {
   local arch
   arch=$(uname -m)
@@ -99,23 +135,25 @@ windows_install() {
   echo "LOCALAPPDATA=${LOCALAPPDATA:-}"
   echo "USERPROFILE=${USERPROFILE:-}"
   local found=""
-  local line
+  local attempt
   if [[ -n "$appdata" ]]; then
     appdata=$(to_unix "$appdata")
     echo "appdata_unix=$appdata"
     if [[ -d "$appdata/Programs/Swift" ]]; then
       ls -la "$appdata/Programs/Swift" || true
-      while IFS= read -r line; do
-        found=$line
-        break
-      done < <(find "$appdata/Programs/Swift/Toolchains" -type f -name 'swift.exe' 2>/dev/null)
     fi
+    for attempt in 1 2 3 4 5; do
+      found=$(windows_swift_exe "$appdata")
+      if [[ -n "$found" && -f "$found" ]]; then
+        break
+      fi
+      found=""
+      echo "swift.exe not visible yet attempt=$attempt"
+      sleep 1
+    done
   fi
   if [[ -z "$found" ]]; then
-    while IFS= read -r line; do
-      found=$line
-      break
-    done < <(find "/c/Users" -type f -path '*/Programs/Swift/Toolchains/*/usr/bin/swift.exe' 2>/dev/null)
+    found=$(first_find "/c/Users" -type f -path '*/Programs/Swift/Toolchains/*/usr/bin/swift.exe')
   fi
   echo "found_swift=${found:-}"
   if [[ -z "$found" ]]; then
@@ -132,24 +170,32 @@ windows_install() {
   fi
   add_path "$bindir"
   local runtime=""
-  if [[ -n "$appdata" && -d "$appdata/Programs/Swift/Runtimes" ]]; then
-    while IFS= read -r line; do
-      runtime=$line
-      break
-    done < <(find "$appdata/Programs/Swift/Runtimes" -type f -name 'swiftCore.dll' 2>/dev/null)
+  local runtime_dll=""
+  if [[ -n "$appdata" ]]; then
+    runtime_dll="$appdata/Programs/Swift/Runtimes/${VERSION}/usr/bin/swiftCore.dll"
+    if [[ -f "$runtime_dll" ]]; then
+      runtime=$(dirname "$runtime_dll")
+    elif [[ -d "$appdata/Programs/Swift/Runtimes" ]]; then
+      runtime_dll=$(first_find "$appdata/Programs/Swift/Runtimes" -type f -name 'swiftCore.dll')
+      if [[ -n "$runtime_dll" ]]; then
+        runtime=$(dirname "$(to_unix "$runtime_dll")")
+      fi
+    fi
   fi
   if [[ -n "$runtime" ]]; then
-    runtime=$(dirname "$(to_unix "$runtime")")
     echo "runtime=$runtime"
     add_path "$runtime"
   fi
   local sdkroot=""
-  if [[ -n "$appdata" && -d "$appdata/Programs/Swift/Platforms" ]]; then
-    ls -la "$appdata/Programs/Swift/Platforms" || true
-    while IFS= read -r line; do
-      sdkroot=$line
-      break
-    done < <(find "$appdata/Programs/Swift/Platforms" -type d -name 'Windows.sdk' 2>/dev/null)
+  if [[ -n "$appdata" ]]; then
+    sdkroot="$appdata/Programs/Swift/Platforms/${VERSION}/Windows.platform/Developer/SDKs/Windows.sdk"
+    if [[ ! -d "$sdkroot" ]]; then
+      sdkroot=""
+      if [[ -d "$appdata/Programs/Swift/Platforms" ]]; then
+        ls -la "$appdata/Programs/Swift/Platforms" || true
+        sdkroot=$(first_find "$appdata/Programs/Swift/Platforms" -type d -name 'Windows.sdk')
+      fi
+    fi
   fi
   echo "sdkroot=${sdkroot:-}"
   if [[ -z "$sdkroot" || ! -d "$sdkroot" ]]; then
