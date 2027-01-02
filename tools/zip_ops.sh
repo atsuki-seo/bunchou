@@ -33,8 +33,7 @@ with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         dirs.sort()
         files.sort()
         rel_root = root.replace("\\", "/")
-        if rel_root != name.replace("\\", "/"):
-            zf.write(root, rel_root + "/")
+        zf.write(root, rel_root.rstrip("/") + "/")
         for filename in files:
             path = os.path.join(root, filename)
             zf.write(path, path.replace("\\", "/"))

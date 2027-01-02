@@ -183,6 +183,10 @@ def run_script(shell: str, script: str, workdir: Path) -> None:
             cwd=workdir,
         )
     if proc.returncode != 0:
+        listing = sorted(p.relative_to(workdir).as_posix() for p in workdir.rglob("*"))
+        print("smoke_readme_install: workdir listing:", flush=True)
+        for item in listing[:80]:
+            print(f"  {item}", flush=True)
         fail(f"README commands exited {proc.returncode}")
 
 
