@@ -18,8 +18,11 @@ jobs:
       - name: Install font libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake g++ pkg-config zlib1g-dev poppler-utils
+          sudo apt-get install -y cmake g++ pkg-config zlib1g-dev \
+            libfontconfig1-dev libjpeg-dev libpng-dev libtiff-dev libopenjp2-7-dev \
+            libcairo2-dev liblcms2-dev libbrotli-dev
           tools/install_host_font_libs.sh
+          tools/install_host_poppler.sh
 
       - name: Fetch pinned fonts
         run: tools/fetch_release_fonts.sh

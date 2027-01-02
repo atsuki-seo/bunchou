@@ -92,8 +92,8 @@ import BunchouPDF
             CharacterizationSupport.PDFObserve.self,
             from: Data(contentsOf: CharacterizationSupport.fixtureRoot.appendingPathComponent("pdf-observe/\(pin.stem).json"))
         )
-        let text = try runCapture("/usr/bin/pdftotext", [pdf.path, "-"])
-        let bbox = try runCapture("/usr/bin/pdftotext", ["-bbox", pdf.path, "-"])
+        let text = try runCapture(toolPath("pdftotext"), [pdf.path, "-"])
+        let bbox = try runCapture(toolPath("pdftotext"), ["-bbox", pdf.path, "-"])
         let textHash = try sha256Hex(text)
         let bboxHash = try sha256Hex(bbox)
         let textPreview = String(data: text, encoding: .utf8)?
@@ -107,7 +107,7 @@ import BunchouPDF
             bboxHash == recorded.bboxSha256,
             "\(pin.stem) pdftotext bbox got \(bboxHash) recorded \(recorded.bboxSha256)"
         )
-        let info = try String(data: runCapture("/usr/bin/pdfinfo", ["-box", pdf.path]), encoding: .utf8) ?? ""
+        let info = try String(data: runCapture(toolPath("pdfinfo"), ["-box", pdf.path]), encoding: .utf8) ?? ""
         for (key, value) in recorded.boxes {
             #expect(info.contains(key), "\(pin.stem) pdfinfo missing \(key)")
             let line = info.split(separator: "\n").first { $0.hasPrefix(key) }.map(String.init) ?? ""
@@ -115,6 +115,17 @@ import BunchouPDF
             #expect(observed == value, "\(pin.stem) \(key): \(observed) != \(value)")
         }
     }
+}
+
+private func toolPath(_ name: String) -> String {
+    let path = ProcessInfo.processInfo.environment["PATH"] ?? ""
+    for directory in path.split(separator: ":") {
+        let candidate = URL(fileURLWithPath: String(directory)).appendingPathComponent(name).path
+        if FileManager.default.isExecutableFile(atPath: candidate) {
+            return candidate
+        }
+    }
+    return "/usr/bin/\(name)"
 }
 
 private func runCapture(_ launchPath: String, _ arguments: [String]) throws -> Data {
@@ -141,7 +152,7 @@ private func sha256Hex(_ data: Data) throws -> String {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent("bunchou-sha-\(UUID().uuidString)")
     try data.write(to: url)
     defer { try? FileManager.default.removeItem(at: url) }
-    let hashed = try runCapture("/usr/bin/sha256sum", [url.path])
+    let hashed = try runCapture(toolPath("sha256sum"), [url.path])
     let text = String(data: hashed, encoding: .utf8) ?? ""
     return String(text.split(separator: " ").first ?? "")
 }
