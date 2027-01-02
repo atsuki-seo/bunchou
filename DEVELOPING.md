@@ -28,7 +28,7 @@ The canonical description of record fields, composition presets, `pageStyle`, an
 
 ## Verification
 
-Release archives are packed with `tools/pack_release.sh` and checked with `tools/smoke_release.sh`. `tools/inspect_packed_binary.sh` fails when a packed binary still names Homebrew, `/usr/local`, or a DLL that is not beside the executable. `tools/smoke_release_isolated.sh` hides Homebrew or vcpkg, or runs the Linux archive in `debian:bookworm-slim`, then runs the README command.
+Release archives are packed with `tools/pack_release.sh` and checked with `tools/smoke_release.sh`. `tools/inspect_packed_binary.sh` fails when a packed binary still names Homebrew, `/usr/local`, or a DLL that is not beside the executable. `tools/smoke_release_isolated.sh` hides Homebrew or vcpkg, or runs the Linux archive in `debian:bookworm-slim`, then runs the README command, the relocatable PATH launch, and the symlink and wrapper measurements.
 
 The Agent Skill `smoke-release` runs that same smoke after archive, link, bundle, pack, or workflow changes. Layout and paper changes use `verify-bunchou`. A Linux agent must not treat a local run as macOS or Windows proof. Those OS rows need the GitHub-hosted runner logs and artifacts from `.github/workflows/release-smoke.yml`.
 

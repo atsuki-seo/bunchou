@@ -50,12 +50,19 @@ jobs:
           - os: linux
             runner: ubuntu-24.04
             archive: output/release/bunchou-linux-x86_64.tar.gz
+            artifact: bunchou-linux
+          - os: linux
+            runner: ubuntu-24.04-arm
+            archive: output/release/bunchou-linux-aarch64.tar.gz
+            artifact: bunchou-linux-aarch64
           - os: macos
             runner: macos-latest
             archive: output/release/bunchou-macos-arm64.tar.gz
+            artifact: bunchou-macos
           - os: windows
             runner: windows-latest
             archive: output/release/bunchou-windows-x86_64.zip
+            artifact: bunchou-windows
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
@@ -81,6 +88,19 @@ jobs:
         timeout-minutes: 30
         run: tools/install_release_swift.sh
 
+      - name: Install Swift on Linux if needed
+        if: matrix.os == 'linux'
+        timeout-minutes: 20
+        run: |
+          if command -v swift >/dev/null 2>&1 && swift --version | grep -q 'Swift version 6.4.3'; then
+            echo "using preinstalled Swift"
+            swift --version
+          else
+            tools/install_release_swift.sh
+          fi
+          command -v cmake
+          command -v clang || true
+
       - name: Install Static Linux SDK
         if: matrix.os == 'linux'
         run: |
@@ -88,13 +108,14 @@ jobs:
           echo "HOME=$HOME"
           echo "XDG_CONFIG_HOME=${XDG_CONFIG_HOME-unset}"
           echo "swift=$(command -v swift)"
+          echo "arch=$(uname -m)"
           curl -fsSL -o /tmp/static-linux-sdk.tar.gz \
             https://download.swift.org/swift-6.4.3-release/static-sdk/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE_static-linux-0.1.0.artifactbundle.tar.gz
           swift sdk install /tmp/static-linux-sdk.tar.gz
           swift sdk list
           sdk=$(tools/build_linux_static_deps.sh --print-sdk)
           echo "sdk=$sdk"
-          sysroot="$sdk/musl-1.2.5.sdk/x86_64"
+          sysroot="$sdk/musl-1.2.5.sdk/$(uname -m)"
           test -f "$sysroot/usr/lib/crt1.o"
           test -f "$sysroot/usr/lib/libc.a"
           echo "SWIFT_STATIC_LINUX_SDK=$sdk" >> "$GITHUB_ENV"
@@ -129,8 +150,8 @@ jobs:
       - name: Build native binary
         run: |
           if [[ "${{ matrix.os }}" == linux ]]; then
-            tools/build_linux_release.sh
-            echo "BIN=$PWD/.scratch/bunchou-linux-static" >> "$GITHUB_ENV"
+            bin=$(tools/build_linux_release.sh | tail -n 1)
+            echo "BIN=$bin" >> "$GITHUB_ENV"
           elif [[ "${{ matrix.os }}" == macos ]]; then
             swift build -c release --product bunchou
             echo "BIN=$PWD/.build/release/bunchou" >> "$GITHUB_ENV"
@@ -150,8 +171,8 @@ jobs:
           if [[ "${{ matrix.os }}" == windows ]]; then
             exe="$stage/bunchou.exe"
           fi
-          tools/inspect_packed_binary.sh "$exe" ".audit/release-closure/${{ matrix.os }}"
-          tools/measure_closure.sh "$exe" ".audit/release-closure/${{ matrix.os }}" \
+          tools/inspect_packed_binary.sh "$exe" ".audit/release-closure/${{ matrix.artifact }}"
+          tools/measure_closure.sh "$exe" ".audit/release-closure/${{ matrix.artifact }}" \
             "$stage/examples/coverage-journal-tight.bch" "$stage/examples/styles"
 
       - name: Smoke archive with package managers hidden
@@ -160,7 +181,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bunchou-${{ matrix.os }}
+          name: ${{ matrix.artifact }}
           path: |
             output/release/*
-            .audit/release-closure/${{ matrix.os }}/**
+            .audit/release-closure/${{ matrix.artifact }}/**
+            .audit/release-closure/launch-links/**
